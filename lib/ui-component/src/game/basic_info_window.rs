@@ -706,3 +706,130 @@ fn format_zeny(value: i32) -> String {
     }
     result.chars().rev().collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ragnarok_game::data_table::DataTable;
+    use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::state::StateCache;
+    use ragnarok_ui::test_support::{TestFrame, test_frame};
+
+    const IN_PORTRAIT: (f32, f32) = (44.0, 44.0);
+    const IN_FRAME_ONLY: (f32, f32) = (200.0, 70.0);
+    const OUTSIDE: (f32, f32) = (400.0, 300.0);
+
+    struct Built {
+        events: Vec<GameEvent>,
+        pointer_taken: bool,
+    }
+
+    fn click(win: &mut BasicInfoWindow, (x, y): (f32, f32)) -> Built {
+        let mut character = Character::new();
+        character.name = "demo_v1".into();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        ctx.mouse_x = x;
+        ctx.mouse_y = y;
+        ctx.mouse_clicked = true;
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        let events = win.build(&mut ui, &mut build_ctx);
+        Built {
+            events,
+            pointer_taken: ui.any_hovered,
+        }
+    }
+
+    #[test]
+    fn clicking_the_portrait_toggles_the_status_window_once() {
+        let built = click(&mut BasicInfoWindow::new(), IN_PORTRAIT);
+        assert!(
+            matches!(built.events.as_slice(), [GameEvent::ToggleStatusWindow]),
+            "{} events",
+            built.events.len()
+        );
+    }
+
+    #[test]
+    fn clicking_the_frame_beside_the_portrait_emits_nothing_and_blocks_the_world() {
+        let built = click(&mut BasicInfoWindow::new(), IN_FRAME_ONLY);
+        assert!(built.events.is_empty());
+        assert!(built.pointer_taken);
+    }
+
+    #[test]
+    fn clicking_outside_the_frame_leaves_the_pointer_to_the_world() {
+        let built = click(&mut BasicInfoWindow::new(), OUTSIDE);
+        assert!(built.events.is_empty());
+        assert!(!built.pointer_taken);
+    }
+
+    #[test]
+    fn a_hidden_frame_emits_nothing_and_takes_no_pointer() {
+        let mut win = BasicInfoWindow::new();
+        win.toggle();
+        let built = click(&mut win, IN_PORTRAIT);
+        assert!(built.events.is_empty());
+        assert!(!built.pointer_taken);
+    }
+
+    #[test]
+    fn toggling_twice_brings_the_frame_back() {
+        let mut win = BasicInfoWindow::new();
+        win.toggle();
+        win.toggle();
+        assert_eq!(click(&mut win, IN_PORTRAIT).events.len(), 1);
+    }
+
+    #[test]
+    fn a_window_covering_the_portrait_takes_the_click() {
+        const COVER: WidgetId = WidgetId(9000);
+        let mut win = BasicInfoWindow::new();
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        ctx.mouse_x = IN_PORTRAIT.0;
+        ctx.mouse_y = IN_PORTRAIT.1;
+
+        {
+            let mut ui = test_frame(&mut ctx, &mut state);
+            let z_order = ui.get_z_order();
+            ui.compute_hovered_window(&z_order);
+            let mut build_ctx = BuildCtx::test(&mut character, &data);
+            win.build(&mut ui, &mut build_ctx);
+            ui.window_fixed(COVER, 100.0, 100.0, 0.0, 0.0);
+        }
+
+        ctx.mouse_clicked = true;
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let z_order = ui.get_z_order();
+        ui.compute_hovered_window(&z_order);
+        ui.window_fixed(COVER, 100.0, 100.0, 0.0, 0.0);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        assert!(win.build(&mut ui, &mut build_ctx).is_empty());
+    }
+
+    #[test]
+    fn hp_shadow_drains_toward_a_lower_hp_instead_of_jumping() {
+        let mut win = BasicInfoWindow::new();
+        let mut character = Character::new();
+        character.hp = 50;
+        character.max_hp = 100;
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        let mut ui = TestFrame::new().elapsed(0.1).build(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+
+        win.build(&mut ui, &mut build_ctx);
+
+        assert!(
+            win.hp_shadow > 0.5 && win.hp_shadow < 1.0,
+            "shadow {}",
+            win.hp_shadow
+        );
+    }
+}
