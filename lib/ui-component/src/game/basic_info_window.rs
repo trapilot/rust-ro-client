@@ -1,118 +1,49 @@
-use crate::helper::window_chrome::{draw_sys_button, text_color};
+use crate::helper::jx1_hud::{
+    self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT_DIM, TEXT_GOLD, bar_fraction,
+};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::{Character, job_class_name};
 use ragnarok_game::event::GameEvent;
-use ragnarok_ui::draw::{self, DrawCall, TextureRef};
-use ragnarok_ui::frame::{ButtonTextures, UiFrame, WidgetId};
+use ragnarok_ui::frame::{UiFrame, WidgetId};
 use ragnarok_ui::rect::Rect;
 
 pub const BASIC_INFO_WINDOW_ID: WidgetId = WidgetId(1400);
-const MINI_BTN_ID: WidgetId = WidgetId(1401);
-const CLOSE_BTN_ID: WidgetId = WidgetId(1402);
-const BTN_OPTION_ID: WidgetId = WidgetId(1410);
-const BTN_STATUS_ID: WidgetId = WidgetId(1411);
-const BTN_EQUIP_ID: WidgetId = WidgetId(1412);
-const BTN_INVENTORY_ID: WidgetId = WidgetId(1413);
-const BTN_MAP_ID: WidgetId = WidgetId(1414);
-const BTN_SKILL_ID: WidgetId = WidgetId(1415);
-const BTN_PARTY_ID: WidgetId = WidgetId(1416);
-const BTN_CHAT_ID: WidgetId = WidgetId(1417);
+const PORTRAIT_ID: WidgetId = WidgetId(1401);
 
-const BG_TEX: &str = ragnarok_resources::ui::basic::BASEWIN_BG;
-const BG_MINI_TEX: &str = ragnarok_resources::ui::basic::BASEWIN_MINI;
+const FRAME: Rect = Rect {
+    x: 8.0,
+    y: 8.0,
+    w: 260.0,
+    h: 80.0,
+};
+const PORTRAIT: Rect = Rect {
+    x: 16.0,
+    y: 16.0,
+    w: 56.0,
+    h: 56.0,
+};
+const BADGE_CX: f32 = 20.0;
+const BADGE_CY: f32 = 68.0;
+const BADGE_RADIUS: f32 = 11.0;
 
-const BAR_RED_LEFT: &str = ragnarok_resources::ui::basic::GZERED_LEFT;
-const BAR_RED_MID: &str = ragnarok_resources::ui::basic::GZERED_MID;
-const BAR_RED_RIGHT: &str = ragnarok_resources::ui::basic::GZERED_RIGHT;
-const BAR_BLUE_LEFT: &str = ragnarok_resources::ui::basic::GZEBLUE_LEFT;
-const BAR_BLUE_MID: &str = ragnarok_resources::ui::basic::GZEBLUE_MID;
-const BAR_BLUE_RIGHT: &str = ragnarok_resources::ui::basic::GZEBLUE_RIGHT;
-
-const SYS_BASE_OFF: &str = ragnarok_resources::ui::basic::SYS_BASE_OFF;
-const SYS_BASE_ON: &str = ragnarok_resources::ui::basic::SYS_BASE_ON;
-const SYS_MINI_OFF: &str = ragnarok_resources::ui::basic::SYS_MINI_OFF;
-const SYS_MINI_ON: &str = ragnarok_resources::ui::basic::SYS_MINI_ON;
-
-const BTN_OPTION: ButtonTextures = ButtonTextures {
-    normal: ragnarok_resources::ui::basic::BTN_OPTION_OFF,
-    hover: ragnarok_resources::ui::basic::BTN_OPTION_ON,
-    pressed: ragnarok_resources::ui::basic::BTN_OPTION_ON,
-};
-const BTN_STATUS: ButtonTextures = ButtonTextures {
-    normal: ragnarok_resources::ui::basic::BTN_STATUS_OFF,
-    hover: ragnarok_resources::ui::basic::BTN_STATUS_ON,
-    pressed: ragnarok_resources::ui::basic::BTN_STATUS_ON,
-};
-const BTN_EQUIP: ButtonTextures = ButtonTextures {
-    normal: ragnarok_resources::ui::basic::BTN_EQUIP_OFF,
-    hover: ragnarok_resources::ui::basic::BTN_EQUIP_ON,
-    pressed: ragnarok_resources::ui::basic::BTN_EQUIP_ON,
-};
-const BTN_ITEM: ButtonTextures = ButtonTextures {
-    normal: ragnarok_resources::ui::basic::BTN_ITEMS_OFF,
-    hover: ragnarok_resources::ui::basic::BTN_ITEMS_ON,
-    pressed: ragnarok_resources::ui::basic::BTN_ITEMS_ON,
-};
-const BTN_MAP: ButtonTextures = ButtonTextures {
-    normal: ragnarok_resources::ui::basic::BTN_MAP_OFF,
-    hover: ragnarok_resources::ui::basic::BTN_MAP_ON,
-    pressed: ragnarok_resources::ui::basic::BTN_MAP_ON,
-};
-const BTN_SKILL: ButtonTextures = ButtonTextures {
-    normal: ragnarok_resources::ui::basic::BTN_SKILL_OFF,
-    hover: ragnarok_resources::ui::basic::BTN_SKILL_ON,
-    pressed: ragnarok_resources::ui::basic::BTN_SKILL_ON,
-};
-const BTN_PARTY: ButtonTextures = ButtonTextures {
-    normal: ragnarok_resources::ui::basic::BTN_FRIEND_OFF,
-    hover: ragnarok_resources::ui::basic::BTN_FRIEND_ON,
-    pressed: ragnarok_resources::ui::basic::BTN_FRIEND_ON,
-};
-const BTN_CHAT: ButtonTextures = ButtonTextures {
-    normal: ragnarok_resources::ui::basic::BTN_DIALOG_OFF,
-    hover: ragnarok_resources::ui::basic::BTN_DIALOG_ON,
-    pressed: ragnarok_resources::ui::basic::BTN_DIALOG_ON,
-};
-
-const WIN_W: f32 = 280.0;
-const WIN_H_LARGE: f32 = 120.0;
-const WIN_H_SMALL: f32 = 33.0;
-const TITLE_H: f32 = 17.0;
-
-const HP_BAR_X: f32 = 110.0;
-const HP_BAR_Y: f32 = 22.0;
-const SP_BAR_Y: f32 = 43.0;
-const BAR_W: f32 = 85.0;
-const BAR_H: f32 = 8.0;
-const BAR_CAP_W: f32 = 4.0;
-const BAR_MID_MAX: f32 = 77.0; // 85 - 4 - 4
-
-const EXP_BAR_X: f32 = 84.0;
-const EXP_BAR_Y: f32 = 77.0;
-const JEXP_BAR_Y: f32 = 88.0;
-const EXP_BAR_W: f32 = 100.0;
-const EXP_BAR_H: f32 = 4.0;
-
-const BUTTONS_RIGHT: f32 = 8.0;
-const BUTTONS_TOP: f32 = 18.0;
-const MENU_BTN_W: f32 = 30.0;
-const MENU_BTN_H: f32 = 20.0;
-const MENU_BTN_SPACING_X: f32 = 4.0;
-const MENU_BTN_SPACING_Y: f32 = 4.0;
+const COLUMN_X: f32 = 80.0;
+const COLUMN_RIGHT: f32 = 260.0;
+const NAME_TOP: f32 = 14.0;
+const HP_TOP: f32 = 32.0;
+const SP_TOP: f32 = 48.0;
+const FOOTER_TOP: f32 = 66.0;
+const BAR_H: f32 = 12.0;
 
 const SHADOW_DRAIN_SPEED: f32 = 3.0;
+const SHADOW_ALPHA: f32 = 0.45;
+const NO_BG: [f32; 4] = [0.0; 4];
 
+/// The player frame anchored to the top-left corner.
 pub struct BasicInfoWindow {
     pub has_grf_textures: bool,
     hidden: bool,
-    minimized: bool,
     hp_shadow: f32,
     sp_shadow: f32,
-    bg_size: (f32, f32),
-    bg_mini_size: (f32, f32),
-    bar_cap_size: (f32, f32),
-    menu_btn_size: (f32, f32),
-    sys_btn_size: (f32, f32),
 }
 
 impl Default for BasicInfoWindow {
@@ -126,14 +57,8 @@ impl BasicInfoWindow {
         Self {
             has_grf_textures: false,
             hidden: false,
-            minimized: false,
             hp_shadow: 1.0,
             sp_shadow: 1.0,
-            bg_size: (0.0, 0.0),
-            bg_mini_size: (0.0, 0.0),
-            bar_cap_size: (BAR_CAP_W, BAR_H),
-            menu_btn_size: (MENU_BTN_W, MENU_BTN_H),
-            sys_btn_size: (11.0, 11.0),
         }
     }
 
@@ -152,447 +77,51 @@ impl BasicInfoWindow {
         }
     }
 
-    fn draw_bar_grf(
+    /// A bar with the recently lost amount still showing, dimmed, behind the fill.
+    fn draw_gauge(
         ui: &mut UiFrame,
-        x: f32,
-        y: f32,
-        fill_pct: f32,
-        is_red: bool,
-        bar_cap_size: (f32, f32),
+        top: f32,
+        (current, max): (u64, u64),
+        shadow: &mut f32,
+        fill: [f32; 4],
+        bg: [f32; 4],
     ) {
-        if fill_pct <= 0.0 {
-            return;
-        }
-        let pct = fill_pct.clamp(0.0, 1.0);
-        let mid_w = (pct * BAR_MID_MAX).floor();
-        let cap_w = bar_cap_size.0;
-        let cap_h = bar_cap_size.1;
+        let fraction = bar_fraction(current, max);
+        Self::update_shadow(shadow, fraction, ui.elapsed_secs);
 
-        let (left_tex, mid_tex, right_tex) = if is_red {
-            (BAR_RED_LEFT, BAR_RED_MID, BAR_RED_RIGHT)
-        } else {
-            (BAR_BLUE_LEFT, BAR_BLUE_MID, BAR_BLUE_RIGHT)
-        };
-
-        let white = [1.0, 1.0, 1.0, 1.0];
-
-        let (v, i) = draw::quad_vertices(x, y, cap_w, cap_h, white);
-        ui.draw_calls.push(DrawCall {
-            vertices: v.to_vec(),
-            indices: i.to_vec(),
-            texture: TextureRef::Named(left_tex.to_string()),
-        });
-
-        if mid_w > 0.0 {
-            let (v, i) = draw::quad_vertices(x + cap_w, y, mid_w, cap_h, white);
-            ui.draw_calls.push(DrawCall {
-                vertices: v.to_vec(),
-                indices: i.to_vec(),
-                texture: TextureRef::Named(mid_tex.to_string()),
-            });
-        }
-
-        let (v, i) = draw::quad_vertices(x + cap_w + mid_w, y, cap_w, cap_h, white);
-        ui.draw_calls.push(DrawCall {
-            vertices: v.to_vec(),
-            indices: i.to_vec(),
-            texture: TextureRef::Named(right_tex.to_string()),
-        });
+        let r = Rect::new(COLUMN_X, top, COLUMN_RIGHT - COLUMN_X, BAR_H);
+        let shadow_color = [fill[0], fill[1], fill[2], SHADOW_ALPHA];
+        jx1_hud::draw_bar(ui, r, *shadow, shadow_color, bg, None);
+        let label = format!("{current}/{max}");
+        jx1_hud::draw_bar(ui, r, fraction, fill, NO_BG, Some(&label));
     }
 
-    fn draw_bar_fallback(
-        ui: &mut UiFrame,
-        x: f32,
-        y: f32,
-        w: f32,
-        h: f32,
-        fill_pct: f32,
-        shadow_pct: f32,
-        fill_color: [f32; 4],
-        shadow_color: [f32; 4],
-    ) {
-        let bg_color = [0.15, 0.15, 0.15, 0.9];
-        let (v, i) = draw::quad_vertices(x, y, w, h, bg_color);
-        ui.draw_calls.push(DrawCall {
-            vertices: v.to_vec(),
-            indices: i.to_vec(),
-            texture: TextureRef::White,
-        });
-
-        if shadow_pct > 0.0 {
-            let sw = (w * shadow_pct.clamp(0.0, 1.0)).max(0.0);
-            let (v, i) = draw::quad_vertices(x, y, sw, h, shadow_color);
-            ui.draw_calls.push(DrawCall {
-                vertices: v.to_vec(),
-                indices: i.to_vec(),
-                texture: TextureRef::White,
-            });
-        }
-
-        if fill_pct > 0.0 {
-            let fw = (w * fill_pct.clamp(0.0, 1.0)).max(0.0);
-            let (v, i) = draw::quad_vertices(x, y, fw, h, fill_color);
-            ui.draw_calls.push(DrawCall {
-                vertices: v.to_vec(),
-                indices: i.to_vec(),
-                texture: TextureRef::White,
-            });
-        }
-    }
-
-    fn draw_exp_bar(ui: &mut UiFrame, x: f32, y: f32, fill_pct: f32, grf: bool) {
-        crate::helper::window_chrome::draw_exp_bar(ui, x, y, EXP_BAR_W, EXP_BAR_H, fill_pct, grf);
-    }
-
-    fn build_large(
-        &mut self,
-        ui: &mut UiFrame,
-        character: &mut Character,
-        job_class: u16,
-        win: Rect,
-    ) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let grf = self.has_grf_textures;
-        let tc = text_color(grf);
-        let x = win.x;
-        let y = win.y;
-        let delta = ui.elapsed_secs;
-
-        if grf && self.bg_size.0 > 0.0 {
-            let (v, i) = draw::quad_vertices(x, y, self.bg_size.0, self.bg_size.1, [1.0; 4]);
-            ui.draw_calls.push(DrawCall {
-                vertices: v.to_vec(),
-                indices: i.to_vec(),
-                texture: TextureRef::Named(BG_TEX.to_string()),
-            });
-        } else {
-            crate::helper::fallback::panel(ui, x, y, WIN_W, WIN_H_LARGE);
-        }
-
-        let close_rect = Rect::new(x + 4.0, y + 3.0, self.sys_btn_size.0, self.sys_btn_size.1);
-        let close_resp = ui.interact(CLOSE_BTN_ID, close_rect);
-        if close_resp.hovered() {
-            ui.any_interactive_hovered = true;
-        }
-        draw_sys_button(
-            ui,
-            close_rect,
-            (self.sys_btn_size.0, self.sys_btn_size.1),
-            close_resp.hovered(),
-            grf,
-            SYS_BASE_ON,
-            SYS_BASE_OFF,
-            None,
-        );
-
-        ui.text(x + 18.0, y + 13.0, "Basic Info", tc);
-
-        let mini_rect = Rect::new(
-            x + WIN_W - 2.0 - self.sys_btn_size.0,
-            y + 3.0,
-            self.sys_btn_size.0,
-            self.sys_btn_size.1,
-        );
-        let mini_resp = ui.interact(MINI_BTN_ID, mini_rect);
-        if mini_resp.hovered() {
-            ui.any_interactive_hovered = true;
-        }
-        if mini_resp.clicked() {
-            self.minimized = true;
-        }
-        draw_sys_button(
-            ui,
-            mini_rect,
-            (self.sys_btn_size.0, self.sys_btn_size.1),
-            mini_resp.hovered(),
-            grf,
-            SYS_MINI_ON,
-            SYS_MINI_OFF,
-            Some('_'),
-        );
-
+    fn draw_text_rows(ui: &mut UiFrame, character: &Character, job_class: u16) {
         let name = if character.name.is_empty() {
             "Unknown"
         } else {
             &character.name
         };
-        ui.text(x + 10.0, y + 30.0, name, tc);
-
-        let job_name = job_class_name(job_class);
-        ui.text(x + 10.0, y + 43.0, job_name, tc);
-
-        let hp_pct = character.hp_percentage();
-        Self::update_shadow(&mut self.hp_shadow, hp_pct, delta);
-        let is_red = hp_pct < 0.25;
-
-        ui.text(x + 90.0, y + 39.0, "HP", tc);
-        if grf {
-            Self::draw_bar_grf(
-                ui,
-                x + HP_BAR_X,
-                y + HP_BAR_Y,
-                hp_pct,
-                is_red,
-                self.bar_cap_size,
-            );
-        } else {
-            let hp_fill = if is_red {
-                [0.8, 0.2, 0.2, 1.0]
-            } else {
-                [0.2, 0.4, 0.8, 1.0]
-            };
-            Self::draw_bar_fallback(
-                ui,
-                x + HP_BAR_X,
-                y + HP_BAR_Y,
-                BAR_W,
-                BAR_H,
-                hp_pct,
-                self.hp_shadow,
-                hp_fill,
-                [0.4, 0.4, 0.6, 0.7],
-            );
-        }
-        let hp_text = format!("{} / {}", character.hp, character.max_hp);
-        ui.text_centered(
-            x + HP_BAR_X,
-            y + HP_BAR_Y + BAR_H * 2.0 + 1.0,
-            BAR_W,
-            &hp_text,
-            tc,
+        let name_baseline = NAME_TOP + ui.atlas.ascent;
+        ui.text(COLUMN_X, name_baseline, name, TEXT_GOLD);
+        ui.text_right(
+            COLUMN_RIGHT,
+            name_baseline,
+            job_class_name(job_class),
+            TEXT_DIM,
         );
 
-        let hp_bar_rect = Rect::new(x + HP_BAR_X, y + HP_BAR_Y, BAR_W, BAR_H + 10.0);
-        if hp_bar_rect.contains(ui.ctx.mouse_x, ui.ctx.mouse_y) {
-            ui.tooltip(
-                ui.ctx.mouse_x + 10.0,
-                ui.ctx.mouse_y,
-                &format!("{:.1}%", hp_pct * 100.0),
-            );
-        }
-
-        let sp_pct = character.sp_percentage();
-        Self::update_shadow(&mut self.sp_shadow, sp_pct, delta);
-
-        ui.text(x + 90.0, y + 59.0, "SP", tc);
-        if grf {
-            Self::draw_bar_grf(
-                ui,
-                x + HP_BAR_X,
-                y + SP_BAR_Y,
-                sp_pct,
-                false,
-                self.bar_cap_size,
-            );
-        } else {
-            let sp_fill = [0.2, 0.7, 0.3, 1.0];
-            Self::draw_bar_fallback(
-                ui,
-                x + HP_BAR_X,
-                y + SP_BAR_Y,
-                BAR_W,
-                BAR_H,
-                sp_pct,
-                self.sp_shadow,
-                sp_fill,
-                [0.3, 0.5, 0.3, 0.7],
-            );
-        }
-        let sp_text = format!("{} / {}", character.sp, character.max_sp);
-        ui.text_centered(
-            x + HP_BAR_X,
-            y + SP_BAR_Y + BAR_H * 2.0 + 1.0,
-            BAR_W,
-            &sp_text,
-            tc,
+        let footer_baseline = FOOTER_TOP + ui.atlas.ascent;
+        let job_level = format!("Job Lv {}", character.job_level);
+        ui.text(COLUMN_X, footer_baseline, &job_level, TEXT_DIM);
+        let inventory = &character.inventory;
+        let carried = format!(
+            "Zeny {}  W {}/{}",
+            format_zeny(inventory.zeny),
+            inventory.weight / 10,
+            inventory.max_weight / 10
         );
-
-        let sp_bar_rect = Rect::new(x + HP_BAR_X, y + SP_BAR_Y, BAR_W, BAR_H + 10.0);
-        if sp_bar_rect.contains(ui.ctx.mouse_x, ui.ctx.mouse_y) {
-            ui.tooltip(
-                ui.ctx.mouse_x + 10.0,
-                ui.ctx.mouse_y,
-                &format!("{:.1}%", sp_pct * 100.0),
-            );
-        }
-
-        let blvl_text = format!("Base Lv. {}", character.base_level);
-        ui.text(x + 15.0, y + 80.0, &blvl_text, tc);
-        let base_exp_pct = character.base_exp_percentage();
-        Self::draw_exp_bar(ui, x + EXP_BAR_X, y + EXP_BAR_Y, base_exp_pct, grf);
-        let exp_text = format!("{:.1}%", (base_exp_pct * 1000.0).floor() * 0.1);
-
-        let exp_bar_rect = Rect::new(
-            x + EXP_BAR_X,
-            y + EXP_BAR_Y,
-            EXP_BAR_W + 2.0,
-            EXP_BAR_H + 2.0,
-        );
-        if exp_bar_rect.contains(ui.ctx.mouse_x, ui.ctx.mouse_y) {
-            ui.tooltip(ui.ctx.mouse_x + 10.0, ui.ctx.mouse_y, &exp_text);
-        }
-
-        let jlvl_text = format!("Job Lv. {}", character.job_level);
-        ui.text(x + 15.0, y + 93.0, &jlvl_text, tc);
-        let job_exp_pct = character.job_exp_percentage();
-        Self::draw_exp_bar(ui, x + EXP_BAR_X, y + JEXP_BAR_Y, job_exp_pct, grf);
-        let jexp_text = format!("{:.1}%", (job_exp_pct * 1000.0).floor() * 0.1);
-
-        let jexp_bar_rect = Rect::new(
-            x + EXP_BAR_X,
-            y + JEXP_BAR_Y,
-            EXP_BAR_W + 2.0,
-            EXP_BAR_H + 2.0,
-        );
-        if jexp_bar_rect.contains(ui.ctx.mouse_x, ui.ctx.mouse_y) {
-            ui.tooltip(ui.ctx.mouse_x + 10.0, ui.ctx.mouse_y, &jexp_text);
-        }
-
-        let weight = character.inventory.weight;
-        let max_weight = character.inventory.max_weight;
-        let weight_over = max_weight > 0 && weight as f32 / max_weight as f32 >= 0.5;
-        let weight_color = if weight_over {
-            crate::helper::colors::RED
-        } else {
-            tc
-        };
-        let weight_text = format!("Weight : {} / {}", weight / 10, max_weight / 10);
-        let weight_width = ui.atlas.measure_text(&weight_text);
-        ui.text(x + 5.0, y + 115.0, &weight_text, weight_color);
-
-        let zeny_text = format!("Zeny : {}", format_zeny(character.inventory.zeny));
-        ui.text(x + 5.0 + weight_width + 8.0, y + 115.0, &zeny_text, tc);
-
-        let btn_w = self.menu_btn_size.0;
-        let btn_h = self.menu_btn_size.1;
-        let col2_x = x + WIN_W - BUTTONS_RIGHT - btn_w;
-        let col1_x = col2_x - MENU_BTN_SPACING_X - btn_w;
-
-        let row_y = |row: usize| y + BUTTONS_TOP + row as f32 * (btn_h + MENU_BTN_SPACING_Y);
-
-        let menu_buttons: &[(WidgetId, f32, f32, &ButtonTextures, &str)] = &[
-            (BTN_OPTION_ID, col1_x, row_y(0), &BTN_OPTION, "Option"),
-            (BTN_STATUS_ID, col2_x, row_y(0), &BTN_STATUS, "Status"),
-            (
-                BTN_EQUIP_ID,
-                col1_x,
-                row_y(1),
-                &BTN_EQUIP,
-                "Equipment (Alt+Q)",
-            ),
-            (
-                BTN_INVENTORY_ID,
-                col2_x,
-                row_y(1),
-                &BTN_ITEM,
-                "Inventory (Alt+E)",
-            ),
-            (BTN_MAP_ID, col1_x, row_y(2), &BTN_MAP, "Map"),
-            (BTN_SKILL_ID, col2_x, row_y(2), &BTN_SKILL, "Skills (Alt+S)"),
-            (BTN_PARTY_ID, col1_x, row_y(3), &BTN_PARTY, "Party"),
-            (
-                BTN_CHAT_ID,
-                col2_x,
-                row_y(3),
-                &BTN_CHAT,
-                "Chat Room (Alt+C)",
-            ),
-        ];
-
-        for &(id, bx, by, textures, tooltip_text) in menu_buttons {
-            let rect = Rect::new(bx, by, btn_w, btn_h);
-            let resp = ui.button(id, rect, textures, "");
-            if resp.clicked() {
-                match id {
-                    BTN_OPTION_ID => events.push(GameEvent::ToggleSystemMenu),
-                    BTN_EQUIP_ID => events.push(GameEvent::ToggleEquipment),
-                    BTN_INVENTORY_ID => events.push(GameEvent::ToggleInventory),
-                    BTN_MAP_ID => events.push(GameEvent::ToggleMinimap),
-                    BTN_SKILL_ID => events.push(GameEvent::ToggleSkills),
-                    BTN_STATUS_ID => events.push(GameEvent::ToggleStatusWindow),
-                    BTN_PARTY_ID => events.push(GameEvent::TogglePartyWindow),
-                    BTN_CHAT_ID => events.push(GameEvent::ToggleChatRoomCreate),
-                    _ => {}
-                }
-            }
-            if resp.hovered() {
-                ui.tooltip(ui.ctx.mouse_x, ui.ctx.mouse_y, tooltip_text);
-            }
-        }
-
-        events
-    }
-
-    fn build_small(
-        &mut self,
-        ui: &mut UiFrame,
-        character: &mut Character,
-        job_class: u16,
-        win: Rect,
-    ) -> Vec<GameEvent> {
-        let grf = self.has_grf_textures;
-        let tc = text_color(grf);
-        let x = win.x;
-        let y = win.y;
-
-        if grf && self.bg_mini_size.0 > 0.0 {
-            let (v, i) =
-                draw::quad_vertices(x, y, self.bg_mini_size.0, self.bg_mini_size.1, [1.0; 4]);
-            ui.draw_calls.push(DrawCall {
-                vertices: v.to_vec(),
-                indices: i.to_vec(),
-                texture: TextureRef::Named(BG_MINI_TEX.to_string()),
-            });
-        } else {
-            crate::helper::fallback::panel(ui, x, y, WIN_W, WIN_H_SMALL);
-        }
-
-        let name = if character.name.is_empty() {
-            "Unknown"
-        } else {
-            &character.name
-        };
-        ui.text(x + 18.0, y + 12.0, name, tc);
-
-        let mini_rect = Rect::new(
-            x + WIN_W - 2.0 - self.sys_btn_size.0,
-            y + 3.0,
-            self.sys_btn_size.0,
-            self.sys_btn_size.1,
-        );
-        let mini_resp = ui.interact(MINI_BTN_ID, mini_rect);
-        if mini_resp.hovered() {
-            ui.any_interactive_hovered = true;
-        }
-        if mini_resp.clicked() {
-            self.minimized = false;
-        }
-        draw_sys_button(
-            ui,
-            mini_rect,
-            (self.sys_btn_size.0, self.sys_btn_size.1),
-            mini_resp.hovered(),
-            grf,
-            SYS_MINI_ON,
-            SYS_MINI_OFF,
-            Some('+'),
-        );
-
-        let job_name = job_class_name(job_class);
-        let exp_pct = character.base_exp_percentage() * 100.0;
-        let info_text = format!(
-            "Lv.{} / {} / Lv.{} / Exp. {:.1}%",
-            character.base_level, job_name, character.job_level, exp_pct
-        );
-        ui.text_right(x + WIN_W - 18.0, y + 12.0, &info_text, tc);
-
-        let hp_sp_text = format!(
-            "HP. {} / {} | SP. {} / {}",
-            character.hp, character.max_hp, character.sp, character.max_sp
-        );
-        ui.text_right(x + WIN_W - 5.0, y + 28.0, &hp_sp_text, tc);
-
-        Vec::new()
+        ui.text_right(COLUMN_RIGHT, footer_baseline, &carried, TEXT_DIM);
     }
 }
 
@@ -603,92 +132,55 @@ impl Window for BasicInfoWindow {
     fn set_has_grf_textures(&mut self, value: bool) {
         self.has_grf_textures = value;
     }
-
-    fn set_texture_sizes(&mut self, size_fn: &dyn Fn(&str) -> Option<(u32, u32)>) {
-        if let Some((w, h)) = size_fn(BG_TEX) {
-            self.bg_size = (w as f32, h as f32);
-        }
-        if let Some((w, h)) = size_fn(BG_MINI_TEX) {
-            self.bg_mini_size = (w as f32, h as f32);
-        }
-        if let Some((w, h)) = size_fn(BAR_BLUE_LEFT) {
-            self.bar_cap_size = (w as f32, h as f32);
-        }
-        if let Some((w, h)) = size_fn(BTN_EQUIP.normal) {
-            self.menu_btn_size = (w as f32, h as f32);
-        }
-        if let Some((w, h)) = size_fn(SYS_MINI_OFF) {
-            self.sys_btn_size = (w as f32, h as f32);
-        }
-    }
-
-    fn window_size(&self) -> (f32, f32) {
-        (WIN_W, WIN_H_LARGE)
-    }
-
     fn grf_texture_paths() -> Vec<&'static str> {
-        vec![
-            BG_TEX,
-            BG_MINI_TEX,
-            BAR_RED_LEFT,
-            BAR_RED_MID,
-            BAR_RED_RIGHT,
-            BAR_BLUE_LEFT,
-            BAR_BLUE_MID,
-            BAR_BLUE_RIGHT,
-            SYS_BASE_OFF,
-            SYS_BASE_ON,
-            SYS_MINI_OFF,
-            SYS_MINI_ON,
-            BTN_OPTION.normal,
-            BTN_OPTION.hover,
-            BTN_STATUS.normal,
-            BTN_STATUS.hover,
-            BTN_EQUIP.normal,
-            BTN_EQUIP.hover,
-            BTN_ITEM.normal,
-            BTN_ITEM.hover,
-            BTN_MAP.normal,
-            BTN_MAP.hover,
-            BTN_SKILL.normal,
-            BTN_SKILL.hover,
-            BTN_PARTY.normal,
-            BTN_PARTY.hover,
-            BTN_CHAT.normal,
-            BTN_CHAT.hover,
-        ]
+        Vec::new()
     }
 }
 
 impl InGameWindow for BasicInfoWindow {
     fn build(&mut self, ui: &mut UiFrame, ctx: &mut BuildCtx) -> Vec<GameEvent> {
-        let job_class = ctx.job_class;
-        let character = &mut *ctx.character;
-        let _data = ctx.data;
         if self.hidden {
             return Vec::new();
         }
-        let prev_grf = ui.has_grf_textures;
-        ui.has_grf_textures = self.has_grf_textures;
+        let character = &*ctx.character;
 
-        let win_h = if self.minimized {
-            WIN_H_SMALL
+        // Joins the z-order without being draggable, so a window moved over the
+        // frame takes the pointer from it.
+        ui.window_fixed(BASIC_INFO_WINDOW_ID, FRAME.w, FRAME.h, FRAME.x, FRAME.y);
+        ui.interact(BASIC_INFO_WINDOW_ID, FRAME);
+        let portrait = ui.interact(PORTRAIT_ID, PORTRAIT);
+        if portrait.hovered() {
+            ui.any_interactive_hovered = true;
+        }
+
+        jx1_hud::draw_panel(ui, FRAME);
+        jx1_hud::draw_portrait(ui, PORTRAIT, &character.name);
+        let base_level = character.base_level.to_string();
+        jx1_hud::draw_badge(ui, BADGE_CX, BADGE_CY, BADGE_RADIUS, &base_level);
+
+        Self::draw_text_rows(ui, character, ctx.job_class);
+        Self::draw_gauge(
+            ui,
+            HP_TOP,
+            (character.hp.into(), character.max_hp.into()),
+            &mut self.hp_shadow,
+            HP_FILL,
+            HP_BG,
+        );
+        Self::draw_gauge(
+            ui,
+            SP_TOP,
+            (character.sp.into(), character.max_sp.into()),
+            &mut self.sp_shadow,
+            SP_FILL,
+            SP_BG,
+        );
+
+        if portrait.clicked() {
+            vec![GameEvent::ToggleStatusWindow]
         } else {
-            WIN_H_LARGE
-        };
-        let win = ui.window_at(BASIC_INFO_WINDOW_ID, WIN_W, win_h, TITLE_H, 0.0, 0.0);
-
-        let win_rect = Rect::new(win.x, win.y, WIN_W, win_h);
-        ui.interact(BASIC_INFO_WINDOW_ID, win_rect);
-
-        let events = if self.minimized {
-            self.build_small(ui, character, job_class, win)
-        } else {
-            self.build_large(ui, character, job_class, win)
-        };
-
-        ui.has_grf_textures = prev_grf;
-        events
+            Vec::new()
+        }
     }
 }
 
