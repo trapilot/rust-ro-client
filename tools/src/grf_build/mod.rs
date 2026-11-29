@@ -2,7 +2,10 @@
 //!
 //! The source archives are only read. Every entry is written under its
 //! normalized (`ragnarok_asset_names`) name, and a manifest lists
-//! `original<TAB>new` for each one.
+//! `original<TAB>new` for each one. The tables that name resources also get
+//! their contents renamed (see `tables`), unless [`Tables::Keep`].
+
+mod tables;
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -111,7 +114,7 @@ pub fn build(opts: &Options) -> Result<Summary, BuildError> {
     build_with(opts, Tables::Rewrite)
 }
 
-pub fn build_with(opts: &Options, _tables: Tables) -> Result<Summary, BuildError> {
+pub fn build_with(opts: &Options, tables: Tables) -> Result<Summary, BuildError> {
     if opts.sources.is_empty() {
         return fail("no source archive given");
     }
@@ -176,13 +179,18 @@ pub fn build_with(opts: &Options, _tables: Tables) -> Result<Summary, BuildError
         .collect();
     names.sort();
 
-    let result = write_archive(&grf, &names, &opts.out)
-        .and_then(|()| write_manifest(&grf, &names, &manifest_path));
-    if let Err(e) = result {
-        // `create` made the file, so it is ours to remove.
-        let _ = std::fs::remove_file(&opts.out);
-        return fail(e);
-    }
+    let result = write_archive(&grf, &names, &opts.out, tables).and_then(|rewritten| {
+        write_manifest(&grf, &names, &manifest_path)?;
+        Ok(rewritten)
+    });
+    let rewritten = match result {
+        Ok(rewritten) => rewritten,
+        Err(e) => {
+            // `create` made the file, so it is ours to remove.
+            let _ = std::fs::remove_file(&opts.out);
+            return fail(e);
+        }
+    };
 
     let size = |path: &Path| std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
     Ok(Summary {
@@ -192,25 +200,46 @@ pub fn build_with(opts: &Options, _tables: Tables) -> Result<Summary, BuildError
         out_bytes: size(&opts.out),
         collisions: collisions.len(),
         manifest: manifest_path,
-        tables: 0,
-        table_rows: 0,
+        tables: rewritten.tables,
+        table_rows: rewritten.rows,
     })
 }
 
-fn write_archive(grf: &GrfArchive, names: &[String], out: &Path) -> Result<(), String> {
+#[derive(Default)]
+struct Rewritten {
+    tables: usize,
+    rows: usize,
+}
+
+fn write_archive(
+    grf: &GrfArchive,
+    names: &[String],
+    out: &Path,
+    tables: Tables,
+) -> Result<Rewritten, String> {
     let mut archive =
         GrfArchive::create(out).map_err(|e| format!("cannot create {}: {e}", out.display()))?;
+    let mut rewritten = Rewritten::default();
     for name in names {
-        let data = grf
+        let mut data = grf
             .read_file(name)
             .map_err(|e| format!("read {name}: {e}"))?;
+        if tables == Tables::Rewrite
+            && let Some((english, rows)) = tables::rewrite(name, &data)
+            && rows > 0
+        {
+            data = english;
+            rewritten.tables += 1;
+            rewritten.rows += rows;
+        }
         archive
             .add_file(name, &data)
             .map_err(|e| format!("write {name}: {e}"))?;
     }
     archive
         .save()
-        .map_err(|e| format!("save {}: {e}", out.display()))
+        .map_err(|e| format!("save {}: {e}", out.display()))?;
+    Ok(rewritten)
 }
 
 /// `original<TAB>new` per written entry, sorted by new name.

@@ -503,7 +503,7 @@ merged — 44765 entries, 1335.7MB
 
 ### grf-build
 
-Rebuilds `data.grf` with English resource names. Give it the original archive (Korean names, or an already renamed one) and an output path; every entry is written under its normalized name, so the result is a GRF 0x200 the client reads directly. Sources are listed highest priority first, like `grf_paths`, and are only read, never modified. The tool refuses to write over a source or over an existing file.
+Rebuilds `data.grf` with English resource names. Give it the original archive (Korean names, or an already renamed one) and an output path; every entry is written under its normalized name, so the result is a GRF 0x200 the client reads directly. The resource names written inside `idnum2itemresnametable.txt`, `num2itemresnametable.txt`, `num2cardillustnametable.txt`, `resnametable.txt` and `mp3nametable.txt` are renamed the same way; display text tables and `.lub` files are copied unchanged. Sources are listed highest priority first, like `grf_paths`, and are only read, never modified. The tool refuses to write over a source or over an existing file.
 
 ```bash
 cargo run -p ragnarok-tools --bin grf-build --release -- old/data.grf --out data/data.grf
@@ -518,6 +518,7 @@ cargo run -p ragnarok-tools --bin grf-build --release -- old/data.grf old/data-2
 | `--keep <prefix>` | never drop entries under this prefix (repeatable) |
 | `--manifest <path>` | where to write the TSV `original<TAB>new` sorted by `new` (default `<out>.manifest.tsv`) |
 | `--allow-collisions` | keep the first entry when two different names become the same resource |
+| `--keep-tables` | copy the five resource-name tables as they are instead of renaming the names inside them |
 
 Exit codes: 0 done, 1 failure (unreadable source, `--out` equals a source, existing output), 2 name collisions (nothing is written; the list goes to stderr), 64 usage error. The client does not read the manifest; it is there so you can trace an English name back to the original.
 

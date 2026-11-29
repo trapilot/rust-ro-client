@@ -214,12 +214,42 @@ cargo run -p ragnarok-tools --bin grf-build --release -- old/data.grf --out data
    unless `--allow-collisions`.
 3. Choose the entries: all of them with `--all`, otherwise everything `grf-prune` would keep
    with its default categories (`--server` and `--keep` work as in `grf-prune`).
-4. Write them in name order with `GrfArchive::create` / `add_file` / `save`, then the manifest
-   `original<TAB>new`, sorted by `new`.
+4. Write them in name order with `GrfArchive::create` / `add_file` / `save`, renaming the
+   contents of the [resource-name tables](#resource-name-tables) on the way, then the manifest
+   `original<TAB>new`, sorted by `new`. The summary prints how many tables and rows changed.
 
 The tool never modifies a source, never overwrites an existing file, and removes a partly
 written output when it fails. After a rename that changes a dictionary value, run it again and
 update any literal path in code that used the old name (see "Adding or changing a word").
+
+### Resource-name tables
+
+Some text tables hold resource names as data (`501#<name>#`). `grf-build` writes those columns
+as `rename()` outputs them (`tools/src/grf_build/tables.rs`), unless `--keep-tables`. The list
+is fixed and matched against the normalized entry name:
+
+| Table | Row | Renamed |
+|---|---|---|
+| `data/idnum2itemresnametable.txt` | `id#name#` | `name` |
+| `data/num2itemresnametable.txt` | `id#name#` | `name` |
+| `data/num2cardillustnametable.txt` | `id#name#` | `name` |
+| `data/resnametable.txt` | `requested#opened#` | both |
+| `data/mp3nametable.txt` | `map.rsw#bgm\track.mp3#` | the track path |
+
+- A column is decoded as CP949, renamed and written back, so a rewritten column is ASCII. The
+  rest of the file stays byte for byte: comments, blank lines, text after the second `#`, line
+  endings.
+- A line is left alone when it is a `//` comment, when the second column is not closed by `#`,
+  when a column it needs is empty, when the id is not a number, or when a column to rename is
+  not valid CP949. A file that starts with a UTF-8 byte order mark is left alone entirely,
+  because the client reads it as UTF-8.
+- The track path goes through `rename()` too: `bgm\BGM01.mp3` becomes `bgm/bgm01.mp3`. A loose
+  file in the client's `bgm_path` folder must have that name on a case-sensitive file system.
+- Display text tables (`*displaynametable`, `*desctable`, `msgstringtable`, `skillnametable`,
+  `mapnametable`) and `.lub` files are never changed: their text is for the player.
+
+The client does not depend on this: it normalizes every lookup, so an archive built with
+`--keep-tables` resolves the same resources.
 
 Not verified here: a run on a real `data.grf`. The runtime that built this has no game assets,
 so the tests use small archives written by hand.

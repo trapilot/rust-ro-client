@@ -2,10 +2,11 @@
 //!
 //! Reads one or more source archives (Korean or English names), writes a new
 //! archive whose entries are renamed with `ragnarok_asset_names::normalize`,
-//! and a manifest of `original<TAB>new`. The sources are never modified.
+//! and a manifest of `original<TAB>new`. The resource names written inside the
+//! name tables are renamed too. The sources are never modified.
 
 use ragnarok_tools::grf_audit;
-use ragnarok_tools::grf_build::{self, BuildError, Options};
+use ragnarok_tools::grf_build::{self, BuildError, Options, Tables};
 use std::path::PathBuf;
 
 const USAGE: &str = "\
@@ -20,6 +21,9 @@ usage: grf-build <source.grf> [more.grf ...] --out <data.grf> [options]
   --manifest <path>    write TSV \"original<TAB>new\" sorted by new
                        (default: <out>.manifest.tsv)
   --allow-collisions   do not fail when two names become the same resource
+  --keep-tables        do not rename the resource names inside the name tables
+                       (idnum2itemres, num2itemres, num2cardillust, resname
+                       and mp3name)
 
 Sources are listed highest priority first. Exit codes: 0 ok, 1 failure,
 2 name collisions (nothing written), 64 usage error.
@@ -27,12 +31,13 @@ Sources are listed highest priority first. Exit codes: 0 ok, 1 failure,
 
 enum Parsed {
     Help,
-    Run(Options),
+    Run(Options, Tables),
 }
 
 fn parse_args() -> Result<Parsed, String> {
     let mut sources = Vec::new();
     let mut out = None;
+    let mut tables = Tables::Rewrite;
     let mut opts = Options {
         sources: Vec::new(),
         out: PathBuf::new(),
@@ -55,6 +60,7 @@ fn parse_args() -> Result<Parsed, String> {
             "--keep" => opts.keep.push(grf_audit::normalize(&value()?)),
             "--manifest" => opts.manifest = Some(PathBuf::from(value()?)),
             "--allow-collisions" => opts.allow_collisions = true,
+            "--keep-tables" => tables = Tables::Keep,
             "-h" | "--help" => return Ok(Parsed::Help),
             flag if flag.starts_with('-') => {
                 return Err(format!("unknown flag `{flag}`\n\n{USAGE}"));
@@ -67,7 +73,7 @@ fn parse_args() -> Result<Parsed, String> {
     }
     opts.sources = sources;
     opts.out = out.ok_or_else(|| format!("--out is required\n\n{USAGE}"))?;
-    Ok(Parsed::Run(opts))
+    Ok(Parsed::Run(opts, tables))
 }
 
 fn mb(bytes: u64) -> String {
@@ -75,8 +81,8 @@ fn mb(bytes: u64) -> String {
 }
 
 fn main() {
-    let opts = match parse_args() {
-        Ok(Parsed::Run(o)) => o,
+    let (opts, tables) = match parse_args() {
+        Ok(Parsed::Run(o, t)) => (o, t),
         Ok(Parsed::Help) => {
             print!("{USAGE}");
             return;
@@ -87,7 +93,7 @@ fn main() {
         }
     };
 
-    match grf_build::build(&opts) {
+    match grf_build::build_with(&opts, tables) {
         Ok(summary) => {
             println!(
                 "wrote {}: {} files ({} dropped), {} -> {}, {} name collisions",
@@ -97,6 +103,10 @@ fn main() {
                 mb(summary.source_bytes),
                 mb(summary.out_bytes),
                 summary.collisions
+            );
+            println!(
+                "name tables: {} changed, {} rows",
+                summary.tables, summary.table_rows
             );
             println!("manifest: {}", summary.manifest.display());
         }
