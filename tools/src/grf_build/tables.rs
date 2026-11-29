@@ -10,7 +10,13 @@ use ragnarok_asset_names::rename;
 use ragnarok_formats::lua_table::decode_euc_kr;
 use ragnarok_resources::table;
 
-const UTF8_BOM: &[u8] = b"\xef\xbb\xbf";
+/// UTF-8, UTF-16LE and UTF-16BE: the marks that make `decode_euc_kr` read its
+/// input as Unicode instead.
+const BYTE_ORDER_MARKS: [&[u8]; 3] = [b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff"];
+
+fn has_byte_order_mark(bytes: &[u8]) -> bool {
+    BYTE_ORDER_MARKS.iter().any(|mark| bytes.starts_with(mark))
+}
 
 #[derive(Clone, Copy)]
 enum Layout {
@@ -38,9 +44,9 @@ fn layout_of(name: &str) -> Option<Layout> {
 /// `None` when it is not a resource-name table.
 pub(super) fn rewrite(name: &str, data: &[u8]) -> Option<(Vec<u8>, usize)> {
     let layout = layout_of(name)?;
-    // The client decodes a file with a byte order mark as Unicode, so its
-    // columns must not be read as CP949.
-    if data.starts_with(UTF8_BOM) {
+    // The client decodes a file with a byte order mark as Unicode, so it must
+    // not be split into CP949 columns.
+    if has_byte_order_mark(data) {
         return Some((data.to_vec(), 0));
     }
 
@@ -104,9 +110,10 @@ fn rewrite_line(layout: Layout, line: &[u8]) -> Option<Vec<u8>> {
 }
 
 /// A column's English bytes. `None` for an empty column, and for bytes that are
-/// not CP949, which renaming would destroy.
+/// not CP949, which renaming would destroy. A column that starts with a byte
+/// order mark is not CP949 either.
 fn english(column: &[u8]) -> Option<Vec<u8>> {
-    if column.is_empty() {
+    if column.is_empty() || has_byte_order_mark(column) {
         return None;
     }
     let text = decode_euc_kr(column);

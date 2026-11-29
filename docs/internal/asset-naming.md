@@ -241,8 +241,9 @@ is fixed and matched against the normalized entry name:
   endings.
 - A line is left alone when it is a `//` comment, when the second column is not closed by `#`,
   when a column it needs is empty, when the id is not a number, or when a column to rename is
-  not valid CP949. A file that starts with a UTF-8 byte order mark is left alone entirely,
-  because the client reads it as UTF-8.
+  not valid CP949 (which includes starting with a byte order mark). A file that starts with a
+  UTF-8 or UTF-16 byte order mark is left alone entirely, because the client reads it as that
+  encoding.
 - The track path goes through `rename()` too: `bgm\BGM01.mp3` becomes `bgm/bgm01.mp3`. A loose
   file in the client's `bgm_path` folder must have that name on a case-sensitive file system.
 - Display text tables (`*displaynametable`, `*desctable`, `msgstringtable`, `skillnametable`,
