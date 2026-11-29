@@ -865,3 +865,49 @@ fn korean_compat_binary_rewrites_tables_unless_keep_tables() {
     let help = bin().arg("--help").output().unwrap();
     assert!(text(&help.stdout).contains("--keep-tables"), "{help:?}");
 }
+
+/// `text` as UTF-16 with its byte order mark.
+fn utf16(text: &str, unit_bytes: fn(u16) -> [u8; 2]) -> Vec<u8> {
+    std::iter::once(0xfeff)
+        .chain(text.encode_utf16())
+        .flat_map(unit_bytes)
+        .collect()
+}
+
+#[test]
+fn korean_compat_utf16_tables_are_left_alone() {
+    // The client's decoder follows a UTF-16 byte order mark, so such a table
+    // reads fine as it is and must not be edited as bytes.
+    let text = "PVP_N_1-1.rsw#KOKOTEWA.rsw#\r\nPVP_N_2-1.rsw#초보자.rsw#\r\n";
+    for (name, source) in [
+        ("tables_utf16le", utf16(text, u16::to_le_bytes)),
+        ("tables_utf16be", utf16(text, u16::to_be_bytes)),
+    ] {
+        let (built, summary) =
+            build_tables(name, &[("data/resnametable.txt", &source)], Tables::Rewrite);
+
+        assert_eq!(built[0], source, "{name}");
+        assert_eq!((summary.tables, summary.table_rows), (0, 0), "{name}");
+        assert_eq!(
+            ResNameTable::parse(&built[0]).resolve("data/pvp_n_1-1.rsw"),
+            Some("data/kokotewa.rsw".to_string()),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn column_starting_with_a_byte_order_mark_is_kept() {
+    // Inside a CP949 table these bytes are not a mark: decoding the column on
+    // its own must not switch it to Unicode.
+    let source = b"501#\xff\xfeA\0#\n502#\xfe\xff\0A#\n503#\xef\xbb\xbfRed#\n";
+
+    let (built, summary) = build_tables(
+        "tables_column_bom",
+        &[("data/idnum2itemresnametable.txt", source)],
+        Tables::Rewrite,
+    );
+
+    assert_eq!(built[0], source);
+    assert_eq!((summary.tables, summary.table_rows), (0, 0));
+}
