@@ -11,6 +11,15 @@ use ragnarok_formats::grf::GrfArchive;
 
 use crate::grf_audit::{self, Category};
 
+/// What [`build_with`] does with the text tables that name resources.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tables {
+    /// Write their resource-name columns in English.
+    Rewrite,
+    /// Copy them as they are in the source.
+    Keep,
+}
+
 /// `(key, original kept, original dropped)`, as `GrfArchive::name_collisions`.
 pub type NameCollision = (String, String, String);
 
@@ -45,6 +54,10 @@ pub struct Summary {
     pub out_bytes: u64,
     pub collisions: usize,
     pub manifest: PathBuf,
+    /// Resource-name tables with at least one changed row.
+    pub tables: usize,
+    /// Changed rows over all of those tables.
+    pub table_rows: usize,
 }
 
 /// The manifest path used when `Options::manifest` is `None`: the output's
@@ -93,7 +106,12 @@ fn dropped_by_audit(grf: &GrfArchive, opts: &Options) -> HashSet<String> {
         .collect()
 }
 
+/// [`build_with`] with the resource-name tables rewritten.
 pub fn build(opts: &Options) -> Result<Summary, BuildError> {
+    build_with(opts, Tables::Rewrite)
+}
+
+pub fn build_with(opts: &Options, _tables: Tables) -> Result<Summary, BuildError> {
     if opts.sources.is_empty() {
         return fail("no source archive given");
     }
@@ -174,6 +192,8 @@ pub fn build(opts: &Options) -> Result<Summary, BuildError> {
         out_bytes: size(&opts.out),
         collisions: collisions.len(),
         manifest: manifest_path,
+        tables: 0,
+        table_rows: 0,
     })
 }
 
