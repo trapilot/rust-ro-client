@@ -9,9 +9,10 @@ pub const STATUS_ICON_BAR_WINDOW_ID: WidgetId = WidgetId(1900);
 
 const ICON: f32 = 24.0;
 const GAP: f32 = 4.0;
-const RIGHT_MARGIN: f32 = 20.0;
-const TOP_Y: f32 = 2.0 + 128.0 + 14.0;
-const BOTTOM_MARGIN: f32 = 60.0;
+const ORIGIN_X: f32 = 8.0;
+/// Just below the player frame, which is 80px tall at y = 8.
+const ORIGIN_Y: f32 = 8.0 + 80.0 + 4.0;
+const ICONS_PER_ROW: usize = 10;
 const FINAL_WINDOW_MS: u64 = 60_000;
 
 const WEDGE_NORMAL: [f32; 4] = [1.0, 1.0, 1.0, 0.65];
@@ -28,6 +29,18 @@ impl StatusIconBarWindow {
             has_grf_textures: true,
         }
     }
+}
+
+/// Top-left corner of the `index`-th visible icon.
+fn icon_pos(index: usize) -> (f32, f32) {
+    let pitch = ICON + GAP;
+    let column = (index % ICONS_PER_ROW) as f32;
+    let row = (index / ICONS_PER_ROW) as f32;
+    (ORIGIN_X + column * pitch, ORIGIN_Y + row * pitch)
+}
+
+fn tooltip_origin(icon: Rect) -> (f32, f32) {
+    (icon.x, icon.y + icon.h + GAP)
 }
 
 fn category_color(cat: StatusCategory) -> [f32; 4] {
@@ -55,18 +68,15 @@ impl InGameWindow for StatusIconBarWindow {
         let character = &mut *ctx.character;
         let _data = ctx.data;
         let now = ui.ctx.now_ms;
-        let mut x = ui.ctx.screen_width - RIGHT_MARGIN - ICON;
-        let mut y = TOP_Y;
+        let mut shown = 0;
 
         for (i, status) in character.active_statuses.iter().enumerate() {
             let Some(info) = status_icon_info(status.efst) else {
                 continue;
             };
 
-            if y + ICON > ui.ctx.screen_height - BOTTOM_MARGIN {
-                y = TOP_Y;
-                x -= ICON + GAP;
-            }
+            let (x, y) = icon_pos(shown);
+            shown += 1;
             let rect = Rect::new(x, y, ICON, ICON);
 
             if status.icon_loaded {
@@ -126,8 +136,6 @@ impl InGameWindow for StatusIconBarWindow {
                 ui.any_interactive_hovered = true;
                 self.draw_tooltip(ui, rect, info);
             }
-
-            y += ICON + GAP;
         }
 
         Vec::new()
@@ -157,8 +165,7 @@ impl StatusIconBarWindow {
         let box_w = max_w + pad * 2.0;
         let box_h = lines.len() as f32 * line_h + pad * 2.0;
 
-        let tx = (rect.x - box_w - 6.0).max(2.0);
-        let ty = rect.y;
+        let (tx, ty) = tooltip_origin(rect);
 
         let (v, idx) = draw::quad_vertices(tx, ty, box_w, box_h, [0.0, 0.0, 0.0, 0.85]);
         ui.tooltip_draw_calls.push(DrawCall {
@@ -179,5 +186,70 @@ impl StatusIconBarWindow {
             }
             text_y += line_h;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ragnarok_game::character::{ActiveStatus, Character};
+    use ragnarok_game::data_table::DataTable;
+    use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::state::StateCache;
+    use ragnarok_ui::test_support::test_frame;
+
+    #[test]
+    fn icons_run_left_to_right_under_the_player_frame() {
+        assert_eq!(icon_pos(0), (8.0, 92.0));
+        assert_eq!(icon_pos(9), (8.0 + 9.0 * 28.0, 92.0));
+    }
+
+    #[test]
+    fn the_eleventh_icon_starts_a_new_row() {
+        assert_eq!(icon_pos(10), (8.0, 120.0));
+        assert_eq!(icon_pos(21), (36.0, 148.0));
+    }
+
+    #[test]
+    fn the_tooltip_opens_below_its_icon() {
+        let icon = Rect::new(8.0, 92.0, ICON, ICON);
+        let (x, y) = tooltip_origin(icon);
+        assert_eq!(x, icon.x);
+        assert!(y >= icon.y + icon.h, "tooltip y {y} covers the icon");
+    }
+
+    fn status(efst: i16) -> ActiveStatus {
+        ActiveStatus {
+            efst,
+            val1: 0,
+            start_ms: 0,
+            end_ms: None,
+            icon_loaded: false,
+        }
+    }
+
+    fn hovers_an_icon(statuses: Vec<ActiveStatus>, (x, y): (f32, f32)) -> bool {
+        let mut character = Character::new();
+        character.active_statuses = statuses;
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        ctx.mouse_x = x;
+        ctx.mouse_y = y;
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        StatusIconBarWindow::new().build(&mut ui, &mut build_ctx);
+        ui.any_interactive_hovered
+    }
+
+    #[test]
+    fn a_status_without_an_icon_leaves_no_gap_in_the_row() {
+        let unknown = i16::MAX;
+        assert!(status_icon_info(unknown).is_none());
+
+        let statuses = vec![status(unknown), status(0)];
+
+        assert!(hovers_an_icon(statuses.clone(), (20.0, 104.0)));
+        assert!(!hovers_an_icon(statuses, (48.0, 104.0)));
     }
 }
