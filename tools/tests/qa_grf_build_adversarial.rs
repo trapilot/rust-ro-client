@@ -1,10 +1,12 @@
-//! RO QA adversarial tests for PL-22 grf-build (post-merge review of PL-19).
+//! RO QA adversarial tests for PL-22 grf-build (post-merge review of PL-19)
+//! and for the PL-29 resource-name table rewrite.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use ragnarok_asset_names::normalize;
 use ragnarok_formats::grf::GrfArchive;
+use ragnarok_game::data_table::item_resource_table::ItemResourceTable;
 use ragnarok_tools::grf_build::{self, BuildError, Options};
 
 /// Writes a GRF 0x200 the way the original tools do: names stored exactly as
@@ -169,3 +171,150 @@ fn qa_romanization_ambiguity_is_reported_as_collision() {
 
 #[allow(dead_code)]
 fn _unused(_: PathBuf) {}
+
+fn euc_kr(text: &str) -> Vec<u8> {
+    let (bytes, _, had_errors) = encoding_rs::EUC_KR.encode(text);
+    assert!(!had_errors, "{text}");
+    bytes.into_owned()
+}
+
+/// PL-29: what matters to the client is not the table text but that the
+/// resource a row names still opens. Goes through the client's own loader and
+/// path builder, with the Korean names only in the source archive.
+#[test]
+fn qa_tables_rewritten_item_row_still_opens_its_icon() {
+    let dir = Scratch::new("qa_tables_icon");
+    let source = dir.path("old.grf");
+    let out = dir.path("data.grf");
+    write_raw_grf_flags(
+        &source,
+        &[
+            (
+                "data\\idnum2itemresnametable.txt",
+                &euc_kr("501#빨간포션#\r\n"),
+                0x01,
+            ),
+            (
+                "data\\texture\\유저인터페이스\\item\\빨간포션.bmp",
+                b"icon",
+                0x01,
+            ),
+        ],
+    );
+
+    grf_build::build(&options(&[&source], &out)).unwrap();
+
+    let built = GrfArchive::open(&out).unwrap();
+    let table = ItemResourceTable::load(&built);
+    let icon = table.item_icon_path(501).expect("row 501 parsed");
+    assert!(icon.is_ascii(), "{icon}");
+    assert_eq!(built.read_file(&icon).unwrap(), b"icon");
+}
+
+/// PL-29 AC 2 end to end: after both columns are rewritten, a request for the
+/// original Korean path still follows the alias to the target's bytes.
+#[test]
+fn qa_tables_rewritten_alias_still_resolves_the_korean_request() {
+    let dir = Scratch::new("qa_tables_alias");
+    let source = dir.path("old.grf");
+    let out = dir.path("data.grf");
+    write_raw_grf_flags(
+        &source,
+        &[
+            (
+                "data\\resnametable.txt",
+                &euc_kr("유저인터페이스\\map\\초보자.bmp#유저인터페이스\\map\\프론테라.bmp#\r\n"),
+                0x01,
+            ),
+            (
+                "data\\texture\\유저인터페이스\\map\\프론테라.bmp",
+                b"prontera",
+                0x01,
+            ),
+        ],
+    );
+
+    grf_build::build(&options(&[&source], &out)).unwrap();
+
+    let built = GrfArchive::open(&out).unwrap();
+    let table = built.read_file("data/resnametable.txt").unwrap();
+    assert!(table.is_ascii(), "{table:?}");
+    assert_eq!(
+        built
+            .read_file("data\\texture\\유저인터페이스\\map\\초보자.bmp")
+            .unwrap(),
+        b"prontera"
+    );
+}
+
+/// Old Mac line endings: every row is still found and the `\r`s are kept.
+#[test]
+fn qa_tables_cr_only_line_endings_rewrite_every_row() {
+    let dir = Scratch::new("qa_tables_cr");
+    let source = dir.path("old.grf");
+    let out = dir.path("data.grf");
+    let table = euc_kr("501#빨간포션#\r502#하얀포션#\r");
+    write_raw_grf_flags(&source, &[("data\\num2itemresnametable.txt", &table, 0x01)]);
+
+    let summary = grf_build::build(&options(&[&source], &out)).unwrap();
+
+    let built = GrfArchive::open(&out)
+        .unwrap()
+        .read_file("data/num2itemresnametable.txt")
+        .unwrap();
+    let expected = format!(
+        "501#{}#\r502#{}#\r",
+        normalize("빨간포션"),
+        normalize("하얀포션")
+    );
+    assert_eq!(String::from_utf8_lossy(&built), expected);
+    assert_eq!((summary.tables, summary.table_rows), (1, 2));
+}
+
+/// Running grf-build again on its own output must be a no-op for the tables:
+/// a second pass that changed them again would mean `rename` is not stable.
+#[test]
+fn qa_tables_rebuilding_an_english_archive_changes_nothing() {
+    let dir = Scratch::new("qa_tables_twice");
+    let source = dir.path("old.grf");
+    let first = dir.path("first.grf");
+    let second = dir.path("second.grf");
+    let files: Vec<(&str, Vec<u8>)> = vec![
+        (
+            "data\\idnum2itemresnametable.txt",
+            euc_kr("// 아이템\r\n501#빨간포션#\r\n502#주홍 포션#\r\n"),
+        ),
+        (
+            "data\\resnametable.txt",
+            euc_kr("유저인터페이스\\Map\\초보자.BMP#유저인터페이스\\map\\프론테라.bmp#\n"),
+        ),
+        (
+            "data\\mp3nametable.txt",
+            euc_kr("prontera.rsw#bgm\\\\브금 01.mp3#\n"),
+        ),
+    ];
+    let raw: Vec<(&str, &[u8], u8)> = files
+        .iter()
+        .map(|(name, data)| (*name, data.as_slice(), 0x01))
+        .collect();
+    write_raw_grf_flags(&source, &raw);
+
+    let once = grf_build::build(&options(&[&source], &first)).unwrap();
+    let twice = grf_build::build(&options(&[&first], &second)).unwrap();
+
+    assert_eq!((once.tables, once.table_rows), (3, 4));
+    assert_eq!((twice.tables, twice.table_rows), (0, 0));
+    let a = GrfArchive::open(&first).unwrap();
+    let b = GrfArchive::open(&second).unwrap();
+    for name in [
+        "data/idnum2itemresnametable.txt",
+        "data/resnametable.txt",
+        "data/mp3nametable.txt",
+    ] {
+        assert_eq!(
+            a.read_file(name).unwrap(),
+            b.read_file(name).unwrap(),
+            "{name}"
+        );
+    }
+}
