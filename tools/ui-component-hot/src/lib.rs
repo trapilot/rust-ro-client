@@ -1683,8 +1683,7 @@ fn create_single(name: &str) -> State {
                 ..DataTable::new()
             };
 
-            let mut hotkey_win = HotkeyBarWindow::new();
-            hotkey_win.top_margin = 40.0;
+            let hotkey_win = HotkeyBarWindow::new();
             State::HotkeyBarDemo {
                 hotkey_win,
                 character,
