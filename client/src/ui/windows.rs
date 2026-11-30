@@ -39,6 +39,7 @@ use ragnarok_ui_component::game::homun_window::HomunWindow;
 use ragnarok_ui_component::game::hotkey_bar::HotkeyBarWindow;
 use ragnarok_ui_component::game::hotkey_config_window::HOTKEY_CONFIG_WINDOW_ID;
 use ragnarok_ui_component::game::hotkey_config_window::HotkeyConfigWindow;
+use ragnarok_ui_component::game::hud_menu::HUD_MENU_WINDOW_ID;
 use ragnarok_ui_component::game::inventory_window::INV_WINDOW_ID;
 use ragnarok_ui_component::game::inventory_window::InventoryWindow;
 use ragnarok_ui_component::game::item_info_window::ItemInfoWindow;
@@ -404,3 +405,13 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
         Dispatch::Trait(|w| &mut w.world_map_window as &mut dyn InGameWindow),
     ),
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_hud_menu_is_built_through_the_registry() {
+        assert!(REGISTRY.iter().any(|(id, _)| *id == HUD_MENU_WINDOW_ID));
+    }
+}

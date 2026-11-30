@@ -21,6 +21,8 @@ pub mod homun_skill_window;
 pub mod homun_window;
 pub mod hotkey_bar;
 pub mod hotkey_config_window;
+pub mod hud_exp_bar;
+pub mod hud_menu;
 pub mod input_dialog;
 pub mod inventory_window;
 pub mod item_info_window;

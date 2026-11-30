@@ -103,6 +103,11 @@ fn slot_key(slot: usize) -> Option<KeyCode> {
     row.get(slot % HOTKEY_COLS).copied()
 }
 
+/// US name of the key bound to `slot`, as shown on the slot itself.
+pub fn slot_key_label(_slot: usize) -> Option<&'static str> {
+    todo!()
+}
+
 /// Passive skills cost no SP, so they never fit.
 fn fits_hotkey_bar(level: i16, sp_cost: i16) -> bool {
     level > 0 && sp_cost > 0
@@ -844,6 +849,7 @@ mod tests {
     use models::enums::item::ItemType;
     use ragnarok_game::character::Character;
     use ragnarok_game::data_table::DataTable;
+    use ragnarok_game::hotkey::HOTKEY_TOTAL;
     use ragnarok_game::item::Item;
     use ragnarok_game::skill::{SkillData, SkillTargetType};
     use ragnarok_ui::context::UiContext;
@@ -889,6 +895,30 @@ mod tests {
             upgradable: false,
             skill_target_type: SkillTargetType::Target,
         });
+    }
+
+    #[test]
+    fn slot_key_label_names_the_key_of_every_slot() {
+        assert_eq!(slot_key_label(0), Some("F1"));
+        assert_eq!(slot_key_label(9), Some("1"));
+        assert_eq!(slot_key_label(18), Some("Q"));
+        assert_eq!(slot_key_label(27), Some("A"));
+        assert_eq!(slot_key_label(HOTKEY_TOTAL - 1), Some("L"));
+        assert_eq!(slot_key_label(HOTKEY_TOTAL), None);
+        assert_eq!(slot_key_label(usize::MAX), None);
+    }
+
+    /// The painted label and the key that triggers the slot must not drift apart.
+    #[test]
+    fn slot_key_label_matches_the_bound_key() {
+        let us = KeyLabels::from_map(std::collections::HashMap::new());
+        for slot in 0..HOTKEY_TOTAL {
+            assert_eq!(
+                slot_key_label(slot).map(str::to_string),
+                slot_key(slot).map(|code| us.display(code)),
+                "slot {slot}"
+            );
+        }
     }
 
     #[test]
