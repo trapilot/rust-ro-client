@@ -217,7 +217,7 @@ pub fn build_in_game_ui(
     events.extend(windows.map_missing_window.build(ui));
 
     match windows.levelup_notification.build(ui) {
-        LevelUpClick::Base => windows.status_window.open(),
+        LevelUpClick::Base => windows.character_info_window.open(),
         LevelUpClick::Job => ctx.character.skills.open(),
         LevelUpClick::None => {}
     }
