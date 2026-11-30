@@ -750,6 +750,28 @@ mod tests {
     }
 
     #[test]
+    fn the_status_hotkey_toggles_character_info_and_leaves_the_status_window_closed() {
+        use crate::ui::windows::REGISTRY;
+        use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
+
+        assert!(
+            REGISTRY
+                .iter()
+                .any(|(id, _)| *id == CHARACTER_INFO_WINDOW_ID),
+            "an unregistered window is never built"
+        );
+        let mut app = App::new(Config::default());
+
+        app.dispatch_action(HotkeyAction::ToggleStatus);
+        assert!(app.windows.character_info_window.is_open());
+        assert!(!app.windows.status_window.is_visible());
+
+        app.dispatch_action(HotkeyAction::ToggleStatus);
+        assert!(!app.windows.character_info_window.is_open());
+        assert!(!app.windows.status_window.is_visible());
+    }
+
+    #[test]
     fn unknown_scale_factor_keeps_the_physical_size() {
         assert_eq!(
             logical_window_size(PhysicalSize::new(1024, 768), 0.0),
