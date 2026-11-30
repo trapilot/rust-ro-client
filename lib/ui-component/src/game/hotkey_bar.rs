@@ -44,6 +44,8 @@ const LABEL_W: f32 = 4.0;
 const CLOSE_SIZE: f32 = 12.0;
 const RESIZE_SIZE: f32 = 13.0;
 const WIN_W: f32 = SLOT_MARGIN + (SLOT_W + SLOT_MARGIN) * HOTKEY_COLS as f32;
+/// Gap under the bar, where the EXP bar sits.
+const BOTTOM_MARGIN: f32 = 14.0;
 
 /// Physical keys, not the characters they print: a slot keeps its place on the
 /// keyboard on every layout.
@@ -151,16 +153,32 @@ fn draw_slot_frame(ui: &mut UiFrame, r: Rect) {
 }
 
 /// The bar is anchored: centered, just above the EXP bar.
-fn bar_rect(_screen_w: f32, _screen_h: f32, _visible_rows: usize) -> Rect {
-    todo!()
+fn bar_rect(screen_w: f32, screen_h: f32, visible_rows: usize) -> Rect {
+    let h = visible_rows as f32 * ROW_H;
+    Rect::new(
+        ((screen_w - WIN_W) / 2.0).floor(),
+        screen_h - BOTTOM_MARGIN - h,
+        WIN_W,
+        h,
+    )
 }
 
-fn close_button_rect(_bar: Rect, _size: f32) -> Rect {
-    todo!()
+/// Top of a row. Row 0 is the bottom one, so adding rows never moves F1-F9.
+fn row_y(bar: Rect, row: usize) -> f32 {
+    bar.y + bar.h - (row + 1) as f32 * ROW_H
 }
 
-fn resize_handle_rect(_bar: Rect) -> Rect {
-    todo!()
+fn close_button_rect(bar: Rect, size: f32) -> Rect {
+    Rect::new(
+        bar.x + bar.w - size - 2.0,
+        bar.y + bar.h - size - SLOT_MARGIN,
+        size,
+        size,
+    )
+}
+
+fn resize_handle_rect(bar: Rect) -> Rect {
+    Rect::new(bar.x + bar.w - RESIZE_SIZE, bar.y, RESIZE_SIZE, RESIZE_SIZE)
 }
 
 pub struct HotkeyBarWindow {
@@ -170,7 +188,6 @@ pub struct HotkeyBarWindow {
     /// dragged into a slot can resolve their icon and drop level. IDs are
     /// range-disjoint from player skills, so a flat list needs no source tag.
     pub companion_skills: Vec<SkillInfo>,
-    pub top_margin: f32,
     close_size: (f32, f32),
     resize_start: Option<u8>,
     described_skill: Option<(SkillEnum, usize)>,
@@ -189,7 +206,6 @@ impl HotkeyBarWindow {
             has_grf_textures: false,
             chat_is_active: false,
             companion_skills: Vec::new(),
-            top_margin: 0.0,
             close_size: (0.0, 0.0),
             resize_start: None,
             described_skill: None,
@@ -462,34 +478,23 @@ impl InGameWindow for HotkeyBarWindow {
             return events;
         }
 
-        let win_h = visible_rows as f32 * ROW_H;
-        let default_x = (ui.ctx.screen_width - WIN_W) / 2.0;
-        let default_y = self.top_margin;
+        let win = bar_rect(ui.ctx.screen_width, ui.ctx.screen_height, visible_rows);
         ui.ensure_in_z_order_with(HOTKEY_BAR_WINDOW_ID, WindowOrder::Foreground);
-        let win = ui.window_at(
-            HOTKEY_BAR_WINDOW_ID,
-            WIN_W,
-            win_h,
-            win_h,
-            default_x,
-            default_y,
-        );
+        // Registered as a window so it occludes what is under it; interacting
+        // with the whole bar keeps clicks between slots away from the world.
+        ui.window_fixed(HOTKEY_BAR_WINDOW_ID, win.w, win.h, win.x, win.y);
+        ui.interact(HOTKEY_BAR_WINDOW_ID, win);
 
         let has_grf = self.has_grf_textures;
 
-        jx1_hud::draw_panel(ui, Rect::new(win.x, win.y, WIN_W, win_h));
+        jx1_hud::draw_panel(ui, win);
 
         let close_size = if has_grf {
             self.close_size.1.max(CLOSE_SIZE)
         } else {
             CLOSE_SIZE
         };
-        let close_rect = Rect::new(
-            win.x + WIN_W - close_size - 2.0,
-            win.y + SLOT_MARGIN,
-            close_size,
-            close_size,
-        );
+        let close_rect = close_button_rect(win, close_size);
         let close_resp = ui.interact(CLOSE_BTN_ID, close_rect);
         draw_sys_button(
             ui,
@@ -506,21 +511,14 @@ impl InGameWindow for HotkeyBarWindow {
             return events;
         }
 
-        let resize_rect = Rect::new(
-            win.x + WIN_W - RESIZE_SIZE,
-            win.y + win_h - RESIZE_SIZE,
-            RESIZE_SIZE,
-            RESIZE_SIZE,
-        );
-        let resize = ui.resize_handle(RESIZE_ID, resize_rect);
+        let resize = ui.resize_handle(RESIZE_ID, resize_handle_rect(win));
         if resize.started {
             self.resize_start = Some(visible_rows as u8);
-            ui.cancel_window_drag(HOTKEY_BAR_WINDOW_ID);
         }
         if resize.dragging
             && let Some(start_rows) = self.resize_start
         {
-            let new_rows = (start_rows as f32 + resize.delta_y / ROW_H).round() as i32;
+            let new_rows = (start_rows as f32 - resize.delta_y / ROW_H).round() as i32;
             let new_rows = new_rows.clamp(1, HOTKEY_ROWS as i32) as u8;
             if new_rows != visible_rows as u8 {
                 character.hotkeys.set_visible_rows(new_rows);
@@ -528,7 +526,7 @@ impl InGameWindow for HotkeyBarWindow {
         }
 
         for row in 0..visible_rows {
-            let row_y = win.y + row as f32 * ROW_H;
+            let row_y = row_y(win, row);
 
             for col in 0..HOTKEY_COLS {
                 let slot_index = row * HOTKEY_COLS + col;
@@ -650,7 +648,6 @@ impl InGameWindow for HotkeyBarWindow {
                             Some(icon_path),
                             (ICON_SIZE, ICON_SIZE),
                         );
-                        ui.cancel_window_drag(HOTKEY_BAR_WINDOW_ID);
                     }
                 }
 
@@ -747,7 +744,7 @@ impl InGameWindow for HotkeyBarWindow {
                 + (slot_index % HOTKEY_COLS) as f32 * SLOT_W
                 + (SLOT_W - ICON_SIZE) / 2.0
                 - SLOT_MARGIN;
-            let icon_y = win.y + (slot_index / HOTKEY_COLS) as f32 * ROW_H + SLOT_PAD_Y;
+            let icon_y = row_y(win, slot_index / HOTKEY_COLS) + SLOT_PAD_Y;
             let anchor_x = icon_x + ICON_SIZE / 2.0;
             let anchor_y = icon_y + ICON_SIZE / 2.0;
             let first_tooltip_call = ui.tooltip_draw_calls.len();
