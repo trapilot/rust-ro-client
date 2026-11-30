@@ -1,14 +1,34 @@
 //! JX1-style column of buttons on the right edge that opens the main windows.
 
+use crate::helper::jx1_hud::hud_button;
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
+use ragnarok_game::keybinding::HotkeyAction;
 use ragnarok_ui::frame::{UiFrame, WidgetId};
 use ragnarok_ui::rect::Rect;
 
 pub const HUD_MENU_WINDOW_ID: WidgetId = WidgetId(6100);
 const BUTTON_BASE_ID: u32 = 6101;
 
-const BUTTON_COUNT: usize = 9;
+const BUTTON_SIZE: f32 = 36.0;
+const BUTTON_GAP: f32 = 4.0;
+const EDGE_MARGIN: f32 = 6.0;
+
+/// Label, tooltip and shortcut of each button, top to bottom. `None` opens the
+/// system menu, which has no shortcut action.
+const BUTTONS: [(&str, &str, Option<HotkeyAction>); 9] = [
+    ("Ch", "Character", Some(HotkeyAction::ToggleStatus)),
+    ("Eq", "Equipment", Some(HotkeyAction::ToggleEquipment)),
+    ("It", "Inventory", Some(HotkeyAction::ToggleInventory)),
+    ("Sk", "Skills", Some(HotkeyAction::ToggleSkillTree)),
+    ("Qu", "Quests", Some(HotkeyAction::ToggleQuest)),
+    ("Pa", "Party", Some(HotkeyAction::ToggleParty)),
+    ("Gu", "Guild", Some(HotkeyAction::ToggleGuild)),
+    ("Wm", "World map", Some(HotkeyAction::ToggleWorldMap)),
+    ("Op", "Options", None),
+];
+const BUTTON_COUNT: usize = BUTTONS.len();
+const COLUMN_H: f32 = BUTTON_COUNT as f32 * BUTTON_SIZE + (BUTTON_COUNT - 1) as f32 * BUTTON_GAP;
 
 #[derive(Default)]
 pub struct HudMenuWindow {
@@ -23,14 +43,30 @@ impl HudMenuWindow {
     }
 }
 
-fn button_rect(_index: usize, _screen_w: f32, _screen_h: f32) -> Rect {
-    todo!()
+/// The whole column, gaps included: right edge, vertically centered.
+fn column_rect(screen_w: f32, screen_h: f32) -> Rect {
+    Rect::new(
+        screen_w - EDGE_MARGIN - BUTTON_SIZE,
+        ((screen_h - COLUMN_H) / 2.0).floor(),
+        BUTTON_SIZE,
+        COLUMN_H,
+    )
+}
+
+fn button_rect(index: usize, screen_w: f32, screen_h: f32) -> Rect {
+    let column = column_rect(screen_w, screen_h);
+    let y = column.y + index as f32 * (BUTTON_SIZE + BUTTON_GAP);
+    Rect::new(column.x, y, BUTTON_SIZE, BUTTON_SIZE)
 }
 
 /// Anchor for `UiFrame::tooltip` that puts the box left of `button`: the column
 /// sits on the right edge, where the default placement would leave the screen.
-fn tooltip_anchor(_button: Rect, _text_w: f32, _line_h: f32) -> (f32, f32) {
-    todo!()
+fn tooltip_anchor(button: Rect, text_w: f32, line_h: f32) -> (f32, f32) {
+    // `UiFrame::tooltip` draws its box from anchor + (8, 8), `text_w + 8` wide
+    // and `line_h + 8` tall.
+    let x = button.x - BUTTON_GAP - text_w - 16.0;
+    let y = button.y + (button.h - (line_h + 8.0)) / 2.0 - 8.0;
+    (x, y)
 }
 
 impl Window for HudMenuWindow {
@@ -46,8 +82,32 @@ impl Window for HudMenuWindow {
 }
 
 impl InGameWindow for HudMenuWindow {
-    fn build(&mut self, _ui: &mut UiFrame, _ctx: &mut BuildCtx) -> Vec<GameEvent> {
-        Vec::new()
+    fn build(&mut self, ui: &mut UiFrame, _ctx: &mut BuildCtx) -> Vec<GameEvent> {
+        let (screen_w, screen_h) = (ui.ctx.screen_width, ui.ctx.screen_height);
+        let column = column_rect(screen_w, screen_h);
+        // Registered as a window so it takes part in occlusion; interacting with
+        // the whole column keeps clicks in the gaps away from the world.
+        ui.window_fixed(HUD_MENU_WINDOW_ID, column.w, column.h, column.x, column.y);
+        ui.interact(HUD_MENU_WINDOW_ID, column);
+
+        let mut events = Vec::new();
+        for (index, (label, name, action)) in BUTTONS.into_iter().enumerate() {
+            let rect = button_rect(index, screen_w, screen_h);
+            let id = WidgetId(BUTTON_BASE_ID + index as u32);
+            let response = hud_button(ui, id, rect, label);
+            if response.clicked() {
+                events.push(match action {
+                    Some(action) => GameEvent::HudAction(action),
+                    None => GameEvent::ToggleSystemMenu,
+                });
+            }
+            if response.hovered() {
+                let text_w = ui.atlas.measure_text(name);
+                let (x, y) = tooltip_anchor(rect, text_w, ui.atlas.line_height);
+                ui.tooltip(x, y, name);
+            }
+        }
+        events
     }
 }
 
@@ -56,7 +116,6 @@ mod tests {
     use super::*;
     use ragnarok_game::character::Character;
     use ragnarok_game::data_table::DataTable;
-    use ragnarok_game::keybinding::HotkeyAction;
     use ragnarok_ui::context::UiContext;
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::test_frame;

@@ -5,7 +5,8 @@ use super::skill_tree_window::{SKILL_WINDOW_ID, draw_skill_tooltip};
 use crate::game::equipment_window::EQ_WINDOW_ID;
 use crate::helper::colors;
 use crate::helper::dialog_container::DialogContainer;
-use crate::helper::window_chrome::{draw_sys_button, text_color};
+use crate::helper::jx1_hud::{self, BUTTON_HOVER, PANEL_BORDER_DARK, TEXT, TEXT_GOLD};
+use crate::helper::window_chrome::draw_sys_button;
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::Character;
 use ragnarok_game::data_table::skill_name_table::format_skill_display_name;
@@ -28,7 +29,6 @@ const RESIZE_ID: WidgetId = WidgetId(1351);
 const DESCRIBE_ID: WidgetId = WidgetId(1352);
 const DESCRIBE_CLOSE_ID: WidgetId = WidgetId(1353);
 
-const BG_TEX: &str = ragnarok_resources::ui::basic::SHORTITEM_BG;
 const CLOSE_OFF_TEX: &str = ragnarok_resources::ui::basic::SYS_CLOSE_OFF;
 const CLOSE_ON_TEX: &str = ragnarok_resources::ui::basic::SYS_CLOSE_ON;
 const CAT_PAW_TEX: &str = ragnarok_resources::ui::item::CAT_PAW_HAIRPIN;
@@ -103,9 +103,19 @@ fn slot_key(slot: usize) -> Option<KeyCode> {
     row.get(slot % HOTKEY_COLS).copied()
 }
 
+/// US names of the row key tables, position for position.
+const KEY_LABELS: [[&str; HOTKEY_COLS]; HOTKEY_ROWS] = [
+    ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"],
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+    ["Q", "W", "E", "R", "T", "Y", "U", "I", "O"],
+    ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+];
+
 /// US name of the key bound to `slot`, as shown on the slot itself.
-pub fn slot_key_label(_slot: usize) -> Option<&'static str> {
-    todo!()
+pub fn slot_key_label(slot: usize) -> Option<&'static str> {
+    KEY_LABELS
+        .get(slot / HOTKEY_COLS)
+        .map(|row| row[slot % HOTKEY_COLS])
 }
 
 /// Passive skills cost no SP, so they never fit.
@@ -123,6 +133,23 @@ fn slot_tooltip(key: Option<String>, body: Option<String>) -> Option<String> {
     }
 }
 
+/// 1px frame along the inside of a slot.
+fn draw_slot_frame(ui: &mut UiFrame, r: Rect) {
+    for (x, y, w, h) in [
+        (r.x, r.y, r.w, 1.0),
+        (r.x, r.y + r.h - 1.0, r.w, 1.0),
+        (r.x, r.y + 1.0, 1.0, r.h - 2.0),
+        (r.x + r.w - 1.0, r.y + 1.0, 1.0, r.h - 2.0),
+    ] {
+        let (v, idx) = draw::quad_vertices(x, y, w, h, PANEL_BORDER_DARK);
+        ui.draw_calls.push(DrawCall {
+            vertices: v.to_vec(),
+            indices: idx.to_vec(),
+            texture: TextureRef::White,
+        });
+    }
+}
+
 pub struct HotkeyBarWindow {
     pub has_grf_textures: bool,
     pub chat_is_active: bool,
@@ -131,7 +158,6 @@ pub struct HotkeyBarWindow {
     /// range-disjoint from player skills, so a flat list needs no source tag.
     pub companion_skills: Vec<SkillInfo>,
     pub top_margin: f32,
-    bg_size: (f32, f32),
     close_size: (f32, f32),
     resize_start: Option<u8>,
     described_skill: Option<(SkillEnum, usize)>,
@@ -151,7 +177,6 @@ impl HotkeyBarWindow {
             chat_is_active: false,
             companion_skills: Vec::new(),
             top_margin: 0.0,
-            bg_size: (0.0, 0.0),
             close_size: (0.0, 0.0),
             resize_start: None,
             described_skill: None,
@@ -393,16 +418,13 @@ impl Window for HotkeyBarWindow {
 
     fn set_texture_sizes(&mut self, size_fn: &dyn Fn(&str) -> Option<(u32, u32)>) {
         self.tooltip_container.set_texture_sizes(size_fn);
-        if let Some(size) = size_fn(BG_TEX) {
-            self.bg_size = (size.0 as f32, size.1 as f32);
-        }
         if let Some(size) = size_fn(CLOSE_OFF_TEX) {
             self.close_size = (size.0 as f32, size.1 as f32);
         }
     }
 
     fn grf_texture_paths() -> Vec<&'static str> {
-        let mut paths = vec![BG_TEX, CLOSE_OFF_TEX, CLOSE_ON_TEX, CAT_PAW_TEX];
+        let mut paths = vec![CLOSE_OFF_TEX, CLOSE_ON_TEX, CAT_PAW_TEX];
         paths.extend(DialogContainer::grf_texture_paths());
         paths
     }
@@ -442,36 +464,7 @@ impl InGameWindow for HotkeyBarWindow {
 
         let has_grf = self.has_grf_textures;
 
-        if has_grf && self.bg_size.0 > 0.0 {
-            for row in 0..visible_rows {
-                let row_y = win.y + row as f32 * ROW_H;
-                let (v, idx) = draw::quad_vertices(win.x, row_y, WIN_W, ROW_H, [1.0; 4]);
-                ui.draw_calls.push(DrawCall {
-                    vertices: v.to_vec(),
-                    indices: idx.to_vec(),
-                    texture: TextureRef::Named(BG_TEX.to_string()),
-                });
-            }
-        } else {
-            crate::helper::fallback::panel(ui, win.x, win.y, WIN_W, win_h);
-        }
-
-        if has_grf {
-            let border_color = [0.3, 0.25, 0.2, 1.0];
-            for &(bx, by, bw, bh) in &[
-                (win.x, win.y, WIN_W, 1.0),
-                (win.x, win.y + win_h - 1.0, WIN_W, 1.0),
-                (win.x, win.y, 1.0, win_h),
-                (win.x + WIN_W - 1.0, win.y, 1.0, win_h),
-            ] {
-                let (v, idx) = draw::quad_vertices(bx, by, bw, bh, border_color);
-                ui.draw_calls.push(DrawCall {
-                    vertices: v.to_vec(),
-                    indices: idx.to_vec(),
-                    texture: TextureRef::White,
-                });
-            }
-        }
+        jx1_hud::draw_panel(ui, Rect::new(win.x, win.y, WIN_W, win_h));
 
         let close_size = if has_grf {
             self.close_size.1.max(CLOSE_SIZE)
@@ -521,24 +514,8 @@ impl InGameWindow for HotkeyBarWindow {
             }
         }
 
-        let tc = text_color(has_grf);
-
         for row in 0..visible_rows {
             let row_y = win.y + row as f32 * ROW_H;
-
-            if row > 0 {
-                let sep_color = if has_grf {
-                    [0.6, 0.55, 0.5, 0.5]
-                } else {
-                    [0.3, 0.3, 0.4, 0.5]
-                };
-                let (v, idx) = draw::quad_vertices(win.x + 1.0, row_y, WIN_W - 2.0, 1.0, sep_color);
-                ui.draw_calls.push(DrawCall {
-                    vertices: v.to_vec(),
-                    indices: idx.to_vec(),
-                    texture: TextureRef::White,
-                });
-            }
 
             for col in 0..HOTKEY_COLS {
                 let slot_index = row * HOTKEY_COLS + col;
@@ -557,13 +534,12 @@ impl InGameWindow for HotkeyBarWindow {
                 let resp = ui.interact(slot_id, cell_rect);
 
                 if resp.hovered() {
-                    let hover_color = [0.71, 1.0, 0.71, 1.0];
                     let (v, idx) = draw::quad_vertices(
                         cell_rect.x + 1.0,
                         cell_rect.y,
                         cell_rect.w - 1.0,
                         cell_rect.h - SLOT_MARGIN * 2.0,
-                        hover_color,
+                        BUTTON_HOVER,
                     );
                     ui.draw_calls.push(DrawCall {
                         vertices: v.to_vec(),
@@ -572,7 +548,6 @@ impl InGameWindow for HotkeyBarWindow {
                     });
                 }
 
-                let label_color = [tc[0] * 0.6, tc[1] * 0.6, tc[2] * 0.6, tc[3]];
                 if let Some(icon_path) = self.slot_icon_path(content, character) {
                     let (v, idx) = draw::quad_vertices(
                         cell_rect.x + (SLOT_W - ICON_SIZE) / 2.0 - SLOT_MARGIN,
@@ -600,7 +575,7 @@ impl InGameWindow for HotkeyBarWindow {
                                 &TextOutline::cross(COUNT_OUTLINE_COLOR),
                             );
                         } else {
-                            ui.text(tx + 5.0, ty + 2.5, &count_text, label_color);
+                            ui.text(tx + 5.0, ty + 2.5, &count_text, TEXT);
                         }
                     }
 
@@ -664,6 +639,17 @@ impl InGameWindow for HotkeyBarWindow {
                         );
                         ui.cancel_window_drag(HOTKEY_BAR_WINDOW_ID);
                     }
+                }
+
+                draw_slot_frame(ui, cell_rect);
+                if let Some(label) = slot_key_label(slot_index) {
+                    ui.text_with_outline(
+                        cell_rect.x + 2.0,
+                        cell_rect.y + ui.atlas.ascent,
+                        label,
+                        TEXT_GOLD,
+                        &TextOutline::cross(colors::BLACK),
+                    );
                 }
 
                 if resp.right_clicked() {

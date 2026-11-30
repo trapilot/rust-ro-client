@@ -39,7 +39,7 @@ use ragnarok_ui_component::game::homun_window::HomunWindow;
 use ragnarok_ui_component::game::hotkey_bar::HotkeyBarWindow;
 use ragnarok_ui_component::game::hotkey_config_window::HOTKEY_CONFIG_WINDOW_ID;
 use ragnarok_ui_component::game::hotkey_config_window::HotkeyConfigWindow;
-use ragnarok_ui_component::game::hud_menu::HUD_MENU_WINDOW_ID;
+use ragnarok_ui_component::game::hud_menu::{HUD_MENU_WINDOW_ID, HudMenuWindow};
 use ragnarok_ui_component::game::inventory_window::INV_WINDOW_ID;
 use ragnarok_ui_component::game::inventory_window::InventoryWindow;
 use ragnarok_ui_component::game::item_info_window::ItemInfoWindow;
@@ -158,6 +158,7 @@ pub struct Windows {
     pub homun_skill_window: HomunSkillWindow,
     pub world_map_window: WorldMapWindow,
     pub context_menu: ContextMenu,
+    pub hud_menu: HudMenuWindow,
     pub escape: EscapeState,
 }
 
@@ -229,6 +230,7 @@ impl Windows {
             homun_skill_window: HomunSkillWindow::new(),
             world_map_window: WorldMapWindow::new(),
             context_menu: ContextMenu::new(),
+            hud_menu: HudMenuWindow::new(),
             escape: EscapeState::default(),
         }
     }
@@ -403,6 +405,10 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         WORLD_MAP_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.world_map_window as &mut dyn InGameWindow),
+    ),
+    (
+        HUD_MENU_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.hud_menu as &mut dyn InGameWindow),
     ),
 ];
 

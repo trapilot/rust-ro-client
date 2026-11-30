@@ -1,15 +1,30 @@
 //! Full-width base EXP bar on the bottom edge of the screen. Not interactive.
 
+use crate::helper::jx1_hud::{EXP_BG, EXP_FILL, bar_fraction, draw_bar};
 use ragnarok_ui::frame::UiFrame;
+use ragnarok_ui::rect::Rect;
+
+const HEIGHT: f32 = 10.0;
 
 /// Fill fraction and label of the EXP bar. A zero `next_base_exp` means there is
 /// no further level.
-pub fn exp_label(_base_exp: u32, _next_base_exp: u32) -> (f32, String) {
-    todo!()
+pub fn exp_label(base_exp: u32, next_base_exp: u32) -> (f32, String) {
+    if next_base_exp == 0 {
+        return (1.0, "MAX".to_string());
+    }
+    let fraction = bar_fraction(base_exp.into(), next_base_exp.into());
+    (fraction, format!("{:.2}%", fraction * 100.0))
 }
 
-pub fn draw_exp_bar(_ui: &mut UiFrame, _base_exp: u32, _next_base_exp: u32) {
-    todo!()
+pub fn draw_exp_bar(ui: &mut UiFrame, base_exp: u32, next_base_exp: u32) {
+    let (fraction, label) = exp_label(base_exp, next_base_exp);
+    let rect = Rect::new(
+        0.0,
+        ui.ctx.screen_height - HEIGHT,
+        ui.ctx.screen_width,
+        HEIGHT,
+    );
+    draw_bar(ui, rect, fraction, EXP_FILL, EXP_BG, Some(&label));
 }
 
 #[cfg(test)]
