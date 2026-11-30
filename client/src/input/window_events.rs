@@ -585,7 +585,7 @@ impl App {
             HotkeyAction::ToggleInventory => self.game.character.inventory.toggle(),
             HotkeyAction::ToggleEquipment => self.windows.equipment_window.toggle(),
             HotkeyAction::ToggleSkillTree => self.game.character.skills.toggle(),
-            HotkeyAction::ToggleStatus => self.windows.status_window.toggle(),
+            HotkeyAction::ToggleStatus => self.windows.character_info_window.toggle(),
             HotkeyAction::ToggleShortcutList => {
                 if !self.windows.shortcut_list_window.is_open() {
                     self.windows
@@ -747,6 +747,28 @@ mod tests {
         let inventory = ui.window_at(INV_WINDOW_ID, 280.0, 300.0, 17.0, 0.0, 0.0);
         assert_eq!((storage.x, storage.y), (500.0, 300.0));
         assert_eq!((inventory.x, inventory.y), (40.0, 60.0));
+    }
+
+    #[test]
+    fn the_status_hotkey_toggles_character_info_and_leaves_the_status_window_closed() {
+        use crate::ui::windows::REGISTRY;
+        use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
+
+        assert!(
+            REGISTRY
+                .iter()
+                .any(|(id, _)| *id == CHARACTER_INFO_WINDOW_ID),
+            "an unregistered window is never built"
+        );
+        let mut app = App::new(Config::default());
+
+        app.dispatch_action(HotkeyAction::ToggleStatus);
+        assert!(app.windows.character_info_window.is_open());
+        assert!(!app.windows.status_window.is_visible());
+
+        app.dispatch_action(HotkeyAction::ToggleStatus);
+        assert!(!app.windows.character_info_window.is_open());
+        assert!(!app.windows.status_window.is_visible());
     }
 
     #[test]

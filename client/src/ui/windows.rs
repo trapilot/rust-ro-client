@@ -10,6 +10,9 @@ use ragnarok_ui_component::game::cart_select_window::CART_SELECT_WINDOW_ID;
 use ragnarok_ui_component::game::cart_select_window::CartSelectWindow;
 use ragnarok_ui_component::game::cart_window::CART_WINDOW_ID;
 use ragnarok_ui_component::game::cart_window::CartWindow;
+use ragnarok_ui_component::game::character_info_window::{
+    CHARACTER_INFO_WINDOW_ID, CharacterInfoWindow,
+};
 use ragnarok_ui_component::game::chat_room_create_window::CHAT_ROOM_CREATE_WINDOW_ID;
 use ragnarok_ui_component::game::chat_room_create_window::ChatRoomCreateWindow;
 use ragnarok_ui_component::game::chat_room_member_window::CHAT_ROOM_MEMBER_WINDOW_ID;
@@ -144,6 +147,7 @@ pub struct Windows {
     pub skill_tree_window: SkillTreeWindow,
     pub basic_info_window: BasicInfoWindow,
     pub status_window: StatusWindow,
+    pub character_info_window: CharacterInfoWindow,
     pub hotkey_bar: HotkeyBarWindow,
     pub minimap_window: MinimapWindow,
     pub status_icon_bar: StatusIconBarWindow,
@@ -218,6 +222,7 @@ impl Windows {
             skill_tree_window: SkillTreeWindow::new(),
             basic_info_window: BasicInfoWindow::new(),
             status_window: StatusWindow::new(),
+            character_info_window: CharacterInfoWindow::new(),
             hotkey_bar: HotkeyBarWindow::new(),
             minimap_window: MinimapWindow::new(),
             status_icon_bar: StatusIconBarWindow::new(),
@@ -417,6 +422,8 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
         Dispatch::Trait(|w| &mut w.world_map_window as &mut dyn InGameWindow),
     ),
     (
+        CHARACTER_INFO_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.character_info_window as &mut dyn InGameWindow),
         HUD_MENU_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.hud_menu as &mut dyn InGameWindow),
         QUEST_TRACKER_WINDOW_ID,

@@ -2699,7 +2699,7 @@ impl App {
                         .send_packet(build_emotion_packet(emote_type, self.active_packetver));
                 }
                 GameEvent::ToggleStatusWindow => {
-                    self.windows.status_window.toggle();
+                    self.windows.character_info_window.toggle();
                 }
                 GameEvent::ToggleMinimap => {
                     self.windows.minimap_window.cycle_visibility();

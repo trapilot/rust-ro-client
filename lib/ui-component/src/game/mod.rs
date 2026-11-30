@@ -3,6 +3,7 @@ pub mod book_window;
 pub mod card_insert_dialog;
 pub mod cart_select_window;
 pub mod cart_window;
+pub mod character_info_window;
 pub mod chat_room_board;
 pub mod chat_room_create_window;
 pub mod chat_room_member_window;
