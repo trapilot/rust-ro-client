@@ -1371,12 +1371,10 @@ mod tests {
         let mut ctx = UiContext::new(800.0, 600.0);
         let mut ui = test_frame(&mut ctx, &mut state);
         chat.build(&mut ui, &mut crate::BuildCtx::test(&mut character, &data));
-        let initial_h = state
-            .get::<ChatWindowState>(CHAT_WINDOW_ID)
-            .unwrap()
-            .msg_area_h;
+        let st = state.get::<ChatWindowState>(CHAT_WINDOW_ID).unwrap();
+        let initial_h = st.msg_area_h;
 
-        let handle_y = 600.0 - INPUT_H - PADDING;
+        let handle_y = st.pos_y + st.msg_area_h;
         let mut ctx = UiContext::new(800.0, 600.0);
         ctx.mouse_x = 100.0;
         ctx.mouse_y = handle_y;
