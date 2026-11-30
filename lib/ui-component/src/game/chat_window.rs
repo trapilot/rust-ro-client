@@ -1,3 +1,4 @@
+use crate::helper::jx1_hud;
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
 use ragnarok_ui::frame::{ButtonTextures, TextInputBg, UiFrame, WidgetId};
@@ -752,7 +753,7 @@ impl InGameWindow for ChatWindow {
             state.chat_w = DEFAULT_CHAT_W;
             state.pos_x = padding;
             let default_h = SIZE_CYCLE[idx] + input_h;
-            state.pos_y = screen_h - default_h - padding;
+            state.pos_y = screen_h - default_h - jx1_hud::HUD_BOTTOM_RESERVED;
             state.initialized = true;
         }
 

@@ -773,11 +773,8 @@ impl InGameWindow for HotkeyBarWindow {
                     })
             };
             let mut pinned_calls = ui.tooltip_draw_calls.split_off(first_tooltip_call);
-            // The popup grows down from the icon. Where that leaves the screen,
-            // it goes above the bar instead, clear of the slots.
-            if let Some(rect) = &mut tooltip_rect
-                && rect.y + rect.h > ui.ctx.screen_height
-            {
+            // The popup always sits above the bar, clear of the slots.
+            if let Some(rect) = &mut tooltip_rect {
                 let dy = (win.y - rect.h).max(0.0) - rect.y;
                 rect.y += dy;
                 for vertex in pinned_calls.iter_mut().flat_map(|call| &mut call.vertices) {
