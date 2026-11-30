@@ -39,6 +39,7 @@ use ragnarok_ui_component::game::homun_window::HomunWindow;
 use ragnarok_ui_component::game::hotkey_bar::HotkeyBarWindow;
 use ragnarok_ui_component::game::hotkey_config_window::HOTKEY_CONFIG_WINDOW_ID;
 use ragnarok_ui_component::game::hotkey_config_window::HotkeyConfigWindow;
+use ragnarok_ui_component::game::hud_menu::{HUD_MENU_WINDOW_ID, HudMenuWindow};
 use ragnarok_ui_component::game::inventory_window::INV_WINDOW_ID;
 use ragnarok_ui_component::game::inventory_window::InventoryWindow;
 use ragnarok_ui_component::game::item_info_window::ItemInfoWindow;
@@ -161,6 +162,7 @@ pub struct Windows {
     pub world_map_window: WorldMapWindow,
     pub quest_tracker_window: QuestTrackerWindow,
     pub context_menu: ContextMenu,
+    pub hud_menu: HudMenuWindow,
     pub escape: EscapeState,
 }
 
@@ -234,6 +236,7 @@ impl Windows {
             world_map_window: WorldMapWindow::new(),
             quest_tracker_window: QuestTrackerWindow::new(),
             context_menu: ContextMenu::new(),
+            hud_menu: HudMenuWindow::new(),
             escape: EscapeState::default(),
         }
     }
@@ -414,6 +417,8 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
         Dispatch::Trait(|w| &mut w.world_map_window as &mut dyn InGameWindow),
     ),
     (
+        HUD_MENU_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.hud_menu as &mut dyn InGameWindow),
         QUEST_TRACKER_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.quest_tracker_window as &mut dyn InGameWindow),
     ),
@@ -424,6 +429,8 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_hud_menu_is_built_through_the_registry() {
+        assert!(REGISTRY.iter().any(|(id, _)| *id == HUD_MENU_WINDOW_ID));
     fn the_party_hud_is_dispatched() {
         let id = ragnarok_ui_component::game::party_hud::PARTY_HUD_WINDOW_ID;
         assert!(REGISTRY.iter().any(|&(registered, _)| registered == id));

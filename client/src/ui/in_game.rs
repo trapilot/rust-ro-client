@@ -11,6 +11,7 @@ use ragnarok_game::quest::QuestMarker;
 use ragnarok_ui::frame::{UiFrame, WidgetId};
 use ragnarok_ui_component::game::drop_quantity_dialog::DropQuantityDialog;
 use ragnarok_ui_component::game::hotkey_bar::HOTKEY_BAR_WINDOW_ID;
+use ragnarok_ui_component::game::hud_exp_bar::draw_exp_bar;
 use ragnarok_ui_component::game::inventory_window::INV_WINDOW_ID;
 use ragnarok_ui_component::game::levelup_notification_window::LevelUpClick;
 use ragnarok_ui_component::game::minimap_window::{MarkerType, MinimapMarker, quest_marker_color};
@@ -176,6 +177,7 @@ pub fn build_in_game_ui(
     events.extend(windows.minimap_window.build(ui, &mut ctx));
 
     events.extend(windows.status_icon_bar.build(ui, &mut ctx));
+    draw_exp_bar(ui, ctx.character.base_exp, ctx.character.next_base_exp);
 
     events.extend(windows.npc_dialog.build(ui, &mut ctx));
     events.extend(windows.npc_shop.build(ui, &mut ctx));

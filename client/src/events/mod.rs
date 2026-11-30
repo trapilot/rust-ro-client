@@ -1641,7 +1641,9 @@ impl App {
                 }
                 GameEvent::CharacterDeleteRefused { error_code } => {
                     if let Some(win) = &mut self.char_select_window {
-                        win.set_delete_dialog_error(char_delete_refuse_error(error_code).to_string());
+                        win.set_delete_dialog_error(
+                            char_delete_refuse_error(error_code).to_string(),
+                        );
                     }
                 }
 
@@ -1891,10 +1893,8 @@ impl App {
                     if let Some(selected) = selected {
                         let char_num = selected.slot as u8;
                         self.game.session.selected_character = Some(selected);
-                        self.channel.send_packet(build_select_char_packet(
-                            char_num,
-                            self.active_packetver,
-                        ));
+                        self.channel
+                            .send_packet(build_select_char_packet(char_num, self.active_packetver));
                     }
                     if self.config.last_char_slot != Some(slot) {
                         self.config.last_char_slot = Some(slot);
@@ -2737,6 +2737,9 @@ impl App {
                 }
                 GameEvent::ToggleSystemMenu => {
                     self.windows.system_menu.open = !self.windows.system_menu.open;
+                }
+                GameEvent::HudAction(action) => {
+                    self.dispatch_action(action);
                 }
                 GameEvent::GraphicsSettingsChanged {
                     ui_scale,
