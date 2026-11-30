@@ -313,6 +313,7 @@ mod tests {
     use ragnarok_ui::context::UiContext;
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::test_frame;
+    use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
 
     struct Harness {
         character: Character,
@@ -409,13 +410,13 @@ mod tests {
 
     fn open_three(windows: &mut Windows, state: &mut StateCache) {
         windows.equipment_window.open = true;
-        windows.status_window.open();
+        windows.character_info_window.open();
         windows.guild_window.open();
 
         let mut ui_ctx = UiContext::new(800.0, 600.0);
         let mut ui = test_frame(&mut ui_ctx, state);
         ui.ensure_in_z_order(EQ_WINDOW_ID);
-        ui.ensure_in_z_order(STATUS_WINDOW_ID);
+        ui.ensure_in_z_order(CHARACTER_INFO_WINDOW_ID);
         ui.ensure_in_z_order(GUILD_WINDOW_ID);
     }
 
@@ -428,11 +429,11 @@ mod tests {
 
         harness.press_escape(&mut windows, &mut state);
         assert!(!windows.guild_window.is_open());
-        assert!(windows.status_window.is_visible());
+        assert!(windows.character_info_window.is_open());
         assert!(windows.equipment_window.open);
 
         harness.press_escape(&mut windows, &mut state);
-        assert!(!windows.status_window.is_visible());
+        assert!(!windows.character_info_window.is_open());
         assert!(windows.equipment_window.open);
 
         harness.press_escape(&mut windows, &mut state);
@@ -457,9 +458,33 @@ mod tests {
         assert!(!windows.guild_window.is_open());
 
         harness.press_escape(&mut windows, &mut state);
-        assert!(windows.status_window.is_visible());
+        assert!(windows.character_info_window.is_open());
         assert!(windows.equipment_window.open);
         assert!(windows.system_menu.open);
+    }
+
+    #[test]
+    fn excluding_stats_keeps_the_front_most_character_info_open() {
+        for (excluded, stays_open) in [(vec!["Stats".to_string()], true), (vec![], false)] {
+            let mut windows = Windows::new();
+            let mut state = StateCache::new();
+            let mut harness = Harness::new();
+            windows.escape.set_excluded(&excluded);
+            windows.equipment_window.open = true;
+            windows.character_info_window.open();
+            {
+                let mut ui_ctx = UiContext::new(800.0, 600.0);
+                let mut ui = test_frame(&mut ui_ctx, &mut state);
+                ui.ensure_in_z_order(EQ_WINDOW_ID);
+                ui.ensure_in_z_order(CHARACTER_INFO_WINDOW_ID);
+            }
+
+            harness.press_escape(&mut windows, &mut state);
+
+            assert_eq!(windows.character_info_window.is_open(), stays_open);
+            // The press goes to exactly one window: the next one down when skipped.
+            assert_eq!(windows.equipment_window.open, !stays_open);
+        }
     }
 
     #[test]
