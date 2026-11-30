@@ -45,14 +45,22 @@ impl Party {
 
     /// HP is only sent for members on our map; drop what we stored for everyone else.
     pub fn drop_hp_off_map(&mut self, local_map: Option<&str>) {
-        todo!()
+        let local = local_map.map(crate::map_key);
+        for m in &mut self.members {
+            if local != Some(crate::map_key(&m.map)) {
+                m.hp = None;
+                m.max_hp = None;
+            }
+        }
     }
 
     pub fn upsert_member(&mut self, member: PartyMember) {
         if let Some(existing) = self.member_mut(member.aid) {
             // Preserve HP we already learned from 0x106 — the member-info packet doesn't carry it.
-            let hp = member.hp.or(existing.hp);
-            let max_hp = member.max_hp.or(existing.max_hp);
+            // Once the member changes map that value is stale.
+            let same_map = crate::map_key(&member.map) == crate::map_key(&existing.map);
+            let hp = member.hp.or(existing.hp.filter(|_| same_map));
+            let max_hp = member.max_hp.or(existing.max_hp.filter(|_| same_map));
             *existing = PartyMember {
                 hp,
                 max_hp,
