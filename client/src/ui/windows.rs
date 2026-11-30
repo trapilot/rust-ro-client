@@ -68,6 +68,7 @@ use ragnarok_ui_component::game::party_helper_window::PartyHelperWindow;
 use ragnarok_ui_component::game::party_hud::{PARTY_HUD_WINDOW_ID, PartyHudWindow};
 use ragnarok_ui_component::game::pet_window::PET_WINDOW_ID;
 use ragnarok_ui_component::game::pet_window::PetWindow;
+use ragnarok_ui_component::game::quest_tracker::{QUEST_TRACKER_WINDOW_ID, QuestTrackerWindow};
 use ragnarok_ui_component::game::quest_window::{QUEST_DETAIL_WINDOW_ID, QUEST_WINDOW_ID};
 use ragnarok_ui_component::game::quest_window::{QuestDetailWindow, QuestWindow};
 use ragnarok_ui_component::game::read_mail_window::READ_MAIL_WINDOW_ID;
@@ -158,6 +159,7 @@ pub struct Windows {
     pub mercenary_skill_window: MercenarySkillWindow,
     pub homun_skill_window: HomunSkillWindow,
     pub world_map_window: WorldMapWindow,
+    pub quest_tracker_window: QuestTrackerWindow,
     pub context_menu: ContextMenu,
     pub escape: EscapeState,
 }
@@ -230,6 +232,7 @@ impl Windows {
             mercenary_skill_window: MercenarySkillWindow::new(),
             homun_skill_window: HomunSkillWindow::new(),
             world_map_window: WorldMapWindow::new(),
+            quest_tracker_window: QuestTrackerWindow::new(),
             context_menu: ContextMenu::new(),
             escape: EscapeState::default(),
         }
@@ -409,6 +412,10 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         WORLD_MAP_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.world_map_window as &mut dyn InGameWindow),
+    ),
+    (
+        QUEST_TRACKER_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.quest_tracker_window as &mut dyn InGameWindow),
     ),
 ];
 

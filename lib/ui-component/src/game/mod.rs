@@ -41,6 +41,7 @@ pub mod party_friends_window;
 pub mod party_helper_window;
 pub mod party_hud;
 pub mod pet_window;
+pub mod quest_tracker;
 pub mod quest_window;
 pub mod read_mail_window;
 pub mod shortcut_list_window;
