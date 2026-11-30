@@ -1476,4 +1476,39 @@ mod tests {
         assert_eq!(close.y + close.h, bar.y + bar.h - SLOT_MARGIN);
         assert!(handle.y + handle.h <= close.y);
     }
+
+    #[test]
+    fn the_pinned_skill_popup_stays_on_screen_and_off_the_slots() {
+        let mut bench = Bench::new(1);
+        learn(&mut bench.character, SkillEnum::MgFirebolt, 5, 12);
+        bench.character.hotkeys.set_slot(
+            0,
+            HotkeySlotContent::Skill {
+                skill: SkillEnum::MgFirebolt,
+                level: 0,
+            },
+        );
+        bench
+            .character
+            .hotkeys
+            .set_slot(1, HotkeySlotContent::Item { item_id: 502 });
+        bench.frame(slot_center(0, 0), RIGHT_CLICK);
+
+        let mut ctx = UiContext::new(800.0, 600.0);
+        let mut ui = test_frame(&mut ctx, &mut bench.state);
+        bench.bar.build(
+            &mut ui,
+            &mut crate::BuildCtx::test(&mut bench.character, &DataTable::default()),
+        );
+        let lowest = ui
+            .draw_calls
+            .iter()
+            .flat_map(|call| &call.vertices)
+            .map(|v| v.position[1])
+            .fold(0.0f32, f32::max);
+        assert!(lowest <= 600.0, "drawn down to y = {lowest}");
+
+        // The popup is a popup layer: a slot it covered would ignore the click.
+        assert_eq!(bench.item_at(slot_center(0, 1)), Some(2));
+    }
 }
