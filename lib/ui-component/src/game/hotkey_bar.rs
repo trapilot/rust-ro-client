@@ -773,11 +773,8 @@ impl InGameWindow for HotkeyBarWindow {
                     })
             };
             let mut pinned_calls = ui.tooltip_draw_calls.split_off(first_tooltip_call);
-            // The popup grows down from the icon. Where that leaves the screen,
-            // it goes above the bar instead, clear of the slots.
-            if let Some(rect) = &mut tooltip_rect
-                && rect.y + rect.h > ui.ctx.screen_height
-            {
+            // The popup always sits above the bar, clear of the slots.
+            if let Some(rect) = &mut tooltip_rect {
                 let dy = (win.y - rect.h).max(0.0) - rect.y;
                 rect.y += dy;
                 for vertex in pinned_calls.iter_mut().flat_map(|call| &mut call.vertices) {
@@ -1314,9 +1311,17 @@ mod tests {
         bar: HotkeyBarWindow,
         character: Character,
         state: StateCache,
+        screen: (f32, f32),
     }
 
     impl Bench {
+        fn on_screen(rows: u8, screen: (f32, f32)) -> Self {
+            Self {
+                screen,
+                ..Self::new(rows)
+            }
+        }
+
         fn new(rows: u8) -> Self {
             let mut character = Character::new();
             character.inventory.add_item(potion(1, 3));
@@ -1335,18 +1340,22 @@ mod tests {
                 bar: HotkeyBarWindow::new(),
                 character,
                 state: StateCache::new(),
+                screen: (800.0, 600.0),
             }
         }
 
         /// Builds one frame and returns the events and whether the pointer was taken.
         fn frame(&mut self, (x, y): (f32, f32), mouse: Mouse) -> (Vec<GameEvent>, bool) {
-            let mut ctx = UiContext::new(800.0, 600.0);
+            let mut ctx = UiContext::new(self.screen.0, self.screen.1);
             ctx.mouse_x = x;
             ctx.mouse_y = y;
             ctx.mouse_clicked = mouse.clicked;
             ctx.mouse_right_clicked = mouse.right_clicked;
             ctx.mouse_down = mouse.down;
             let mut ui = test_frame(&mut ctx, &mut self.state);
+            // As in the game loop: last frame's popup layers block what is under them.
+            let z_order = ui.get_z_order();
+            ui.compute_hovered_window(&z_order);
             let events = self.bar.build(
                 &mut ui,
                 &mut crate::BuildCtx::test(&mut self.character, &DataTable::default()),
@@ -1361,6 +1370,57 @@ mod tests {
                 [] => None,
                 other => panic!("{other:?}"),
             }
+        }
+
+        /// Top and bottom of what the pinned popup adds to the bar's drawing.
+        fn popup_extent(&mut self) -> (f32, f32) {
+            let pinned = self.bar.described_skill.take();
+            let bar_only = self.draw_vertex_ys().1;
+            self.bar.described_skill = pinned;
+            assert!(self.bar.described_skill.is_some(), "no skill is pinned");
+            let (ys, _) = self.draw_vertex_ys();
+            ys[bar_only..]
+                .iter()
+                .flatten()
+                .fold((f32::MAX, f32::MIN), |(top, bottom), &y| {
+                    (top.min(y), bottom.max(y))
+                })
+        }
+
+        /// Vertex heights of each draw call of one idle frame, and their number.
+        fn draw_vertex_ys(&mut self) -> (Vec<Vec<f32>>, usize) {
+            let mut ctx = UiContext::new(self.screen.0, self.screen.1);
+            let mut ui = test_frame(&mut ctx, &mut self.state);
+            self.bar.build(
+                &mut ui,
+                &mut crate::BuildCtx::test(&mut self.character, &DataTable::default()),
+            );
+            let ys: Vec<Vec<f32>> = ui
+                .draw_calls
+                .iter()
+                .map(|call| call.vertices.iter().map(|v| v.position[1]).collect())
+                .collect();
+            let calls = ys.len();
+            (ys, calls)
+        }
+
+        /// Pins the popup of a Fire Bolt placed on `slot` by right clicking it.
+        fn pin_skill_on(&mut self, slot: usize) {
+            learn(&mut self.character, SkillEnum::MgFirebolt, 5, 12);
+            self.character.hotkeys.set_slot(
+                slot,
+                HotkeySlotContent::Skill {
+                    skill: SkillEnum::MgFirebolt,
+                    level: 0,
+                },
+            );
+            let bar = bar_rect(self.screen.0, self.screen.1, self.rows().into());
+            let center = (
+                bar.x + 4.0 + (slot % HOTKEY_COLS) as f32 * 32.0 + 14.0,
+                row_y(bar, slot / HOTKEY_COLS) + 5.0 + 14.0,
+            );
+            self.frame(center, RIGHT_CLICK);
+            assert!(self.bar.described_skill.is_some());
         }
 
         fn rows(&self) -> u8 {
@@ -1592,6 +1652,134 @@ mod tests {
         // Its close button sits in its new top-right corner.
         bench.frame((right - 3.0 - 6.0, top + 3.0 + 6.0), PRESS);
         assert!(bench.bar.described_skill.is_none());
+    }
+
+    #[test]
+    fn the_skill_popup_opens_above_the_bar_even_when_it_would_fit_below() {
+        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
+        bench
+            .character
+            .hotkeys
+            .set_slot(HOTKEY_COLS * 2, HotkeySlotContent::Item { item_id: 502 });
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        let bar = bar_rect(1024.0, 768.0, 4);
+
+        let (_, bottom) = bench.popup_extent();
+        assert!(bottom <= bar.y, "popup bottom {bottom}, bar top {}", bar.y);
+
+        // Slot 18, right under the pinned slot, takes the click again.
+        let under = (bar.x + 24.0, row_y(bar, 2) + 5.0 + 14.0);
+        assert_eq!(bench.item_at(under), Some(2));
+    }
+
+    #[test]
+    fn a_skill_popup_taller_than_the_room_above_the_bar_stops_at_the_screen_top() {
+        let mut bench = Bench::on_screen(4, (800.0, 170.0));
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        let bar = bar_rect(800.0, 170.0, 4);
+
+        let (top, bottom) = bench.popup_extent();
+        assert!(bottom - top > bar.y, "the popup must not fit above the bar");
+        assert_eq!(top, 0.0);
+    }
+
+    // RO QA adversarial tests (PL-39, PR #21).
+
+    /// The popup is a popup layer, so a slot it still covered would swallow
+    /// the click. Every slot of the column under a top-row popup must answer,
+    /// not only the one right below it.
+    #[test]
+    fn qa_every_row_under_a_top_row_popup_takes_clicks_on_a_tall_screen() {
+        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
+        for row in 0..3 {
+            bench
+                .character
+                .hotkeys
+                .set_slot(HOTKEY_COLS * row, HotkeySlotContent::Item { item_id: 502 });
+        }
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        let bar = bar_rect(1024.0, 768.0, 4);
+
+        for row in 0..3 {
+            let point = (bar.x + 24.0, row_y(bar, row) + 5.0 + 14.0);
+            assert_eq!(bench.item_at(point), Some(2), "row {row}");
+        }
+        assert!(
+            bench.bar.described_skill.is_some(),
+            "a slot click unpinned it"
+        );
+    }
+
+    /// A skill pinned from the bottom row of a 4-row bar opens above the
+    /// whole bar, not just above its own row.
+    #[test]
+    fn qa_a_bottom_row_popup_clears_every_row_of_a_tall_bar() {
+        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
+        bench
+            .character
+            .hotkeys
+            .set_slot(HOTKEY_COLS * 3, HotkeySlotContent::Item { item_id: 502 });
+        bench.pin_skill_on(0);
+        let bar = bar_rect(1024.0, 768.0, 4);
+
+        let (top, bottom) = bench.popup_extent();
+        assert!(top >= 0.0, "popup top {top}");
+        assert!(bottom <= bar.y, "popup bottom {bottom}, bar top {}", bar.y);
+        let top_row = (bar.x + 24.0, row_y(bar, 3) + 5.0 + 14.0);
+        assert_eq!(bench.item_at(top_row), Some(2));
+    }
+
+    /// On a tall screen the popup moves although it fits below; its close
+    /// button must move with it, and pressing it unpins the skill.
+    #[test]
+    fn qa_the_close_button_follows_a_popup_that_fit_below() {
+        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        let bar = bar_rect(1024.0, 768.0, 4);
+
+        let mut ctx = UiContext::new(1024.0, 768.0);
+        let mut ui = test_frame(&mut ctx, &mut bench.state);
+        bench.bar.build(
+            &mut ui,
+            &mut crate::BuildCtx::test(&mut bench.character, &DataTable::default()),
+        );
+        let above: Vec<[f32; 2]> = ui
+            .draw_calls
+            .iter()
+            .flat_map(|call| &call.vertices)
+            .map(|v| [v.position[0], v.position[1]])
+            .filter(|p| p[1] < bar.y)
+            .collect();
+        drop(ui);
+        assert!(!above.is_empty(), "nothing is drawn above the bar");
+        let top = above.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
+        let right = above.iter().map(|p| p[0]).fold(0.0f32, f32::max);
+
+        bench.frame((right - 3.0 - 6.0, top + 3.0 + 6.0), PRESS);
+        assert!(bench.bar.described_skill.is_none());
+    }
+
+    /// A screen shorter than the bar puts the bar's top above y = 0. The
+    /// popup is clamped to the screen top instead of going negative.
+    #[test]
+    fn qa_a_bar_taller_than_the_screen_keeps_the_popup_at_the_top() {
+        let mut bench = Bench::on_screen(4, (800.0, 100.0));
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        assert!(bar_rect(800.0, 100.0, 4).y < 0.0);
+
+        let (top, _) = bench.popup_extent();
+        assert_eq!(top, 0.0);
+    }
+
+    /// `HUD_BOTTOM_RESERVED` is a plain number in the HUD helper. If the bar's
+    /// margin or row height grows, the chat default must not slide under it.
+    #[test]
+    fn qa_the_reserved_bottom_strip_covers_a_one_row_bar() {
+        use crate::helper::jx1_hud::HUD_BOTTOM_RESERVED;
+        assert!(HUD_BOTTOM_RESERVED >= BOTTOM_MARGIN + ROW_H);
+        for (w, h) in [(800.0, 600.0), (1024.0, 768.0), (1920.0, 1080.0)] {
+            assert!(bar_rect(w, h, 1).y >= h - HUD_BOTTOM_RESERVED, "{w}x{h}");
+        }
     }
 
     #[test]

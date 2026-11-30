@@ -1,3 +1,4 @@
+use crate::helper::jx1_hud;
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
 use ragnarok_ui::frame::{ButtonTextures, TextInputBg, UiFrame, WidgetId};
@@ -752,7 +753,7 @@ impl InGameWindow for ChatWindow {
             state.chat_w = DEFAULT_CHAT_W;
             state.pos_x = padding;
             let default_h = SIZE_CYCLE[idx] + input_h;
-            state.pos_y = screen_h - default_h - padding;
+            state.pos_y = screen_h - default_h - jx1_hud::HUD_BOTTOM_RESERVED;
             state.initialized = true;
         }
 
@@ -1217,6 +1218,7 @@ impl InGameWindow for ChatWindow {
 mod tests {
     use super::*;
     use crate::InGameWindow;
+    use crate::helper::jx1_hud::HUD_BOTTOM_RESERVED;
     use ragnarok_game::character::Character;
     use ragnarok_game::data_table::DataTable;
 
@@ -1241,6 +1243,38 @@ mod tests {
         assert!(!chat.is_active());
         chat.active = true;
         assert!(chat.is_active());
+    }
+
+    /// Builds a fresh chat once and returns its state.
+    fn fresh_chat_state(screen_w: f32, screen_h: f32) -> ChatWindowState {
+        let mut chat = ChatWindow::new();
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+
+        let mut ctx = UiContext::new(screen_w, screen_h);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        chat.build(&mut ui, &mut crate::BuildCtx::test(&mut character, &data));
+        std::mem::take(state.get_or_default::<ChatWindowState>(CHAT_WINDOW_ID))
+    }
+
+    #[test]
+    fn default_position_stays_above_the_skill_bar_and_exp_bar() {
+        for (w, h) in [(800.0, 600.0), (1024.0, 768.0)] {
+            let ws = fresh_chat_state(w, h);
+            assert_eq!(ws.size_index, DEFAULT_SIZE_INDEX);
+            let bottom = ws.pos_y + ws.msg_area_h + INPUT_H;
+            assert_eq!(bottom, h - HUD_BOTTOM_RESERVED, "{w}x{h}");
+            // Top of a one-row skill bar: 14 px EXP strip and a 34 px row.
+            assert!(bottom <= h - 14.0 - 34.0, "{w}x{h}: bottom {bottom}");
+            assert_eq!(ws.pos_x, PADDING);
+        }
+    }
+
+    #[test]
+    fn default_position_stays_on_a_screen_too_short_for_it() {
+        let ws = fresh_chat_state(480.0, 100.0);
+        assert!(ws.pos_y >= 0.0, "pos_y {}", ws.pos_y);
     }
 
     #[test]
@@ -1371,12 +1405,10 @@ mod tests {
         let mut ctx = UiContext::new(800.0, 600.0);
         let mut ui = test_frame(&mut ctx, &mut state);
         chat.build(&mut ui, &mut crate::BuildCtx::test(&mut character, &data));
-        let initial_h = state
-            .get::<ChatWindowState>(CHAT_WINDOW_ID)
-            .unwrap()
-            .msg_area_h;
+        let st = state.get::<ChatWindowState>(CHAT_WINDOW_ID).unwrap();
+        let initial_h = st.msg_area_h;
 
-        let handle_y = 600.0 - INPUT_H - PADDING;
+        let handle_y = st.pos_y + st.msg_area_h;
         let mut ctx = UiContext::new(800.0, 600.0);
         ctx.mouse_x = 100.0;
         ctx.mouse_y = handle_y;
