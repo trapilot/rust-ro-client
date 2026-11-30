@@ -424,8 +424,12 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         CHARACTER_INFO_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.character_info_window as &mut dyn InGameWindow),
+    ),
+    (
         HUD_MENU_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.hud_menu as &mut dyn InGameWindow),
+    ),
+    (
         QUEST_TRACKER_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.quest_tracker_window as &mut dyn InGameWindow),
     ),
@@ -438,6 +442,8 @@ mod tests {
     #[test]
     fn the_hud_menu_is_built_through_the_registry() {
         assert!(REGISTRY.iter().any(|(id, _)| *id == HUD_MENU_WINDOW_ID));
+    }
+    #[test]
     fn the_party_hud_is_dispatched() {
         let id = ragnarok_ui_component::game::party_hud::PARTY_HUD_WINDOW_ID;
         assert!(REGISTRY.iter().any(|&(registered, _)| registered == id));
