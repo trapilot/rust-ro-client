@@ -580,6 +580,8 @@ fn dispatch_window(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::App;
+    use crate::config::Config;
     use ragnarok_game::minimap_mark::MarkAction;
     use ragnarok_game::party::PartyMember;
 
@@ -596,6 +598,28 @@ mod tests {
             y: 120,
             has_live_position: live,
         }
+    }
+
+    #[test]
+    fn the_base_level_up_icon_opens_character_info() {
+        use ragnarok_ui::context::UiContext;
+        use ragnarok_ui::state::StateCache;
+        use ragnarok_ui::test_support::test_frame;
+
+        let mut app = App::new(Config::default());
+        app.windows.levelup_notification.notify_base_level_up();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        // Centre of the 52x20 icon in the bottom-right corner, 8 px above the edge.
+        ctx.mouse_x = 774.0;
+        ctx.mouse_y = 582.0;
+        ctx.mouse_clicked = true;
+        let mut ui = test_frame(&mut ctx, &mut state);
+
+        build_in_game_ui(&mut app.game, &mut app.windows, &mut ui, &|_| None, &[]);
+
+        assert!(app.windows.character_info_window.is_open());
+        assert!(!app.windows.status_window.is_visible());
     }
 
     #[test]
