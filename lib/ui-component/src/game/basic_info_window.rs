@@ -202,10 +202,12 @@ fn format_zeny(value: i32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::helper::jx1_hud::TEXT_WARN;
     use ragnarok_game::data_table::DataTable;
     use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::draw::{self, TextureRef};
     use ragnarok_ui::state::StateCache;
-    use ragnarok_ui::test_support::{TestFrame, test_frame};
+    use ragnarok_ui::test_support::{TestFrame, atlas, test_frame};
 
     const IN_PORTRAIT: (f32, f32) = (44.0, 44.0);
     const IN_FRAME_ONLY: (f32, f32) = (200.0, 70.0);
@@ -322,6 +324,73 @@ mod tests {
             win.hp_shadow > 0.5 && win.hp_shadow < 1.0,
             "shadow {}",
             win.hp_shadow
+        );
+    }
+
+    /// Colors of the `W x/y` and zeny pieces of the footer, each looked up by
+    /// its glyphs and position. `None` when that text was not drawn there.
+    fn footer_colors(
+        weight: i32,
+        max_weight: i32,
+        weight_text: &str,
+    ) -> (Option<[f32; 4]>, Option<[f32; 4]>) {
+        let mut character = Character::new();
+        character.inventory.zeny = 1_234_567;
+        character.inventory.weight = weight;
+        character.inventory.max_weight = max_weight;
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        BasicInfoWindow::new().build(&mut ui, &mut build_ctx);
+
+        let baseline = FOOTER_TOP + atlas().ascent;
+        let color_of =
+            |text: &str, x: f32| {
+                let (expected, _) = draw::text_vertices(text, x, baseline, TEXT_DIM, atlas());
+                ui.draw_calls
+                    .iter()
+                    .filter(|call| matches!(call.texture, TextureRef::FontAtlas))
+                    .find(|call| {
+                        call.vertices.len() == expected.len()
+                            && call.vertices.iter().zip(&expected).all(|(a, b)| {
+                                a.position == b.position && a.tex_coord == b.tex_coord
+                            })
+                    })
+                    .map(|call| call.vertices[0].color)
+            };
+
+        // Where the two pieces sit when laid out as one right-aligned line.
+        let zeny_text = "Zeny 1,234,567";
+        let line = format!("{zeny_text}  {weight_text}");
+        let zeny_x = COLUMN_RIGHT - atlas().measure_text(&line);
+        let weight_x = COLUMN_RIGHT - atlas().measure_text(weight_text);
+        (color_of(weight_text, weight_x), color_of(zeny_text, zeny_x))
+    }
+
+    #[test]
+    fn the_weight_text_warns_from_half_weight_and_zeny_stays_dim() {
+        assert_eq!(
+            footer_colors(6000, 10000, "W 600/1000"),
+            (Some(TEXT_WARN), Some(TEXT_DIM))
+        );
+    }
+
+    #[test]
+    fn the_whole_footer_is_dim_below_half_weight() {
+        assert_eq!(
+            footer_colors(4000, 10000, "W 400/1000"),
+            (Some(TEXT_DIM), Some(TEXT_DIM))
+        );
+    }
+
+    #[test]
+    fn the_warning_uses_the_unrounded_weight_not_the_displayed_one() {
+        // Shown as 500/1000, but 5000 is still under half of 10009.
+        assert_eq!(
+            footer_colors(5000, 10009, "W 500/1000"),
+            (Some(TEXT_DIM), Some(TEXT_DIM))
         );
     }
 }

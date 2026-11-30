@@ -12,6 +12,7 @@ pub const PANEL_BORDER_DARK: [f32; 4] = [0.35, 0.26, 0.12, 1.0];
 pub const TEXT: [f32; 4] = [0.96, 0.93, 0.85, 1.0];
 pub const TEXT_GOLD: [f32; 4] = [1.0, 0.84, 0.40, 1.0];
 pub const TEXT_DIM: [f32; 4] = [0.60, 0.57, 0.50, 1.0];
+pub const TEXT_WARN: [f32; 4] = [1.0, 0.32, 0.25, 1.0];
 pub const HP_FILL: [f32; 4] = [0.78, 0.10, 0.08, 1.0];
 pub const HP_BG: [f32; 4] = [0.25, 0.04, 0.03, 0.90];
 pub const SP_FILL: [f32; 4] = [0.16, 0.42, 0.86, 1.0];
@@ -41,6 +42,10 @@ pub fn bar_fraction(current: u64, max: u64) -> f32 {
         return 0.0;
     }
     (current as f64 / max as f64).min(1.0) as f32
+}
+
+pub fn is_overweight(_weight: i32, _max_weight: i32) -> bool {
+    todo!()
 }
 
 pub fn portrait_initial(name: &str) -> char {
@@ -184,6 +189,34 @@ mod tests {
     fn bar_fraction_of_an_empty_max_is_zero() {
         assert_eq!(bar_fraction(0, 0), 0.0);
         assert_eq!(bar_fraction(10, 0), 0.0);
+    }
+
+    #[test]
+    fn nothing_is_overweight_without_a_max_weight() {
+        assert!(!is_overweight(0, 0));
+        assert!(!is_overweight(10, 0));
+    }
+
+    #[test]
+    fn overweight_starts_at_exactly_half_of_max_weight() {
+        assert!(!is_overweight(499, 1000));
+        assert!(is_overweight(500, 1000));
+        assert!(is_overweight(1000, 1000));
+        assert!(is_overweight(1500, 1000));
+    }
+
+    #[test]
+    fn overweight_does_not_round_half_of_an_odd_max_weight() {
+        assert!(!is_overweight(500, 1001));
+        assert!(is_overweight(501, 1001));
+    }
+
+    #[test]
+    fn overweight_handles_extreme_and_negative_weights() {
+        assert!(is_overweight(i32::MAX, i32::MAX));
+        assert!(!is_overweight(0, -10));
+        assert!(!is_overweight(10, -10));
+        assert!(!is_overweight(-1, 1000));
     }
 
     #[test]
