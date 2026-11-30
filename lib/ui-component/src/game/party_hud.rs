@@ -1,9 +1,21 @@
+use crate::helper::jx1_hud::{self, HP_BG, HP_FILL, TEXT, TEXT_GOLD, bar_fraction};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
-use ragnarok_game::party::Party;
+use ragnarok_game::party::{Party, PartyMember};
 use ragnarok_ui::frame::{UiFrame, WidgetId};
+use ragnarok_ui::rect::Rect;
 
 pub const PARTY_HUD_WINDOW_ID: WidgetId = WidgetId(6200);
+const ENTRY_ID_BASE: u32 = 6201;
+
+const MAX_ENTRIES: usize = 11;
+const COLUMN_X: f32 = 8.0;
+const COLUMN_TOP: f32 = 160.0;
+const ENTRY_W: f32 = 170.0;
+const ENTRY_H: f32 = 44.0;
+const ENTRY_STEP: f32 = 48.0;
+const BOTTOM_MARGIN: f32 = 60.0;
+const OFFLINE_ALPHA: f32 = 0.5;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PartyHudEntry {
@@ -15,16 +27,89 @@ pub struct PartyHudEntry {
     pub label: String,
 }
 
-pub fn hud_entries(_party: &Party, _local_aid: u32) -> Vec<PartyHudEntry> {
-    todo!()
+/// The members other than the local player, in party order.
+pub fn hud_entries(party: &Party, local_aid: u32) -> Vec<PartyHudEntry> {
+    party
+        .members
+        .iter()
+        .filter(|member| member.aid != local_aid)
+        .take(MAX_ENTRIES)
+        .map(hud_entry)
+        .collect()
 }
 
-fn visible_count(_entries: usize, _screen_h: f32) -> usize {
-    todo!()
+fn hud_entry(member: &PartyMember) -> PartyHudEntry {
+    let (hp_fraction, label) = match (member.online, member.hp, member.max_hp) {
+        (false, ..) => (None, "Offline".to_string()),
+        (true, Some(hp), Some(max_hp)) => (
+            Some(bar_fraction(hp.into(), max_hp.into())),
+            format!("{hp}/{max_hp}"),
+        ),
+        (true, ..) => (None, bare_map_name(&member.map).to_string()),
+    };
+    PartyHudEntry {
+        aid: member.aid,
+        name: member.name.clone(),
+        leader: member.leader,
+        online: member.online,
+        hp_fraction,
+        label,
+    }
 }
 
-fn name_line(_entry: &PartyHudEntry) -> (String, [f32; 4]) {
-    todo!()
+fn bare_map_name(map: &str) -> &str {
+    map.trim_end_matches(".gat").trim_end_matches(".rsw")
+}
+
+fn entry_rect(index: usize) -> Rect {
+    let y = COLUMN_TOP + index as f32 * ENTRY_STEP;
+    Rect::new(COLUMN_X, y, ENTRY_W, ENTRY_H)
+}
+
+/// How many of `entries` frames end above the bottom margin.
+fn visible_count(entries: usize, screen_h: f32) -> usize {
+    (0..entries)
+        .take_while(|&index| {
+            let r = entry_rect(index);
+            r.y + r.h <= screen_h - BOTTOM_MARGIN
+        })
+        .count()
+}
+
+fn name_line(entry: &PartyHudEntry) -> (String, [f32; 4]) {
+    if entry.leader {
+        (format!("* {}", entry.name), TEXT_GOLD)
+    } else {
+        (entry.name.clone(), TEXT)
+    }
+}
+
+fn draw_entry(ui: &mut UiFrame, r: Rect, entry: &PartyHudEntry) {
+    let first_call = ui.draw_calls.len();
+
+    jx1_hud::draw_panel(ui, r);
+    let portrait = Rect::new(r.x + 4.0, r.y + 4.0, 36.0, 36.0);
+    jx1_hud::draw_portrait(ui, portrait, &entry.name);
+    let (name, color) = name_line(entry);
+    let baseline = r.y + 6.0 + ui.atlas.ascent;
+    ui.text(r.x + 46.0, baseline, &name, color);
+    jx1_hud::draw_bar(
+        ui,
+        Rect::new(r.x + 46.0, r.y + 24.0, 118.0, 10.0),
+        entry.hp_fraction.unwrap_or(0.0),
+        HP_FILL,
+        HP_BG,
+        Some(&entry.label),
+    );
+
+    if !entry.online {
+        // The shared helpers take no tint, so fade what they just emitted.
+        for call in &mut ui.draw_calls[first_call..] {
+            for vertex in &mut call.vertices {
+                vertex.color[3] *= OFFLINE_ALPHA;
+            }
+        }
+    }
 }
 
 /// The other party members as a column of frames on the left edge.
@@ -52,7 +137,30 @@ impl Window for PartyHudWindow {
 }
 
 impl InGameWindow for PartyHudWindow {
-    fn build(&mut self, _ui: &mut UiFrame, _ctx: &mut BuildCtx) -> Vec<GameEvent> {
+    fn build(&mut self, ui: &mut UiFrame, ctx: &mut BuildCtx) -> Vec<GameEvent> {
+        // Claimed even with no party, so windows opened before joining one stay
+        // above the frames.
+        ui.ensure_in_z_order(PARTY_HUD_WINDOW_ID);
+
+        let entries = ctx
+            .party
+            .map_or_else(Vec::new, |party| hud_entries(party, ctx.local_aid));
+        let shown = visible_count(entries.len(), ui.ctx.screen_height);
+        if shown == 0 {
+            return Vec::new();
+        }
+
+        // Joins the z-order without being draggable, so a window moved over the
+        // frames takes the pointer from them.
+        let last = entry_rect(shown - 1);
+        let height = last.y + last.h - COLUMN_TOP;
+        ui.window_fixed(PARTY_HUD_WINDOW_ID, ENTRY_W, height, COLUMN_X, COLUMN_TOP);
+
+        for (index, entry) in entries.iter().take(shown).enumerate() {
+            let r = entry_rect(index);
+            ui.interact(WidgetId(ENTRY_ID_BASE + index as u32), r);
+            draw_entry(ui, r, entry);
+        }
         Vec::new()
     }
 }
