@@ -1,3 +1,4 @@
+use crate::helper::colors::RED;
 use crate::helper::jx1_hud::{
     self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT_DIM, TEXT_GOLD, bar_fraction,
 };
@@ -115,13 +116,16 @@ impl BasicInfoWindow {
         let job_level = format!("Job Lv {}", character.job_level);
         ui.text(COLUMN_X, footer_baseline, &job_level, TEXT_DIM);
         let inventory = &character.inventory;
-        let carried = format!(
-            "Zeny {}  W {}/{}",
-            format_zeny(inventory.zeny),
-            inventory.weight / 10,
-            inventory.max_weight / 10
+        let weight = format!("W {}/{}", inventory.weight / 10, inventory.max_weight / 10);
+        ui.text_right(
+            COLUMN_RIGHT,
+            footer_baseline,
+            &weight,
+            weight_color(inventory.weight, inventory.max_weight),
         );
-        ui.text_right(COLUMN_RIGHT, footer_baseline, &carried, TEXT_DIM);
+        let zeny = format!("Zeny {}  ", format_zeny(inventory.zeny));
+        let weight_x = COLUMN_RIGHT - ui.atlas.measure_text(&weight);
+        ui.text_right(weight_x, footer_baseline, &zeny, TEXT_DIM);
     }
 }
 
@@ -184,15 +188,18 @@ impl InGameWindow for BasicInfoWindow {
     }
 }
 
-fn weight_color(_weight: i32, _max_weight: i32) -> [f32; 4] {
-    TEXT_DIM
+/// Red from half of the maximum weight.
+fn weight_color(weight: i32, max_weight: i32) -> [f32; 4] {
+    if max_weight > 0 && i64::from(weight) * 2 >= i64::from(max_weight) {
+        RED
+    } else {
+        TEXT_DIM
+    }
 }
 
 fn format_zeny(value: i32) -> String {
-    if value < 0 {
-        return format!("-{}", format_zeny(-value));
-    }
-    let s = value.to_string();
+    // `i32::MIN` has no positive `i32` counterpart.
+    let s = i64::from(value).unsigned_abs().to_string();
     let mut result = String::with_capacity(s.len() + s.len() / 3);
     for (i, ch) in s.chars().rev().enumerate() {
         if i > 0 && i % 3 == 0 {
@@ -200,13 +207,15 @@ fn format_zeny(value: i32) -> String {
         }
         result.push(ch);
     }
+    if value < 0 {
+        result.push('-');
+    }
     result.chars().rev().collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::helper::colors::RED;
     use ragnarok_game::data_table::DataTable;
     use ragnarok_ui::context::UiContext;
     use ragnarok_ui::draw;
