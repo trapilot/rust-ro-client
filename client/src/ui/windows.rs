@@ -66,8 +66,10 @@ use ragnarok_ui_component::game::party_friends_window::PARTY_FRIENDS_WINDOW_ID;
 use ragnarok_ui_component::game::party_friends_window::PartyFriendsWindow;
 use ragnarok_ui_component::game::party_helper_window::PARTY_HELPER_WINDOW_ID;
 use ragnarok_ui_component::game::party_helper_window::PartyHelperWindow;
+use ragnarok_ui_component::game::party_hud::{PARTY_HUD_WINDOW_ID, PartyHudWindow};
 use ragnarok_ui_component::game::pet_window::PET_WINDOW_ID;
 use ragnarok_ui_component::game::pet_window::PetWindow;
+use ragnarok_ui_component::game::quest_tracker::{QUEST_TRACKER_WINDOW_ID, QuestTrackerWindow};
 use ragnarok_ui_component::game::quest_window::{QUEST_DETAIL_WINDOW_ID, QUEST_WINDOW_ID};
 use ragnarok_ui_component::game::quest_window::{QuestDetailWindow, QuestWindow};
 use ragnarok_ui_component::game::read_mail_window::READ_MAIL_WINDOW_ID;
@@ -150,6 +152,7 @@ pub struct Windows {
     pub emblem_picker_window: EmblemPickerWindow,
     pub party_friends_window: PartyFriendsWindow,
     pub party_helper_window: PartyHelperWindow,
+    pub party_hud: PartyHudWindow,
     pub companion_ai_config_window: CompanionAiConfigWindow,
     pub homunculus_window: HomunWindow,
     pub mercenary_window: MercenaryWindow,
@@ -157,6 +160,7 @@ pub struct Windows {
     pub mercenary_skill_window: MercenarySkillWindow,
     pub homun_skill_window: HomunSkillWindow,
     pub world_map_window: WorldMapWindow,
+    pub quest_tracker_window: QuestTrackerWindow,
     pub context_menu: ContextMenu,
     pub hud_menu: HudMenuWindow,
     pub escape: EscapeState,
@@ -222,6 +226,7 @@ impl Windows {
             emblem_picker_window: EmblemPickerWindow::new(),
             party_friends_window: PartyFriendsWindow::new(),
             party_helper_window: PartyHelperWindow::new(),
+            party_hud: PartyHudWindow::new(),
             companion_ai_config_window: CompanionAiConfigWindow::new(),
             homunculus_window: HomunWindow::new(),
             mercenary_window: MercenaryWindow::new(),
@@ -229,6 +234,7 @@ impl Windows {
             mercenary_skill_window: MercenarySkillWindow::new(),
             homun_skill_window: HomunSkillWindow::new(),
             world_map_window: WorldMapWindow::new(),
+            quest_tracker_window: QuestTrackerWindow::new(),
             context_menu: ContextMenu::new(),
             hud_menu: HudMenuWindow::new(),
             escape: EscapeState::default(),
@@ -252,6 +258,10 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         BASIC_INFO_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.basic_info_window as &mut dyn InGameWindow),
+    ),
+    (
+        PARTY_HUD_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.party_hud as &mut dyn InGameWindow),
     ),
     (
         CHAT_WINDOW_ID,
@@ -409,6 +419,8 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         HUD_MENU_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.hud_menu as &mut dyn InGameWindow),
+        QUEST_TRACKER_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.quest_tracker_window as &mut dyn InGameWindow),
     ),
 ];
 
@@ -419,5 +431,8 @@ mod tests {
     #[test]
     fn the_hud_menu_is_built_through_the_registry() {
         assert!(REGISTRY.iter().any(|(id, _)| *id == HUD_MENU_WINDOW_ID));
+    fn the_party_hud_is_dispatched() {
+        let id = ragnarok_ui_component::game::party_hud::PARTY_HUD_WINDOW_ID;
+        assert!(REGISTRY.iter().any(|&(registered, _)| registered == id));
     }
 }

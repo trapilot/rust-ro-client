@@ -22,6 +22,17 @@ pub const BUTTON_HOVER: [f32; 4] = [0.30, 0.22, 0.10, 0.95];
 
 const PANEL_RADIUS: f32 = 4.0;
 
+/// Offset of the HUD clock from UTC (Vietnam time).
+pub const HUD_CLOCK_UTC_OFFSET_HOURS: i32 = 7;
+
+/// `HH:MM`, 24 h, of `unix_secs` shifted by `utc_offset_hours`.
+pub fn format_clock(unix_secs: u64, utc_offset_hours: i32) -> String {
+    const DAY: i64 = 86_400;
+    let local = (unix_secs % DAY as u64) as i64 + i64::from(utc_offset_hours) * 3600;
+    let secs = local.rem_euclid(DAY);
+    format!("{:02}:{:02}", secs / 3600, secs % 3600 / 60)
+}
+
 pub fn bar_fraction(current: u64, max: u64) -> f32 {
     if max == 0 {
         return 0.0;
@@ -183,6 +194,18 @@ mod tests {
         assert_eq!(portrait_initial(""), '?');
         assert_eq!(portrait_initial("\u{110}ao"), '?');
         assert_eq!(portrait_initial("_gm"), '?');
+    }
+
+    #[test]
+    fn format_clock_shows_the_offset_time_of_day() {
+        assert_eq!(format_clock(0, 7), "07:00");
+        assert_eq!(format_clock(3600 * 17 + 60 * 5, 7), "00:05");
+        assert_eq!(format_clock(86399, 0), "23:59");
+        assert_eq!(
+            format_clock(86400 * 20_000 + 3600 * 9 + 60 * 8 + 59, 0),
+            "09:08"
+        );
+        assert_eq!(format_clock(0, -1), "23:00");
     }
 
     fn click_button_at(x: f32, y: f32) -> bool {
