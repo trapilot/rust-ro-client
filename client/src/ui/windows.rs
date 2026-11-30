@@ -65,6 +65,7 @@ use ragnarok_ui_component::game::party_friends_window::PARTY_FRIENDS_WINDOW_ID;
 use ragnarok_ui_component::game::party_friends_window::PartyFriendsWindow;
 use ragnarok_ui_component::game::party_helper_window::PARTY_HELPER_WINDOW_ID;
 use ragnarok_ui_component::game::party_helper_window::PartyHelperWindow;
+use ragnarok_ui_component::game::party_hud::{PARTY_HUD_WINDOW_ID, PartyHudWindow};
 use ragnarok_ui_component::game::pet_window::PET_WINDOW_ID;
 use ragnarok_ui_component::game::pet_window::PetWindow;
 use ragnarok_ui_component::game::quest_tracker::{QUEST_TRACKER_WINDOW_ID, QuestTrackerWindow};
@@ -150,6 +151,7 @@ pub struct Windows {
     pub emblem_picker_window: EmblemPickerWindow,
     pub party_friends_window: PartyFriendsWindow,
     pub party_helper_window: PartyHelperWindow,
+    pub party_hud: PartyHudWindow,
     pub companion_ai_config_window: CompanionAiConfigWindow,
     pub homunculus_window: HomunWindow,
     pub mercenary_window: MercenaryWindow,
@@ -222,6 +224,7 @@ impl Windows {
             emblem_picker_window: EmblemPickerWindow::new(),
             party_friends_window: PartyFriendsWindow::new(),
             party_helper_window: PartyHelperWindow::new(),
+            party_hud: PartyHudWindow::new(),
             companion_ai_config_window: CompanionAiConfigWindow::new(),
             homunculus_window: HomunWindow::new(),
             mercenary_window: MercenaryWindow::new(),
@@ -252,6 +255,10 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         BASIC_INFO_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.basic_info_window as &mut dyn InGameWindow),
+    ),
+    (
+        PARTY_HUD_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.party_hud as &mut dyn InGameWindow),
     ),
     (
         CHAT_WINDOW_ID,
@@ -411,3 +418,14 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
         Dispatch::Trait(|w| &mut w.quest_tracker_window as &mut dyn InGameWindow),
     ),
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_party_hud_is_dispatched() {
+        let id = ragnarok_ui_component::game::party_hud::PARTY_HUD_WINDOW_ID;
+        assert!(REGISTRY.iter().any(|&(registered, _)| registered == id));
+    }
+}
