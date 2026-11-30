@@ -5,6 +5,7 @@ use crate::guild::{
 };
 use crate::inventory::{EquipmentItemData, NormalItemData};
 use crate::item::Item;
+use crate::keybinding::HotkeyAction;
 use crate::mail::{MailEntry, OpenedMail};
 use crate::minimap_mark::MarkAction;
 use crate::monster_info::MonsterInfo;
@@ -1042,6 +1043,8 @@ pub enum GameEvent {
     ToggleGraphicOptions,
     ToggleSystemMenu,
     ToggleHotkeyConfig,
+    /// A HUD button that does exactly what the keyboard shortcut does.
+    HudAction(HotkeyAction),
     GraphicsSettingsChanged {
         ui_scale: f32,
         fullscreen: bool,

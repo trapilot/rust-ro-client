@@ -1,3 +1,4 @@
+use crate::helper::jx1_hud::{self, HUD_CLOCK_UTC_OFFSET_HOURS, TEXT, TEXT_GOLD};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
 use ragnarok_ui::draw::{self, DrawCall, TextureRef};
@@ -28,6 +29,10 @@ const BTN_ZOOM_OUT: ButtonTextures = ButtonTextures {
 const MAP_AREA_SIZE: f32 = 128.0;
 const ZOOM_BTN_SIZE: f32 = 12.0;
 const ARROW_SIZE: f32 = 12.0;
+/// How far the JX1 frame reaches past the map on each side.
+const FRAME_PAD: f32 = 3.0;
+const STRIP_H: f32 = 18.0;
+const STRIP_TEXT_PAD: f32 = 4.0;
 
 const ZOOM_LEVELS: [f32; 5] = [1.0, 1.5, 2.0, 3.0, 5.0];
 
@@ -90,6 +95,25 @@ pub struct MinimapWindow {
     pub player_direction: u8,
     pub entity_markers: Vec<MinimapMarker>,
     pub minimap_texture_path: Option<String>,
+    /// Wall clock shown under the map, set by the caller; `None` hides it.
+    pub clock_unix_secs: Option<u64>,
+}
+
+/// The map name without its resource extension.
+fn display_map_name(name: &str) -> &str {
+    name.strip_suffix(".gat")
+        .or_else(|| name.strip_suffix(".rsw"))
+        .unwrap_or(name)
+}
+
+/// Applies the minimap's opacity to the draw calls pushed since `from`; the HUD
+/// helpers only draw at full strength.
+fn fade_since(ui: &mut UiFrame, from: usize, alpha: f32) {
+    for call in &mut ui.draw_calls[from..] {
+        for vertex in &mut call.vertices {
+            vertex.color[3] *= alpha;
+        }
+    }
 }
 
 impl Default for MinimapWindow {
@@ -111,7 +135,37 @@ impl MinimapWindow {
             player_direction: 0,
             entity_markers: Vec::new(),
             minimap_texture_path: None,
+            clock_unix_secs: None,
         }
+    }
+
+    /// Texts of the info strip: map name on the left, clock on the right.
+    fn strip_labels(&self) -> (Option<&str>, Option<String>) {
+        let map = self
+            .map_name
+            .as_deref()
+            .map(display_map_name)
+            .filter(|name| !name.is_empty());
+        let clock = self
+            .clock_unix_secs
+            .map(|secs| jx1_hud::format_clock(secs, HUD_CLOCK_UTC_OFFSET_HOURS));
+        (map, clock)
+    }
+
+    /// The frame behind the map and the info strip under it.
+    fn draw_frame_and_strip(&self, ui: &mut UiFrame, frame: Rect, strip: Rect, alpha: f32) {
+        let from = ui.draw_calls.len();
+        jx1_hud::draw_panel(ui, frame);
+        jx1_hud::draw_panel(ui, strip);
+        let (map, clock) = self.strip_labels();
+        let baseline = (strip.y + (strip.h - ui.atlas.line_height) * 0.5 + ui.atlas.ascent).round();
+        if let Some(map) = map {
+            ui.text(strip.x + STRIP_TEXT_PAD, baseline, map, TEXT_GOLD);
+        }
+        if let Some(clock) = clock {
+            ui.text_right(strip.x + strip.w - STRIP_TEXT_PAD, baseline, &clock, TEXT);
+        }
+        fade_since(ui, from, alpha);
     }
 
     pub fn cycle_visibility(&mut self) {
@@ -278,13 +332,30 @@ impl InGameWindow for MinimapWindow {
         let x = (ui.ctx.screen_width - MAP_AREA_SIZE - 2.0).max(0.0);
         let y = 2.0;
         ui.ensure_in_z_order_with(MINIMAP_WINDOW_ID, WindowOrder::Foreground);
-        ui.window_fixed(MINIMAP_WINDOW_ID, MAP_AREA_SIZE, MAP_AREA_SIZE, x, y);
+        let frame = Rect::new(
+            x - FRAME_PAD,
+            y - FRAME_PAD,
+            MAP_AREA_SIZE + FRAME_PAD * 2.0,
+            MAP_AREA_SIZE + FRAME_PAD * 2.0,
+        );
+        let strip = Rect::new(frame.x, frame.y + frame.h, frame.w, STRIP_H);
+        // The frame and the strip belong to the window, so a click on them does
+        // not walk the character.
+        let win_rect = Rect::new(frame.x, frame.y, frame.w, frame.h + strip.h);
+        ui.window_fixed(
+            MINIMAP_WINDOW_ID,
+            win_rect.w,
+            win_rect.h,
+            win_rect.x,
+            win_rect.y,
+        );
 
-        let win_rect = Rect::new(x, y, MAP_AREA_SIZE, MAP_AREA_SIZE);
         let resp = ui.interact(MINIMAP_WINDOW_ID, win_rect);
         if resp.hovered() {
             ui.any_interactive_hovered = true;
         }
+
+        self.draw_frame_and_strip(ui, frame, strip, alpha);
 
         let (uv_min, uv_max) = self.compute_uv_region();
         if let Some(tex_path) = &self.minimap_texture_path {
@@ -394,6 +465,103 @@ impl InGameWindow for MinimapWindow {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ragnarok_game::character::Character;
+    use ragnarok_game::data_table::DataTable;
+    use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::state::StateCache;
+    use ragnarok_ui::test_support::test_frame;
+
+    /// On an 800px wide screen the map is at x 670..798, y 2..130.
+    const IN_STRIP: (f32, f32) = (700.0, 142.0);
+    const IN_LEFT_FRAME: (f32, f32) = (668.0, 60.0);
+    const LEFT_OF_FRAME: (f32, f32) = (660.0, 60.0);
+    const BELOW_STRIP: (f32, f32) = (700.0, 153.0);
+    const STRIP_TOP: f32 = 133.0;
+
+    struct Built {
+        pointer_taken: bool,
+        draw_calls: Vec<DrawCall>,
+    }
+
+    fn build_at(win: &mut MinimapWindow, (x, y): (f32, f32)) -> Built {
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        ctx.mouse_x = x;
+        ctx.mouse_y = y;
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        assert!(win.build(&mut ui, &mut build_ctx).is_empty());
+        Built {
+            pointer_taken: ui.any_hovered,
+            draw_calls: std::mem::take(&mut ui.draw_calls),
+        }
+    }
+
+    fn max_strip_alpha(built: &Built) -> f32 {
+        built
+            .draw_calls
+            .iter()
+            .flat_map(|c| &c.vertices)
+            .filter(|v| v.position[1] > STRIP_TOP)
+            .map(|v| v.color[3])
+            .fold(0.0, f32::max)
+    }
+
+    #[test]
+    fn display_map_name_drops_the_resource_extension() {
+        assert_eq!(display_map_name("prontera.gat"), "prontera");
+        assert_eq!(display_map_name("prontera.rsw"), "prontera");
+        assert_eq!(display_map_name("prt_fild08"), "prt_fild08");
+        assert_eq!(display_map_name(""), "");
+    }
+
+    #[test]
+    fn strip_shows_the_map_name_and_the_vietnam_time() {
+        let mut win = MinimapWindow::new();
+        win.map_name = Some("prontera.gat".into());
+        win.clock_unix_secs = Some(0);
+        assert_eq!(
+            win.strip_labels(),
+            (Some("prontera"), Some("07:00".to_string()))
+        );
+    }
+
+    #[test]
+    fn strip_leaves_out_what_is_unknown() {
+        let mut win = MinimapWindow::new();
+        assert_eq!(win.strip_labels(), (None, None));
+        win.map_name = Some(String::new());
+        assert_eq!(win.strip_labels(), (None, None));
+        win.map_name = Some(".gat".into());
+        assert_eq!(win.strip_labels(), (None, None));
+    }
+
+    #[test]
+    fn frame_and_strip_keep_the_pointer_off_the_world() {
+        let mut win = MinimapWindow::new();
+        assert!(build_at(&mut win, IN_STRIP).pointer_taken);
+        assert!(build_at(&mut win, IN_LEFT_FRAME).pointer_taken);
+        assert!(!build_at(&mut win, LEFT_OF_FRAME).pointer_taken);
+        assert!(!build_at(&mut win, BELOW_STRIP).pointer_taken);
+    }
+
+    #[test]
+    fn strip_follows_the_minimap_visibility() {
+        let mut win = MinimapWindow::new();
+        win.map_name = Some("prontera".into());
+        win.clock_unix_secs = Some(0);
+        assert_eq!(max_strip_alpha(&build_at(&mut win, IN_STRIP)), 1.0);
+
+        win.cycle_visibility();
+        assert_eq!(max_strip_alpha(&build_at(&mut win, IN_STRIP)), 0.5);
+
+        win.cycle_visibility();
+        let hidden = build_at(&mut win, IN_STRIP);
+        assert!(hidden.draw_calls.is_empty());
+        assert!(!hidden.pointer_taken);
+    }
 
     #[test]
     fn visibility_cycles_through_all_states() {
@@ -511,5 +679,69 @@ mod tests {
         minimap.on_map_changed();
         assert_eq!(minimap.zoom_level, 0);
         assert!(minimap.entity_markers.is_empty());
+    }
+}
+
+/// RO QA adversarial tests (PL-35): draw order of the frame and the zoom
+/// buttons inside the enlarged window rect.
+#[cfg(test)]
+mod qa_tests {
+    use super::*;
+    use ragnarok_game::character::Character;
+    use ragnarok_game::data_table::DataTable;
+    use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::state::StateCache;
+    use ragnarok_ui::test_support::test_frame;
+
+    fn build(win: &mut MinimapWindow, (x, y): (f32, f32), clicked: bool) -> Vec<DrawCall> {
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        ctx.mouse_x = x;
+        ctx.mouse_y = y;
+        ctx.mouse_clicked = clicked;
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let z_order = ui.get_z_order();
+        ui.compute_hovered_window(&z_order);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        assert!(win.build(&mut ui, &mut build_ctx).is_empty());
+        std::mem::take(&mut ui.draw_calls)
+    }
+
+    #[test]
+    fn qa_frame_is_drawn_behind_the_map() {
+        let mut win = MinimapWindow::new();
+        let calls = build(&mut win, (0.0, 0.0), false);
+        let map = calls
+            .iter()
+            .position(|c| {
+                c.vertices
+                    .iter()
+                    .all(|v| v.color == [0.05, 0.05, 0.08, 1.0])
+            })
+            .expect("placeholder map quad");
+        // The frame reaches 3 px left of the map (x 667 on an 800 px screen).
+        let frame = calls
+            .iter()
+            .position(|c| c.vertices.iter().any(|v| v.position[0] < 669.0))
+            .expect("frame draw call");
+        assert!(frame < map, "frame at {frame}, map at {map}");
+        assert!(
+            calls[map + 1..]
+                .iter()
+                .all(|c| c.vertices.iter().all(|v| v.position[0] >= 669.0)),
+            "nothing of the frame may be drawn over the map"
+        );
+    }
+
+    #[test]
+    fn qa_zoom_buttons_still_take_clicks_inside_the_bigger_window() {
+        // Zoom in is at x 786..798, y 2..14; zoom out right below it.
+        let mut win = MinimapWindow::new();
+        build(&mut win, (792.0, 8.0), true);
+        assert_eq!(win.zoom_level, 1);
+        build(&mut win, (792.0, 20.0), true);
+        assert_eq!(win.zoom_level, 0);
     }
 }

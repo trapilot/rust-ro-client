@@ -580,7 +580,7 @@ impl App {
         }
     }
 
-    fn dispatch_action(&mut self, action: HotkeyAction) {
+    pub(crate) fn dispatch_action(&mut self, action: HotkeyAction) {
         match action {
             HotkeyAction::ToggleInventory => self.game.character.inventory.toggle(),
             HotkeyAction::ToggleEquipment => self.windows.equipment_window.toggle(),

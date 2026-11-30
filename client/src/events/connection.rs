@@ -209,6 +209,9 @@ impl App {
             tracing::info!("Entering map: {map_name}");
             self.load_map(map_name);
             self.game.session.current_map = Some(map_name.clone());
+            if let Some(party) = &mut self.game.party {
+                party.drop_hp_off_map(Some(map_name));
+            }
         }
 
         let session_sex = self
@@ -486,6 +489,9 @@ impl App {
         if self.game.session.current_map.as_deref() != Some(&map_name) {
             self.load_map(&map_name);
             self.game.session.current_map = Some(map_name.clone());
+            if let Some(party) = &mut self.game.party {
+                party.drop_hp_off_map(Some(&map_name));
+            }
             // Renderer-side gr2 models were already dropped by load_map.
             self.clear_map_actors();
             self.game.sprite_caches.sprite_cache.clear();

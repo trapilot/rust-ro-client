@@ -2738,6 +2738,9 @@ impl App {
                 GameEvent::ToggleSystemMenu => {
                     self.windows.system_menu.open = !self.windows.system_menu.open;
                 }
+                GameEvent::HudAction(action) => {
+                    self.dispatch_action(action);
+                }
                 GameEvent::GraphicsSettingsChanged {
                     ui_scale,
                     fullscreen,
