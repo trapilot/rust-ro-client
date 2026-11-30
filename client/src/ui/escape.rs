@@ -9,6 +9,7 @@ use ragnarok_ui::frame::{UiFrame, WidgetId};
 use ragnarok_ui_component::game::book_window::BOOK_WINDOW_ID;
 use ragnarok_ui_component::game::cart_select_window::CART_SELECT_WINDOW_ID;
 use ragnarok_ui_component::game::cart_window::CART_WINDOW_ID;
+use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
 use ragnarok_ui_component::game::chat_room_create_window::CHAT_ROOM_CREATE_WINDOW_ID;
 use ragnarok_ui_component::game::chat_room_member_window::CHAT_ROOM_MEMBER_WINDOW_ID;
 use ragnarok_ui_component::game::companion_ai_config_window::COMPANION_AI_CONFIG_WINDOW_ID;
@@ -35,7 +36,6 @@ use ragnarok_ui_component::game::read_mail_window::READ_MAIL_WINDOW_ID;
 use ragnarok_ui_component::game::shortcut_list_window::SHORTCUT_LIST_WINDOW_ID;
 use ragnarok_ui_component::game::skill_tree_window::SKILL_WINDOW_ID;
 use ragnarok_ui_component::game::sound_options::SOUND_OPTIONS_WINDOW_ID;
-use ragnarok_ui_component::game::status_window::STATUS_WINDOW_ID;
 use ragnarok_ui_component::game::storage_window::STORAGE_WINDOW_ID;
 use ragnarok_ui_component::game::trade_window::TRADE_WINDOW_ID;
 use ragnarok_ui_component::game::vending_setup_window::VENDING_SETUP_WINDOW_ID;
@@ -53,7 +53,7 @@ const CHAT_BLUR_GUARD_SECS: f32 = 0.2;
 pub const ESC_WINDOW_NAMES: &[(&str, WidgetId)] = &[
     ("Inventory", INV_WINDOW_ID),
     ("Equip", EQ_WINDOW_ID),
-    ("Stats", STATUS_WINDOW_ID),
+    ("Stats", CHARACTER_INFO_WINDOW_ID),
     ("Skills", SKILL_WINDOW_ID),
     ("Cart", CART_WINDOW_ID),
     ("Cart Select", CART_SELECT_WINDOW_ID),
