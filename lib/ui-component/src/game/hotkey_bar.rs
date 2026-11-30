@@ -1353,6 +1353,9 @@ mod tests {
             ctx.mouse_right_clicked = mouse.right_clicked;
             ctx.mouse_down = mouse.down;
             let mut ui = test_frame(&mut ctx, &mut self.state);
+            // As in the game loop: last frame's popup layers block what is under them.
+            let z_order = ui.get_z_order();
+            ui.compute_hovered_window(&z_order);
             let events = self.bar.build(
                 &mut ui,
                 &mut crate::BuildCtx::test(&mut self.character, &DataTable::default()),
@@ -1678,6 +1681,105 @@ mod tests {
         let (top, bottom) = bench.popup_extent();
         assert!(bottom - top > bar.y, "the popup must not fit above the bar");
         assert_eq!(top, 0.0);
+    }
+
+    // RO QA adversarial tests (PL-39, PR #21).
+
+    /// The popup is a popup layer, so a slot it still covered would swallow
+    /// the click. Every slot of the column under a top-row popup must answer,
+    /// not only the one right below it.
+    #[test]
+    fn qa_every_row_under_a_top_row_popup_takes_clicks_on_a_tall_screen() {
+        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
+        for row in 0..3 {
+            bench
+                .character
+                .hotkeys
+                .set_slot(HOTKEY_COLS * row, HotkeySlotContent::Item { item_id: 502 });
+        }
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        let bar = bar_rect(1024.0, 768.0, 4);
+
+        for row in 0..3 {
+            let point = (bar.x + 24.0, row_y(bar, row) + 5.0 + 14.0);
+            assert_eq!(bench.item_at(point), Some(2), "row {row}");
+        }
+        assert!(
+            bench.bar.described_skill.is_some(),
+            "a slot click unpinned it"
+        );
+    }
+
+    /// A skill pinned from the bottom row of a 4-row bar opens above the
+    /// whole bar, not just above its own row.
+    #[test]
+    fn qa_a_bottom_row_popup_clears_every_row_of_a_tall_bar() {
+        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
+        bench
+            .character
+            .hotkeys
+            .set_slot(HOTKEY_COLS * 3, HotkeySlotContent::Item { item_id: 502 });
+        bench.pin_skill_on(0);
+        let bar = bar_rect(1024.0, 768.0, 4);
+
+        let (top, bottom) = bench.popup_extent();
+        assert!(top >= 0.0, "popup top {top}");
+        assert!(bottom <= bar.y, "popup bottom {bottom}, bar top {}", bar.y);
+        let top_row = (bar.x + 24.0, row_y(bar, 3) + 5.0 + 14.0);
+        assert_eq!(bench.item_at(top_row), Some(2));
+    }
+
+    /// On a tall screen the popup moves although it fits below; its close
+    /// button must move with it, and pressing it unpins the skill.
+    #[test]
+    fn qa_the_close_button_follows_a_popup_that_fit_below() {
+        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        let bar = bar_rect(1024.0, 768.0, 4);
+
+        let mut ctx = UiContext::new(1024.0, 768.0);
+        let mut ui = test_frame(&mut ctx, &mut bench.state);
+        bench.bar.build(
+            &mut ui,
+            &mut crate::BuildCtx::test(&mut bench.character, &DataTable::default()),
+        );
+        let above: Vec<[f32; 2]> = ui
+            .draw_calls
+            .iter()
+            .flat_map(|call| &call.vertices)
+            .map(|v| [v.position[0], v.position[1]])
+            .filter(|p| p[1] < bar.y)
+            .collect();
+        drop(ui);
+        assert!(!above.is_empty(), "nothing is drawn above the bar");
+        let top = above.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
+        let right = above.iter().map(|p| p[0]).fold(0.0f32, f32::max);
+
+        bench.frame((right - 3.0 - 6.0, top + 3.0 + 6.0), PRESS);
+        assert!(bench.bar.described_skill.is_none());
+    }
+
+    /// A screen shorter than the bar puts the bar's top above y = 0. The
+    /// popup is clamped to the screen top instead of going negative.
+    #[test]
+    fn qa_a_bar_taller_than_the_screen_keeps_the_popup_at_the_top() {
+        let mut bench = Bench::on_screen(4, (800.0, 100.0));
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        assert!(bar_rect(800.0, 100.0, 4).y < 0.0);
+
+        let (top, _) = bench.popup_extent();
+        assert_eq!(top, 0.0);
+    }
+
+    /// `HUD_BOTTOM_RESERVED` is a plain number in the HUD helper. If the bar's
+    /// margin or row height grows, the chat default must not slide under it.
+    #[test]
+    fn qa_the_reserved_bottom_strip_covers_a_one_row_bar() {
+        use crate::helper::jx1_hud::HUD_BOTTOM_RESERVED;
+        assert!(HUD_BOTTOM_RESERVED >= BOTTOM_MARGIN + ROW_H);
+        for (w, h) in [(800.0, 600.0), (1024.0, 768.0), (1920.0, 1080.0)] {
+            assert!(bar_rect(w, h, 1).y >= h - HUD_BOTTOM_RESERVED, "{w}x{h}");
+        }
     }
 
     #[test]
