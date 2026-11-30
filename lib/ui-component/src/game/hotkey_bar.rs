@@ -1522,4 +1522,97 @@ mod tests {
         // The popup is a popup layer: a slot it covered would ignore the click.
         assert_eq!(bench.item_at(slot_center(0, 1)), Some(2));
     }
+
+    // RO QA adversarial tests (PL-33, PR #20).
+
+    /// One continuous drag, several frames: the handle moves up as rows are
+    /// added, so the drag must follow the pointer, not the handle rect.
+    #[test]
+    fn one_slow_drag_follows_the_pointer_up_and_back_down() {
+        let mut bench = Bench::new(1);
+        let handle = (BAR_X + 308.0 - 6.0, BAR_BOTTOM - 34.0 + 6.0);
+        bench.frame(handle, PRESS);
+
+        bench.frame((handle.0, handle.1 - 0.4 * ROW_H), HOLD);
+        assert_eq!(bench.rows(), 1, "less than half a row does not add one");
+        bench.frame((handle.0, handle.1 - 0.6 * ROW_H), HOLD);
+        assert_eq!(bench.rows(), 2);
+        bench.frame((handle.0, handle.1 - 2.0 * ROW_H), HOLD);
+        assert_eq!(bench.rows(), 3);
+        bench.frame((handle.0, handle.1 + 5.0 * ROW_H), HOLD);
+        assert_eq!(bench.rows(), 1, "back below the start clamps to one row");
+        bench.frame((handle.0, handle.1 - 1.0 * ROW_H), HOLD);
+        assert_eq!(bench.rows(), 2);
+
+        // Released: moving the pointer no longer resizes.
+        bench.frame((handle.0, handle.1 - 1.0 * ROW_H), HOVER);
+        bench.frame((handle.0, handle.1 - 3.0 * ROW_H), HOVER);
+        assert_eq!(bench.rows(), 2);
+    }
+
+    /// The pinned popup is still shown after it moved above the bar, and its
+    /// close button moved with it.
+    #[test]
+    fn the_moved_skill_popup_is_drawn_above_the_bar_and_closes_from_there() {
+        let mut bench = Bench::new(1);
+        learn(&mut bench.character, SkillEnum::MgFirebolt, 5, 12);
+        bench.character.hotkeys.set_slot(
+            0,
+            HotkeySlotContent::Skill {
+                skill: SkillEnum::MgFirebolt,
+                level: 0,
+            },
+        );
+        bench.frame(slot_center(0, 0), RIGHT_CLICK);
+        assert!(bench.bar.described_skill.is_some());
+
+        let bar_top = BAR_BOTTOM - ROW_H;
+        let mut ctx = UiContext::new(800.0, 600.0);
+        let mut ui = test_frame(&mut ctx, &mut bench.state);
+        bench.bar.build(
+            &mut ui,
+            &mut crate::BuildCtx::test(&mut bench.character, &DataTable::default()),
+        );
+        let above: Vec<[f32; 2]> = ui
+            .draw_calls
+            .iter()
+            .flat_map(|call| &call.vertices)
+            .map(|v| [v.position[0], v.position[1]])
+            .filter(|p| p[1] < bar_top)
+            .collect();
+        assert!(!above.is_empty(), "nothing is drawn above the bar");
+        let top = above.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
+        let right = above.iter().map(|p| p[0]).fold(0.0f32, f32::max);
+        assert!(top >= 0.0, "popup top at {top}");
+        drop(ui);
+
+        // Just above slot 0 the popup takes the pointer; the world does not get it.
+        assert!(bench.frame((slot_center(0, 0).0, bar_top - 3.0), HOVER).1);
+
+        // Its close button sits in its new top-right corner.
+        bench.frame((right - 3.0 - 6.0, top + 3.0 + 6.0), PRESS);
+        assert!(bench.bar.described_skill.is_none());
+    }
+
+    #[test]
+    fn the_bar_is_centered_and_above_the_exp_bar_on_any_screen_and_row_count() {
+        for (w, h) in [
+            (800.0, 600.0),
+            (1024.0, 768.0),
+            (1025.0, 769.0),
+            (1920.0, 1080.0),
+        ] {
+            for rows in 1..=HOTKEY_ROWS {
+                let bar = bar_rect(w, h, rows);
+                assert!(
+                    (bar.x - (w - (bar.x + bar.w))).abs() <= 1.0,
+                    "{w}x{h} {rows}"
+                );
+                assert_eq!(bar.y + bar.h, h - 14.0, "{w}x{h} {rows}");
+                assert_eq!(bar.h, rows as f32 * ROW_H);
+                assert_eq!(row_y(bar, 0), h - 14.0 - ROW_H, "F1-F9 stay put");
+                assert_eq!(row_y(bar, rows - 1), bar.y, "the last row is on top");
+            }
+        }
+    }
 }
