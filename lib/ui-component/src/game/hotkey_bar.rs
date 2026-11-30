@@ -150,6 +150,19 @@ fn draw_slot_frame(ui: &mut UiFrame, r: Rect) {
     }
 }
 
+/// The bar is anchored: centered, just above the EXP bar.
+fn bar_rect(_screen_w: f32, _screen_h: f32, _visible_rows: usize) -> Rect {
+    todo!()
+}
+
+fn close_button_rect(_bar: Rect, _size: f32) -> Rect {
+    todo!()
+}
+
+fn resize_handle_rect(_bar: Rect) -> Rect {
+    todo!()
+}
+
 pub struct HotkeyBarWindow {
     pub has_grf_textures: bool,
     pub chat_is_active: bool,
@@ -997,7 +1010,7 @@ mod tests {
             if let Some(col) = right_click_col {
                 ctx.mouse_x =
                     (800.0 - WIN_W) / 2.0 + 2.0 * SLOT_MARGIN + col as f32 * SLOT_W + 10.0;
-                ctx.mouse_y = SLOT_PAD_Y + 10.0;
+                ctx.mouse_y = 600.0 - 14.0 - ROW_H + SLOT_PAD_Y + 10.0;
                 ctx.mouse_right_clicked = true;
             }
             let mut ui = test_frame(&mut ctx, &mut state);
@@ -1246,5 +1259,224 @@ mod tests {
             bar.slot_count_text(HotkeySlotContent::Item { item_id: 501 }, &empty),
             None
         );
+    }
+
+    // Geometry on 800x600: the 308px bar starts at x = 246 and ends at y = 586.
+    const BAR_X: f32 = 246.0;
+    const BAR_BOTTOM: f32 = 586.0;
+
+    /// Center of the slot in `column` of the `row`-th row counted from the bottom.
+    fn slot_center(row: usize, column: usize) -> (f32, f32) {
+        (
+            BAR_X + 4.0 + column as f32 * 32.0 + 14.0,
+            BAR_BOTTOM - (row + 1) as f32 * 34.0 + 5.0 + 14.0,
+        )
+    }
+
+    #[derive(Clone, Copy, Default)]
+    struct Mouse {
+        clicked: bool,
+        right_clicked: bool,
+        down: bool,
+    }
+
+    const HOVER: Mouse = Mouse {
+        clicked: false,
+        right_clicked: false,
+        down: false,
+    };
+    const PRESS: Mouse = Mouse {
+        clicked: true,
+        right_clicked: false,
+        down: true,
+    };
+    const HOLD: Mouse = Mouse {
+        clicked: false,
+        right_clicked: false,
+        down: true,
+    };
+    const RIGHT_CLICK: Mouse = Mouse {
+        clicked: false,
+        right_clicked: true,
+        down: false,
+    };
+
+    /// A bar with the potion at index 1 on slot 0 and another at index 2 on slot 9.
+    struct Bench {
+        bar: HotkeyBarWindow,
+        character: Character,
+        state: StateCache,
+    }
+
+    impl Bench {
+        fn new(rows: u8) -> Self {
+            let mut character = Character::new();
+            character.inventory.add_item(potion(1, 3));
+            character.inventory.add_item(Item {
+                item_id: 502,
+                ..potion(2, 3)
+            });
+            character.hotkeys.set_visible_rows(rows);
+            character
+                .hotkeys
+                .set_slot(0, HotkeySlotContent::Item { item_id: 501 });
+            character
+                .hotkeys
+                .set_slot(HOTKEY_COLS, HotkeySlotContent::Item { item_id: 502 });
+            Self {
+                bar: HotkeyBarWindow::new(),
+                character,
+                state: StateCache::new(),
+            }
+        }
+
+        /// Builds one frame and returns the events and whether the pointer was taken.
+        fn frame(&mut self, (x, y): (f32, f32), mouse: Mouse) -> (Vec<GameEvent>, bool) {
+            let mut ctx = UiContext::new(800.0, 600.0);
+            ctx.mouse_x = x;
+            ctx.mouse_y = y;
+            ctx.mouse_clicked = mouse.clicked;
+            ctx.mouse_right_clicked = mouse.right_clicked;
+            ctx.mouse_down = mouse.down;
+            let mut ui = test_frame(&mut ctx, &mut self.state);
+            let events = self.bar.build(
+                &mut ui,
+                &mut crate::BuildCtx::test(&mut self.character, &DataTable::default()),
+            );
+            (events, ui.any_hovered)
+        }
+
+        /// Item index asked about by a right click at `point`.
+        fn item_at(&mut self, point: (f32, f32)) -> Option<u16> {
+            match self.frame(point, RIGHT_CLICK).0.as_slice() {
+                [GameEvent::ShowItemInfo { index }] => Some(*index),
+                [] => None,
+                other => panic!("{other:?}"),
+            }
+        }
+
+        fn rows(&self) -> u8 {
+            self.character.hotkeys.visible_rows()
+        }
+
+        /// Presses the resize handle and moves the pointer by `dy` while held.
+        fn drag_handle_by(&mut self, dy: f32) {
+            let top = BAR_BOTTOM - self.rows() as f32 * 34.0;
+            let handle = (BAR_X + 308.0 - 6.0, top + 6.0);
+            self.frame(handle, PRESS);
+            self.frame((handle.0, handle.1 + dy), HOLD);
+            self.frame((handle.0, handle.1 + dy), HOVER);
+        }
+    }
+
+    #[test]
+    fn the_bar_is_centered_with_its_bottom_above_the_exp_bar() {
+        let bar = bar_rect(1024.0, 768.0, 1);
+        assert!((bar.x - (1024.0 - (bar.x + bar.w))).abs() <= 1.0);
+        assert_eq!((bar.w, bar.h), (WIN_W, ROW_H));
+        assert_eq!(bar.y + bar.h, 768.0 - 14.0);
+    }
+
+    #[test]
+    fn row_zero_is_the_bottom_row_and_the_second_row_sits_above_it() {
+        let mut bench = Bench::new(2);
+        assert_eq!(bench.item_at(slot_center(0, 0)), Some(1));
+        assert_eq!(bench.item_at(slot_center(1, 0)), Some(2));
+    }
+
+    #[test]
+    fn adding_a_row_does_not_move_slot_zero() {
+        let mut bench = Bench::new(1);
+        assert_eq!(bench.item_at(slot_center(0, 0)), Some(1));
+        assert_eq!(bench.item_at(slot_center(1, 0)), None);
+
+        bench.character.hotkeys.set_visible_rows(2);
+
+        assert_eq!(bench.item_at(slot_center(0, 0)), Some(1));
+        assert_eq!(bench.item_at(slot_center(1, 0)), Some(2));
+    }
+
+    #[test]
+    fn the_bar_cannot_be_dragged_away() {
+        let mut bench = Bench::new(1);
+        // The free column right of the slots, between the two buttons.
+        let background = (BAR_X + 292.0, BAR_BOTTOM - 17.0);
+        bench.frame(background, PRESS);
+        bench.frame((100.0, 100.0), HOLD);
+        bench.frame((100.0, 100.0), HOVER);
+
+        assert_eq!(bench.item_at(slot_center(0, 0)), Some(1));
+    }
+
+    #[test]
+    fn the_bar_keeps_the_pointer_from_the_world_only_inside_its_rect() {
+        let mut bench = Bench::new(1);
+        let x = BAR_X + 292.0;
+        assert!(bench.frame((x, BAR_BOTTOM - 17.0), HOVER).1);
+        assert!(!bench.frame((x, BAR_BOTTOM - 34.0 - 3.0), HOVER).1);
+        assert!(!bench.frame((x, BAR_BOTTOM + 3.0), HOVER).1);
+    }
+
+    #[test]
+    fn the_bar_is_the_hovered_window_over_one_underneath() {
+        const UNDER: WidgetId = WidgetId(1);
+        let mut bench = Bench::new(1);
+        let (x, y) = (BAR_X + 292.0, BAR_BOTTOM - 17.0);
+        let mut hovered = None;
+        for _ in 0..2 {
+            let mut ctx = UiContext::new(800.0, 600.0);
+            ctx.mouse_x = x;
+            ctx.mouse_y = y;
+            let mut ui = test_frame(&mut ctx, &mut bench.state);
+            let z_order = ui.get_z_order();
+            ui.compute_hovered_window(&z_order);
+            hovered = ui.hovered_window();
+            ui.window_fixed(UNDER, 800.0, 600.0, 0.0, 0.0);
+            bench.bar.build(
+                &mut ui,
+                &mut crate::BuildCtx::test(&mut bench.character, &DataTable::default()),
+            );
+        }
+        assert_eq!(hovered, Some(HOTKEY_BAR_WINDOW_ID));
+    }
+
+    #[test]
+    fn dragging_the_handle_up_adds_rows_up_to_the_maximum() {
+        let mut bench = Bench::new(1);
+        bench.drag_handle_by(-ROW_H);
+        assert_eq!(bench.rows(), 2);
+
+        let mut bench = Bench::new(1);
+        bench.drag_handle_by(-10.0 * ROW_H);
+        assert_eq!(bench.rows(), HOTKEY_ROWS as u8);
+    }
+
+    #[test]
+    fn dragging_the_handle_down_removes_rows_but_keeps_one() {
+        let mut bench = Bench::new(3);
+        bench.drag_handle_by(ROW_H);
+        assert_eq!(bench.rows(), 2);
+
+        let mut bench = Bench::new(1);
+        bench.drag_handle_by(ROW_H);
+        assert_eq!(bench.rows(), 1);
+    }
+
+    #[test]
+    fn the_close_button_at_the_bottom_right_hides_the_bar() {
+        let mut bench = Bench::new(2);
+        bench.frame((BAR_X + 308.0 - 8.0, BAR_BOTTOM - 8.0), PRESS);
+        assert_eq!(bench.rows(), 0);
+    }
+
+    #[test]
+    fn the_resize_handle_and_close_button_do_not_overlap_on_one_row() {
+        let bar = bar_rect(800.0, 600.0, 1);
+        let handle = resize_handle_rect(bar);
+        let close = close_button_rect(bar, CLOSE_SIZE);
+
+        assert_eq!((handle.y, handle.x + handle.w), (bar.y, bar.x + bar.w));
+        assert_eq!(close.y + close.h, bar.y + bar.h - SLOT_MARGIN);
+        assert!(handle.y + handle.h <= close.y);
     }
 }
