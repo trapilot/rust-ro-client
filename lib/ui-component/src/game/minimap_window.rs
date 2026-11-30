@@ -90,6 +90,13 @@ pub struct MinimapWindow {
     pub player_direction: u8,
     pub entity_markers: Vec<MinimapMarker>,
     pub minimap_texture_path: Option<String>,
+    /// Wall clock shown under the map, set by the caller; `None` hides it.
+    pub clock_unix_secs: Option<u64>,
+}
+
+/// The map name without its resource extension.
+fn display_map_name(name: &str) -> &str {
+    name
 }
 
 impl Default for MinimapWindow {
@@ -111,7 +118,13 @@ impl MinimapWindow {
             player_direction: 0,
             entity_markers: Vec::new(),
             minimap_texture_path: None,
+            clock_unix_secs: None,
         }
+    }
+
+    /// Texts of the info strip: map name on the left, clock on the right.
+    fn strip_labels(&self) -> (Option<&str>, Option<String>) {
+        (None, None)
     }
 
     pub fn cycle_visibility(&mut self) {
@@ -394,6 +407,103 @@ impl InGameWindow for MinimapWindow {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ragnarok_game::character::Character;
+    use ragnarok_game::data_table::DataTable;
+    use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::state::StateCache;
+    use ragnarok_ui::test_support::test_frame;
+
+    /// On an 800px wide screen the map is at x 670..798, y 2..130.
+    const IN_STRIP: (f32, f32) = (700.0, 142.0);
+    const IN_LEFT_FRAME: (f32, f32) = (668.0, 60.0);
+    const LEFT_OF_FRAME: (f32, f32) = (660.0, 60.0);
+    const BELOW_STRIP: (f32, f32) = (700.0, 153.0);
+    const STRIP_TOP: f32 = 133.0;
+
+    struct Built {
+        pointer_taken: bool,
+        draw_calls: Vec<DrawCall>,
+    }
+
+    fn build_at(win: &mut MinimapWindow, (x, y): (f32, f32)) -> Built {
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        ctx.mouse_x = x;
+        ctx.mouse_y = y;
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        assert!(win.build(&mut ui, &mut build_ctx).is_empty());
+        Built {
+            pointer_taken: ui.any_hovered,
+            draw_calls: std::mem::take(&mut ui.draw_calls),
+        }
+    }
+
+    fn max_strip_alpha(built: &Built) -> f32 {
+        built
+            .draw_calls
+            .iter()
+            .flat_map(|c| &c.vertices)
+            .filter(|v| v.position[1] > STRIP_TOP)
+            .map(|v| v.color[3])
+            .fold(0.0, f32::max)
+    }
+
+    #[test]
+    fn display_map_name_drops_the_resource_extension() {
+        assert_eq!(display_map_name("prontera.gat"), "prontera");
+        assert_eq!(display_map_name("prontera.rsw"), "prontera");
+        assert_eq!(display_map_name("prt_fild08"), "prt_fild08");
+        assert_eq!(display_map_name(""), "");
+    }
+
+    #[test]
+    fn strip_shows_the_map_name_and_the_vietnam_time() {
+        let mut win = MinimapWindow::new();
+        win.map_name = Some("prontera.gat".into());
+        win.clock_unix_secs = Some(0);
+        assert_eq!(
+            win.strip_labels(),
+            (Some("prontera"), Some("07:00".to_string()))
+        );
+    }
+
+    #[test]
+    fn strip_leaves_out_what_is_unknown() {
+        let mut win = MinimapWindow::new();
+        assert_eq!(win.strip_labels(), (None, None));
+        win.map_name = Some(String::new());
+        assert_eq!(win.strip_labels(), (None, None));
+        win.map_name = Some(".gat".into());
+        assert_eq!(win.strip_labels(), (None, None));
+    }
+
+    #[test]
+    fn frame_and_strip_keep_the_pointer_off_the_world() {
+        let mut win = MinimapWindow::new();
+        assert!(build_at(&mut win, IN_STRIP).pointer_taken);
+        assert!(build_at(&mut win, IN_LEFT_FRAME).pointer_taken);
+        assert!(!build_at(&mut win, LEFT_OF_FRAME).pointer_taken);
+        assert!(!build_at(&mut win, BELOW_STRIP).pointer_taken);
+    }
+
+    #[test]
+    fn strip_follows_the_minimap_visibility() {
+        let mut win = MinimapWindow::new();
+        win.map_name = Some("prontera".into());
+        win.clock_unix_secs = Some(0);
+        assert_eq!(max_strip_alpha(&build_at(&mut win, IN_STRIP)), 1.0);
+
+        win.cycle_visibility();
+        assert_eq!(max_strip_alpha(&build_at(&mut win, IN_STRIP)), 0.5);
+
+        win.cycle_visibility();
+        let hidden = build_at(&mut win, IN_STRIP);
+        assert!(hidden.draw_calls.is_empty());
+        assert!(!hidden.pointer_taken);
+    }
 
     #[test]
     fn visibility_cycles_through_all_states() {
