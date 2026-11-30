@@ -1217,6 +1217,7 @@ impl InGameWindow for ChatWindow {
 mod tests {
     use super::*;
     use crate::InGameWindow;
+    use crate::helper::jx1_hud::HUD_BOTTOM_RESERVED;
     use ragnarok_game::character::Character;
     use ragnarok_game::data_table::DataTable;
 
@@ -1241,6 +1242,38 @@ mod tests {
         assert!(!chat.is_active());
         chat.active = true;
         assert!(chat.is_active());
+    }
+
+    /// Builds a fresh chat once and returns its state.
+    fn fresh_chat_state(screen_w: f32, screen_h: f32) -> ChatWindowState {
+        let mut chat = ChatWindow::new();
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+
+        let mut ctx = UiContext::new(screen_w, screen_h);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        chat.build(&mut ui, &mut crate::BuildCtx::test(&mut character, &data));
+        std::mem::take(state.get_or_default::<ChatWindowState>(CHAT_WINDOW_ID))
+    }
+
+    #[test]
+    fn default_position_stays_above_the_skill_bar_and_exp_bar() {
+        for (w, h) in [(800.0, 600.0), (1024.0, 768.0)] {
+            let ws = fresh_chat_state(w, h);
+            assert_eq!(ws.size_index, DEFAULT_SIZE_INDEX);
+            let bottom = ws.pos_y + ws.msg_area_h + INPUT_H;
+            assert_eq!(bottom, h - HUD_BOTTOM_RESERVED, "{w}x{h}");
+            // Top of a one-row skill bar: 14 px EXP strip and a 34 px row.
+            assert!(bottom <= h - 14.0 - 34.0, "{w}x{h}: bottom {bottom}");
+            assert_eq!(ws.pos_x, PADDING);
+        }
+    }
+
+    #[test]
+    fn default_position_stays_on_a_screen_too_short_for_it() {
+        let ws = fresh_chat_state(480.0, 100.0);
+        assert!(ws.pos_y >= 0.0, "pos_y {}", ws.pos_y);
     }
 
     #[test]

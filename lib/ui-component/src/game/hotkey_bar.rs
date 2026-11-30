@@ -1314,9 +1314,17 @@ mod tests {
         bar: HotkeyBarWindow,
         character: Character,
         state: StateCache,
+        screen: (f32, f32),
     }
 
     impl Bench {
+        fn on_screen(rows: u8, screen: (f32, f32)) -> Self {
+            Self {
+                screen,
+                ..Self::new(rows)
+            }
+        }
+
         fn new(rows: u8) -> Self {
             let mut character = Character::new();
             character.inventory.add_item(potion(1, 3));
@@ -1335,12 +1343,13 @@ mod tests {
                 bar: HotkeyBarWindow::new(),
                 character,
                 state: StateCache::new(),
+                screen: (800.0, 600.0),
             }
         }
 
         /// Builds one frame and returns the events and whether the pointer was taken.
         fn frame(&mut self, (x, y): (f32, f32), mouse: Mouse) -> (Vec<GameEvent>, bool) {
-            let mut ctx = UiContext::new(800.0, 600.0);
+            let mut ctx = UiContext::new(self.screen.0, self.screen.1);
             ctx.mouse_x = x;
             ctx.mouse_y = y;
             ctx.mouse_clicked = mouse.clicked;
@@ -1361,6 +1370,57 @@ mod tests {
                 [] => None,
                 other => panic!("{other:?}"),
             }
+        }
+
+        /// Top and bottom of what the pinned popup adds to the bar's drawing.
+        fn popup_extent(&mut self) -> (f32, f32) {
+            let pinned = self.bar.described_skill.take();
+            let bar_only = self.draw_vertex_ys().1;
+            self.bar.described_skill = pinned;
+            assert!(self.bar.described_skill.is_some(), "no skill is pinned");
+            let (ys, _) = self.draw_vertex_ys();
+            ys[bar_only..]
+                .iter()
+                .flatten()
+                .fold((f32::MAX, f32::MIN), |(top, bottom), &y| {
+                    (top.min(y), bottom.max(y))
+                })
+        }
+
+        /// Vertex heights of each draw call of one idle frame, and their number.
+        fn draw_vertex_ys(&mut self) -> (Vec<Vec<f32>>, usize) {
+            let mut ctx = UiContext::new(self.screen.0, self.screen.1);
+            let mut ui = test_frame(&mut ctx, &mut self.state);
+            self.bar.build(
+                &mut ui,
+                &mut crate::BuildCtx::test(&mut self.character, &DataTable::default()),
+            );
+            let ys: Vec<Vec<f32>> = ui
+                .draw_calls
+                .iter()
+                .map(|call| call.vertices.iter().map(|v| v.position[1]).collect())
+                .collect();
+            let calls = ys.len();
+            (ys, calls)
+        }
+
+        /// Pins the popup of a Fire Bolt placed on `slot` by right clicking it.
+        fn pin_skill_on(&mut self, slot: usize) {
+            learn(&mut self.character, SkillEnum::MgFirebolt, 5, 12);
+            self.character.hotkeys.set_slot(
+                slot,
+                HotkeySlotContent::Skill {
+                    skill: SkillEnum::MgFirebolt,
+                    level: 0,
+                },
+            );
+            let bar = bar_rect(self.screen.0, self.screen.1, self.rows().into());
+            let center = (
+                bar.x + 4.0 + (slot % HOTKEY_COLS) as f32 * 32.0 + 14.0,
+                row_y(bar, slot / HOTKEY_COLS) + 5.0 + 14.0,
+            );
+            self.frame(center, RIGHT_CLICK);
+            assert!(self.bar.described_skill.is_some());
         }
 
         fn rows(&self) -> u8 {
@@ -1592,6 +1652,35 @@ mod tests {
         // Its close button sits in its new top-right corner.
         bench.frame((right - 3.0 - 6.0, top + 3.0 + 6.0), PRESS);
         assert!(bench.bar.described_skill.is_none());
+    }
+
+    #[test]
+    fn the_skill_popup_opens_above_the_bar_even_when_it_would_fit_below() {
+        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
+        bench
+            .character
+            .hotkeys
+            .set_slot(HOTKEY_COLS * 2, HotkeySlotContent::Item { item_id: 502 });
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        let bar = bar_rect(1024.0, 768.0, 4);
+
+        let (_, bottom) = bench.popup_extent();
+        assert!(bottom <= bar.y, "popup bottom {bottom}, bar top {}", bar.y);
+
+        // Slot 18, right under the pinned slot, takes the click again.
+        let under = (bar.x + 24.0, row_y(bar, 2) + 5.0 + 14.0);
+        assert_eq!(bench.item_at(under), Some(2));
+    }
+
+    #[test]
+    fn a_skill_popup_taller_than_the_room_above_the_bar_stops_at_the_screen_top() {
+        let mut bench = Bench::on_screen(4, (800.0, 170.0));
+        bench.pin_skill_on(HOTKEY_COLS * 3);
+        let bar = bar_rect(800.0, 170.0, 4);
+
+        let (top, bottom) = bench.popup_extent();
+        assert!(bottom - top > bar.y, "the popup must not fit above the bar");
+        assert_eq!(top, 0.0);
     }
 
     #[test]
