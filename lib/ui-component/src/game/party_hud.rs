@@ -436,4 +436,134 @@ mod tests {
         frame(Some(&party), &mut ctx);
         assert!(!frame(Some(&party), &mut ctx));
     }
+
+    // RO QA adversarial tests (PL-34).
+
+    fn built_frame(party: &Party, local_aid: u32) -> Vec<ragnarok_ui::draw::DrawCall> {
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        build_ctx.party = Some(party);
+        build_ctx.local_aid = local_aid;
+        PartyHudWindow::new().build(&mut ui, &mut build_ctx);
+        std::mem::take(&mut ui.draw_calls)
+    }
+
+    #[test]
+    fn qa_only_the_offline_frame_is_dimmed_in_a_mixed_party() {
+        let mut offline = member(3);
+        offline.online = false;
+        let calls = built_frame(
+            &party(vec![member(LOCAL_AID), member(2), offline]),
+            LOCAL_AID,
+        );
+        let alphas = |in_band: &dyn Fn(f32) -> bool| -> Vec<f32> {
+            calls
+                .iter()
+                .filter(|c| c.vertices.iter().all(|v| in_band(v.position[1])))
+                .flat_map(|c| c.vertices.iter().map(|v| v.color[3]))
+                .collect()
+        };
+        // Entry 0 spans y 160..204, entry 1 spans y 208..252.
+        let first = alphas(&|y| y < 206.0);
+        let second = alphas(&|y| y >= 206.0);
+        assert!(!first.is_empty() && !second.is_empty());
+        assert_eq!(first.iter().cloned().fold(0.0, f32::max), 1.0);
+        assert_eq!(second.iter().cloned().fold(0.0, f32::max), 0.5);
+    }
+
+    #[test]
+    fn qa_an_unknown_local_aid_lists_every_member_capped_at_eleven() {
+        let entries = hud_entries(&party_of(12), 0);
+        assert_eq!(entries.len(), 11);
+        assert_eq!(entries.first().map(|e| e.aid), Some(1));
+        assert_eq!(entries.last().map(|e| e.aid), Some(11));
+    }
+
+    #[test]
+    fn qa_the_local_player_last_in_a_full_party_still_leaves_eleven() {
+        let entries = hud_entries(&party_of(12), 12);
+        let aids: Vec<u32> = entries.iter().map(|e| e.aid).collect();
+        assert_eq!(aids, (1..=11).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn qa_offline_wins_over_stored_hp_and_rsw_is_dropped() {
+        let mut gone = member(2);
+        gone.online = false;
+        gone.map = "prt_fild08.gat".to_string();
+        let entry = only_entry(gone);
+        assert_eq!((entry.hp_fraction, entry.label.as_str()), (None, "Offline"));
+
+        let mut away = member(2);
+        away.hp = None;
+        away.map = "gef_fild10.rsw".to_string();
+        assert_eq!(only_entry(away).label, "gef_fild10");
+    }
+
+    #[test]
+    fn qa_hp_above_max_is_a_full_bar_not_an_overflow() {
+        let mut other = member(2);
+        other.hp = Some(150);
+        let entry = only_entry(other);
+        assert_eq!(entry.hp_fraction, Some(1.0));
+        assert_eq!(entry.label, "150/100");
+    }
+
+    #[test]
+    fn qa_a_short_screen_builds_no_frame_and_takes_no_click() {
+        let party = party_of(3);
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        // First frame ends at 204; 204 + 60 = 264 is the smallest screen that fits it.
+        for (screen_h, expect_taken) in [(263.0, false), (264.0, true)] {
+            let mut ctx = UiContext::new(800.0, screen_h);
+            ctx.mouse_x = IN_FIRST_ENTRY.0;
+            ctx.mouse_y = IN_FIRST_ENTRY.1;
+            let mut ui = test_frame(&mut ctx, &mut state);
+            let mut build_ctx = BuildCtx::test(&mut character, &data);
+            build_ctx.party = Some(&party);
+            build_ctx.local_aid = LOCAL_AID;
+            PartyHudWindow::new().build(&mut ui, &mut build_ctx);
+            assert_eq!(ui.any_hovered, expect_taken, "{screen_h}");
+            assert_eq!(ui.draw_calls.is_empty(), !expect_taken, "{screen_h}");
+        }
+    }
+
+    /// A window opened on top of the frames after they are shown keeps the pointer.
+    #[test]
+    fn qa_a_window_opened_after_the_frames_takes_the_pointer() {
+        const COVER: WidgetId = WidgetId(9001);
+        let party = party_of(2);
+        let mut win = PartyHudWindow::new();
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        ctx.mouse_x = IN_FIRST_ENTRY.0;
+        ctx.mouse_y = IN_FIRST_ENTRY.1;
+
+        let mut frame = |cover: bool, ctx: &mut UiContext| {
+            let mut ui = test_frame(ctx, &mut state);
+            let z_order = ui.get_z_order();
+            ui.compute_hovered_window(&z_order);
+            let mut build_ctx = BuildCtx::test(&mut character, &data);
+            build_ctx.party = Some(&party);
+            build_ctx.local_aid = LOCAL_AID;
+            win.build(&mut ui, &mut build_ctx);
+            let taken_by_hud = ui.any_hovered;
+            if cover {
+                ui.window_fixed(COVER, 300.0, 300.0, 0.0, 0.0);
+            }
+            taken_by_hud
+        };
+
+        assert!(frame(false, &mut ctx));
+        frame(true, &mut ctx);
+        assert!(!frame(true, &mut ctx));
+    }
 }
