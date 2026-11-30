@@ -585,7 +585,7 @@ impl App {
             HotkeyAction::ToggleInventory => self.game.character.inventory.toggle(),
             HotkeyAction::ToggleEquipment => self.windows.equipment_window.toggle(),
             HotkeyAction::ToggleSkillTree => self.game.character.skills.toggle(),
-            HotkeyAction::ToggleStatus => self.windows.status_window.toggle(),
+            HotkeyAction::ToggleStatus => self.windows.character_info_window.toggle(),
             HotkeyAction::ToggleShortcutList => {
                 if !self.windows.shortcut_list_window.is_open() {
                     self.windows
