@@ -9,6 +9,7 @@ use ragnarok_ui::frame::{UiFrame, WidgetId};
 use ragnarok_ui_component::game::book_window::BOOK_WINDOW_ID;
 use ragnarok_ui_component::game::cart_select_window::CART_SELECT_WINDOW_ID;
 use ragnarok_ui_component::game::cart_window::CART_WINDOW_ID;
+use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
 use ragnarok_ui_component::game::chat_room_create_window::CHAT_ROOM_CREATE_WINDOW_ID;
 use ragnarok_ui_component::game::chat_room_member_window::CHAT_ROOM_MEMBER_WINDOW_ID;
 use ragnarok_ui_component::game::companion_ai_config_window::COMPANION_AI_CONFIG_WINDOW_ID;
@@ -35,7 +36,6 @@ use ragnarok_ui_component::game::read_mail_window::READ_MAIL_WINDOW_ID;
 use ragnarok_ui_component::game::shortcut_list_window::SHORTCUT_LIST_WINDOW_ID;
 use ragnarok_ui_component::game::skill_tree_window::SKILL_WINDOW_ID;
 use ragnarok_ui_component::game::sound_options::SOUND_OPTIONS_WINDOW_ID;
-use ragnarok_ui_component::game::status_window::STATUS_WINDOW_ID;
 use ragnarok_ui_component::game::storage_window::STORAGE_WINDOW_ID;
 use ragnarok_ui_component::game::trade_window::TRADE_WINDOW_ID;
 use ragnarok_ui_component::game::vending_setup_window::VENDING_SETUP_WINDOW_ID;
@@ -53,7 +53,7 @@ const CHAT_BLUR_GUARD_SECS: f32 = 0.2;
 pub const ESC_WINDOW_NAMES: &[(&str, WidgetId)] = &[
     ("Inventory", INV_WINDOW_ID),
     ("Equip", EQ_WINDOW_ID),
-    ("Stats", STATUS_WINDOW_ID),
+    ("Stats", CHARACTER_INFO_WINDOW_ID),
     ("Skills", SKILL_WINDOW_ID),
     ("Cart", CART_WINDOW_ID),
     ("Cart Select", CART_SELECT_WINDOW_ID),
@@ -313,6 +313,7 @@ mod tests {
     use ragnarok_ui::context::UiContext;
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::test_frame;
+    use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
 
     struct Harness {
         character: Character,
@@ -409,13 +410,13 @@ mod tests {
 
     fn open_three(windows: &mut Windows, state: &mut StateCache) {
         windows.equipment_window.open = true;
-        windows.status_window.open();
+        windows.character_info_window.open();
         windows.guild_window.open();
 
         let mut ui_ctx = UiContext::new(800.0, 600.0);
         let mut ui = test_frame(&mut ui_ctx, state);
         ui.ensure_in_z_order(EQ_WINDOW_ID);
-        ui.ensure_in_z_order(STATUS_WINDOW_ID);
+        ui.ensure_in_z_order(CHARACTER_INFO_WINDOW_ID);
         ui.ensure_in_z_order(GUILD_WINDOW_ID);
     }
 
@@ -428,11 +429,11 @@ mod tests {
 
         harness.press_escape(&mut windows, &mut state);
         assert!(!windows.guild_window.is_open());
-        assert!(windows.status_window.is_visible());
+        assert!(windows.character_info_window.is_open());
         assert!(windows.equipment_window.open);
 
         harness.press_escape(&mut windows, &mut state);
-        assert!(!windows.status_window.is_visible());
+        assert!(!windows.character_info_window.is_open());
         assert!(windows.equipment_window.open);
 
         harness.press_escape(&mut windows, &mut state);
@@ -457,9 +458,33 @@ mod tests {
         assert!(!windows.guild_window.is_open());
 
         harness.press_escape(&mut windows, &mut state);
-        assert!(windows.status_window.is_visible());
+        assert!(windows.character_info_window.is_open());
         assert!(windows.equipment_window.open);
         assert!(windows.system_menu.open);
+    }
+
+    #[test]
+    fn excluding_stats_keeps_the_front_most_character_info_open() {
+        for (excluded, stays_open) in [(vec!["Stats".to_string()], true), (vec![], false)] {
+            let mut windows = Windows::new();
+            let mut state = StateCache::new();
+            let mut harness = Harness::new();
+            windows.escape.set_excluded(&excluded);
+            windows.equipment_window.open = true;
+            windows.character_info_window.open();
+            {
+                let mut ui_ctx = UiContext::new(800.0, 600.0);
+                let mut ui = test_frame(&mut ui_ctx, &mut state);
+                ui.ensure_in_z_order(EQ_WINDOW_ID);
+                ui.ensure_in_z_order(CHARACTER_INFO_WINDOW_ID);
+            }
+
+            harness.press_escape(&mut windows, &mut state);
+
+            assert_eq!(windows.character_info_window.is_open(), stays_open);
+            // The press goes to exactly one window: the next one down when skipped.
+            assert_eq!(windows.equipment_window.open, !stays_open);
+        }
     }
 
     #[test]

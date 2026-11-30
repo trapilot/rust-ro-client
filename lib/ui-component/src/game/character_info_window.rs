@@ -149,6 +149,10 @@ impl CharacterInfoWindow {
         self.open = !self.open;
     }
 
+    pub fn open(&mut self) {
+        self.open = true;
+    }
+
     pub fn is_open(&self) -> bool {
         self.open
     }
@@ -407,6 +411,15 @@ mod tests {
         c.dex_cost = 2;
         c.luk_cost = 2;
         c
+    }
+
+    #[test]
+    fn open_is_idempotent() {
+        let mut win = CharacterInfoWindow::new();
+        win.open();
+        assert!(win.is_open());
+        win.open();
+        assert!(win.is_open());
     }
 
     #[test]
