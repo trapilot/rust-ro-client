@@ -118,7 +118,7 @@ fn textured(ui: &mut UiFrame, x: f32, y: f32, w: f32, h: f32, path: &str) {
     });
 }
 
-fn quest_title(data: &DataTable, id: u32) -> String {
+pub(crate) fn quest_title(data: &DataTable, id: u32) -> String {
     data.quest_display
         .as_ref()
         .map(|t| t.title(id))

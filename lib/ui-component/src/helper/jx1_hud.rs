@@ -26,8 +26,11 @@ const PANEL_RADIUS: f32 = 4.0;
 pub const HUD_CLOCK_UTC_OFFSET_HOURS: i32 = 7;
 
 /// `HH:MM`, 24 h, of `unix_secs` shifted by `utc_offset_hours`.
-pub fn format_clock(_unix_secs: u64, _utc_offset_hours: i32) -> String {
-    todo!()
+pub fn format_clock(unix_secs: u64, utc_offset_hours: i32) -> String {
+    const DAY: i64 = 86_400;
+    let local = (unix_secs % DAY as u64) as i64 + i64::from(utc_offset_hours) * 3600;
+    let secs = local.rem_euclid(DAY);
+    format!("{:02}:{:02}", secs / 3600, secs % 3600 / 60)
 }
 
 pub fn bar_fraction(current: u64, max: u64) -> f32 {

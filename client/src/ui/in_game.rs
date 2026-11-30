@@ -16,6 +16,7 @@ use ragnarok_ui_component::game::levelup_notification_window::LevelUpClick;
 use ragnarok_ui_component::game::minimap_window::{MarkerType, MinimapMarker, quest_marker_color};
 use ragnarok_ui_component::{BuildCtx, InGameWindow, Window};
 use std::collections::HashMap;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub fn build_in_game_ui(
     game: &mut GameState,
@@ -158,6 +159,10 @@ pub fn build_in_game_ui(
         windows.minimap_window.map_height = coords.gat_height();
     }
     windows.minimap_window.map_name = game.session.current_map.clone();
+    windows.minimap_window.clock_unix_secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .map(|elapsed| elapsed.as_secs());
     game.minimap_marks.prune(ui.elapsed_secs);
     windows.minimap_window.entity_markers = collect_minimap_markers(
         ctx.party,

@@ -1,11 +1,27 @@
+use crate::game::quest_window::quest_title;
+use crate::helper::jx1_hud::{self, TEXT, TEXT_GOLD};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::data_table::DataTable;
 use ragnarok_game::event::GameEvent;
-use ragnarok_game::quest::QuestLog;
+use ragnarok_game::quest::{QuestLog, QuestObjective};
+use ragnarok_ui::draw::{self, DrawCall, TextureRef};
 use ragnarok_ui::frame::{UiFrame, WidgetId};
+use ragnarok_ui::rect::Rect;
 
 pub const QUEST_TRACKER_WINDOW_ID: WidgetId = WidgetId(6300);
 const HEADER_ID: WidgetId = WidgetId(6301);
+
+const PANEL_W: f32 = 200.0;
+const PANEL_Y: f32 = 156.0;
+/// Room left at the right screen edge for the HUD menu column.
+const RIGHT_MARGIN: f32 = 48.0;
+const HEADER_H: f32 = 20.0;
+const LINE_H: f32 = 16.0;
+const BOTTOM_PAD: f32 = 2.0;
+const TEXT_PAD: f32 = 6.0;
+const OBJECTIVE_INDENT: f32 = 10.0;
+const MAX_QUESTS: usize = 3;
+const MAX_OBJECTIVES: usize = 2;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TrackerLine {
@@ -15,8 +31,51 @@ pub enum TrackerLine {
 
 /// The rows under the tracker header: the first active quests of the log, each
 /// followed by its first hunt objectives.
-pub fn tracker_lines(_log: &QuestLog, _data: &DataTable) -> Vec<TrackerLine> {
-    Vec::new()
+pub fn tracker_lines(log: &QuestLog, data: &DataTable) -> Vec<TrackerLine> {
+    let mut lines = Vec::new();
+    for quest in log.quests.iter().filter(|q| q.active).take(MAX_QUESTS) {
+        lines.push(TrackerLine::Title(quest_title(data, quest.id)));
+        lines.extend(
+            quest
+                .objectives
+                .iter()
+                .take(MAX_OBJECTIVES)
+                .map(|o| TrackerLine::Objective(objective_text(o))),
+        );
+    }
+    lines
+}
+
+/// The required total is 0 until the server's first hunt update.
+fn objective_text(objective: &QuestObjective) -> String {
+    let QuestObjective {
+        name,
+        current,
+        required,
+        ..
+    } = objective;
+    if *required == 0 {
+        format!("{name} {current}")
+    } else {
+        format!("{name} {current}/{required}")
+    }
+}
+
+/// Baseline that centers a line of text in a row starting at `row_y`.
+fn baseline(ui: &UiFrame, row_y: f32, row_h: f32) -> f32 {
+    (row_y + (row_h - ui.atlas.line_height) * 0.5 + ui.atlas.ascent).round()
+}
+
+/// Text cut at `right`, so a long title stays inside the panel.
+fn clipped_text(ui: &mut UiFrame, x: f32, y: f32, right: f32, text: &str, color: [f32; 4]) {
+    let (vertices, indices) = draw::text_vertices_clipped(text, x, y, color, ui.atlas, x, right);
+    if !vertices.is_empty() {
+        ui.draw_calls.push(DrawCall {
+            vertices,
+            indices,
+            texture: TextureRef::FontAtlas,
+        });
+    }
 }
 
 /// Quest tracker anchored under the minimap.
@@ -45,8 +104,47 @@ impl Window for QuestTrackerWindow {
 }
 
 impl InGameWindow for QuestTrackerWindow {
-    fn build(&mut self, _ui: &mut UiFrame, _ctx: &mut BuildCtx) -> Vec<GameEvent> {
-        let _ = HEADER_ID;
+    fn build(&mut self, ui: &mut UiFrame, ctx: &mut BuildCtx) -> Vec<GameEvent> {
+        let lines = tracker_lines(ctx.quest_log, ctx.data);
+        if lines.is_empty() {
+            return Vec::new();
+        }
+        let shown: &[TrackerLine] = if self.collapsed { &[] } else { &lines };
+
+        let x = (ui.ctx.screen_width - RIGHT_MARGIN - PANEL_W).max(0.0);
+        let height = HEADER_H + BOTTOM_PAD + LINE_H * shown.len() as f32;
+        let panel = Rect::new(x, PANEL_Y, PANEL_W, height);
+        ui.window_fixed(QUEST_TRACKER_WINDOW_ID, panel.w, panel.h, panel.x, panel.y);
+        ui.interact(QUEST_TRACKER_WINDOW_ID, panel);
+
+        let header = Rect::new(panel.x, panel.y, panel.w, HEADER_H);
+        let toggle = ui.interact(HEADER_ID, header);
+        if toggle.hovered() {
+            ui.any_interactive_hovered = true;
+        }
+
+        jx1_hud::draw_panel(ui, panel);
+        let left = panel.x + TEXT_PAD;
+        let right = panel.x + panel.w - TEXT_PAD;
+        let header_y = baseline(ui, header.y, header.h);
+        ui.text(left, header_y, "Quests", TEXT_GOLD);
+        let marker = if self.collapsed { "+" } else { "-" };
+        ui.text_right(right, header_y, marker, TEXT_GOLD);
+
+        for (i, line) in shown.iter().enumerate() {
+            let y = baseline(ui, header.y + header.h + LINE_H * i as f32, LINE_H);
+            match line {
+                TrackerLine::Title(text) => clipped_text(ui, left, y, right, text, TEXT_GOLD),
+                TrackerLine::Objective(text) => {
+                    clipped_text(ui, left + OBJECTIVE_INDENT, y, right, text, TEXT)
+                }
+            }
+        }
+
+        // Applied after drawing: the next frame shows the new state.
+        if toggle.clicked() {
+            self.collapsed = !self.collapsed;
+        }
         Vec::new()
     }
 }

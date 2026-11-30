@@ -1,3 +1,4 @@
+use crate::helper::jx1_hud::{self, HUD_CLOCK_UTC_OFFSET_HOURS, TEXT, TEXT_GOLD};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
 use ragnarok_ui::draw::{self, DrawCall, TextureRef};
@@ -28,6 +29,10 @@ const BTN_ZOOM_OUT: ButtonTextures = ButtonTextures {
 const MAP_AREA_SIZE: f32 = 128.0;
 const ZOOM_BTN_SIZE: f32 = 12.0;
 const ARROW_SIZE: f32 = 12.0;
+/// How far the JX1 frame reaches past the map on each side.
+const FRAME_PAD: f32 = 3.0;
+const STRIP_H: f32 = 18.0;
+const STRIP_TEXT_PAD: f32 = 4.0;
 
 const ZOOM_LEVELS: [f32; 5] = [1.0, 1.5, 2.0, 3.0, 5.0];
 
@@ -96,7 +101,19 @@ pub struct MinimapWindow {
 
 /// The map name without its resource extension.
 fn display_map_name(name: &str) -> &str {
-    name
+    name.strip_suffix(".gat")
+        .or_else(|| name.strip_suffix(".rsw"))
+        .unwrap_or(name)
+}
+
+/// Applies the minimap's opacity to the draw calls pushed since `from`; the HUD
+/// helpers only draw at full strength.
+fn fade_since(ui: &mut UiFrame, from: usize, alpha: f32) {
+    for call in &mut ui.draw_calls[from..] {
+        for vertex in &mut call.vertices {
+            vertex.color[3] *= alpha;
+        }
+    }
 }
 
 impl Default for MinimapWindow {
@@ -124,7 +141,31 @@ impl MinimapWindow {
 
     /// Texts of the info strip: map name on the left, clock on the right.
     fn strip_labels(&self) -> (Option<&str>, Option<String>) {
-        (None, None)
+        let map = self
+            .map_name
+            .as_deref()
+            .map(display_map_name)
+            .filter(|name| !name.is_empty());
+        let clock = self
+            .clock_unix_secs
+            .map(|secs| jx1_hud::format_clock(secs, HUD_CLOCK_UTC_OFFSET_HOURS));
+        (map, clock)
+    }
+
+    /// The frame behind the map and the info strip under it.
+    fn draw_frame_and_strip(&self, ui: &mut UiFrame, frame: Rect, strip: Rect, alpha: f32) {
+        let from = ui.draw_calls.len();
+        jx1_hud::draw_panel(ui, frame);
+        jx1_hud::draw_panel(ui, strip);
+        let (map, clock) = self.strip_labels();
+        let baseline = (strip.y + (strip.h - ui.atlas.line_height) * 0.5 + ui.atlas.ascent).round();
+        if let Some(map) = map {
+            ui.text(strip.x + STRIP_TEXT_PAD, baseline, map, TEXT_GOLD);
+        }
+        if let Some(clock) = clock {
+            ui.text_right(strip.x + strip.w - STRIP_TEXT_PAD, baseline, &clock, TEXT);
+        }
+        fade_since(ui, from, alpha);
     }
 
     pub fn cycle_visibility(&mut self) {
@@ -291,13 +332,30 @@ impl InGameWindow for MinimapWindow {
         let x = (ui.ctx.screen_width - MAP_AREA_SIZE - 2.0).max(0.0);
         let y = 2.0;
         ui.ensure_in_z_order_with(MINIMAP_WINDOW_ID, WindowOrder::Foreground);
-        ui.window_fixed(MINIMAP_WINDOW_ID, MAP_AREA_SIZE, MAP_AREA_SIZE, x, y);
+        let frame = Rect::new(
+            x - FRAME_PAD,
+            y - FRAME_PAD,
+            MAP_AREA_SIZE + FRAME_PAD * 2.0,
+            MAP_AREA_SIZE + FRAME_PAD * 2.0,
+        );
+        let strip = Rect::new(frame.x, frame.y + frame.h, frame.w, STRIP_H);
+        // The frame and the strip belong to the window, so a click on them does
+        // not walk the character.
+        let win_rect = Rect::new(frame.x, frame.y, frame.w, frame.h + strip.h);
+        ui.window_fixed(
+            MINIMAP_WINDOW_ID,
+            win_rect.w,
+            win_rect.h,
+            win_rect.x,
+            win_rect.y,
+        );
 
-        let win_rect = Rect::new(x, y, MAP_AREA_SIZE, MAP_AREA_SIZE);
         let resp = ui.interact(MINIMAP_WINDOW_ID, win_rect);
         if resp.hovered() {
             ui.any_interactive_hovered = true;
         }
+
+        self.draw_frame_and_strip(ui, frame, strip, alpha);
 
         let (uv_min, uv_max) = self.compute_uv_region();
         if let Some(tex_path) = &self.minimap_texture_path {
