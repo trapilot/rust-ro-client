@@ -681,3 +681,67 @@ mod tests {
         assert!(minimap.entity_markers.is_empty());
     }
 }
+
+/// RO QA adversarial tests (PL-35): draw order of the frame and the zoom
+/// buttons inside the enlarged window rect.
+#[cfg(test)]
+mod qa_tests {
+    use super::*;
+    use ragnarok_game::character::Character;
+    use ragnarok_game::data_table::DataTable;
+    use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::state::StateCache;
+    use ragnarok_ui::test_support::test_frame;
+
+    fn build(win: &mut MinimapWindow, (x, y): (f32, f32), clicked: bool) -> Vec<DrawCall> {
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        ctx.mouse_x = x;
+        ctx.mouse_y = y;
+        ctx.mouse_clicked = clicked;
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let z_order = ui.get_z_order();
+        ui.compute_hovered_window(&z_order);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        assert!(win.build(&mut ui, &mut build_ctx).is_empty());
+        std::mem::take(&mut ui.draw_calls)
+    }
+
+    #[test]
+    fn qa_frame_is_drawn_behind_the_map() {
+        let mut win = MinimapWindow::new();
+        let calls = build(&mut win, (0.0, 0.0), false);
+        let map = calls
+            .iter()
+            .position(|c| {
+                c.vertices
+                    .iter()
+                    .all(|v| v.color == [0.05, 0.05, 0.08, 1.0])
+            })
+            .expect("placeholder map quad");
+        // The frame reaches 3 px left of the map (x 667 on an 800 px screen).
+        let frame = calls
+            .iter()
+            .position(|c| c.vertices.iter().any(|v| v.position[0] < 669.0))
+            .expect("frame draw call");
+        assert!(frame < map, "frame at {frame}, map at {map}");
+        assert!(
+            calls[map + 1..]
+                .iter()
+                .all(|c| c.vertices.iter().all(|v| v.position[0] >= 669.0)),
+            "nothing of the frame may be drawn over the map"
+        );
+    }
+
+    #[test]
+    fn qa_zoom_buttons_still_take_clicks_inside_the_bigger_window() {
+        // Zoom in is at x 786..798, y 2..14; zoom out right below it.
+        let mut win = MinimapWindow::new();
+        build(&mut win, (792.0, 8.0), true);
+        assert_eq!(win.zoom_level, 1);
+        build(&mut win, (792.0, 20.0), true);
+        assert_eq!(win.zoom_level, 0);
+    }
+}

@@ -370,3 +370,132 @@ mod tests {
         assert!(!win.collapsed);
     }
 }
+
+/// RO QA adversarial tests (PL-35): anchoring on other screen widths, the
+/// height formula at the line cap, and clipping of long names.
+#[cfg(test)]
+mod qa_tests {
+    use super::*;
+    use ragnarok_game::character::Character;
+    use ragnarok_game::quest::{Quest, QuestObjective};
+    use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::state::StateCache;
+    use ragnarok_ui::test_support::test_frame;
+
+    struct Built {
+        pointer_taken: bool,
+        text_right_edge: f32,
+    }
+
+    fn frame(
+        win: &mut QuestTrackerWindow,
+        state: &mut StateCache,
+        log: &QuestLog,
+        screen_w: f32,
+        (x, y): (f32, f32),
+        clicked: bool,
+    ) -> Built {
+        let mut character = Character::new();
+        let data = DataTable::new();
+        let mut ctx = UiContext::new(screen_w, 720.0);
+        ctx.mouse_x = x;
+        ctx.mouse_y = y;
+        ctx.mouse_clicked = clicked;
+        let mut ui = test_frame(&mut ctx, state);
+        let z_order = ui.get_z_order();
+        ui.compute_hovered_window(&z_order);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        build_ctx.quest_log = log;
+        assert!(win.build(&mut ui, &mut build_ctx).is_empty());
+        let text_right_edge = ui
+            .draw_calls
+            .iter()
+            .filter(|c| matches!(c.texture, TextureRef::FontAtlas))
+            .flat_map(|c| &c.vertices)
+            .map(|v| v.position[0])
+            .fold(f32::MIN, f32::max);
+        Built {
+            pointer_taken: ui.any_hovered,
+            text_right_edge,
+        }
+    }
+
+    fn objective(name: &str, current: i16, required: i16) -> QuestObjective {
+        QuestObjective {
+            mob_id: 1002,
+            name: name.to_string(),
+            current,
+            required,
+        }
+    }
+
+    fn full_log() -> QuestLog {
+        let quests = (1..=4)
+            .map(|id| Quest {
+                id,
+                active: true,
+                end_time: None,
+                objectives: vec![
+                    objective("Poring", 1, 10),
+                    objective("Lunatic", 2, 10),
+                    objective("Fabre", 3, 10),
+                ],
+            })
+            .collect();
+        QuestLog { quests }
+    }
+
+    #[test]
+    fn qa_panel_stays_anchored_to_the_right_edge_on_a_wide_screen() {
+        // 1280 wide: panel x = 1280 - 48 - 200 = 1032.
+        let log = full_log();
+        let mut win = QuestTrackerWindow::new();
+        let mut state = StateCache::new();
+        let built = frame(&mut win, &mut state, &log, 1280.0, (1040.0, 165.0), true);
+        assert!(built.pointer_taken);
+        assert!(
+            win.collapsed,
+            "header click at the 1280 px anchor must toggle"
+        );
+
+        let mut win = QuestTrackerWindow::new();
+        let mut state = StateCache::new();
+        let built = frame(&mut win, &mut state, &log, 1280.0, (1025.0, 165.0), true);
+        assert!(!built.pointer_taken, "left of the panel is the world");
+        assert!(!win.collapsed);
+    }
+
+    #[test]
+    fn qa_height_at_the_cap_is_22_plus_16_per_line() {
+        // 3 quests x (title + 2 objectives) = 9 lines: 156 + 22 + 144 = 322.
+        let log = full_log();
+        assert_eq!(tracker_lines(&log, &DataTable::new()).len(), 9);
+        let mut win = QuestTrackerWindow::new();
+        let mut state = StateCache::new();
+        assert!(frame(&mut win, &mut state, &log, 800.0, (600.0, 321.0), false).pointer_taken);
+        assert!(!frame(&mut win, &mut state, &log, 800.0, (600.0, 323.0), false).pointer_taken);
+        assert!(!win.collapsed, "a body click must not toggle");
+    }
+
+    #[test]
+    fn qa_long_names_are_cut_at_the_panel_edge() {
+        let long = "Abysmal Knight of the Glast Heim Underground Prison".repeat(3);
+        let log = QuestLog {
+            quests: vec![Quest {
+                id: 9,
+                active: true,
+                end_time: None,
+                objectives: vec![objective(&long, 1, 99)],
+            }],
+        };
+        let mut win = QuestTrackerWindow::new();
+        let mut state = StateCache::new();
+        let built = frame(&mut win, &mut state, &log, 800.0, (0.0, 0.0), false);
+        // Panel right edge 752, text padding 6.
+        assert!(
+            built.text_right_edge <= 746.0 + 0.01,
+            "text reaches x = {}",
+            built.text_right_edge
+        );
+    }
+}
