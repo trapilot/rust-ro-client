@@ -29,6 +29,7 @@ impl App {
                 has_live_position,
             });
         }
+        party.drop_hp_off_map(self.game.session.current_map.as_deref());
         self.game.party = Some(party);
     }
 
@@ -43,12 +44,8 @@ impl App {
         x: u16,
         y: u16,
     ) {
-        let on_our_map = self
-            .game
-            .session
-            .current_map
-            .as_deref()
-            .map(ragnarok_game::map_key)
+        let current_map = self.game.session.current_map.clone();
+        let on_our_map = current_map.as_deref().map(ragnarok_game::map_key)
             == Some(ragnarok_game::map_key(&map));
         let party = self
             .game
@@ -66,6 +63,7 @@ impl App {
             y,
             has_live_position: on_our_map,
         });
+        party.drop_hp_off_map(current_map.as_deref());
     }
 
     pub(super) fn handle_party_member_removed(&mut self, aid: u32, _name: String, _result: u8) {
