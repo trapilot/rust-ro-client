@@ -404,3 +404,14 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
         Dispatch::Trait(|w| &mut w.world_map_window as &mut dyn InGameWindow),
     ),
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_party_hud_is_dispatched() {
+        let id = ragnarok_ui_component::game::party_hud::PARTY_HUD_WINDOW_ID;
+        assert!(REGISTRY.iter().any(|&(registered, _)| registered == id));
+    }
+}
