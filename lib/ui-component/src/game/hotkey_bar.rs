@@ -748,7 +748,7 @@ impl InGameWindow for HotkeyBarWindow {
             let anchor_x = icon_x + ICON_SIZE / 2.0;
             let anchor_y = icon_y + ICON_SIZE / 2.0;
             let first_tooltip_call = ui.tooltip_draw_calls.len();
-            let tooltip_rect = if let Some(learned) = character.skills.get_skill(skill) {
+            let mut tooltip_rect = if let Some(learned) = character.skills.get_skill(skill) {
                 Some(draw_skill_tooltip(
                     ui,
                     &self.tooltip_container,
@@ -772,7 +772,18 @@ impl InGameWindow for HotkeyBarWindow {
                         )
                     })
             };
-            let pinned_calls = ui.tooltip_draw_calls.split_off(first_tooltip_call);
+            let mut pinned_calls = ui.tooltip_draw_calls.split_off(first_tooltip_call);
+            // The popup grows down from the icon. Where that leaves the screen,
+            // it goes above the bar instead, clear of the slots.
+            if let Some(rect) = &mut tooltip_rect
+                && rect.y + rect.h > ui.ctx.screen_height
+            {
+                let dy = (win.y - rect.h).max(0.0) - rect.y;
+                rect.y += dy;
+                for vertex in pinned_calls.iter_mut().flat_map(|call| &mut call.vertices) {
+                    vertex.position[1] += dy;
+                }
+            }
             ui.draw_calls.extend(pinned_calls);
             match tooltip_rect {
                 Some(rect) => {
