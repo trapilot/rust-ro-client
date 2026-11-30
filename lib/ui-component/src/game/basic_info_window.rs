@@ -1,5 +1,5 @@
 use crate::helper::jx1_hud::{
-    self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT_DIM, TEXT_GOLD, bar_fraction,
+    self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT_DIM, TEXT_GOLD, TEXT_WARN, bar_fraction,
 };
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::{Character, job_class_name};
@@ -115,13 +115,18 @@ impl BasicInfoWindow {
         let job_level = format!("Job Lv {}", character.job_level);
         ui.text(COLUMN_X, footer_baseline, &job_level, TEXT_DIM);
         let inventory = &character.inventory;
-        let carried = format!(
-            "Zeny {}  W {}/{}",
-            format_zeny(inventory.zeny),
-            inventory.weight / 10,
-            inventory.max_weight / 10
-        );
-        ui.text_right(COLUMN_RIGHT, footer_baseline, &carried, TEXT_DIM);
+        let weight_text = format!("W {}/{}", inventory.weight / 10, inventory.max_weight / 10);
+        let color = if jx1_hud::is_overweight(inventory.weight, inventory.max_weight) {
+            TEXT_WARN
+        } else {
+            TEXT_DIM
+        };
+        ui.text_right(COLUMN_RIGHT, footer_baseline, &weight_text, color);
+
+        let zeny_text = format!("Zeny {}", format_zeny(inventory.zeny));
+        let zeny_right =
+            COLUMN_RIGHT - ui.atlas.measure_text(&weight_text) - ui.atlas.measure_text("  ");
+        ui.text_right(zeny_right, footer_baseline, &zeny_text, TEXT_DIM);
     }
 }
 

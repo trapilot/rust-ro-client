@@ -44,8 +44,9 @@ pub fn bar_fraction(current: u64, max: u64) -> f32 {
     (current as f64 / max as f64).min(1.0) as f32
 }
 
-pub fn is_overweight(_weight: i32, _max_weight: i32) -> bool {
-    todo!()
+/// Natural HP/SP regeneration stops from half of max weight.
+pub fn is_overweight(weight: i32, max_weight: i32) -> bool {
+    max_weight > 0 && i64::from(weight) * 2 >= i64::from(max_weight)
 }
 
 pub fn portrait_initial(name: &str) -> char {
