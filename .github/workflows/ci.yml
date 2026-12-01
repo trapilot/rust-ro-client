@@ -2,9 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [ "release", "release/**" ]
   pull_request:
-    branches: [master]
+    branches: [ "release", "release/**" ]
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
@@ -49,9 +50,9 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust-ro-client -> target
-          # Branch caches are only visible to their own branch, so writing them
-          # just evicts master's copy from the repo-wide 10 GB budget.
-          save-if: ${{ github.ref == 'refs/heads/master' }}
+          # Only release branches write the cache; PR and other refs just restore,
+          # so they don't fill the repo-wide 10 GB budget.
+          save-if: ${{ github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/heads/release/') }}
           cache-on-failure: true
 
       - name: Build
