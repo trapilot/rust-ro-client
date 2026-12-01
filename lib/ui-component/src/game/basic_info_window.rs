@@ -1,3 +1,4 @@
+use crate::helper::colors::RED;
 use crate::helper::jx1_hud::{
     self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT_DIM, TEXT_GOLD, bar_fraction,
 };
@@ -115,13 +116,16 @@ impl BasicInfoWindow {
         let job_level = format!("Job Lv {}", character.job_level);
         ui.text(COLUMN_X, footer_baseline, &job_level, TEXT_DIM);
         let inventory = &character.inventory;
-        let carried = format!(
-            "Zeny {}  W {}/{}",
-            format_zeny(inventory.zeny),
-            inventory.weight / 10,
-            inventory.max_weight / 10
+        let weight = format!("W {}/{}", inventory.weight / 10, inventory.max_weight / 10);
+        ui.text_right(
+            COLUMN_RIGHT,
+            footer_baseline,
+            &weight,
+            weight_color(inventory.weight, inventory.max_weight),
         );
-        ui.text_right(COLUMN_RIGHT, footer_baseline, &carried, TEXT_DIM);
+        let zeny = format!("Zeny {}  ", format_zeny(inventory.zeny));
+        let weight_x = COLUMN_RIGHT - ui.atlas.measure_text(&weight);
+        ui.text_right(weight_x, footer_baseline, &zeny, TEXT_DIM);
     }
 }
 
@@ -184,17 +188,27 @@ impl InGameWindow for BasicInfoWindow {
     }
 }
 
-fn format_zeny(value: i32) -> String {
-    if value < 0 {
-        return format!("-{}", format_zeny(-value));
+/// Red from half of the maximum weight.
+fn weight_color(weight: i32, max_weight: i32) -> [f32; 4] {
+    if max_weight > 0 && i64::from(weight) * 2 >= i64::from(max_weight) {
+        RED
+    } else {
+        TEXT_DIM
     }
-    let s = value.to_string();
+}
+
+fn format_zeny(value: i32) -> String {
+    // `i32::MIN` has no positive `i32` counterpart.
+    let s = i64::from(value).unsigned_abs().to_string();
     let mut result = String::with_capacity(s.len() + s.len() / 3);
     for (i, ch) in s.chars().rev().enumerate() {
         if i > 0 && i % 3 == 0 {
             result.push(',');
         }
         result.push(ch);
+    }
+    if value < 0 {
+        result.push('-');
     }
     result.chars().rev().collect()
 }
@@ -204,8 +218,9 @@ mod tests {
     use super::*;
     use ragnarok_game::data_table::DataTable;
     use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::draw;
     use ragnarok_ui::state::StateCache;
-    use ragnarok_ui::test_support::{TestFrame, test_frame};
+    use ragnarok_ui::test_support::{TestFrame, atlas, test_frame};
 
     const IN_PORTRAIT: (f32, f32) = (44.0, 44.0);
     const IN_FRAME_ONLY: (f32, f32) = (200.0, 70.0);
@@ -323,5 +338,83 @@ mod tests {
             "shadow {}",
             win.hp_shadow
         );
+    }
+
+    #[test]
+    fn weight_is_red_from_half_of_the_maximum() {
+        assert_eq!(weight_color(500, 1000), RED);
+        assert_eq!(weight_color(499, 1000), TEXT_DIM);
+    }
+
+    #[test]
+    fn weight_without_a_maximum_stays_dim() {
+        assert_eq!(weight_color(0, 0), TEXT_DIM);
+        assert_eq!(weight_color(10, 0), TEXT_DIM);
+    }
+
+    #[test]
+    fn weight_color_does_not_overflow_on_huge_weights() {
+        assert_eq!(weight_color(i32::MAX, i32::MAX), RED);
+    }
+
+    #[test]
+    fn zeny_is_grouped_by_thousands_down_to_the_smallest_value() {
+        assert_eq!(format_zeny(10000), "10,000");
+        assert_eq!(format_zeny(-1234567), "-1,234,567");
+        assert_eq!(format_zeny(i32::MIN), "-2,147,483,648");
+    }
+
+    type Glyphs = Vec<([f32; 2], [f32; 4])>;
+
+    fn built_text(weight: i32, max_weight: i32) -> Vec<Glyphs> {
+        let mut character = Character::new();
+        character.inventory.zeny = 12345;
+        character.inventory.weight = weight;
+        character.inventory.max_weight = max_weight;
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        BasicInfoWindow::new().build(&mut ui, &mut build_ctx);
+        ui.draw_calls
+            .iter()
+            .map(|call| {
+                call.vertices
+                    .iter()
+                    .map(|v| (v.position, v.color))
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn footer_text(right: f32, content: &str, color: [f32; 4]) -> Glyphs {
+        let atlas = atlas();
+        let x = right - atlas.measure_text(content);
+        let (vertices, _) =
+            draw::text_vertices(content, x, FOOTER_TOP + atlas.ascent, color, atlas);
+        vertices.iter().map(|v| (v.position, v.color)).collect()
+    }
+
+    fn assert_footer(drawn: &[Glyphs], weight_text: &str, color: [f32; 4]) {
+        let weight_x = COLUMN_RIGHT - atlas().measure_text(weight_text);
+        assert!(
+            drawn.contains(&footer_text(COLUMN_RIGHT, weight_text, color)),
+            "{weight_text} is not drawn at the right edge in {color:?}"
+        );
+        assert!(
+            drawn.contains(&footer_text(weight_x, "Zeny 12,345  ", TEXT_DIM)),
+            "zeny is not drawn dim, ending where the weight starts"
+        );
+    }
+
+    #[test]
+    fn a_half_full_inventory_draws_the_weight_in_red_beside_dim_zeny() {
+        assert_footer(&built_text(5000, 10000), "W 500/1000", RED);
+    }
+
+    #[test]
+    fn a_lighter_inventory_draws_the_weight_dim() {
+        assert_footer(&built_text(4990, 10000), "W 499/1000", TEXT_DIM);
     }
 }
