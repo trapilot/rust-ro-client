@@ -385,7 +385,10 @@ mod tests {
             .partition(|p| matches!(p, EffectPrimitiveDraw::BillboardFlash { .. }));
         assert_eq!(labels.len(), 1, "exactly one center label per frame");
         let EffectPrimitiveDraw::BillboardFlash {
-            pos, color, texture, ..
+            pos,
+            color,
+            texture,
+            ..
         } = labels[0]
         else {
             unreachable!();

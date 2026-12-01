@@ -370,11 +370,7 @@ mod tests {
             _ => unreachable!(),
         };
         assert_eq!(
-            [
-                moved[0] - base[0],
-                moved[1] - base[1],
-                moved[2] - base[2]
-            ],
+            [moved[0] - base[0], moved[1] - base[1], moved[2] - base[2]],
             [12.0, 0.0, -3.0]
         );
 

@@ -829,7 +829,13 @@ fn hp_bar_style(accessibility: &AccessibilityConfig, entity_type: EntityType) ->
     }
 }
 
-fn render_bar(center_x: f32, y: f32, ratio: f32, style: &BarStyle, draw_calls: &mut Vec<UiDrawCall>) {
+fn render_bar(
+    center_x: f32,
+    y: f32,
+    ratio: f32,
+    style: &BarStyle,
+    draw_calls: &mut Vec<UiDrawCall>,
+) {
     let (width, height) = (style.width, style.height);
     let border_x = center_x - width / 2.0;
     let (border_verts, border_idx) =
