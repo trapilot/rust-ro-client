@@ -18,8 +18,19 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-ro-client
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: rust-ro-client
+
+      # Path dependencies point to ../rust-ro-server, cargo needs it to load the workspace.
+      - uses: actions/checkout@v4
+        with:
+          repository: trapilot/rust-ro-server
+          path: rust-ro-server
 
       - name: Install system dependencies
         run: |
@@ -37,6 +48,7 @@ jobs:
       - name: Cache cargo registry and build artifacts
         uses: Swatinem/rust-cache@v2
         with:
+          workspaces: rust-ro-client -> target
           # Branch caches are only visible to their own branch, so writing them
           # just evicts master's copy from the repo-wide 10 GB budget.
           save-if: ${{ github.ref == 'refs/heads/master' }}
@@ -47,3 +59,27 @@ jobs:
 
       - name: Test
         run: cargo test --workspace --locked
+
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: rust-ro-client
+
+      # Path dependencies point to ../rust-ro-server, cargo needs it to load the workspace.
+      - uses: actions/checkout@v4
+        with:
+          repository: trapilot/rust-ro-server
+          path: rust-ro-server
+
+      - name: Install toolchain from rust-toolchain.toml
+        working-directory: rust-ro-client
+        run: |
+          rustup show
+          rustup component add rustfmt
+
+      - name: Check formatting
+        working-directory: rust-ro-client
+        run: ./scripts/check-fmt.sh
+        shell: bash
