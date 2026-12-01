@@ -47,3 +47,27 @@ jobs:
 
       - name: Test
         run: cargo test --workspace --locked
+
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: rust-ro-client
+
+      # Path dependencies point to ../rust-ro-server, cargo needs it to load the workspace.
+      - uses: actions/checkout@v4
+        with:
+          repository: trapilot/rust-ro-server
+          path: rust-ro-server
+
+      - name: Install toolchain from rust-toolchain.toml
+        working-directory: rust-ro-client
+        run: |
+          rustup show
+          rustup component add rustfmt
+
+      - name: Check formatting
+        working-directory: rust-ro-client
+        run: ./scripts/check-fmt.sh
+        shell: bash
