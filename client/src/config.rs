@@ -171,12 +171,7 @@ pub struct HexColor([f32; 4]);
 
 impl HexColor {
     pub const fn rgb(r: u8, g: u8, b: u8) -> Self {
-        Self([
-            r as f32 / 255.0,
-            g as f32 / 255.0,
-            b as f32 / 255.0,
-            1.0,
-        ])
+        Self([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, 1.0])
     }
 
     pub fn rgba(&self) -> [f32; 4] {
@@ -409,7 +404,6 @@ pub struct Config {
     #[serde(default)]
     pub accessibility: AccessibilityConfig,
 }
-
 
 fn default_account_backgrounds() -> Vec<String> {
     vec![
@@ -722,7 +716,12 @@ mod tests {
         assert!(!config.accessibility.bold_name_plates);
 
         assert!("#GGG000".parse::<HexColor>().is_err());
-        assert!(serde_json::from_str::<Config>(r#"{"accessibility": {"hp_bar": {"border_color": "red"}}}"#).is_err());
+        assert!(
+            serde_json::from_str::<Config>(
+                r#"{"accessibility": {"hp_bar": {"border_color": "red"}}}"#
+            )
+            .is_err()
+        );
     }
 
     #[test]
@@ -731,7 +730,11 @@ mod tests {
         std::fs::write(&path, r#"{"custom": {"accessibility": true}}"#).unwrap();
         let config = Config::load_or_default(path.to_str().unwrap());
         assert!(config.accessibility.bold_name_plates);
-        assert!(!serde_json::to_string(&config).unwrap().contains(r#""accessibility":true"#));
+        assert!(
+            !serde_json::to_string(&config)
+                .unwrap()
+                .contains(r#""accessibility":true"#)
+        );
         std::fs::remove_file(&path).unwrap();
     }
 

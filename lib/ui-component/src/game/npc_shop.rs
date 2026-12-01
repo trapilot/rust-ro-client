@@ -1019,20 +1019,21 @@ mod tests {
         shop_ui.shop.add_to_basket(0, 10);
 
         let mut state = StateCache::new();
-        let frame = |state: &mut StateCache, shop_ui: &mut NpcShop, mx: f32, my: f32, down: bool| {
-            let mut character = Character::new();
-            let data = DataTable::new();
-            let mut ctx = UiContext::new(800.0, 600.0);
-            ctx.mouse_x = mx;
-            ctx.mouse_y = my;
-            ctx.mouse_down = down;
-            let mut ui = test_frame(&mut ctx, state);
-            shop_ui.setup_modal(&mut ui);
-            let z = ui.get_z_order();
-            ui.compute_hovered_window(&z);
-            shop_ui.build(&mut ui, &mut crate::BuildCtx::test(&mut character, &data));
-            ui.draw_drag_icon();
-        };
+        let frame =
+            |state: &mut StateCache, shop_ui: &mut NpcShop, mx: f32, my: f32, down: bool| {
+                let mut character = Character::new();
+                let data = DataTable::new();
+                let mut ctx = UiContext::new(800.0, 600.0);
+                ctx.mouse_x = mx;
+                ctx.mouse_y = my;
+                ctx.mouse_down = down;
+                let mut ui = test_frame(&mut ctx, state);
+                shop_ui.setup_modal(&mut ui);
+                let z = ui.get_z_order();
+                ui.compute_hovered_window(&z);
+                shop_ui.build(&mut ui, &mut crate::BuildCtx::test(&mut character, &data));
+                ui.draw_drag_icon();
+            };
 
         let (input_h, output_h) = shop_ui.window_heights();
         let basket_row = (
