@@ -750,7 +750,7 @@ mod tests {
     }
 
     #[test]
-    fn the_status_hotkey_toggles_character_info_and_leaves_the_status_window_closed() {
+    fn the_status_hotkey_toggles_character_info() {
         use crate::ui::windows::REGISTRY;
         use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
 
@@ -764,11 +764,28 @@ mod tests {
 
         app.dispatch_action(HotkeyAction::ToggleStatus);
         assert!(app.windows.character_info_window.is_open());
-        assert!(!app.windows.status_window.is_visible());
 
         app.dispatch_action(HotkeyAction::ToggleStatus);
         assert!(!app.windows.character_info_window.is_open());
-        assert!(!app.windows.status_window.is_visible());
+    }
+
+    // Saved configs key bindings by the variant name, so renaming ToggleStatus
+    // would fail the parse. A remapped chord is used because the defaults
+    // already bind Alt+A and would hide a binding that was silently dropped.
+    #[test]
+    fn a_saved_toggle_status_binding_still_opens_character_info() {
+        use ragnarok_game::keybinding::KeyChord;
+
+        let saved = r#"{"keybindings": {"ToggleStatus": {"key": "KeyY", "alt": true, "ctrl": true, "shift": false}}}"#;
+        let mut config: Config = serde_json::from_str(saved).unwrap();
+        config.keybindings.fill_missing_from_defaults();
+        let chord = KeyChord::new("KeyY", true, true, false);
+        let action = config.keybindings.action_for(&chord);
+        assert_eq!(action, Some(HotkeyAction::ToggleStatus));
+
+        let mut app = App::new(config);
+        app.dispatch_action(action.unwrap());
+        assert!(app.windows.character_info_window.is_open());
     }
 
     #[test]

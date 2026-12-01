@@ -483,6 +483,7 @@ mod tests {
     #[test]
     fn a_stat_costing_more_than_the_points_left_has_no_raise_button() {
         let built = click(&mut opened(), &mut with_points(), raise_button(1));
+        assert!(built.pointer_taken);
         assert!(built.events.is_empty());
         assert!(!built.over_control);
     }
@@ -492,6 +493,7 @@ mod tests {
         let mut character = with_points();
         character.str_cost = 0;
         let built = click(&mut opened(), &mut character, raise_button(0));
+        assert!(built.pointer_taken);
         assert!(built.events.is_empty());
         assert!(!built.over_control);
     }
@@ -551,7 +553,7 @@ mod tests {
     }
 
     #[test]
-    fn combat_lines_use_the_status_window_formulas() {
+    fn combat_lines_use_the_status_formulas() {
         let mut c = Character::new();
         c.atk1 = 10;
         c.atk2 = 2;

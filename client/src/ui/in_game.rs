@@ -619,7 +619,28 @@ mod tests {
         build_in_game_ui(&mut app.game, &mut app.windows, &mut ui, &|_| None, &[]);
 
         assert!(app.windows.character_info_window.is_open());
-        assert!(!app.windows.status_window.is_visible());
+    }
+
+    #[test]
+    fn the_job_level_up_icon_opens_the_skill_tree() {
+        use ragnarok_ui::context::UiContext;
+        use ragnarok_ui::state::StateCache;
+        use ragnarok_ui::test_support::test_frame;
+
+        let mut app = App::new(Config::default());
+        app.windows.levelup_notification.notify_job_level_up();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        // Centre of the 52x20 icon in the bottom-left corner, 8 px above the edge.
+        ctx.mouse_x = 26.0;
+        ctx.mouse_y = 582.0;
+        ctx.mouse_clicked = true;
+        let mut ui = test_frame(&mut ctx, &mut state);
+
+        build_in_game_ui(&mut app.game, &mut app.windows, &mut ui, &|_| None, &[]);
+
+        assert!(app.game.character.skills.is_open());
+        assert!(!app.windows.character_info_window.is_open());
     }
 
     #[test]

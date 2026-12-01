@@ -27,7 +27,6 @@ pub const ID_BLOCKS: &[IdBlock] = &[
     block("game/skill_tree_window.rs", 1120, 1299),
     block("game/hotkey_bar.rs", 1300, 1399),
     block("game/basic_info_window.rs", 1400, 1499),
-    block("game/status_window.rs", 1500, 1599),
     block("game/minimap_window.rs", 1600, 1699),
     block("game/chat_room_create_window.rs", 1700, 1799),
     block("game/cart_window.rs", 1800, 1849),

@@ -313,7 +313,6 @@ mod tests {
     use ragnarok_ui::context::UiContext;
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::test_frame;
-    use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
 
     struct Harness {
         character: Character,
@@ -484,6 +483,45 @@ mod tests {
             assert_eq!(windows.character_info_window.is_open(), stays_open);
             // The press goes to exactly one window: the next one down when skipped.
             assert_eq!(windows.equipment_window.open, !stays_open);
+        }
+    }
+
+    // The fixtures above seed the z-order by hand; here the window's own
+    // build must register it, or Escape (and the "Stats" exclusion) never sees it.
+    #[test]
+    fn stats_exclusion_holds_for_a_character_info_placed_by_its_own_build() {
+        for (excluded, stays_open) in [(vec!["stats".to_string()], true), (vec![], false)] {
+            let mut windows = Windows::new();
+            let mut state = StateCache::new();
+            let mut harness = Harness::new();
+            windows.escape.set_excluded(&excluded);
+            windows.character_info_window.open();
+            {
+                let mut ui_ctx = UiContext::new(800.0, 600.0);
+                let mut ui = test_frame(&mut ui_ctx, &mut state);
+                let mut ctx = BuildCtx {
+                    character: &mut harness.character,
+                    data: &harness.data,
+                    party: None,
+                    friends: &harness.friends,
+                    guild: None,
+                    quest_log: &harness.quest_log,
+                    homunculus: None,
+                    mercenary: None,
+                    pet: &harness.pet,
+                    companion_ai: &mut harness.companion_ai,
+                    job_class: 0,
+                    local_aid: 0,
+                    local_gid: 0,
+                };
+                windows.character_info_window.build(&mut ui, &mut ctx);
+            }
+
+            harness.press_escape(&mut windows, &mut state);
+
+            assert_eq!(windows.character_info_window.is_open(), stays_open);
+            // A skipped sheet lets Escape fall through to the system menu; a closed one consumes it.
+            assert_eq!(windows.system_menu.open, stays_open);
         }
     }
 
