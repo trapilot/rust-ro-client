@@ -619,7 +619,6 @@ mod tests {
         build_in_game_ui(&mut app.game, &mut app.windows, &mut ui, &|_| None, &[]);
 
         assert!(app.windows.character_info_window.is_open());
-        assert!(!app.windows.status_window.is_visible());
     }
 
     #[test]

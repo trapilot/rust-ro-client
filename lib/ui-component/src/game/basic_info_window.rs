@@ -181,7 +181,7 @@ impl InGameWindow for BasicInfoWindow {
         );
 
         if portrait.clicked() {
-            vec![GameEvent::ToggleStatusWindow]
+            vec![GameEvent::ToggleCharacterInfo]
         } else {
             Vec::new()
         }
@@ -250,10 +250,10 @@ mod tests {
     }
 
     #[test]
-    fn clicking_the_portrait_toggles_the_status_window_once() {
+    fn clicking_the_portrait_toggles_character_info_once() {
         let built = click(&mut BasicInfoWindow::new(), IN_PORTRAIT);
         assert!(
-            matches!(built.events.as_slice(), [GameEvent::ToggleStatusWindow]),
+            matches!(built.events.as_slice(), [GameEvent::ToggleCharacterInfo]),
             "{} events",
             built.events.len()
         );

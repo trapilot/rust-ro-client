@@ -904,7 +904,7 @@ pub enum GameEvent {
         status_id: u16,
         amount: u8,
     },
-    ToggleStatusWindow,
+    ToggleCharacterInfo,
     HotkeyListReceived {
         slots: Vec<(i8, u32, i16)>,
     },

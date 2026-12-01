@@ -750,7 +750,7 @@ mod tests {
     }
 
     #[test]
-    fn the_status_hotkey_toggles_character_info_and_leaves_the_status_window_closed() {
+    fn the_status_hotkey_toggles_character_info() {
         use crate::ui::windows::REGISTRY;
         use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
 
@@ -764,11 +764,9 @@ mod tests {
 
         app.dispatch_action(HotkeyAction::ToggleStatus);
         assert!(app.windows.character_info_window.is_open());
-        assert!(!app.windows.status_window.is_visible());
 
         app.dispatch_action(HotkeyAction::ToggleStatus);
         assert!(!app.windows.character_info_window.is_open());
-        assert!(!app.windows.status_window.is_visible());
     }
 
     #[test]

@@ -2698,7 +2698,7 @@ impl App {
                     self.channel
                         .send_packet(build_emotion_packet(emote_type, self.active_packetver));
                 }
-                GameEvent::ToggleStatusWindow => {
+                GameEvent::ToggleCharacterInfo => {
                     self.windows.character_info_window.toggle();
                 }
                 GameEvent::ToggleMinimap => {

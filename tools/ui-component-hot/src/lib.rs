@@ -100,7 +100,6 @@ use ragnarok_ui_component::game::shortcut_list_window::{
     SHORTCUT_LIST_WINDOW_ID, ShortcutListWindow,
 };
 use ragnarok_ui_component::game::skill_tree_window::{SKILL_WINDOW_ID, SkillTreeWindow};
-use ragnarok_ui_component::game::status_window::{STATUS_WINDOW_ID, StatusWindow};
 use ragnarok_ui_component::game::storage_password_window::{
     STORAGE_PASSWORD_WINDOW_ID, StoragePasswordMode, StoragePasswordWindow,
 };
@@ -138,7 +137,6 @@ const GAME_COMPONENTS: &[&str] = &[
     "card_insert",
     "hotkey_bar",
     "basic_info",
-    "status",
     "quest",
     "quest_detail",
     "graphic_options",
@@ -351,11 +349,6 @@ enum State {
     },
     BasicInfoDemo {
         win: BasicInfoWindow,
-        character: Character,
-        data: DataTable,
-    },
-    StatusDemo {
-        win: StatusWindow,
         character: Character,
         data: DataTable,
     },
@@ -1712,52 +1705,6 @@ fn create_single(name: &str) -> State {
                 data: DataTable::new(),
             }
         }
-        "status" => {
-            let mut character = Character::new();
-            character.name = "Swordsman".into();
-            character.base_level = 42;
-            character.job_level = 30;
-            character.status_point = 12;
-            character.skill_point = 3;
-            character.str = 35;
-            character.str_bonus = 5;
-            character.str_cost = 6;
-            character.agi = 22;
-            character.agi_bonus = 0;
-            character.agi_cost = 4;
-            character.vit = 28;
-            character.vit_bonus = 2;
-            character.vit_cost = 5;
-            character.int = 10;
-            character.int_bonus = 0;
-            character.int_cost = 3;
-            character.dex = 18;
-            character.dex_bonus = -1;
-            character.dex_cost = 4;
-            character.luk = 5;
-            character.luk_bonus = 0;
-            character.luk_cost = 2;
-            character.atk1 = 250;
-            character.atk2 = 30;
-            character.matk1 = 35;
-            character.matk2 = 40;
-            character.def1 = 18;
-            character.def2 = 5;
-            character.mdef1 = 4;
-            character.mdef2 = 2;
-            character.hit = 122;
-            character.flee1 = 95;
-            character.flee2 = 10;
-            character.critical = 8;
-            character.aspd = 1500;
-            let mut win = StatusWindow::new();
-            win.toggle();
-            State::StatusDemo {
-                win,
-                character,
-                data: DataTable::new(),
-            }
-        }
         "party" => {
             let local_aid = 2000001;
             let mut party = Party::new("Adventurers".to_string());
@@ -2371,10 +2318,6 @@ fn grf_init_single(
             win.has_grf_textures = true;
             win.set_texture_sizes(size_fn);
         }
-        State::StatusDemo { win, .. } => {
-            win.has_grf_textures = true;
-            win.set_texture_sizes(size_fn);
-        }
         State::PartyDemo { win, .. } => {
             win.has_grf_textures = true;
             win.set_texture_sizes(size_fn);
@@ -2462,7 +2405,6 @@ fn z_order_id(state: &State) -> Option<WidgetId> {
         State::WorldMap { .. } => Some(WORLD_MAP_WINDOW_ID),
         State::Minimap { .. } => Some(MINIMAP_WINDOW_ID),
         State::ChatRoomMember { .. } => Some(CHAT_ROOM_MEMBER_WINDOW_ID),
-        State::StatusDemo { .. } => Some(STATUS_WINDOW_ID),
         State::PartyDemo { .. } => Some(PARTY_FRIENDS_WINDOW_ID),
         State::GuildDemo { .. } => Some(GUILD_WINDOW_ID),
         State::Mercenary { .. } => Some(MERCENARY_WINDOW_ID),
@@ -2487,7 +2429,6 @@ fn gallery_windows(state: &State) -> Vec<(WidgetId, (f32, f32))> {
         State::CharCreate { win, .. } => Some((CHAR_CREATE_WINDOW_ID, win)),
         State::Inventory { inv, .. } => Some((INV_WINDOW_ID, inv)),
         State::Equipment { equip, .. } => Some((EQ_WINDOW_ID, equip)),
-        State::StatusDemo { win, .. } => Some((STATUS_WINDOW_ID, win)),
         State::BasicInfoDemo { win, .. } => Some((BASIC_INFO_WINDOW_ID, win)),
         State::SkillTree { win, .. } => Some((SKILL_WINDOW_ID, win)),
         State::PartyDemo { win, .. } => Some((PARTY_FRIENDS_WINDOW_ID, win)),
@@ -3274,13 +3215,6 @@ fn build_single(state: &mut State, ui: &mut UiFrame) {
             hotkey_win.build(ui, &mut d.ctx(character, data));
         }
         State::BasicInfoDemo {
-            win,
-            character,
-            data,
-        } => {
-            win.build(ui, &mut d.ctx(character, data));
-        }
-        State::StatusDemo {
             win,
             character,
             data,

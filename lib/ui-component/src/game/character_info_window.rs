@@ -553,7 +553,7 @@ mod tests {
     }
 
     #[test]
-    fn combat_lines_use_the_status_window_formulas() {
+    fn combat_lines_use_the_status_formulas() {
         let mut c = Character::new();
         c.atk1 = 10;
         c.atk2 = 2;

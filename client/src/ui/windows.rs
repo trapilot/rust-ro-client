@@ -85,8 +85,6 @@ use ragnarok_ui_component::game::skill_tree_window::SkillTreeWindow;
 use ragnarok_ui_component::game::sound_options::SOUND_OPTIONS_WINDOW_ID;
 use ragnarok_ui_component::game::sound_options::SoundOptionsWindow;
 use ragnarok_ui_component::game::status_icon_bar::StatusIconBarWindow;
-use ragnarok_ui_component::game::status_window::STATUS_WINDOW_ID;
-use ragnarok_ui_component::game::status_window::StatusWindow;
 use ragnarok_ui_component::game::storage_password_window::STORAGE_PASSWORD_WINDOW_ID;
 use ragnarok_ui_component::game::storage_password_window::StoragePasswordWindow;
 use ragnarok_ui_component::game::storage_window::STORAGE_WINDOW_ID;
@@ -146,7 +144,6 @@ pub struct Windows {
     pub item_pickup_notification: ItemPickupNotification,
     pub skill_tree_window: SkillTreeWindow,
     pub basic_info_window: BasicInfoWindow,
-    pub status_window: StatusWindow,
     pub character_info_window: CharacterInfoWindow,
     pub hotkey_bar: HotkeyBarWindow,
     pub minimap_window: MinimapWindow,
@@ -221,7 +218,6 @@ impl Windows {
             item_pickup_notification: ItemPickupNotification::new(),
             skill_tree_window: SkillTreeWindow::new(),
             basic_info_window: BasicInfoWindow::new(),
-            status_window: StatusWindow::new(),
             character_info_window: CharacterInfoWindow::new(),
             hotkey_bar: HotkeyBarWindow::new(),
             minimap_window: MinimapWindow::new(),
@@ -328,10 +324,6 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         SKILL_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.skill_tree_window as &mut dyn InGameWindow),
-    ),
-    (
-        STATUS_WINDOW_ID,
-        Dispatch::Trait(|w| &mut w.status_window as &mut dyn InGameWindow),
     ),
     (
         PARTY_FRIENDS_WINDOW_ID,
