@@ -80,7 +80,7 @@ fn character_info_from_neo_union(info: &CharacterInfoNeoUnion, packetver: u32) -
         luk: info.luk,
         effect_state: info.effectstate,
         zeny: info.money as i32,
-        delete_date: 0,
+        delete_date: info.delete_date,
     }
 }
 
@@ -132,7 +132,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::CharacterListReceived {
             characters,
-            total_slots: 0,
+            total_slots: p.total_slot_num,
         }];
     }
     if let Some(p) = any.downcast_ref::<PacketHcAcceptEnterNeoUnionHeader>() {
@@ -144,7 +144,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::CharacterListReceived {
             characters,
-            total_slots: 0,
+            total_slots: p.char_slot.max(0) as u8,
         }];
     }
     if let Some(p) = any.downcast_ref::<PacketHcNotifyZoneSvr>() {

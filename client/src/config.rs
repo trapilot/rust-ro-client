@@ -317,22 +317,30 @@ pub struct LoginServer {
     pub packetver: u32,
     /// Name of the character server picked after login; the first one when unset
     /// or when no entry matches.
-    #[serde(skip)]
+    #[serde(default)]
     pub char_server: Option<String>,
 }
 
 /// Columns and rows of the character-select grid.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CharSelectGridConfig {
     pub cols: u8,
     pub rows: u8,
 }
 
+impl Default for CharSelectGridConfig {
+    fn default() -> Self {
+        Self { cols: 5, rows: 4 }
+    }
+}
+
 impl CharSelectGridConfig {
-    /// Both dimensions clamped to `1..=8`.
+    const MAX_DIMENSION: u8 = 8;
+
     pub fn clamped(&self) -> (usize, usize) {
-        todo!()
+        let clamp = |v: u8| v.clamp(1, Self::MAX_DIMENSION) as usize;
+        (clamp(self.cols), clamp(self.rows))
     }
 }
 
