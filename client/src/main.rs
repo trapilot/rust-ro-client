@@ -483,6 +483,10 @@ impl App {
             ui_ctx.now_ms = now_ms;
         }
         let account_bg = self.account_background.clone();
+        let now_unix = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
         match self.game.session.app_state {
             AppState::LoginServerSelect => {
                 if let (Some(ui_ctx), Some(renderer), Some(server_win)) = (
@@ -555,6 +559,7 @@ impl App {
                     if self.account_dialog.state.is_some() {
                         ui.block_keyboard();
                     }
+                    char_win.set_now_unix(now_unix);
                     let events = char_win.build(&mut ui);
                     self.account_dialog.build(&mut ui);
                     (ui.finish(), events)

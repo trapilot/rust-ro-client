@@ -1607,8 +1607,8 @@ impl App {
                     delete_reserved_date,
                 } => {
                     if let Some(win) = &mut self.char_select_window {
-                        if result == 0 || result == 1 {
-                            win.open_delete_dialog(gid, delete_reserved_date);
+                        if result == 1 {
+                            win.mark_pending_deletion(gid, delete_reserved_date);
                         } else {
                             win.set_delete_status(char_delete_reserve_error(result).to_string());
                         }

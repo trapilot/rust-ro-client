@@ -846,7 +846,11 @@ impl App {
                                     .map(|sv| UiVertex {
                                         position: [sv.position[0], sv.position[1]],
                                         tex_coord: sv.tex_coord,
-                                        color: sv.color,
+                                        color: if view.locked {
+                                            locked_sprite_tint(sv.color)
+                                        } else {
+                                            sv.color
+                                        },
                                     })
                                     .collect(),
                                 indices: batch.indices,
@@ -1321,4 +1325,14 @@ impl App {
             });
         }
     }
+}
+
+/// Greys out the sprite of a character waiting for deletion.
+fn locked_sprite_tint(color: [f32; 4]) -> [f32; 4] {
+    [
+        color[0] * 0.5,
+        color[1] * 0.5,
+        color[2] * 0.5,
+        color[3] * 0.8,
+    ]
 }

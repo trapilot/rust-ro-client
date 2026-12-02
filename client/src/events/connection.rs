@@ -20,7 +20,7 @@ impl App {
     pub(super) fn handle_character_list_received(
         &mut self,
         mut characters: Vec<ragnarok_game::event::CharacterInfo>,
-        _total_slots: u8,
+        total_slots: u8,
     ) {
         tracing::info!("Received {} character(s)", characters.len());
         self.account_dialog.dismiss();
@@ -41,7 +41,8 @@ impl App {
         for ch in &characters {
             self.load_char_select_sprite(ch);
         }
-        let mut char_win = CharSelectWindow::new(characters, 0, 5, 4);
+        let (cols, rows) = self.config.char_select_grid.clamped();
+        let mut char_win = CharSelectWindow::new(characters, total_slots as usize, cols, rows);
         char_win.preselect_slot(self.config.last_char_slot);
         if let (Some(grf), Some(renderer)) = (&self.grf, &mut self.renderer) {
             preload_window(&mut char_win, renderer, grf);
