@@ -499,7 +499,7 @@ pub struct Config {
     #[serde(default)]
     pub emotion_keys: EmotionKeys,
     /// GRF texture paths for the account-screen background. One is picked (at
-    /// random) per session and stretched behind the login/server/character
+    /// random) per session and cover-fitted behind the login/server/character
     /// screens. Empty or all-missing falls back to the solid clear color.
     #[serde(default = "default_account_backgrounds")]
     pub account_backgrounds: Vec<String>,
@@ -542,8 +542,8 @@ impl Default for Config {
             char_select_grid: CharSelectGridConfig::default(),
             keep_login_id: false,
             saved_username: String::new(),
-            screen_width: 1024,
-            screen_height: 768,
+            screen_width: DEFAULT_SCREEN_WIDTH,
+            screen_height: DEFAULT_SCREEN_HEIGHT,
             bgm_volume: 0.8,
             sfx_volume: 0.8,
             bgm_enabled: true,
@@ -614,7 +614,11 @@ impl Config {
     }
 
     pub fn migrate_legacy_window_size(&mut self) {
-        let _ = LEGACY_SCREEN_SIZE;
+        let size = (self.screen_width, self.screen_height);
+        if size == LEGACY_SCREEN_SIZE || self.screen_width == 0 || self.screen_height == 0 {
+            self.screen_width = DEFAULT_SCREEN_WIDTH;
+            self.screen_height = DEFAULT_SCREEN_HEIGHT;
+        }
     }
 
     pub fn load_or_default(path: &str) -> Self {
@@ -629,6 +633,7 @@ impl Config {
                 Config::default()
             });
             config.keybindings.fill_missing_from_defaults();
+            config.migrate_legacy_window_size();
             if config.custom.accessibility {
                 config.accessibility.bold_name_plates = true;
             }
