@@ -49,12 +49,21 @@ impl Default for CameraViewConfig {
 }
 
 impl CameraViewConfig {
-    pub fn from_view(_view: SavedCameraView) -> Self {
-        todo!()
+    pub fn from_view(view: SavedCameraView) -> Self {
+        let clean = sanitize_view(view);
+        Self {
+            yaw_deg: clean.yaw.to_degrees(),
+            pitch_deg: clean.pitch.to_degrees(),
+            distance: clean.distance,
+        }
     }
 
     pub fn to_view(&self) -> SavedCameraView {
-        todo!()
+        sanitize_view(SavedCameraView {
+            yaw: self.yaw_deg.to_radians(),
+            pitch: self.pitch_deg.to_radians(),
+            distance: self.distance,
+        })
     }
 }
 
@@ -67,8 +76,34 @@ pub struct CameraConfig {
 }
 
 impl CameraConfig {
-    pub fn from_views(_outdoor: SavedCameraView, _indoor: SavedCameraView) -> Self {
-        todo!()
+    pub fn from_views(outdoor: SavedCameraView, indoor: SavedCameraView) -> Self {
+        Self {
+            outdoor: CameraViewConfig::from_view(outdoor),
+            indoor: CameraViewConfig::from_view(indoor),
+        }
+    }
+}
+
+/// Replaces each non-finite field (and a non-positive distance) with that
+/// field's default, so one bad value never poisons the others.
+fn sanitize_view(view: SavedCameraView) -> SavedCameraView {
+    let default = SavedCameraView::default();
+    SavedCameraView {
+        yaw: if view.yaw.is_finite() {
+            view.yaw
+        } else {
+            default.yaw
+        },
+        pitch: if view.pitch.is_finite() {
+            view.pitch
+        } else {
+            default.pitch
+        },
+        distance: if view.distance.is_finite() && view.distance > 0.0 {
+            view.distance
+        } else {
+            default.distance
+        },
     }
 }
 
