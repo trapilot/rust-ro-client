@@ -500,7 +500,13 @@ impl App {
                         None,
                         &self.saved_window_positions,
                     );
-                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
+                    ragnarok_ui_component::account::draw_background(
+                        &mut ui,
+                        account_bg.as_deref(),
+                        account_bg
+                            .as_deref()
+                            .and_then(|name| renderer.texture_cache.texture_size(name)),
+                    );
                     if self.account_dialog.state.is_some() {
                         ui.block_keyboard();
                     }
@@ -526,7 +532,13 @@ impl App {
                         initial_focus,
                         &self.saved_window_positions,
                     );
-                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
+                    ragnarok_ui_component::account::draw_background(
+                        &mut ui,
+                        account_bg.as_deref(),
+                        account_bg
+                            .as_deref()
+                            .and_then(|name| renderer.texture_cache.texture_size(name)),
+                    );
                     if self.account_dialog.state.is_some() {
                         ui.block_keyboard();
                     }
@@ -552,7 +564,13 @@ impl App {
                         None,
                         &self.saved_window_positions,
                     );
-                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
+                    ragnarok_ui_component::account::draw_background(
+                        &mut ui,
+                        account_bg.as_deref(),
+                        account_bg
+                            .as_deref()
+                            .and_then(|name| renderer.texture_cache.texture_size(name)),
+                    );
                     if self.account_dialog.state.is_some() {
                         ui.block_keyboard();
                     }
@@ -579,7 +597,13 @@ impl App {
                         None,
                         &self.saved_window_positions,
                     );
-                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
+                    ragnarok_ui_component::account::draw_background(
+                        &mut ui,
+                        account_bg.as_deref(),
+                        account_bg
+                            .as_deref()
+                            .and_then(|name| renderer.texture_cache.texture_size(name)),
+                    );
                     if self.account_dialog.state.is_some() {
                         ui.block_keyboard();
                     }
@@ -662,12 +686,17 @@ impl ApplicationHandler for App {
             return;
         }
 
+        let monitor = event_loop
+            .primary_monitor()
+            .map(|m| ((m.size().width, m.size().height), m.scale_factor() as f32));
+        let (width, height) = input::fit_window_to_monitor(
+            (self.config.screen_width, self.config.screen_height),
+            monitor.map(|(size, _)| size),
+            monitor.map_or(1.0, |(_, scale)| scale),
+        );
         let attrs = WindowAttributes::default()
             .with_title("Ragnarok Online")
-            .with_inner_size(winit::dpi::LogicalSize::new(
-                self.config.screen_width,
-                self.config.screen_height,
-            ));
+            .with_inner_size(winit::dpi::LogicalSize::new(width, height));
 
         let window = Arc::new(event_loop.create_window(attrs).unwrap());
         if self.config.fullscreen {

@@ -23,8 +23,8 @@ are lost on the next save.
 | `login_servers` | Selectable connection servers. The first is used by default; with more than one entry the client shows a server selection screen after login. See [Login server](#login-server). | `[{"name": "Local", "host": "127.0.0.1", "port": 6900, "packetver": 20111102}]` | Yes |
 | `keep_login_id` | Store the last login ID in `saved_username` and pre-fill it on the login screen. The password is never stored. | `false` | No |
 | `saved_username` | Login ID written back by the login screen when `keep_login_id` is on. | `""` | No |
-| `screen_width` | Requested initial window width, in logical pixels. Multiplied by the OS scale factor, not by `dpi_scale`. Only a request, and rewritten on exit: see [Window size](#window-size). | `1024` | No |
-| `screen_height` | Requested initial window height, in logical pixels. Same handling as `screen_width`. | `768` | No |
+| `screen_width` | Requested initial window width, in logical pixels. Multiplied by the OS scale factor, not by `dpi_scale`. Only a request, and rewritten on exit: see [Window size](#window-size). | `1920` | No |
+| `screen_height` | Requested initial window height, in logical pixels. Same handling as `screen_width`. | `1080` | No |
 | `fullscreen` | Start borderless fullscreen. Also toggled from the graphic options window. | `false` | No |
 | `dpi_scale` | UI scale in percent. `125.0` means 1.25x. Values at or below `0` fall back to 1.0x. | `125.0` | No |
 | `grf_paths` | GRF archives to mount, in priority order. | `["data/data.grf"]` | Yes |
@@ -44,7 +44,7 @@ are lost on the next save.
 | `refuse_party_invite` | Auto-decline incoming party invitations. | `false` | No |
 | `map_recovery_command` | Chat command sent by the map-recovery window's warp button when a map cannot be loaded because its data is missing from the GRF. | `"@go prontera"` | No |
 | `last_char_slot` | Slot of the character selected last, restored to preselect it and its page on the next character-select screen. Client-side only; the server sends no last-used marker. | `null` | No |
-| `account_backgrounds` | GRF texture paths for the account-screen background. One is picked at random per session and stretched behind the login, server and character screens. Empty or all-missing falls back to the solid clear color. | `["data/texture/user_interface/background/bgi_title_01.bmp", "data/texture/user_interface/background/bgi_title_02.bmp", "data/texture/user_interface/background/bgi_title_03.bmp"]` | No |
+| `account_backgrounds` | GRF texture paths for the account-screen background. One is picked at random per session and cover-fitted behind the login, server and character screens. Cover fit keeps the image aspect ratio and crops the overflow evenly. Empty or all-missing falls back to the solid clear color. | `["data/texture/user_interface/background/bgi_title_01.bmp", "data/texture/user_interface/background/bgi_title_02.bmp", "data/texture/user_interface/background/bgi_title_03.bmp"]` | No |
 | `admin_account_ids` | Account ids treated as GM. Their characters use the Operator body sprite and render their name, guild name and chat in yellow. | `[]` | No |
 | `see_self_as_gm_when_gm` | When the local player's account id is in `admin_account_ids`, also render it as a GM to itself. No effect for non-GM accounts. | `false` | No |
 >>>
@@ -375,7 +375,17 @@ Wayland `with_name`, so the surface has no `app_id` and a compositor rule keyed
 on window class will not match. Match on the title instead, which is
 `Ragnarok Online`.
 
-The window is resizable. On exit we write the current size back to both keys, so
+The default is 1920x1080 (16:9). A saved `config.json` holding exactly the old
+default `1024x768`, or a `0` in either value, is treated as never chosen and is
+replaced by the new default on load. Any other saved size is kept.
+
+If the requested size, multiplied by the OS scale factor, does not fit the
+primary monitor, the window is created at the largest size with the same aspect
+ratio that does fit (logical 1920x1080 at 125% on a 1080p monitor opens as
+1536x864). Without monitor information (Wayland may report none) there is no
+clamp. The clamp only changes the creation request, never the saved values.
+
+The window is resizable and its aspect ratio is not locked. On exit we write the current size back to both keys, so
 a resized window comes back the same size next start. The capture happens once,
 at close, not on every resize event. `fullscreen: true` skips the capture and
 overrides both keys at startup: the client requests the size, then immediately
