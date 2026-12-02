@@ -4199,12 +4199,12 @@ mod tests {
         let mut info = CharacterInfoNeoUnion::new(packetver);
         info.set_gid(150_000);
         info.set_delete_date(delete_date);
-        info.fill_raw();
+        info.fill_raw_with_packetver(Some(packetver));
         let mut pkt = PacketHcAcceptEnterNeoUnion::new(packetver);
         pkt.set_total_slot_num(total_slots);
         pkt.set_char_info(vec![info]);
         pkt.set_packet_length((27 + CharacterInfoNeoUnion::base_len(packetver)) as i16);
-        pkt.fill_raw();
+        pkt.fill_raw_with_packetver(Some(packetver));
         let received = PacketHcAcceptEnterNeoUnion::from(&pkt.raw, packetver);
         dispatch_packet(&received, packetver)
     }
