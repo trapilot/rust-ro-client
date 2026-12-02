@@ -208,7 +208,7 @@ Windows never see the client's `GameState` directly; the crate boundary forbids
 each frame; any client-side state a window needs is applied by the controller
 before `build`.
 
-The app-state machine (`AppState`: `Login`, `ServerSelect`, `CharacterSelect`,
+The app-state machine (`AppState`: `LoginServerSelect`, `Login`, `CharacterSelect`,
 `CharacterCreate`, `InGame`) selects which UI `build_ui` runs. Only `InGame`
 routes through the window registry and `build_in_game_ui`; the account screens
 build their single window directly.
