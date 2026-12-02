@@ -96,9 +96,8 @@ pub struct CombatState {
     pub attack_target_id: Option<u32>,
     pub last_attacked_enemy: Option<u32>,
     pub attack_request_cooldown: f32,
-    /// Holds back a repeat walk toward a target while the server has not started
-    /// the previous one, so chasing from a standstill sends one request, not one
-    /// per frame.
+    /// Spaces out chase walk requests, standing or moving, so a chase sends a few
+    /// per second, not one per frame.
     pub chase_walk_cooldown: f32,
     pub attack_range: i16,
     pub attack_is_locked: bool,

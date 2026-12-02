@@ -96,8 +96,17 @@ pub fn plan_chase_walk(
     range: i32,
     cooldown_secs: f32,
 ) -> ChaseWalk {
-    let _ = (gat, player, moving_dest, target, range, cooldown_secs);
-    todo!()
+    let Some(action) = try_move_to_range(gat, player.0, player.1, target.0, target.1, range) else {
+        return ChaseWalk::Unreachable;
+    };
+    let current_dest_still_reaches_target = moving_dest.is_some_and(|(dx, dy)| {
+        in_attack_range(dx as i32, dy as i32, target.0, target.1, range)
+            || (dx, dy) == (action.dest_x, action.dest_y)
+    });
+    if current_dest_still_reaches_target || cooldown_secs > 0.0 {
+        return ChaseWalk::Hold;
+    }
+    ChaseWalk::Send(action)
 }
 
 pub fn try_move_to(
