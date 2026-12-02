@@ -741,7 +741,7 @@ mod tests {
         assert_eq!(parsed.login_servers[0].host, "127.0.0.1");
         assert_eq!(parsed.login_servers[0].port, 6900);
         assert_eq!(parsed.login_servers[0].packetver, 20111102);
-        assert_eq!(parsed.screen_width, 1024);
+        assert_eq!(parsed.screen_width, 1920);
         assert_eq!(parsed.grf_paths, vec!["data/data.grf"]);
         assert_eq!(parsed.account_backgrounds.len(), 3);
     }
@@ -850,7 +850,7 @@ mod tests {
         let config: Config = serde_json::from_str(json).unwrap();
         assert_eq!(config.login_servers.len(), 1);
         assert_eq!(config.login_servers[0].port, 6900);
-        assert_eq!(config.screen_width, 1024);
+        assert_eq!(config.screen_width, 1920);
         assert!(config.custom.window.exclude_close_via_esc.is_empty());
         assert!(!config.custom.window.wrap_item_info_title);
         assert!(!config.custom.skill.al_teleport.separate_lvl);
