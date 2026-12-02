@@ -5,6 +5,10 @@ use serde::{Deserialize, Serialize};
 
 const BASE_FONT_PX_HEIGHT: f32 = 15.0;
 
+pub const DEFAULT_SCREEN_WIDTH: u32 = 1920;
+pub const DEFAULT_SCREEN_HEIGHT: u32 = 1080;
+const LEGACY_SCREEN_SIZE: (u32, u32) = (1024, 768);
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct WindowStateEntry {
@@ -609,6 +613,10 @@ impl Config {
         }
     }
 
+    pub fn migrate_legacy_window_size(&mut self) {
+        let _ = LEGACY_SCREEN_SIZE;
+    }
+
     pub fn load_or_default(path: &str) -> Self {
         let path = Path::new(path);
         if path.exists() {
@@ -730,6 +738,71 @@ mod tests {
         assert_eq!(parsed.saved_username, "alice");
         assert_eq!(parsed.camera.outdoor.distance, 200.0);
         assert!((parsed.camera.outdoor.pitch_deg - 0.9_f32.to_degrees()).abs() < 1e-3);
+    }
+
+    fn config_with_size(width: u32, height: u32) -> Config {
+        Config {
+            screen_width: width,
+            screen_height: height,
+            ..Config::default()
+        }
+    }
+
+    #[test]
+    fn default_window_is_1920x1080() {
+        let config = Config::default();
+        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
+    fn missing_window_size_defaults_to_1920x1080() {
+        let config: Config = serde_json::from_str("{}").unwrap();
+        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
+    fn legacy_1024x768_migrates_to_1920x1080() {
+        let mut config = config_with_size(1024, 768);
+        config.migrate_legacy_window_size();
+        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
+    fn custom_window_size_is_kept() {
+        let mut config = config_with_size(1280, 720);
+        config.migrate_legacy_window_size();
+        assert_eq!((config.screen_width, config.screen_height), (1280, 720));
+    }
+
+    #[test]
+    fn partial_legacy_match_is_kept() {
+        for size in [(1024, 600), (800, 768)] {
+            let mut config = config_with_size(size.0, size.1);
+            config.migrate_legacy_window_size();
+            assert_eq!((config.screen_width, config.screen_height), size);
+        }
+    }
+
+    #[test]
+    fn zero_window_size_resets_to_default() {
+        for size in [(0, 768), (1280, 0), (0, 0)] {
+            let mut config = config_with_size(size.0, size.1);
+            config.migrate_legacy_window_size();
+            assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+        }
+    }
+
+    #[test]
+    fn load_or_default_migrates_legacy_size() {
+        let dir = std::env::temp_dir().join(format!("ro-client-config-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("legacy_config.json");
+        config_with_size(1024, 768).save(path.to_str().unwrap());
+
+        let loaded = Config::load_or_default(path.to_str().unwrap());
+        let _ = std::fs::remove_dir_all(&dir);
+
+        assert_eq!((loaded.screen_width, loaded.screen_height), (1920, 1080));
     }
 
     #[test]
