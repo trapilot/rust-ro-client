@@ -35,8 +35,23 @@ pub fn draw_background(ui: &mut UiFrame, texture: Option<&str>, texture_size: Op
 }
 
 pub fn cover_uv(screen: (f32, f32), texture: (u32, u32)) -> ([f32; 2], [f32; 2]) {
-    let _ = (screen, texture);
-    todo!()
+    const FULL: ([f32; 2], [f32; 2]) = ([0.0, 0.0], [1.0, 1.0]);
+    let (screen_w, screen_h) = screen;
+    let valid = screen_w.is_finite() && screen_h.is_finite() && screen_w > 0.0 && screen_h > 0.0;
+    if !valid || texture.0 == 0 || texture.1 == 0 {
+        return FULL;
+    }
+    let screen_aspect = screen_w / screen_h;
+    let texture_aspect = texture.0 as f32 / texture.1 as f32;
+    if texture_aspect > screen_aspect {
+        let visible = screen_aspect / texture_aspect;
+        let margin = (1.0 - visible) / 2.0;
+        ([margin, 0.0], [1.0 - margin, 1.0])
+    } else {
+        let visible = texture_aspect / screen_aspect;
+        let margin = (1.0 - visible) / 2.0;
+        ([0.0, margin], [1.0, 1.0 - margin])
+    }
 }
 
 #[cfg(test)]
