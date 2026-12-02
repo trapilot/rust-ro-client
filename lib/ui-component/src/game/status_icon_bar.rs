@@ -1,3 +1,4 @@
+use super::basic_info_window::BASIC_INFO_FRAME_BOTTOM;
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::status_icon::{StatusCategory, status_icon_info};
@@ -10,8 +11,7 @@ pub const STATUS_ICON_BAR_WINDOW_ID: WidgetId = WidgetId(1900);
 const ICON: f32 = 24.0;
 const GAP: f32 = 4.0;
 const ORIGIN_X: f32 = 8.0;
-/// Just below the player frame, which is 80px tall at y = 8.
-const ORIGIN_Y: f32 = 8.0 + 80.0 + 4.0;
+const ORIGIN_Y: f32 = BASIC_INFO_FRAME_BOTTOM + 4.0;
 const ICONS_PER_ROW: usize = 10;
 const FINAL_WINDOW_MS: u64 = 60_000;
 
@@ -200,28 +200,25 @@ mod tests {
 
     #[test]
     fn icons_run_left_to_right_under_the_player_frame() {
-        assert_eq!(icon_pos(0), (8.0, 92.0));
-        assert_eq!(icon_pos(9), (8.0 + 9.0 * 28.0, 92.0));
+        assert_eq!(icon_pos(0), (8.0, 70.0));
+        assert_eq!(icon_pos(9), (8.0 + 9.0 * 28.0, 70.0));
     }
 
     #[test]
     fn status_icons_sit_just_below_the_compact_frame() {
-        assert!(super::super::basic_info_window::BASIC_INFO_FRAME_BOTTOM <= 66.0);
-        assert_eq!(
-            icon_pos(0).1,
-            super::super::basic_info_window::BASIC_INFO_FRAME_BOTTOM + 4.0
-        );
+        assert!(BASIC_INFO_FRAME_BOTTOM <= 66.0);
+        assert_eq!(icon_pos(0).1, BASIC_INFO_FRAME_BOTTOM + 4.0);
     }
 
     #[test]
     fn the_eleventh_icon_starts_a_new_row() {
-        assert_eq!(icon_pos(10), (8.0, 120.0));
-        assert_eq!(icon_pos(21), (36.0, 148.0));
+        assert_eq!(icon_pos(10), (8.0, 98.0));
+        assert_eq!(icon_pos(21), (36.0, 126.0));
     }
 
     #[test]
     fn the_tooltip_opens_below_its_icon() {
-        let icon = Rect::new(8.0, 92.0, ICON, ICON);
+        let icon = Rect::new(8.0, 70.0, ICON, ICON);
         let (x, y) = tooltip_origin(icon);
         assert_eq!(x, icon.x);
         assert!(y >= icon.y + icon.h, "tooltip y {y} covers the icon");
@@ -258,7 +255,7 @@ mod tests {
 
         let statuses = vec![status(unknown), status(0)];
 
-        assert!(hovers_an_icon(statuses.clone(), (20.0, 104.0)));
-        assert!(!hovers_an_icon(statuses, (48.0, 104.0)));
+        assert!(hovers_an_icon(statuses.clone(), (20.0, 82.0)));
+        assert!(!hovers_an_icon(statuses, (48.0, 82.0)));
     }
 }
