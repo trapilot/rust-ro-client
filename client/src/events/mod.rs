@@ -121,8 +121,11 @@ impl App {
                 GameEvent::CharServerConnectRefused { error_code } => {
                     self.handle_char_server_connect_refused(error_code);
                 }
-                GameEvent::CharacterListReceived { characters } => {
-                    self.handle_character_list_received(characters);
+                GameEvent::CharacterListReceived {
+                    characters,
+                    total_slots,
+                } => {
+                    self.handle_character_list_received(characters, total_slots);
                 }
                 GameEvent::ZoneServerConnectInfo {
                     char_id,

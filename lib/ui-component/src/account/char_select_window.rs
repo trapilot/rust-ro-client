@@ -107,6 +107,42 @@ pub struct CharSlotView {
     pub char_index: usize,
     pub anchor: [f32; 2],
     pub selected: bool,
+    pub locked: bool,
+}
+
+pub const CELL_W: f32 = 104.0;
+pub const CELL_H: f32 = 120.0;
+const CELL_GAP: f32 = 6.0;
+const GRID_TOP: f32 = TITLE_BAR_H + 8.0;
+const PANEL_H: f32 = 100.0;
+const FOOTER_H: f32 = 28.0;
+const MIN_WIN_W: f32 = 576.0;
+const SPRITE_BOTTOM_MARGIN: f32 = 14.0;
+const LOCK_COLOR: [f32; 4] = [0.95, 0.8, 0.2, 1.0];
+
+/// Window-relative geometry of the character grid.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GridLayout {
+    pub cols: usize,
+    pub win_w: f32,
+    pub win_h: f32,
+    pub grid_x: f32,
+    pub grid_h: f32,
+}
+
+impl GridLayout {
+    /// Top-left of the cell at `index_in_page`.
+    pub fn cell_pos(&self, _index_in_page: usize) -> (f32, f32) {
+        todo!()
+    }
+}
+
+pub fn grid_layout(_cols: usize, _rows: usize) -> GridLayout {
+    todo!()
+}
+
+pub fn format_delete_remaining(_delete_date: u32, _now_unix: u64) -> String {
+    todo!()
 }
 
 /// Open only while a character is queued for deletion and awaiting the account
@@ -130,7 +166,12 @@ pub struct CharSelectWindow {
 }
 
 impl CharSelectWindow {
-    pub fn new(characters: Vec<CharacterInfo>) -> Self {
+    pub fn new(
+        characters: Vec<CharacterInfo>,
+        _total_slots: usize,
+        _cols: usize,
+        _rows: usize,
+    ) -> Self {
         Self {
             characters,
             max_slots: DEFAULT_MAX_SLOTS,
@@ -142,6 +183,18 @@ impl CharSelectWindow {
             delete_status: None,
             sprite_insert_index: None,
         }
+    }
+
+    pub fn layout(&self) -> GridLayout {
+        todo!()
+    }
+
+    pub fn total_slots(&self) -> usize {
+        todo!()
+    }
+
+    pub fn select(&mut self, _slot: usize) {
+        todo!()
     }
 
     pub fn sprite_insert_index(&self) -> Option<usize> {
@@ -190,6 +243,12 @@ impl CharSelectWindow {
         self.delete_status = Some(msg);
     }
 
+    pub fn set_now_unix(&mut self, _now_unix: u64) {}
+
+    pub fn mark_pending_deletion(&mut self, _gid: u32, _delete_date: i32) {
+        todo!()
+    }
+
     pub fn remove_character(&mut self, gid: u32) {
         self.characters.retain(|c| c.gid != gid);
     }
@@ -232,6 +291,7 @@ impl CharSelectWindow {
                         self.win_origin.1 + SLOT_TOP + SPRITE_ANCHOR_Y,
                     ],
                     selected: col == self.selected_col,
+                    locked: false,
                 });
             }
         }
@@ -611,6 +671,8 @@ mod tests {
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::test_frame;
 
+    const NOW: u64 = 1_700_000_000;
+
     fn character(slot: i8, name: &str) -> CharacterInfo {
         CharacterInfo {
             gid: slot as u32 + 1,
@@ -641,52 +703,389 @@ mod tests {
             luk: 10,
             effect_state: 0,
             zeny: 0,
+            delete_date: 0,
         }
     }
 
-    #[test]
-    fn arrow_keys_move_selection_across_slots() {
-        let mut win = CharSelectWindow::new(vec![character(0, "Knight"), character(2, "Hunter")]);
-        let mut state = StateCache::new();
-        assert_eq!(win.selected_slot(), 0);
+    fn pending(slot: i8, name: &str) -> CharacterInfo {
+        CharacterInfo {
+            delete_date: (NOW + 7200) as u32,
+            ..character(slot, name)
+        }
+    }
 
-        let mut ctx = UiContext::new(800.0, 600.0);
-        ctx.key_right = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
+    fn grid_win(characters: Vec<CharacterInfo>) -> CharSelectWindow {
+        CharSelectWindow::new(characters, 20, 5, 4)
+    }
+
+    fn big_ctx() -> UiContext {
+        UiContext::new(1280.0, 900.0)
+    }
+
+    /// One frame with no input, so the window origin and widget rects are known.
+    fn settle(win: &mut CharSelectWindow, state: &mut StateCache) {
+        let mut ctx = big_ctx();
+        let mut ui = test_frame(&mut ctx, state);
         win.build(&mut ui);
-        assert_eq!(win.selected_slot(), 1);
+    }
+
+    fn cell_center(win: &CharSelectWindow, index_in_page: usize) -> (f32, f32) {
+        let (x, y) = win.layout().cell_pos(index_in_page);
+        (
+            win.win_origin.0 + x + CELL_W / 2.0,
+            win.win_origin.1 + y + CELL_H / 2.0,
+        )
+    }
+
+    fn ok_button_center(win: &CharSelectWindow) -> (f32, f32) {
+        let l = win.layout();
+        (
+            win.win_origin.0 + l.win_w - OK_RIGHT - BTN_W / 2.0,
+            win.win_origin.1 + l.win_h - BTN_BOTTOM - BTN_H / 2.0,
+        )
+    }
+
+    fn delete_button_center(win: &CharSelectWindow) -> (f32, f32) {
+        let l = win.layout();
+        (
+            win.win_origin.0 + DEL_LEFT + BTN_W / 2.0,
+            win.win_origin.1 + l.win_h - BTN_BOTTOM - BTN_H / 2.0,
+        )
+    }
+
+    fn build_with_click(
+        win: &mut CharSelectWindow,
+        state: &mut StateCache,
+        at: impl FnOnce(&CharSelectWindow) -> (f32, f32),
+        double: bool,
+    ) -> Vec<GameEvent> {
+        settle(win, state);
+        let at = at(win);
+        let mut ctx = big_ctx();
+        ctx.mouse_x = at.0;
+        ctx.mouse_y = at.1;
+        ctx.mouse_clicked = true;
+        ctx.mouse_double_clicked = double;
+        let mut ui = test_frame(&mut ctx, state);
+        win.build(&mut ui)
+    }
+
+    fn build_with_keys(
+        win: &mut CharSelectWindow,
+        state: &mut StateCache,
+        set: impl FnOnce(&mut UiContext),
+    ) -> Vec<GameEvent> {
+        let mut ctx = big_ctx();
+        set(&mut ctx);
+        let mut ui = test_frame(&mut ctx, state);
+        win.build(&mut ui)
+    }
+
+    fn has_select(events: &[GameEvent]) -> bool {
+        events
+            .iter()
+            .any(|e| matches!(e, GameEvent::RequestSelectCharacter { .. }))
     }
 
     #[test]
-    fn enter_on_occupied_slot_selects_that_slot() {
-        // Characters are laid out in list order, so a character stored in slot 2 is
-        // the first entry on screen (index 0).
-        let mut win = CharSelectWindow::new(vec![character(2, "Hunter")]);
-        let mut state = StateCache::new();
-        assert_eq!(win.selected_slot(), 0);
+    fn grid_layout_5x4_geometry() {
+        let l = grid_layout(5, 4);
 
-        let mut ctx = UiContext::new(800.0, 600.0);
-        ctx.key_enter = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-        let events = win.build(&mut ui);
+        assert_eq!((l.win_w, l.win_h), (576.0, 664.0));
+        assert_eq!(l.cell_pos(0), (16.0, 30.0));
+        assert_eq!(l.cell_pos(19), (456.0, 408.0));
+    }
+
+    #[test]
+    fn grid_layout_scales_with_cols_and_rows() {
+        assert_eq!(grid_layout(8, 2).win_w, 8.0 * 104.0 + 7.0 * 6.0 + 32.0);
+
+        let narrow = grid_layout(2, 2);
+        assert_eq!(narrow.win_w, 576.0);
+        let grid_w = 2.0 * 104.0 + 6.0;
+        assert_eq!(narrow.grid_x, (576.0 - grid_w) / 2.0);
+    }
+
+    #[test]
+    fn grid_pages_follow_total_slots() {
+        assert_eq!(CharSelectWindow::new(vec![], 20, 5, 4).pages(), 1);
+        assert_eq!(CharSelectWindow::new(vec![], 30, 5, 4).pages(), 2);
+        let zero_total = CharSelectWindow::new(vec![], 0, 5, 4);
+        assert_eq!(zero_total.total_slots(), 20);
+        assert_eq!(zero_total.pages(), 1);
+    }
+
+    #[test]
+    fn grid_keyboard_navigation() {
+        let mut state = StateCache::new();
+        let mut win = CharSelectWindow::new(vec![], 30, 5, 4);
+
+        win.select(4);
+        build_with_keys(&mut win, &mut state, |c| c.key_right = true);
+        assert_eq!(win.selected_slot(), 5);
+
+        win.select(2);
+        build_with_keys(&mut win, &mut state, |c| c.key_down = true);
+        assert_eq!(win.selected_slot(), 7);
+
+        win.select(2);
+        build_with_keys(&mut win, &mut state, |c| c.key_up = true);
+        assert_eq!(win.selected_slot(), 2);
+
+        win.select(0);
+        build_with_keys(&mut win, &mut state, |c| c.key_left = true);
+        assert_eq!(win.selected_slot(), 29);
+        assert_eq!(win.page, 1);
+    }
+
+    #[test]
+    fn grid_cells_past_total_slots_are_disabled() {
+        let mut state = StateCache::new();
+        let mut win = CharSelectWindow::new(vec![], 18, 5, 4);
+        settle(&mut win, &mut state);
+
+        let events = build_with_click(&mut win, &mut state, |w| cell_center(w, 19), true);
+        assert_eq!(win.selected_slot(), 0, "a disabled cell cannot be selected");
+        assert!(events.is_empty());
+
+        win.select(19);
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_enter = true);
+        assert!(events.is_empty(), "Enter on a disabled cell does nothing");
+    }
+
+    #[test]
+    fn grid_enter_and_double_click_select_or_create() {
+        let mut state = StateCache::new();
+        let characters = (0..8).map(|i| character(i, "Hero")).collect();
+        let mut win = grid_win(characters);
+
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_enter = true);
         assert!(
             events
                 .iter()
                 .any(|e| matches!(e, GameEvent::RequestSelectCharacter { slot: 0 }))
         );
+
+        win.select(9);
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_enter = true);
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, GameEvent::RequestCreateCharacter { slot: 9 }))
+        );
+
+        settle(&mut win, &mut state);
+        let events = build_with_click(&mut win, &mut state, |w| cell_center(w, 7), true);
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, GameEvent::RequestSelectCharacter { slot: 7 }))
+        );
     }
 
     #[test]
-    fn enter_on_empty_slot_requests_create() {
-        let mut win = CharSelectWindow::new(vec![character(0, "Knight")]);
+    fn grid_visible_slot_views_anchor_and_lock() {
         let mut state = StateCache::new();
-        win.move_selection(1); // slot 1 is empty
+        let characters = vec![
+            character(0, "A"),
+            pending(1, "B"),
+            character(2, "C"),
+            character(3, "D"),
+            character(4, "E"),
+            pending(5, "F"),
+        ];
+        let mut win = CharSelectWindow::new(characters, 8, 2, 2);
+        settle(&mut win, &mut state);
+
+        let views = win.visible_slot_views();
+        assert_eq!(views.len(), 4);
+        let layout = win.layout();
+        for (i, view) in views.iter().enumerate() {
+            let (x, y) = layout.cell_pos(i);
+            assert_eq!(view.char_index, i);
+            assert_eq!(
+                view.anchor,
+                [
+                    win.win_origin.0 + x + CELL_W / 2.0,
+                    win.win_origin.1 + y + CELL_H - 14.0
+                ]
+            );
+            assert_eq!(view.locked, i == 1);
+            assert_eq!(view.selected, i == 0);
+        }
+
+        win.select(5);
+        let views = win.visible_slot_views();
+        assert_eq!(
+            views.iter().map(|v| v.char_index).collect::<Vec<_>>(),
+            [4, 5]
+        );
+        assert_eq!(
+            views.iter().map(|v| v.locked).collect::<Vec<_>>(),
+            [false, true]
+        );
+        assert_eq!(views[1].selected, true);
+    }
+
+    #[test]
+    fn pending_character_cannot_be_selected() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![pending(0, "Doomed")]);
+        win.set_now_unix(NOW);
+
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_enter = true);
+        assert!(!has_select(&events));
+        assert!(
+            !events
+                .iter()
+                .any(|e| matches!(e, GameEvent::RequestCreateCharacter { .. }))
+        );
+
+        settle(&mut win, &mut state);
+        let events = build_with_click(&mut win, &mut state, |w| cell_center(w, 0), true);
+        assert!(!has_select(&events));
+
+        settle(&mut win, &mut state);
+        let events = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        assert!(!has_select(&events));
+    }
+
+    #[test]
+    fn pending_character_has_no_delete_button() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![pending(0, "Doomed")]);
+        win.set_now_unix(NOW);
+
+        settle(&mut win, &mut state);
+        let events = build_with_click(&mut win, &mut state, |w| delete_button_center(w), false);
+
+        assert!(win.delete_dialog.is_none());
+        assert!(events.is_empty());
+    }
+
+    #[test]
+    fn pending_character_lock_overlay_draws_above_sprite() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![pending(0, "Doomed")]);
+        win.set_now_unix(NOW);
+        let mut ctx = big_ctx();
+        let mut ui = test_frame(&mut ctx, &mut state);
+        win.build(&mut ui);
+
+        let insert = win.sprite_insert_index().expect("index recorded");
+        let dark = [0.0, 0.0, 0.0, 0.45];
+        let overlay = ui.draw_calls[insert..]
+            .iter()
+            .any(|call| call.vertices.iter().all(|v| v.color == dark));
+        assert!(overlay, "dark overlay must be drawn after the sprite pass");
+        let lock = ui.draw_calls[insert..]
+            .iter()
+            .any(|call| call.vertices.iter().all(|v| v.color == LOCK_COLOR));
+        assert!(lock, "lock icon must be drawn after the sprite pass");
+        assert!(
+            !ui.draw_calls[..insert]
+                .iter()
+                .any(|call| call.vertices.iter().all(|v| v.color == dark)),
+            "overlay must not sit below the sprites"
+        );
+    }
+
+    #[test]
+    fn format_delete_remaining_cases() {
+        let at = |delta: i64| (NOW as i64 + delta) as u32;
+        assert_eq!(format_delete_remaining(0, NOW), "");
+        assert_eq!(format_delete_remaining(at(90_061), NOW), "25h 1m");
+        assert_eq!(format_delete_remaining(at(3599), NOW), "59m");
+        assert_eq!(format_delete_remaining(at(30), NOW), "<1m");
+        assert_eq!(format_delete_remaining(at(0), NOW), "Deleting");
+        assert_eq!(format_delete_remaining(at(-5), NOW), "Deleting");
+    }
+
+    #[test]
+    fn delete_button_opens_password_dialog_without_reserving() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![character(0, "Knight")]);
+        let gid = win.characters[0].gid;
+
+        settle(&mut win, &mut state);
+        let events = build_with_click(&mut win, &mut state, |w| delete_button_center(w), false);
+        assert!(win.delete_dialog.is_some());
+        assert!(
+            !events
+                .iter()
+                .any(|e| matches!(e, GameEvent::RequestDeleteCharacterReserve { .. }))
+        );
+
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_enter = true);
+        assert!(events.iter().any(|e| matches!(
+            e,
+            GameEvent::RequestDeleteCharacterConfirm { gid: g, .. } if *g == gid
+        )));
+    }
+
+    #[test]
+    fn mark_pending_deletion_keeps_character_locked() {
+        let mut win = grid_win(vec![character(0, "Knight"), character(1, "Mage")]);
+        let gid = win.characters[0].gid;
+        win.open_delete_dialog(gid, 0);
+
+        win.mark_pending_deletion(gid, 1_700_086_400);
+
+        assert_eq!(win.characters.len(), 2);
+        assert_eq!(win.characters[0].delete_date, 1_700_086_400);
+        assert!(win.characters[0].is_pending_deletion());
+        assert!(win.delete_dialog.is_none());
+
+        win.mark_pending_deletion(9999, 5);
+        assert_eq!(win.characters[1].delete_date, 0);
+    }
+
+    #[test]
+    fn char_select_escape_returns_to_login() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![character(0, "Knight")]);
+
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_escape = true);
+
+        assert!(events.iter().any(|e| matches!(e, GameEvent::BackToLogin)));
+    }
+
+    #[test]
+    fn char_select_cancel_button_returns_to_login() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![character(0, "Knight")]);
+        settle(&mut win, &mut state);
+        let l = win.layout();
+        let cancel = (
+            win.win_origin.0 + l.win_w - CANCEL_RIGHT - BTN_W / 2.0,
+            win.win_origin.1 + l.win_h - BTN_BOTTOM - BTN_H / 2.0,
+        );
+
+        let events = build_with_click(&mut win, &mut state, |_| cancel, false);
+
+        assert!(events.iter().any(|e| matches!(e, GameEvent::BackToLogin)));
+    }
+
+    #[test]
+    fn arrow_keys_move_selection_across_cells() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![character(0, "Knight"), character(2, "Hunter")]);
+        assert_eq!(win.selected_slot(), 0);
+
+        build_with_keys(&mut win, &mut state, |c| c.key_right = true);
+
+        assert_eq!(win.selected_slot(), 1);
+    }
+
+    #[test]
+    fn enter_on_empty_cell_requests_create() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![character(0, "Knight")]);
+        win.move_selection(1);
         assert_eq!(win.selected_slot(), 1);
 
-        let mut ctx = UiContext::new(800.0, 600.0);
-        ctx.key_enter = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-        let events = win.build(&mut ui);
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_enter = true);
+
         assert!(
             events
                 .iter()
@@ -695,100 +1094,50 @@ mod tests {
     }
 
     #[test]
-    fn double_click_on_occupied_slot_selects_it() {
-        let mut win = CharSelectWindow::new(vec![character(0, "Knight"), character(1, "Wizard")]);
-        let mut state = StateCache::new();
-        let mut ctx = UiContext::new(800.0, 600.0);
-        {
-            let mut ui = test_frame(&mut ctx, &mut state);
-            win.build(&mut ui);
-        }
-        let (ox, oy) = win.win_origin;
-        ctx.mouse_x = ox + SLOT_LEFTS[1] + SLOT_W / 2.0;
-        ctx.mouse_y = oy + SLOT_TOP + SLOT_H / 2.0;
-        ctx.mouse_double_clicked = true;
-
-        let mut ui = test_frame(&mut ctx, &mut state);
-        let events = win.build(&mut ui);
-        assert!(
-            events
-                .iter()
-                .any(|e| matches!(e, GameEvent::RequestSelectCharacter { slot: 1 }))
-        );
-    }
-
-    #[test]
-    fn escape_returns_to_server_select() {
-        let mut win = CharSelectWindow::new(vec![character(0, "Knight")]);
-        let mut state = StateCache::new();
-
-        let mut ctx = UiContext::new(800.0, 600.0);
-        ctx.key_escape = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-        let events = win.build(&mut ui);
-        assert!(
-            events
-                .iter()
-                .any(|e| matches!(e, GameEvent::BackToServerSelect))
-        );
-    }
-
-    #[test]
-    fn preselect_slot_restores_page_and_column() {
+    fn preselect_slot_restores_page_and_cell() {
         let characters = (0..9i8).map(|i| character(i, "Hero")).collect();
-        let mut win = CharSelectWindow::new(characters);
+        let mut win = CharSelectWindow::new(characters, 12, 2, 2);
         assert_eq!(win.selected_slot(), 0);
 
-        win.preselect_slot(Some(7)); // page 2, column 1
-        assert_eq!(win.page, 2);
-        assert_eq!(win.selected_col, 1);
+        win.preselect_slot(Some(7));
+        assert_eq!(win.page, 1);
         assert_eq!(win.selected_slot(), 7);
 
-        win.preselect_slot(Some(99)); // out of range: ignored
+        win.preselect_slot(Some(99));
         assert_eq!(win.selected_slot(), 7);
     }
 
     #[test]
     fn preselect_slot_ignores_indices_past_the_character_list() {
-        // Slots are list indices; a stale value from a longer list must not land the
-        // cursor on a blank box.
-        let mut win = CharSelectWindow::new(vec![character(0, "Knight")]);
+        let mut win = grid_win(vec![character(0, "Knight")]);
         win.preselect_slot(Some(5));
         assert_eq!(win.selected_slot(), 0);
     }
 
     #[test]
     fn open_delete_dialog_confirms_and_blocks_selection() {
-        let mut win = CharSelectWindow::new(vec![character(0, "Knight")]);
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![character(0, "Knight")]);
         let gid = win.characters[0].gid;
         win.open_delete_dialog(gid, 0);
-        let mut state = StateCache::new();
 
-        let mut ctx = UiContext::new(800.0, 600.0);
-        ctx.key_enter = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-        let events = win.build(&mut ui);
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_enter = true);
 
         assert!(events.iter().any(|e| matches!(
             e,
             GameEvent::RequestDeleteCharacterConfirm { gid: g, .. } if *g == gid
         )));
-        // While the dialog is open, Enter must not also fire a character selection.
-        assert!(
-            !events
-                .iter()
-                .any(|e| matches!(e, GameEvent::RequestSelectCharacter { .. }))
-        );
+        assert!(!has_select(&events));
     }
 
     #[test]
     fn delete_dialog_sprites_insert_before_dialog_draw_calls() {
-        let mut win = CharSelectWindow::new(vec![character(0, "Knight")]);
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![character(0, "Knight")]);
         let gid = win.characters[0].gid;
         win.open_delete_dialog(gid, 0);
-        let mut state = StateCache::new();
 
-        let mut ctx = UiContext::new(800.0, 600.0);
+        let mut ctx = big_ctx();
         let mut ui = test_frame(&mut ctx, &mut state);
         win.build(&mut ui);
 
@@ -798,24 +1147,17 @@ mod tests {
 
     #[test]
     fn delete_dialog_escape_cancels_without_leaving_screen() {
-        let mut win = CharSelectWindow::new(vec![character(0, "Knight")]);
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![character(0, "Knight")]);
         let gid = win.characters[0].gid;
         win.open_delete_dialog(gid, 0);
-        let mut state = StateCache::new();
 
-        let mut ctx = UiContext::new(800.0, 600.0);
-        ctx.key_escape = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-        let events = win.build(&mut ui);
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_escape = true);
 
         assert!(events.iter().any(|e| matches!(
             e,
             GameEvent::RequestDeleteCharacterCancel { gid: g } if *g == gid
         )));
-        assert!(
-            !events
-                .iter()
-                .any(|e| matches!(e, GameEvent::BackToServerSelect))
-        );
+        assert!(!events.iter().any(|e| matches!(e, GameEvent::BackToLogin)));
     }
 }

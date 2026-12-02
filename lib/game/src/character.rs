@@ -686,6 +686,7 @@ mod tests {
             luk: 10,
             effect_state: 0,
             zeny: 123_456,
+            delete_date: 0,
         };
 
         let mut char = Character::new();

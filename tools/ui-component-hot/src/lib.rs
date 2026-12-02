@@ -955,6 +955,7 @@ fn create_single(name: &str) -> State {
                     luk: 10,
                     effect_state: 0,
                     zeny: 0,
+                    delete_date: 0,
                 },
                 CharacterInfo {
                     gid: 2,
@@ -985,6 +986,7 @@ fn create_single(name: &str) -> State {
                     luk: 5,
                     effect_state: 0,
                     zeny: 0,
+                    delete_date: 0,
                 },
                 CharacterInfo {
                     gid: 3,
@@ -1015,10 +1017,11 @@ fn create_single(name: &str) -> State {
                     luk: 30,
                     effect_state: 0,
                     zeny: 0,
+                    delete_date: 0,
                 },
             ];
             State::CharSelect {
-                win: CharSelectWindow::new(characters),
+                win: CharSelectWindow::new(characters, 20, 5, 4),
             }
         }
         "char_create" => {
@@ -2735,7 +2738,7 @@ mod tests {
         let sizes = [
             LoginWindow::new().window_size(),
             ServerListWindow::new(Vec::new()).window_size(),
-            CharSelectWindow::new(Vec::new()).window_size(),
+            CharSelectWindow::new(Vec::new(), 20, 5, 4).window_size(),
             CharCreateWindow::new(0, true).window_size(),
         ];
         for (w, h) in sizes {
