@@ -28,6 +28,27 @@ fn logical_window_size(size: PhysicalSize<u32>, scale_factor: f32) -> (u32, u32)
     )
 }
 
+pub(crate) fn fit_window_to_monitor(
+    requested: (u32, u32),
+    monitor_physical: Option<(u32, u32)>,
+    scale_factor: f32,
+) -> (u32, u32) {
+    let Some((mon_w, mon_h)) = monitor_physical else {
+        return requested;
+    };
+    if mon_w == 0 || mon_h == 0 || scale_factor <= 0.0 {
+        return requested;
+    }
+    let phys_w = requested.0 as f32 * scale_factor;
+    let phys_h = requested.1 as f32 * scale_factor;
+    if phys_w <= mon_w as f32 && phys_h <= mon_h as f32 {
+        return requested;
+    }
+    let k = (mon_w as f32 / phys_w).min(mon_h as f32 / phys_h);
+    let shrink = |v: u32| ((v as f32 * k + 1e-3).floor() as u32).max(1);
+    (shrink(requested.0), shrink(requested.1))
+}
+
 /// Folds this session's windows into the saved layout. Must merge, not replace:
 /// a window never opened this session has no entry here and would otherwise lose
 /// the position an earlier session recorded.
@@ -808,6 +829,59 @@ mod tests {
         assert_eq!(
             logical_window_size(PhysicalSize::new(1024, 768), 0.0),
             (1024, 768)
+        );
+    }
+
+    #[test]
+    fn fit_keeps_size_that_fits() {
+        assert_eq!(
+            fit_window_to_monitor((1920, 1080), Some((2560, 1440)), 1.0),
+            (1920, 1080)
+        );
+    }
+
+    #[test]
+    fn fit_keeps_exact_monitor_size() {
+        assert_eq!(
+            fit_window_to_monitor((1920, 1080), Some((1920, 1080)), 1.0),
+            (1920, 1080)
+        );
+    }
+
+    #[test]
+    fn fit_shrinks_for_os_scale() {
+        assert_eq!(
+            fit_window_to_monitor((1920, 1080), Some((1920, 1080)), 1.25),
+            (1536, 864)
+        );
+    }
+
+    #[test]
+    fn fit_shrinks_to_small_monitor_keeping_aspect() {
+        assert_eq!(
+            fit_window_to_monitor((1920, 1080), Some((1366, 768)), 1.0),
+            (1365, 768)
+        );
+    }
+
+    #[test]
+    fn fit_portrait_monitor_limits_width() {
+        assert_eq!(
+            fit_window_to_monitor((1920, 1080), Some((1080, 1920)), 1.0),
+            (1080, 607)
+        );
+    }
+
+    #[test]
+    fn fit_without_monitor_info_keeps_request() {
+        assert_eq!(fit_window_to_monitor((1920, 1080), None, 1.0), (1920, 1080));
+        assert_eq!(
+            fit_window_to_monitor((1920, 1080), Some((0, 0)), 1.0),
+            (1920, 1080)
+        );
+        assert_eq!(
+            fit_window_to_monitor((1920, 1080), Some((1366, 768)), 0.0),
+            (1920, 1080)
         );
     }
 }

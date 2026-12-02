@@ -5,6 +5,10 @@ use serde::{Deserialize, Serialize};
 
 const BASE_FONT_PX_HEIGHT: f32 = 15.0;
 
+pub const DEFAULT_SCREEN_WIDTH: u32 = 1920;
+pub const DEFAULT_SCREEN_HEIGHT: u32 = 1080;
+const LEGACY_SCREEN_SIZE: (u32, u32) = (1024, 768);
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct WindowStateEntry {
@@ -495,7 +499,7 @@ pub struct Config {
     #[serde(default)]
     pub emotion_keys: EmotionKeys,
     /// GRF texture paths for the account-screen background. One is picked (at
-    /// random) per session and stretched behind the login/server/character
+    /// random) per session and cover-fitted behind the login/server/character
     /// screens. Empty or all-missing falls back to the solid clear color.
     #[serde(default = "default_account_backgrounds")]
     pub account_backgrounds: Vec<String>,
@@ -538,8 +542,8 @@ impl Default for Config {
             char_select_grid: CharSelectGridConfig::default(),
             keep_login_id: false,
             saved_username: String::new(),
-            screen_width: 1024,
-            screen_height: 768,
+            screen_width: DEFAULT_SCREEN_WIDTH,
+            screen_height: DEFAULT_SCREEN_HEIGHT,
             bgm_volume: 0.8,
             sfx_volume: 0.8,
             bgm_enabled: true,
@@ -609,6 +613,14 @@ impl Config {
         }
     }
 
+    pub fn migrate_legacy_window_size(&mut self) {
+        let size = (self.screen_width, self.screen_height);
+        if size == LEGACY_SCREEN_SIZE || self.screen_width == 0 || self.screen_height == 0 {
+            self.screen_width = DEFAULT_SCREEN_WIDTH;
+            self.screen_height = DEFAULT_SCREEN_HEIGHT;
+        }
+    }
+
     pub fn load_or_default(path: &str) -> Self {
         let path = Path::new(path);
         if path.exists() {
@@ -621,6 +633,7 @@ impl Config {
                 Config::default()
             });
             config.keybindings.fill_missing_from_defaults();
+            config.migrate_legacy_window_size();
             if config.custom.accessibility {
                 config.accessibility.bold_name_plates = true;
             }
@@ -732,6 +745,71 @@ mod tests {
         assert!((parsed.camera.outdoor.pitch_deg - 0.9_f32.to_degrees()).abs() < 1e-3);
     }
 
+    fn config_with_size(width: u32, height: u32) -> Config {
+        Config {
+            screen_width: width,
+            screen_height: height,
+            ..Config::default()
+        }
+    }
+
+    #[test]
+    fn default_window_is_1920x1080() {
+        let config = Config::default();
+        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
+    fn missing_window_size_defaults_to_1920x1080() {
+        let config: Config = serde_json::from_str("{}").unwrap();
+        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
+    fn legacy_1024x768_migrates_to_1920x1080() {
+        let mut config = config_with_size(1024, 768);
+        config.migrate_legacy_window_size();
+        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
+    fn custom_window_size_is_kept() {
+        let mut config = config_with_size(1280, 720);
+        config.migrate_legacy_window_size();
+        assert_eq!((config.screen_width, config.screen_height), (1280, 720));
+    }
+
+    #[test]
+    fn partial_legacy_match_is_kept() {
+        for size in [(1024, 600), (800, 768)] {
+            let mut config = config_with_size(size.0, size.1);
+            config.migrate_legacy_window_size();
+            assert_eq!((config.screen_width, config.screen_height), size);
+        }
+    }
+
+    #[test]
+    fn zero_window_size_resets_to_default() {
+        for size in [(0, 768), (1280, 0), (0, 0)] {
+            let mut config = config_with_size(size.0, size.1);
+            config.migrate_legacy_window_size();
+            assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+        }
+    }
+
+    #[test]
+    fn load_or_default_migrates_legacy_size() {
+        let dir = std::env::temp_dir().join(format!("ro-client-config-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("legacy_config.json");
+        config_with_size(1024, 768).save(path.to_str().unwrap());
+
+        let loaded = Config::load_or_default(path.to_str().unwrap());
+        let _ = std::fs::remove_dir_all(&dir);
+
+        assert_eq!((loaded.screen_width, loaded.screen_height), (1920, 1080));
+    }
+
     #[test]
     fn default_config_roundtrips() {
         let config = Config::default();
@@ -741,7 +819,7 @@ mod tests {
         assert_eq!(parsed.login_servers[0].host, "127.0.0.1");
         assert_eq!(parsed.login_servers[0].port, 6900);
         assert_eq!(parsed.login_servers[0].packetver, 20111102);
-        assert_eq!(parsed.screen_width, 1024);
+        assert_eq!(parsed.screen_width, 1920);
         assert_eq!(parsed.grf_paths, vec!["data/data.grf"]);
         assert_eq!(parsed.account_backgrounds.len(), 3);
     }
@@ -850,7 +928,7 @@ mod tests {
         let config: Config = serde_json::from_str(json).unwrap();
         assert_eq!(config.login_servers.len(), 1);
         assert_eq!(config.login_servers[0].port, 6900);
-        assert_eq!(config.screen_width, 1024);
+        assert_eq!(config.screen_width, 1920);
         assert!(config.custom.window.exclude_close_via_esc.is_empty());
         assert!(!config.custom.window.wrap_item_info_title);
         assert!(!config.custom.skill.al_teleport.separate_lvl);
