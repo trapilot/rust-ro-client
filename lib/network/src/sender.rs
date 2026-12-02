@@ -164,6 +164,17 @@ pub fn build_change_direction_packet(head_dir: u8, dir: u8, packetver: u32) -> V
 mod tests {
     use super::*;
 
+    #[test]
+    fn delete_char_cancel_packet_bytes() {
+        for packetver in [20111102, 20120307] {
+            assert_eq!(
+                build_delete_char_cancel_packet(0x01020304, packetver),
+                [0x2b, 0x08, 0x04, 0x03, 0x02, 0x01],
+                "packetver {packetver}"
+            );
+        }
+    }
+
     // rathena @20120307: parseable_packet(0x0890, 5, clif_parse_ChangeDir, 2, 4)
     #[test]
     fn change_direction_wire_layout() {
