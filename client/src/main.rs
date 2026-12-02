@@ -158,6 +158,10 @@ impl App {
             .map(|(&id, entry)| (id, entry.position))
             .collect();
         let mut game = GameState::new();
+        game.session.restore_saved_camera(
+            config.camera.outdoor.to_view(),
+            config.camera.indoor.to_view(),
+        );
         let mut windows = ui::Windows::new();
         windows.sound_options.set_values(
             config.bgm_volume,
@@ -268,8 +272,6 @@ impl App {
             .map(|(gat, coords)| ragnarok_game::map_cloud::ground_sampler(gat, coords));
         self.game.session.gat = map_data.gat;
         self.game.session.actor_lightmap = map_data.actor_lightmap;
-        let was_indoor = self.game.session.camera_locked;
-        self.game.session.camera_locked = map_data.indoor;
         if let Some(renderer) = &mut self.renderer {
             let [r, g, b] =
                 ragnarok_game::data_table::map_cloud_table::map_background_color(map_name)
@@ -280,18 +282,13 @@ impl App {
                 b: b as f64,
                 a: 1.0,
             };
-            let leaving = renderer.camera.saved_view();
-            if was_indoor {
-                self.game.session.saved_camera_indoor = leaving;
-            } else {
-                self.game.session.saved_camera_outdoor = leaving;
-            }
-            let restore = if map_data.indoor {
-                self.game.session.saved_camera_indoor
-            } else {
-                self.game.session.saved_camera_outdoor
-            };
+            let restore = self
+                .game
+                .session
+                .enter_camera_environment(renderer.camera.saved_view(), map_data.indoor);
             renderer.camera.on_map_enter(map_data.indoor, restore);
+        } else {
+            self.game.session.camera_locked = map_data.indoor;
         }
         self.game
             .schedulers

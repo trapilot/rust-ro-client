@@ -1,5 +1,5 @@
 use crate::App;
-use crate::config::WindowStateEntry;
+use crate::config::{CameraConfig, WindowStateEntry};
 use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
 use models::enums::skill_enums::SkillEnum;
@@ -60,6 +60,21 @@ impl App {
         self.config.battle_mode = self.game.character.hotkeys.battle_mode();
         self.config.no_item_amount_question = self.windows.npc_shop.drag_all();
         self.capture_window_size();
+        self.capture_camera_config();
+    }
+
+    /// Writes the live camera view into the saved slots, then the slots into the
+    /// config. Before the first map entry the renderer camera is only its
+    /// default, so the slots (seeded from the config) are written back as they are.
+    fn capture_camera_config(&mut self) {
+        if let Some(renderer) = &self.renderer {
+            self.game
+                .session
+                .capture_camera_view(renderer.camera.saved_view());
+        }
+        let session = &self.game.session;
+        self.config.camera =
+            CameraConfig::from_views(session.saved_camera_outdoor, session.saved_camera_indoor);
     }
 
     fn capture_window_size(&mut self) {
