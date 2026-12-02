@@ -121,8 +121,11 @@ impl App {
                 GameEvent::CharServerConnectRefused { error_code } => {
                     self.handle_char_server_connect_refused(error_code);
                 }
-                GameEvent::CharacterListReceived { characters } => {
-                    self.handle_character_list_received(characters);
+                GameEvent::CharacterListReceived {
+                    characters,
+                    total_slots,
+                } => {
+                    self.handle_character_list_received(characters, total_slots);
                 }
                 GameEvent::ZoneServerConnectInfo {
                     char_id,
@@ -1604,8 +1607,8 @@ impl App {
                     delete_reserved_date,
                 } => {
                     if let Some(win) = &mut self.char_select_window {
-                        if result == 0 || result == 1 {
-                            win.open_delete_dialog(gid, delete_reserved_date);
+                        if result == 1 {
+                            win.mark_pending_deletion(gid, delete_reserved_date);
                         } else {
                             win.set_delete_status(char_delete_reserve_error(result).to_string());
                         }
@@ -1853,32 +1856,10 @@ impl App {
                 GameEvent::SelectLoginServer { index } => {
                     self.sound_queue
                         .ui(ragnarok_game::sound::tables::ui::BUTTON);
-                    self.select_login_server(index);
-                    self.login_server_list_window = None;
-                    self.game.session.app_state = AppState::Login;
+                    self.handle_select_login_server(index);
                 }
-                GameEvent::RequestSelectServer { index } => {
-                    self.sound_queue
-                        .ui(ragnarok_game::sound::tables::ui::BUTTON);
-                    if let Some(server_win) = &self.server_list_window
-                        && let Some(server) = server_win.servers.get(index)
-                    {
-                        let addr = format!("{}:{}", ip_u32_to_string(server.ip), server.port);
-                        self.channel.send_cmd(NetworkCommand::Disconnect);
-                        self.channel.send_cmd(NetworkCommand::Connect {
-                            addr: addr.clone(),
-                            expect_aid: true,
-                        });
-                        if let Some(session) = &mut self.game.session.login_session {
-                            session.char_server_addr = Some(addr);
-                            self.channel.send_packet(build_char_enter_packet(session));
-                            self.channel.send_cmd(NetworkCommand::SetKeepalive(
-                                KeepaliveMode::CharServer {
-                                    account_id: session.account_id,
-                                },
-                            ));
-                        }
-                    }
+                GameEvent::BackToLoginServerSelect => {
+                    self.handle_back_to_login_server_select();
                 }
                 GameEvent::RequestSelectCharacter { slot } => {
                     self.sound_queue
@@ -1983,23 +1964,8 @@ impl App {
                     self.channel
                         .send_packet(build_delete_char_cancel_packet(gid, self.active_packetver));
                 }
-                GameEvent::BackToServerSelect => {
-                    self.game.session.app_state = AppState::ServerSelect;
-                    self.char_select_window = None;
-                    self.char_create_window = None;
-                    self.account_anims.clear();
-                    self.windows.system_menu.open = false;
-                    self.channel.send_cmd(NetworkCommand::Disconnect);
-                }
                 GameEvent::BackToLogin => {
-                    self.game.session.app_state = AppState::Login;
-                    self.server_list_window = None;
-                    self.char_select_window = None;
-                    self.char_create_window = None;
-                    self.account_anims.clear();
-                    self.game.session.login_session = None;
-                    self.windows.system_menu.open = false;
-                    self.channel.send_cmd(NetworkCommand::Disconnect);
+                    self.handle_back_to_login();
                 }
                 GameEvent::BackToCharacterSelect => {
                     self.windows.system_menu.open = false;

@@ -315,6 +315,33 @@ pub struct LoginServer {
     pub host: String,
     pub port: u16,
     pub packetver: u32,
+    /// Name of the character server picked after login; the first one when unset
+    /// or when no entry matches.
+    #[serde(default)]
+    pub char_server: Option<String>,
+}
+
+/// Columns and rows of the character-select grid.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CharSelectGridConfig {
+    pub cols: u8,
+    pub rows: u8,
+}
+
+impl Default for CharSelectGridConfig {
+    fn default() -> Self {
+        Self { cols: 5, rows: 4 }
+    }
+}
+
+impl CharSelectGridConfig {
+    const MAX_DIMENSION: u8 = 8;
+
+    pub fn clamped(&self) -> (usize, usize) {
+        let clamp = |v: u8| v.clamp(1, Self::MAX_DIMENSION) as usize;
+        (clamp(self.cols), clamp(self.rows))
+    }
 }
 
 impl Default for LoginServer {
@@ -324,6 +351,7 @@ impl Default for LoginServer {
             host: "127.0.0.1".to_string(),
             port: 6900,
             packetver: 20111102,
+            char_server: None,
         }
     }
 }
@@ -334,6 +362,7 @@ pub struct Config {
     /// Selectable connection (login) servers. The first is used by default; when
     /// more than one is present the client shows a selection screen before login.
     pub login_servers: Vec<LoginServer>,
+    pub char_select_grid: CharSelectGridConfig,
     /// When true, the last login ID is stored in `saved_username` and pre-filled
     /// on the login screen (never the password).
     pub keep_login_id: bool,
@@ -425,6 +454,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             login_servers: vec![LoginServer::default()],
+            char_select_grid: CharSelectGridConfig::default(),
             keep_login_id: false,
             saved_username: String::new(),
             screen_width: 1024,
@@ -539,6 +569,38 @@ mod tests {
         assert_eq!(parsed.screen_width, 1024);
         assert_eq!(parsed.grf_paths, vec!["data/data.grf"]);
         assert_eq!(parsed.account_backgrounds.len(), 3);
+    }
+
+    #[test]
+    fn char_select_grid_defaults_to_5x4() {
+        let config: Config = serde_json::from_str("{}").unwrap();
+        assert_eq!(config.char_select_grid.clamped(), (5, 4));
+        assert_eq!(Config::default().char_select_grid.clamped(), (5, 4));
+    }
+
+    #[test]
+    fn char_select_grid_parses_custom_size() {
+        let config: Config =
+            serde_json::from_str(r#"{"char_select_grid":{"cols":6,"rows":3}}"#).unwrap();
+        assert_eq!(config.char_select_grid.clamped(), (6, 3));
+    }
+
+    #[test]
+    fn char_select_grid_clamps_out_of_range() {
+        let config: Config =
+            serde_json::from_str(r#"{"char_select_grid":{"cols":0,"rows":50}}"#).unwrap();
+        assert_eq!(config.char_select_grid.clamped(), (1, 8));
+    }
+
+    #[test]
+    fn login_server_char_server_is_optional() {
+        let json = r#"{"login_servers":[
+            {"name":"A","host":"h","port":1,"packetver":20111102},
+            {"name":"B","host":"h","port":2,"packetver":20111102,"char_server":"Beta"}
+        ]}"#;
+        let config: Config = serde_json::from_str(json).unwrap();
+        assert_eq!(config.login_servers[0].char_server, None);
+        assert_eq!(config.login_servers[1].char_server.as_deref(), Some("Beta"));
     }
 
     #[test]

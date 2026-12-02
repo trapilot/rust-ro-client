@@ -4,9 +4,14 @@
       "name": "Local",
       "host": "127.0.0.1",
       "port": 6900,
-      "packetver": 20111102
+      "packetver": 20111102,
+      "char_server": null
     }
   ],
+  "char_select_grid": {
+    "cols": 5,
+    "rows": 4
+  },
   "keep_login_id": true,
   "fullscreen": false,
   "dpi_scale": 125.0,

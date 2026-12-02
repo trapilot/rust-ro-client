@@ -33,6 +33,7 @@ pub enum GameEvent {
     },
     CharacterListReceived {
         characters: Vec<CharacterInfo>,
+        total_slots: u8,
     },
     ZoneServerConnectInfo {
         char_id: u32,
@@ -139,7 +140,7 @@ pub enum GameEvent {
         start_time: u32,
     },
     BackToLogin,
-    BackToServerSelect,
+    BackToLoginServerSelect,
     BackToCharacterSelect,
     ReturnToSavePoint,
     RequestStandingResurrection,
@@ -2029,4 +2030,12 @@ pub struct CharacterInfo {
     pub luk: u8,
     pub effect_state: i32,
     pub zeny: i32,
+    /// Unix seconds at which the character is deleted, 0 when no deletion is pending.
+    pub delete_date: u32,
+}
+
+impl CharacterInfo {
+    pub fn is_pending_deletion(&self) -> bool {
+        self.delete_date != 0
+    }
 }

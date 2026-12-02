@@ -80,6 +80,7 @@ fn character_info_from_neo_union(info: &CharacterInfoNeoUnion, packetver: u32) -
         luk: info.luk,
         effect_state: info.effectstate,
         zeny: info.money as i32,
+        delete_date: info.delete_date,
     }
 }
 
@@ -129,7 +130,10 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .iter()
             .map(|c| character_info_from_neo_union(c, packetver))
             .collect();
-        return vec![GameEvent::CharacterListReceived { characters }];
+        return vec![GameEvent::CharacterListReceived {
+            characters,
+            total_slots: p.total_slot_num,
+        }];
     }
     if let Some(p) = any.downcast_ref::<PacketHcAcceptEnterNeoUnionHeader>() {
         let characters = p
@@ -138,7 +142,10 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .iter()
             .map(|c| character_info_from_neo_union(c, packetver))
             .collect();
-        return vec![GameEvent::CharacterListReceived { characters }];
+        return vec![GameEvent::CharacterListReceived {
+            characters,
+            total_slots: p.char_slot.max(0) as u8,
+        }];
     }
     if let Some(p) = any.downcast_ref::<PacketHcNotifyZoneSvr>() {
         let map_name: String = p.map_name.iter().take_while(|c| **c != '\0').collect();
@@ -4186,6 +4193,65 @@ mod tests {
             GameEvent::LoginRefused { error_code } => assert_eq!(*error_code, 1),
             other => panic!("expected LoginRefused, got {other:?}"),
         }
+    }
+
+    fn char_list_roundtrip(packetver: u32, delete_date: u32, total_slots: u8) -> Vec<GameEvent> {
+        let mut info = CharacterInfoNeoUnion::new(packetver);
+        info.set_gid(150_000);
+        info.set_delete_date(delete_date);
+        info.fill_raw_with_packetver(Some(packetver));
+        let mut pkt = PacketHcAcceptEnterNeoUnion::new(packetver);
+        pkt.set_total_slot_num(total_slots);
+        pkt.set_char_info(vec![info]);
+        pkt.set_packet_length((27 + CharacterInfoNeoUnion::base_len(packetver)) as i16);
+        pkt.fill_raw_with_packetver(Some(packetver));
+        let received = PacketHcAcceptEnterNeoUnion::from(&pkt.raw, packetver);
+        dispatch_packet(&received, packetver)
+    }
+
+    fn assert_char_list(events: &[GameEvent], delete_date: u32, total_slots: u8) {
+        assert_eq!(events.len(), 1);
+        match &events[0] {
+            GameEvent::CharacterListReceived {
+                characters,
+                total_slots: slots,
+            } => {
+                assert_eq!(characters.len(), 1);
+                assert_eq!(characters[0].gid, 150_000);
+                assert_eq!(characters[0].delete_date, delete_date);
+                assert_eq!(*slots, total_slots);
+            }
+            other => panic!("expected CharacterListReceived, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn char_list_decodes_delete_date_and_total_slots_20120307() {
+        let events = char_list_roundtrip(20120307, 1_700_000_000, 20);
+        assert_char_list(&events, 1_700_000_000, 20);
+    }
+
+    #[test]
+    fn char_list_decodes_delete_date_and_total_slots_20111102() {
+        let events = char_list_roundtrip(20111102, 1_700_000_000, 20);
+        assert_char_list(&events, 1_700_000_000, 20);
+    }
+
+    #[test]
+    fn char_list_header_variant_reports_total_slots() {
+        let packetver = 20120307;
+        let mut info = CharacterInfoNeoUnion::new(packetver);
+        info.set_gid(150_000);
+        info.set_delete_date(1_700_000_000);
+        let mut list = PacketHcAcceptEnterNeoUnion::new(packetver);
+        list.set_char_info(vec![info]);
+        let mut header = PacketHcAcceptEnterNeoUnionHeader::new(packetver);
+        header.set_char_slot(20);
+        header.set_char_info(list);
+
+        let events = dispatch_packet(&header, packetver);
+
+        assert_char_list(&events, 1_700_000_000, 20);
     }
 
     #[test]
