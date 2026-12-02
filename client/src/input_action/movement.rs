@@ -6,12 +6,10 @@ use ragnarok_game::ailment;
 use ragnarok_game::autocounter;
 use ragnarok_game::companion::OwnerCommand;
 use ragnarok_game::entity::EntityType;
-use ragnarok_game::path::{in_attack_range, try_move_to_range};
+use ragnarok_game::path::{CHASE_WALK_RESEND_SECS, ChaseWalk, in_attack_range, plan_chase_walk};
 use ragnarok_game::sprite_path::{OPTION_HIDE, hide_blocks_move};
 use ragnarok_game::targeting::can_attack;
 use ragnarok_network::{build_action_request_packet, build_request_move_packet};
-
-const CHASE_WALK_RESEND_SECS: f32 = 0.5;
 
 impl App {
     pub(crate) fn is_local_player_incapacitated(&self) -> bool {
@@ -271,42 +269,32 @@ impl App {
             Some(g) => g,
             None => return false,
         };
-        if let Some(move_action) = try_move_to_range(gat, px, py, target_x, target_y, range) {
-            let is_moving = self
-                .game
-                .world
-                .entities
-                .player()
-                .is_some_and(|p| p.movement.is_moving());
-            if is_moving {
-                let dest_changed = self
-                    .game
-                    .world
-                    .entities
-                    .player()
-                    .and_then(|p| p.movement.destination())
-                    .is_none_or(|(dx, dy)| dx != move_action.dest_x || dy != move_action.dest_y);
-                if dest_changed {
-                    self.channel.send_packet(build_request_move_packet(
-                        move_action.dest_x,
-                        move_action.dest_y,
-                        self.active_packetver,
-                    ));
-                }
-                return true;
+        let moving_dest = self
+            .game
+            .world
+            .entities
+            .player()
+            .filter(|p| p.movement.is_moving())
+            .and_then(|p| p.movement.destination());
+        match plan_chase_walk(
+            gat,
+            (px, py),
+            moving_dest,
+            (target_x, target_y),
+            range,
+            self.game.combat.chase_walk_cooldown,
+        ) {
+            ChaseWalk::Send(move_action) => {
+                self.channel.send_packet(build_request_move_packet(
+                    move_action.dest_x,
+                    move_action.dest_y,
+                    self.active_packetver,
+                ));
+                self.game.combat.chase_walk_cooldown = CHASE_WALK_RESEND_SECS;
+                true
             }
-            if self.game.combat.chase_walk_cooldown > 0.0 {
-                return true;
-            }
-            self.channel.send_packet(build_request_move_packet(
-                move_action.dest_x,
-                move_action.dest_y,
-                self.active_packetver,
-            ));
-            self.game.combat.chase_walk_cooldown = CHASE_WALK_RESEND_SECS;
-            true
-        } else {
-            false
+            ChaseWalk::Hold => true,
+            ChaseWalk::Unreachable => false,
         }
     }
 }

@@ -79,6 +79,36 @@ pub fn try_move_to_range(
     None
 }
 
+pub const CHASE_WALK_RESEND_SECS: f32 = 0.5;
+
+pub enum ChaseWalk {
+    Send(MoveAction),
+    Hold,
+    Unreachable,
+}
+
+/// `moving_dest` is `Some` only while the player is moving.
+pub fn plan_chase_walk(
+    gat: &GatFile,
+    player: (u16, u16),
+    moving_dest: Option<(u16, u16)>,
+    target: (i32, i32),
+    range: i32,
+    cooldown_secs: f32,
+) -> ChaseWalk {
+    let Some(action) = try_move_to_range(gat, player.0, player.1, target.0, target.1, range) else {
+        return ChaseWalk::Unreachable;
+    };
+    let current_dest_still_reaches_target = moving_dest.is_some_and(|(dx, dy)| {
+        in_attack_range(dx as i32, dy as i32, target.0, target.1, range)
+            || (dx, dy) == (action.dest_x, action.dest_y)
+    });
+    if current_dest_still_reaches_target || cooldown_secs > 0.0 {
+        return ChaseWalk::Hold;
+    }
+    ChaseWalk::Send(action)
+}
+
 pub fn try_move_to(
     gat: &GatFile,
     src_x: u16,
@@ -272,5 +302,211 @@ mod tests {
         let action = action.unwrap();
         assert_eq!(action.dest_x, 3);
         assert_eq!(action.dest_y, 3);
+    }
+
+    fn open_gat(width: i32, height: i32) -> GatFile {
+        let data = build_gat_bytes(width, height, &vec![true; (width * height) as usize]);
+        GatFile::parse(&data).unwrap()
+    }
+
+    const FRAME_SECS: f32 = 1.0 / 60.0;
+    const ACK_DELAY_FRAMES: u32 = 12;
+    const FRAMES_PER_CELL: u32 = 9;
+
+    struct ChaseSim {
+        gat: GatFile,
+        player: (u16, u16),
+        target: (i32, i32),
+        range: i32,
+        cooldown: f32,
+        moving_dest: Option<(u16, u16)>,
+        walk: std::collections::VecDeque<(u16, u16)>,
+        frames_into_cell: u32,
+        pending_ack: Option<(u32, (u16, u16))>,
+        send_frames: Vec<u32>,
+    }
+
+    impl ChaseSim {
+        fn new(player: (u16, u16), target: (i32, i32), range: i32) -> Self {
+            Self {
+                gat: open_gat(60, 60),
+                player,
+                target,
+                range,
+                cooldown: 0.0,
+                moving_dest: None,
+                walk: Default::default(),
+                frames_into_cell: 0,
+                pending_ack: None,
+                send_frames: vec![],
+            }
+        }
+
+        fn in_range(&self) -> bool {
+            in_attack_range(
+                self.player.0 as i32,
+                self.player.1 as i32,
+                self.target.0,
+                self.target.1,
+                self.range,
+            )
+        }
+
+        fn run(&mut self, frames: u32, mut move_target: impl FnMut(u32, &mut (i32, i32))) {
+            for frame in 0..frames {
+                self.cooldown = (self.cooldown - FRAME_SECS).max(0.0);
+                if let Some((ack_frame, dest)) = self.pending_ack {
+                    if frame >= ack_frame {
+                        self.pending_ack = None;
+                        self.moving_dest = Some(dest);
+                        self.frames_into_cell = 0;
+                        self.walk = try_move_to(
+                            &self.gat,
+                            self.player.0,
+                            self.player.1,
+                            dest.0 as i32,
+                            dest.1 as i32,
+                        )
+                        .map(|action| action.path.iter().map(|n| (n.x, n.y)).collect())
+                        .unwrap_or_default();
+                    }
+                }
+                if let Some(next) = self.walk.front().copied() {
+                    self.frames_into_cell += 1;
+                    if self.frames_into_cell >= FRAMES_PER_CELL {
+                        self.frames_into_cell = 0;
+                        self.player = next;
+                        self.walk.pop_front();
+                        if self.walk.is_empty() {
+                            self.moving_dest = None;
+                        }
+                    }
+                }
+                move_target(frame, &mut self.target);
+                if self.in_range() {
+                    return;
+                }
+                let plan = plan_chase_walk(
+                    &self.gat,
+                    self.player,
+                    self.moving_dest,
+                    self.target,
+                    self.range,
+                    self.cooldown,
+                );
+                if let ChaseWalk::Send(action) = plan {
+                    self.send_frames.push(frame);
+                    self.cooldown = CHASE_WALK_RESEND_SECS;
+                    self.pending_ack =
+                        Some((frame + ACK_DELAY_FRAMES, (action.dest_x, action.dest_y)));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn chase_plan_sends_walk_when_standing() {
+        let gat = open_gat(60, 60);
+        match plan_chase_walk(&gat, (5, 20), None, (30, 20), 1, 0.0) {
+            ChaseWalk::Send(action) => assert!(in_attack_range(
+                action.dest_x as i32,
+                action.dest_y as i32,
+                30,
+                20,
+                1
+            )),
+            _ => panic!("a standing player out of range must start a walk"),
+        }
+    }
+
+    #[test]
+    fn chase_plan_holds_while_current_dest_reaches_target() {
+        let gat = open_gat(60, 60);
+        let recomputed = try_move_to_range(&gat, 10, 35, 30, 20, 1).unwrap();
+        assert_ne!(
+            (recomputed.dest_x, recomputed.dest_y),
+            (29, 20),
+            "the rounding must flip"
+        );
+        let plan = plan_chase_walk(&gat, (10, 35), Some((29, 20)), (30, 20), 1, 0.0);
+        assert!(matches!(plan, ChaseWalk::Hold));
+    }
+
+    #[test]
+    fn chase_plan_repaths_when_target_leaves_dest_reach() {
+        let gat = open_gat(60, 60);
+        match plan_chase_walk(&gat, (10, 20), Some((29, 20)), (35, 20), 1, 0.0) {
+            ChaseWalk::Send(action) => assert_eq!((action.dest_x, action.dest_y), (34, 20)),
+            _ => panic!("a destination out of reach of the target must be replaced"),
+        }
+    }
+
+    #[test]
+    fn chase_plan_repath_waits_for_cooldown() {
+        let gat = open_gat(60, 60);
+        let plan = plan_chase_walk(&gat, (10, 20), Some((29, 20)), (35, 20), 1, 0.2);
+        assert!(matches!(plan, ChaseWalk::Hold));
+    }
+
+    #[test]
+    fn chase_plan_standing_waits_for_cooldown() {
+        let gat = open_gat(60, 60);
+        let plan = plan_chase_walk(&gat, (5, 20), None, (30, 20), 1, 0.2);
+        assert!(matches!(plan, ChaseWalk::Hold));
+    }
+
+    #[test]
+    fn chase_plan_unreachable_target() {
+        let (width, height) = (15, 15);
+        let mut walkable = vec![true; width * height];
+        for y in 5..10 {
+            for x in 5..10 {
+                walkable[y * width + x] = false;
+            }
+        }
+        let gat = GatFile::parse(&build_gat_bytes(width as i32, height as i32, &walkable)).unwrap();
+        for cooldown in [0.0, 0.3] {
+            let plan = plan_chase_walk(&gat, (0, 0), None, (7, 7), 1, cooldown);
+            assert!(
+                matches!(plan, ChaseWalk::Unreachable),
+                "cooldown {cooldown}"
+            );
+        }
+    }
+
+    #[test]
+    fn chase_walk_stationary_target_sends_one_request() {
+        let mut sim = ChaseSim::new((5, 20), (30, 20), 1);
+        sim.run(2000, |_, _| {});
+        assert!(sim.in_range(), "the player must arrive");
+        assert_eq!(
+            sim.send_frames.len(),
+            1,
+            "sent at frames {:?}",
+            sim.send_frames
+        );
+    }
+
+    #[test]
+    fn chase_walk_moving_target_repaths_at_most_every_resend_interval() {
+        let mut sim = ChaseSim::new((5, 20), (30, 20), 1);
+        sim.run(180, |frame, target| {
+            if frame % 30 == 29 {
+                target.0 += 1;
+            }
+        });
+        let min_gap_frames = (CHASE_WALK_RESEND_SECS / FRAME_SECS) as u32;
+        for pair in sim.send_frames.windows(2) {
+            assert!(
+                pair[1] - pair[0] >= min_gap_frames,
+                "sent at frames {:?}",
+                sim.send_frames
+            );
+        }
+        assert!(
+            sim.send_frames.len() >= 2,
+            "sent at frames {:?}",
+            sim.send_frames
+        );
     }
 }
