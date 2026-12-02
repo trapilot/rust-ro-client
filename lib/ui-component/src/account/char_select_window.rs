@@ -51,6 +51,7 @@ const ARROW_R_ID: WidgetId = WidgetId(205);
 const DEL_CONFIRM_ID: WidgetId = WidgetId(206);
 const DEL_CANCEL_ID: WidgetId = WidgetId(207);
 const DEL_INPUT_ID: WidgetId = WidgetId(208);
+const UNDO_ID: WidgetId = WidgetId(209);
 /// Cell `i` of the page is `CELL_ID_BASE + i`; 8x8 at most, so 220..=283.
 const CELL_ID_BASE: u32 = CHAR_SELECT_WINDOW_ID.0 + 10;
 
@@ -190,6 +191,9 @@ pub struct CharSelectWindow {
     win_origin: (f32, f32),
     delete_dialog: Option<DeleteDialog>,
     delete_status: Option<String>,
+    /// Set from the Undo click until the server answers, so a double click sends
+    /// one request.
+    cancel_in_flight: Option<u32>,
     sprite_insert_index: Option<usize>,
 }
 
@@ -220,6 +224,7 @@ impl CharSelectWindow {
             win_origin: (0.0, 0.0),
             delete_dialog: None,
             delete_status: None,
+            cancel_in_flight: None,
             sprite_insert_index: None,
         }
     }
@@ -306,8 +311,19 @@ impl CharSelectWindow {
         self.delete_dialog = None;
     }
 
-    pub fn apply_cancel_deletion_result(&mut self, _gid: u32, _success: bool) {
-        todo!()
+    pub fn apply_cancel_deletion_result(&mut self, gid: u32, success: bool) {
+        if self.cancel_in_flight == Some(gid) {
+            self.cancel_in_flight = None;
+        }
+        if success {
+            let Some(character) = self.characters.iter_mut().find(|c| c.gid == gid) else {
+                return;
+            };
+            character.delete_date = 0;
+            self.delete_status = Some("Deletion cancelled.".to_string());
+        } else {
+            self.delete_status = Some("Failed to cancel deletion.".to_string());
+        }
     }
 
     pub fn remove_character(&mut self, gid: u32) {
@@ -647,6 +663,9 @@ impl CharSelectWindow {
         let locked = selected.is_some_and(CharacterInfo::is_pending_deletion);
         let occupied = selected.is_some();
         let selected_gid = selected.map(|c| c.gid);
+        let undo_gid = selected
+            .filter(|c| locked && u64::from(c.delete_date) > self.now_unix)
+            .map(|c| c.gid);
 
         let cancel = Rect::new(
             ox + layout.win_w - CANCEL_RIGHT - BTN_W,
@@ -672,6 +691,12 @@ impl CharSelectWindow {
                 if let Some(gid) = selected_gid {
                     self.open_delete_dialog(gid, 0);
                 }
+            }
+        } else if let Some(gid) = undo_gid {
+            let clicked = ui.button(UNDO_ID, action, &OK_BTN, "Undo").clicked();
+            if clicked && !modal && self.cancel_in_flight.is_none() {
+                self.cancel_in_flight = Some(gid);
+                events.push(GameEvent::RequestDeleteCharacterCancel { gid });
             }
         } else if !occupied
             && slot < self.total_slots
@@ -764,7 +789,6 @@ impl CharSelectWindow {
             .clicked()
             || ui.ctx.key_escape
         {
-            events.push(GameEvent::RequestDeleteCharacterCancel { gid });
             self.close_delete_dialog();
         }
     }

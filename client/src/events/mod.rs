@@ -1627,13 +1627,9 @@ impl App {
                         }
                     }
                 }
-                GameEvent::CharacterDeleteCancelled { gid: _, result } => {
+                GameEvent::CharacterDeleteCancelled { gid, result } => {
                     if let Some(win) = &mut self.char_select_window {
-                        if result == 1 {
-                            win.close_delete_dialog();
-                        } else {
-                            win.set_delete_dialog_error("Failed to cancel deletion.".to_string());
-                        }
+                        win.apply_cancel_deletion_result(gid, result == 1);
                     }
                 }
                 GameEvent::CharacterDeleteAccepted => {
