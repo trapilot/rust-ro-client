@@ -578,9 +578,9 @@ pub mod ui {
         ESC_08C = "data/texture/user_interface/esc_08c.bmp";
         RADIOBTN_OFF = "data/texture/user_interface/radiobtn_off.bmp";
         RADIOBTN_ON = "data/texture/user_interface/radiobtn_on.bmp";
-        RAG_TITLE = "data/texture/user_interface/rag_title.bmp";
-        RAG_TITLE2 = "data/texture/user_interface/rag_title2.bmp";
-        RAG_TITLE3 = "data/texture/user_interface/rag_title3.bmp";
+        BGI_TITLE_01 = "data/texture/user_interface/background/bgi_title_01.bmp";
+        BGI_TITLE_02 = "data/texture/user_interface/background/bgi_title_02.bmp";
+        BGI_TITLE_03 = "data/texture/user_interface/background/bgi_title_03.bmp";
         SCROLL0BAR_DOWN = "data/texture/user_interface/scroll0bar_down.bmp";
         SCROLL0BAR_MID = "data/texture/user_interface/scroll0bar_mid.bmp";
         SCROLL0BAR_UP = "data/texture/user_interface/scroll0bar_up.bmp";

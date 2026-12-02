@@ -517,9 +517,9 @@ pub struct Config {
 
 fn default_account_backgrounds() -> Vec<String> {
     vec![
-        ragnarok_resources::ui::RAG_TITLE.to_string(),
-        ragnarok_resources::ui::RAG_TITLE2.to_string(),
-        ragnarok_resources::ui::RAG_TITLE3.to_string(),
+        ragnarok_resources::ui::BGI_TITLE_01.to_string(),
+        ragnarok_resources::ui::BGI_TITLE_02.to_string(),
+        ragnarok_resources::ui::BGI_TITLE_03.to_string(),
     ]
 }
 
