@@ -33,8 +33,20 @@ pub(crate) fn fit_window_to_monitor(
     monitor_physical: Option<(u32, u32)>,
     scale_factor: f32,
 ) -> (u32, u32) {
-    let _ = (monitor_physical, scale_factor);
-    requested
+    let Some((mon_w, mon_h)) = monitor_physical else {
+        return requested;
+    };
+    if mon_w == 0 || mon_h == 0 || scale_factor <= 0.0 {
+        return requested;
+    }
+    let phys_w = requested.0 as f32 * scale_factor;
+    let phys_h = requested.1 as f32 * scale_factor;
+    if phys_w <= mon_w as f32 && phys_h <= mon_h as f32 {
+        return requested;
+    }
+    let k = (mon_w as f32 / phys_w).min(mon_h as f32 / phys_h);
+    let shrink = |v: u32| ((v as f32 * k + 1e-3).floor() as u32).max(1);
+    (shrink(requested.0), shrink(requested.1))
 }
 
 /// Folds this session's windows into the saved layout. Must merge, not replace:

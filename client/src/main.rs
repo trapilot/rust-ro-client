@@ -686,12 +686,17 @@ impl ApplicationHandler for App {
             return;
         }
 
+        let monitor = event_loop
+            .primary_monitor()
+            .map(|m| ((m.size().width, m.size().height), m.scale_factor() as f32));
+        let (width, height) = input::fit_window_to_monitor(
+            (self.config.screen_width, self.config.screen_height),
+            monitor.map(|(size, _)| size),
+            monitor.map_or(1.0, |(_, scale)| scale),
+        );
         let attrs = WindowAttributes::default()
             .with_title("Ragnarok Online")
-            .with_inner_size(winit::dpi::LogicalSize::new(
-                self.config.screen_width,
-                self.config.screen_height,
-            ));
+            .with_inner_size(winit::dpi::LogicalSize::new(width, height));
 
         let window = Arc::new(event_loop.create_window(attrs).unwrap());
         if self.config.fullscreen {
