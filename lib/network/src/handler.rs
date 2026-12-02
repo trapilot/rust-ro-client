@@ -6622,4 +6622,25 @@ mod tests {
         assert!(!friends.friends[0].online);
         assert!(friends.friends[1].online);
     }
+
+    #[test]
+    fn hc_delete_char_cancel_yields_event() {
+        let packetver = 20120307;
+        for result in [1, 2] {
+            let mut pkt = PacketHcDeleteCharCancel::new(packetver);
+            pkt.set_gid(150000);
+            pkt.set_result(result);
+            pkt.fill_raw();
+
+            let events = dispatch_packet(&pkt, packetver);
+
+            assert!(
+                matches!(
+                    events.as_slice(),
+                    [GameEvent::CharacterDeleteCancelled { gid: 150000, result: r }] if *r == result as u32
+                ),
+                "result {result}: {events:?}"
+            );
+        }
+    }
 }

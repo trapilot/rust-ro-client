@@ -250,8 +250,8 @@ enum FrameLen {
 mod tests {
     use super::*;
     use packets::packets::{
-        PacketHcNotifyZoneSvr, PacketZcAcceptEnter, PacketZcAid, PacketZcNotifyPlayerChat,
-        PacketZcNotifyTime, PacketZcReqWearEquipAckLegacy,
+        PacketHcDeleteCharCancel, PacketHcNotifyZoneSvr, PacketZcAcceptEnter, PacketZcAid,
+        PacketZcNotifyPlayerChat, PacketZcNotifyTime, PacketZcReqWearEquipAckLegacy,
     };
     use std::net::Ipv4Addr;
 
@@ -349,6 +349,32 @@ mod tests {
             assert_eq!(expected, ack.raw.len());
             assert_eq!(expected, PacketZcReqWearEquipAckLegacy::base_len(packetver));
         }
+    }
+
+    #[test]
+    fn hc_delete_char_cancel_truncated_does_not_panic() {
+        let packetver = 20120307;
+        let mut wire = vec![0x2c, 0x08];
+        wire.extend_from_slice(&150000u32.to_le_bytes());
+        wire.extend_from_slice(&1i32.to_le_bytes());
+
+        let mut truncated = wire[..4].to_vec();
+        assert!(Connection::drain_packets(&mut truncated, packetver, PacketTrace::None).is_empty());
+        assert_eq!(
+            truncated.len(),
+            4,
+            "partial bytes are kept for the next read"
+        );
+
+        truncated.extend_from_slice(&wire[4..]);
+        let framed = Connection::drain_packets(&mut truncated, packetver, PacketTrace::None);
+        assert_eq!(framed.len(), 1);
+        assert!(
+            framed[0]
+                .as_any()
+                .downcast_ref::<PacketHcDeleteCharCancel>()
+                .is_some()
+        );
     }
 
     /// A packet ending in a nested struct is longer than the fields before it, and

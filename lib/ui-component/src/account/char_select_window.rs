@@ -306,6 +306,10 @@ impl CharSelectWindow {
         self.delete_dialog = None;
     }
 
+    pub fn apply_cancel_deletion_result(&mut self, _gid: u32, _success: bool) {
+        todo!()
+    }
+
     pub fn remove_character(&mut self, gid: u32) {
         self.characters.retain(|c| c.gid != gid);
     }
@@ -1343,10 +1347,141 @@ mod tests {
 
         let events = build_with_keys(&mut win, &mut state, |c| c.key_escape = true);
 
-        assert!(events.iter().any(|e| matches!(
-            e,
-            GameEvent::RequestDeleteCharacterCancel { gid: g } if *g == gid
-        )));
+        // PL-57: nothing is reserved before the password is accepted, so there is
+        // nothing to cancel on the server.
+        assert!(win.delete_dialog.is_none());
+        assert!(!has_cancel_request(&events, gid));
         assert!(!events.iter().any(|e| matches!(e, GameEvent::BackToLogin)));
+    }
+
+    fn dialog_cancel_button_center(win: &CharSelectWindow) -> (f32, f32) {
+        let l = win.layout();
+        let dialog_x = win.win_origin.0 + (l.win_w - DIALOG_W) / 2.0;
+        let dialog_y = win.win_origin.1 + (l.win_h - DIALOG_H) / 2.0;
+        let footer_y = dialog_y + DIALOG_H - DIALOG_FOOTER_H;
+        (
+            dialog_x + DIALOG_W - CANCEL_RIGHT - BTN_W / 2.0,
+            footer_y + DIALOG_FOOTER_H / 2.0,
+        )
+    }
+
+    fn has_cancel_request(events: &[GameEvent], gid: u32) -> bool {
+        events
+            .iter()
+            .any(|e| matches!(e, GameEvent::RequestDeleteCharacterCancel { gid: g } if *g == gid))
+    }
+
+    fn expired(slot: i8, name: &str) -> CharacterInfo {
+        CharacterInfo {
+            delete_date: NOW as u32,
+            ..character(slot, name)
+        }
+    }
+
+    #[test]
+    fn pending_character_undo_button_requests_cancel() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![pending(0, "Doomed")]);
+        win.set_now_unix(NOW);
+        let gid = win.characters[0].gid;
+
+        let events = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+
+        assert_eq!(events.len(), 1, "unexpected events: {events:?}");
+        assert!(has_cancel_request(&events, gid));
+        assert!(!has_select(&events));
+    }
+
+    #[test]
+    fn undo_ignored_while_cancel_in_flight() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![pending(0, "Doomed")]);
+        win.set_now_unix(NOW);
+        let first = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        assert_eq!(first.len(), 1);
+
+        let events = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+
+        assert!(events.is_empty(), "unexpected events: {events:?}");
+    }
+
+    #[test]
+    fn expired_pending_character_has_no_undo_button() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![expired(0, "Gone")]);
+        win.set_now_unix(NOW);
+
+        let events = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+
+        assert!(events.is_empty(), "unexpected events: {events:?}");
+    }
+
+    #[test]
+    fn cancel_success_unlocks_character() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![pending(0, "Doomed")]);
+        win.set_now_unix(NOW);
+        let gid = win.characters[0].gid;
+
+        win.apply_cancel_deletion_result(gid, true);
+
+        assert_eq!(win.characters[0].delete_date, 0);
+        assert!(!win.is_locked(0));
+        assert_eq!(win.delete_status.as_deref(), Some("Deletion cancelled."));
+        let events = build_with_keys(&mut win, &mut state, |c| c.key_enter = true);
+        assert!(has_select(&events));
+    }
+
+    #[test]
+    fn cancel_failure_keeps_lock_and_allows_retry() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![pending(0, "Doomed")]);
+        win.set_now_unix(NOW);
+        let gid = win.characters[0].gid;
+        let first = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        assert!(has_cancel_request(&first, gid));
+        let locked_until = win.characters[0].delete_date;
+
+        win.apply_cancel_deletion_result(gid, false);
+
+        assert_eq!(win.characters[0].delete_date, locked_until);
+        assert!(win.is_locked(0));
+        assert_eq!(
+            win.delete_status.as_deref(),
+            Some("Failed to cancel deletion.")
+        );
+        let retry = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        assert!(has_cancel_request(&retry, gid));
+    }
+
+    #[test]
+    fn cancel_result_for_unknown_gid_is_ignored() {
+        let mut win = grid_win(vec![pending(0, "Doomed"), character(1, "Knight")]);
+        win.set_now_unix(NOW);
+        let before: Vec<u32> = win.characters.iter().map(|c| c.delete_date).collect();
+
+        win.apply_cancel_deletion_result(9999, true);
+
+        let after: Vec<u32> = win.characters.iter().map(|c| c.delete_date).collect();
+        assert_eq!(before, after);
+        assert!(win.is_locked(0));
+    }
+
+    #[test]
+    fn delete_dialog_cancel_button_sends_nothing() {
+        let mut state = StateCache::new();
+        let mut win = grid_win(vec![character(0, "Knight")]);
+        let gid = win.characters[0].gid;
+        win.open_delete_dialog(gid, 0);
+
+        let events = build_with_click(
+            &mut win,
+            &mut state,
+            |w| dialog_cancel_button_center(w),
+            false,
+        );
+
+        assert!(win.delete_dialog.is_none());
+        assert!(events.is_empty(), "unexpected events: {events:?}");
     }
 }
