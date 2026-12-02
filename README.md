@@ -99,7 +99,7 @@ The fields a newcomer sets by hand:
 | `data_dir` | string | *(unset)* | Optional directory of files extracted from a GRF. Its files override every archive in `grf_paths`, so it is the way to swap individual resources without repacking. Contents mirror the inside of the archive's `data/` folder (e.g. `sprite/…`, `texture/…`); matching is case-insensitive. |
 | `bgm_path` | string | `BGM` | Folder holding background music. `config.json` ships with `data/BGM`. |
 | `emblem_path` | string | `emblem` | Folder holding guild emblem `.bmp` files. `config.json` ships with `data/emblem`. |
-| `screen_width` / `screen_height` | number | `1024` / `768` | Initial window size. |
+| `screen_width` / `screen_height` | number | `1920` / `1080` | Initial window size. |
 | `fullscreen` | bool | `false` | Start in fullscreen. |
 | `dpi_scale` | number | `125.0` | UI scale in percent. This is the high dpi support: raise it on high resolution screens. |
 | `bgm_volume` / `sfx_volume` | number | `0.8` | Volume, `0.0` to `1.0`. |
