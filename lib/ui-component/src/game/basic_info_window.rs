@@ -39,6 +39,21 @@ const SHADOW_DRAIN_SPEED: f32 = 3.0;
 const SHADOW_ALPHA: f32 = 0.45;
 const NO_BG: [f32; 4] = [0.0; 4];
 
+pub const BASIC_INFO_FRAME_BOTTOM: f32 = FRAME.y + FRAME.h;
+const NAME_CLASS_GAP: f32 = 8.0;
+const ELLIPSIS: &str = "...";
+
+#[derive(Debug, Clone, PartialEq)]
+struct TextRow {
+    text: String,
+    x: f32,
+    color: [f32; 4],
+}
+
+fn text_rows(_name: &str, _class: &str, _measure: impl Fn(&str) -> f32) -> Vec<TextRow> {
+    todo!()
+}
+
 /// The player frame anchored to the top-left corner.
 pub struct BasicInfoWindow {
     pub has_grf_textures: bool,
@@ -223,7 +238,7 @@ mod tests {
     use ragnarok_ui::test_support::{TestFrame, atlas, test_frame};
 
     const IN_PORTRAIT: (f32, f32) = (44.0, 44.0);
-    const IN_FRAME_ONLY: (f32, f32) = (200.0, 70.0);
+    const IN_FRAME_ONLY: (f32, f32) = (200.0, 60.0);
     const OUTSIDE: (f32, f32) = (400.0, 300.0);
 
     struct Built {
@@ -362,6 +377,61 @@ mod tests {
         assert_eq!(format_zeny(10000), "10,000");
         assert_eq!(format_zeny(-1234567), "-1,234,567");
         assert_eq!(format_zeny(i32::MIN), "-2,147,483,648");
+    }
+
+    fn measure(text: &str) -> f32 {
+        text.chars().count() as f32 * 6.0
+    }
+
+    fn texts(rows: &[TextRow]) -> Vec<&str> {
+        rows.iter().map(|row| row.text.as_str()).collect()
+    }
+
+    #[test]
+    fn text_rows_hold_only_name_and_class() {
+        let rows = text_rows("admin1", "Clown", measure);
+        assert_eq!(texts(&rows), ["admin1", "Clown"]);
+        for row in &rows {
+            assert!(
+                !["Zeny", "W ", "Job Lv"]
+                    .iter()
+                    .any(|banned| row.text.contains(banned)),
+                "{}",
+                row.text
+            );
+        }
+    }
+
+    #[test]
+    fn long_name_is_elided_so_it_never_overlaps_the_class() {
+        let rows = text_rows("AVeryLongCharacterName_WithGuild", "Lord Knight", measure);
+        assert_eq!(rows.len(), 2);
+        let (name, class) = (&rows[0], &rows[1]);
+        assert!(name.text.ends_with("..."), "{}", name.text);
+        assert!(name.text.len() > 3);
+        assert!(name.x + measure(&name.text) + NAME_CLASS_GAP <= class.x);
+        assert_eq!(class.text, "Lord Knight");
+        assert_eq!(class.x + measure(&class.text), COLUMN_RIGHT);
+    }
+
+    #[test]
+    fn class_wider_than_half_the_column_is_dropped() {
+        let rows = text_rows("admin1", "Lord Knight Of The Long Title", measure);
+        assert_eq!(texts(&rows), ["admin1"]);
+        let long = text_rows(
+            "AVeryLongCharacterName_WithGuild_AndMore",
+            "Lord Knight Of The Long Title",
+            measure,
+        );
+        assert_eq!(long.len(), 1);
+        assert!(long[0].text.ends_with("..."));
+        assert!(long[0].x + measure(&long[0].text) <= COLUMN_RIGHT);
+    }
+
+    #[test]
+    fn empty_name_shows_unknown() {
+        let rows = text_rows("", "Clown", measure);
+        assert_eq!(texts(&rows), ["Unknown", "Clown"]);
     }
 
     type Glyphs = Vec<([f32; 2], [f32; 4])>;

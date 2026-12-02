@@ -205,6 +205,15 @@ mod tests {
     }
 
     #[test]
+    fn status_icons_sit_just_below_the_compact_frame() {
+        assert!(super::super::basic_info_window::BASIC_INFO_FRAME_BOTTOM <= 66.0);
+        assert_eq!(
+            icon_pos(0).1,
+            super::super::basic_info_window::BASIC_INFO_FRAME_BOTTOM + 4.0
+        );
+    }
+
+    #[test]
     fn the_eleventh_icon_starts_a_new_row() {
         assert_eq!(icon_pos(10), (8.0, 120.0));
         assert_eq!(icon_pos(21), (36.0, 148.0));
