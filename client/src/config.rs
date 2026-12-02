@@ -23,10 +23,89 @@ impl Default for WindowStateEntry {
     }
 }
 
+use ragnarok_renderer::camera::SavedCameraView;
+
 pub use ragnarok_game::cursor::MouseSnapPrefs;
 pub use ragnarok_game::display::DisplayOptions;
 pub use ragnarok_game::keybinding::{EmotionKeys, KeyBindings};
 pub use ragnarok_profiling::debug::PacketTrace;
+
+/// One remembered camera view, stored in degrees so `config.json` stays
+/// readable. Non-finite fields and a non-positive distance never leave or enter
+/// this type: serde_json writes NaN as `null`, which fails to parse back into an
+/// `f32` and would reset the whole config file.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CameraViewConfig {
+    pub yaw_deg: f32,
+    pub pitch_deg: f32,
+    pub distance: f32,
+}
+
+impl Default for CameraViewConfig {
+    fn default() -> Self {
+        Self::from_view(SavedCameraView::default())
+    }
+}
+
+impl CameraViewConfig {
+    pub fn from_view(view: SavedCameraView) -> Self {
+        let clean = sanitize_view(view);
+        Self {
+            yaw_deg: clean.yaw.to_degrees(),
+            pitch_deg: clean.pitch.to_degrees(),
+            distance: clean.distance,
+        }
+    }
+
+    pub fn to_view(&self) -> SavedCameraView {
+        sanitize_view(SavedCameraView {
+            yaw: self.yaw_deg.to_radians(),
+            pitch: self.pitch_deg.to_radians(),
+            distance: self.distance,
+        })
+    }
+}
+
+/// Camera view remembered per environment across client restarts.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CameraConfig {
+    pub outdoor: CameraViewConfig,
+    pub indoor: CameraViewConfig,
+}
+
+impl CameraConfig {
+    pub fn from_views(outdoor: SavedCameraView, indoor: SavedCameraView) -> Self {
+        Self {
+            outdoor: CameraViewConfig::from_view(outdoor),
+            indoor: CameraViewConfig::from_view(indoor),
+        }
+    }
+}
+
+/// Replaces each non-finite field (and a non-positive distance) with that
+/// field's default, so one bad value never poisons the others.
+fn sanitize_view(view: SavedCameraView) -> SavedCameraView {
+    let default = SavedCameraView::default();
+    SavedCameraView {
+        yaw: if view.yaw.is_finite() {
+            view.yaw
+        } else {
+            default.yaw
+        },
+        pitch: if view.pitch.is_finite() {
+            view.pitch
+        } else {
+            default.pitch
+        },
+        distance: if view.distance.is_finite() && view.distance > 0.0 {
+            view.distance
+        } else {
+            default.distance
+        },
+    }
+}
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -432,6 +511,8 @@ pub struct Config {
     pub custom: CustomConfig,
     #[serde(default)]
     pub accessibility: AccessibilityConfig,
+    #[serde(default)]
+    pub camera: CameraConfig,
 }
 
 fn default_account_backgrounds() -> Vec<String> {
@@ -492,6 +573,7 @@ impl Default for Config {
             see_self_as_gm_when_gm: false,
             custom: CustomConfig::default(),
             accessibility: AccessibilityConfig::default(),
+            camera: CameraConfig::default(),
         }
     }
 }
@@ -556,6 +638,99 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn view(yaw: f32, pitch: f32, distance: f32) -> SavedCameraView {
+        SavedCameraView {
+            yaw,
+            pitch,
+            distance,
+        }
+    }
+
+    fn view_cfg(yaw_deg: f32, pitch_deg: f32, distance: f32) -> CameraViewConfig {
+        CameraViewConfig {
+            yaw_deg,
+            pitch_deg,
+            distance,
+        }
+    }
+
+    #[test]
+    fn camera_config_missing_in_old_file_defaults() {
+        let config: Config = serde_json::from_str("{}").unwrap();
+        let default_view = SavedCameraView::default();
+        assert_eq!(
+            config.camera.outdoor,
+            view_cfg(0.0, default_view.pitch.to_degrees(), 200.0)
+        );
+        assert_eq!(config.camera.indoor, config.camera.outdoor);
+        assert!((config.camera.outdoor.pitch_deg - 55.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn camera_config_round_trips_through_json() {
+        let camera = CameraConfig {
+            outdoor: view_cfg(30.0, 40.0, 600.0),
+            indoor: view_cfg(-45.0, 45.0, 250.0),
+        };
+        let json = serde_json::to_string(&camera).unwrap();
+        let parsed: CameraConfig = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed, camera);
+    }
+
+    #[test]
+    fn camera_view_config_converts_degrees_and_back() {
+        let original = view(0.5, 0.8, 777.0);
+        let back = CameraViewConfig::from_view(original).to_view();
+        assert!((back.yaw - 0.5).abs() < 1e-4);
+        assert!((back.pitch - 0.8).abs() < 1e-4);
+        assert!((back.distance - 777.0).abs() < 1e-4);
+        let cfg = CameraViewConfig::from_view(original);
+        assert!((cfg.yaw_deg - 0.5_f32.to_degrees()).abs() < 1e-3);
+        assert!((cfg.pitch_deg - 0.8_f32.to_degrees()).abs() < 1e-3);
+    }
+
+    #[test]
+    fn camera_config_partial_fields_keep_defaults() {
+        let config: Config =
+            serde_json::from_str(r#"{"camera":{"outdoor":{"distance":800}}}"#).unwrap();
+        let default_cfg = CameraViewConfig::default();
+        assert_eq!(config.camera.outdoor.distance, 800.0);
+        assert_eq!(config.camera.outdoor.yaw_deg, default_cfg.yaw_deg);
+        assert_eq!(config.camera.outdoor.pitch_deg, default_cfg.pitch_deg);
+        assert_eq!(config.camera.indoor, default_cfg);
+    }
+
+    #[test]
+    fn camera_view_config_non_finite_falls_back_per_field() {
+        let got = view_cfg(f32::NAN, f32::INFINITY, 640.0).to_view();
+        let default_view = SavedCameraView::default();
+        assert_eq!(got.yaw, 0.0);
+        assert_eq!(got.pitch, default_view.pitch);
+        assert!((got.pitch.to_degrees() - 55.0).abs() < 1e-3);
+        assert_eq!(got.distance, 640.0);
+    }
+
+    #[test]
+    fn camera_view_config_non_positive_distance_falls_back() {
+        assert_eq!(view_cfg(0.0, 55.0, 0.0).to_view().distance, 200.0);
+        assert_eq!(view_cfg(0.0, 55.0, -10.0).to_view().distance, 200.0);
+    }
+
+    #[test]
+    fn camera_config_never_writes_nan_that_breaks_config() {
+        let mut config = Config {
+            saved_username: "alice".to_string(),
+            ..Config::default()
+        };
+        let bad = view(0.0, 0.9, f32::NAN);
+        config.camera = CameraConfig::from_views(bad, SavedCameraView::default());
+        let json = serde_json::to_string(&config).unwrap();
+        let parsed: Config = serde_json::from_str(&json).expect("config must still parse");
+        assert_eq!(parsed.saved_username, "alice");
+        assert_eq!(parsed.camera.outdoor.distance, 200.0);
+        assert!((parsed.camera.outdoor.pitch_deg - 0.9_f32.to_degrees()).abs() < 1e-3);
+    }
 
     #[test]
     fn default_config_roundtrips() {

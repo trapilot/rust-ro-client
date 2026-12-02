@@ -325,6 +325,10 @@ pub struct SessionState {
     /// entered again.
     pub saved_camera_outdoor: SavedCameraView,
     pub saved_camera_indoor: SavedCameraView,
+    /// The renderer camera holds a real view: at least one map was entered in
+    /// this process. Until then its view is the renderer default, not the
+    /// player's, and must not overwrite the saved slots.
+    pub camera_live: bool,
     pub server_time: ServerTimeClock,
     pub disconnect_dialog_shown: bool,
     pub pending_disconnect_exit: bool,
@@ -340,6 +344,43 @@ impl Default for SessionState {
 }
 
 impl SessionState {
+    /// Seed both saved slots, e.g. from the persisted config at startup.
+    pub fn restore_saved_camera(&mut self, outdoor: SavedCameraView, indoor: SavedCameraView) {
+        self.saved_camera_outdoor = outdoor;
+        self.saved_camera_indoor = indoor;
+    }
+
+    /// Entering a map: store `current` into the slot of the environment being
+    /// left (only once the camera is live), switch environment, and return the
+    /// view to restore for the new one.
+    pub fn enter_camera_environment(
+        &mut self,
+        current: SavedCameraView,
+        indoor: bool,
+    ) -> SavedCameraView {
+        self.capture_camera_view(current);
+        self.camera_locked = indoor;
+        self.camera_live = true;
+        if indoor {
+            self.saved_camera_indoor
+        } else {
+            self.saved_camera_outdoor
+        }
+    }
+
+    /// Store `current` into the active environment's slot (no-op before the
+    /// first map entry).
+    pub fn capture_camera_view(&mut self, current: SavedCameraView) {
+        if !self.camera_live {
+            return;
+        }
+        if self.camera_locked {
+            self.saved_camera_indoor = current;
+        } else {
+            self.saved_camera_outdoor = current;
+        }
+    }
+
     pub fn new() -> Self {
         Self {
             app_state: AppState::Login,
@@ -355,6 +396,7 @@ impl SessionState {
             screen_ripple: false,
             saved_camera_outdoor: SavedCameraView::default(),
             saved_camera_indoor: SavedCameraView::default(),
+            camera_live: false,
             server_time: ServerTimeClock::new(),
             disconnect_dialog_shown: false,
             progress_bar: None,
@@ -1319,5 +1361,112 @@ mod map_scoped_reset_tests {
         assert!(game.world.talkbox_bubbles.is_empty());
         assert!(game.world.cast_marks.is_empty());
         assert!(game.world.entities.player().is_some());
+    }
+}
+
+#[cfg(test)]
+mod camera_session_tests {
+    use super::*;
+    use crate::config::{CameraConfig, Config};
+
+    fn view(distance: f32) -> SavedCameraView {
+        SavedCameraView {
+            yaw: 0.0,
+            pitch: 0.9,
+            distance,
+        }
+    }
+
+    #[test]
+    fn camera_env_first_entry_restores_persisted_view_not_default() {
+        let mut s = SessionState::new();
+        s.restore_saved_camera(view(800.0), SavedCameraView::default());
+        assert!(!s.camera_live);
+        let got = s.enter_camera_environment(SavedCameraView::default(), false);
+        assert_eq!(got.distance, 800.0);
+        assert_eq!(s.saved_camera_outdoor.distance, 800.0);
+    }
+
+    #[test]
+    fn camera_env_first_entry_indoor_uses_indoor_slot() {
+        let mut s = SessionState::new();
+        s.restore_saved_camera(view(900.0), view(280.0));
+        let got = s.enter_camera_environment(SavedCameraView::default(), true);
+        assert_eq!(got.distance, 280.0);
+        assert_eq!(s.saved_camera_outdoor.distance, 900.0);
+        assert!(s.camera_locked);
+    }
+
+    #[test]
+    fn camera_env_outdoor_to_indoor_saves_outdoor_slot() {
+        let mut s = SessionState::new();
+        s.restore_saved_camera(view(500.0), view(260.0));
+        s.enter_camera_environment(SavedCameraView::default(), false);
+        let got = s.enter_camera_environment(view(900.0), true);
+        assert_eq!(s.saved_camera_outdoor.distance, 900.0);
+        assert_eq!(got.distance, 260.0);
+    }
+
+    #[test]
+    fn camera_env_indoor_to_outdoor_saves_indoor_slot() {
+        let mut s = SessionState::new();
+        s.restore_saved_camera(view(500.0), view(280.0));
+        s.enter_camera_environment(SavedCameraView::default(), true);
+        let got = s.enter_camera_environment(view(260.0), false);
+        assert_eq!(s.saved_camera_indoor.distance, 260.0);
+        assert_eq!(got.distance, 500.0);
+    }
+
+    #[test]
+    fn camera_env_reentry_same_environment_keeps_current_zoom() {
+        let mut s = SessionState::new();
+        s.restore_saved_camera(view(500.0), SavedCameraView::default());
+        s.enter_camera_environment(SavedCameraView::default(), false);
+        let got = s.enter_camera_environment(view(700.0), false);
+        assert_eq!(got.distance, 700.0);
+    }
+
+    #[test]
+    fn camera_env_capture_before_first_map_is_noop() {
+        let mut s = SessionState::new();
+        s.restore_saved_camera(view(800.0), SavedCameraView::default());
+        s.capture_camera_view(SavedCameraView::default());
+        assert_eq!(s.saved_camera_outdoor.distance, 800.0);
+    }
+
+    #[test]
+    fn camera_env_capture_stores_into_current_environment() {
+        let mut s = SessionState::new();
+        s.restore_saved_camera(view(500.0), view(280.0));
+        s.enter_camera_environment(SavedCameraView::default(), false);
+        s.capture_camera_view(view(650.0));
+        assert_eq!(s.saved_camera_outdoor.distance, 650.0);
+        assert_eq!(s.saved_camera_indoor.distance, 280.0);
+    }
+
+    #[test]
+    fn camera_persist_cycle_restores_zoom_after_restart() {
+        let mut first = SessionState::new();
+        let config_a = Config::default();
+        first.restore_saved_camera(
+            config_a.camera.outdoor.to_view(),
+            config_a.camera.indoor.to_view(),
+        );
+        first.enter_camera_environment(SavedCameraView::default(), false);
+        first.capture_camera_view(view(650.0));
+
+        let mut config_b = Config::default();
+        config_b.camera =
+            CameraConfig::from_views(first.saved_camera_outdoor, first.saved_camera_indoor);
+        let json = serde_json::to_string(&config_b).unwrap();
+        let reloaded: Config = serde_json::from_str(&json).unwrap();
+
+        let mut second = SessionState::new();
+        second.restore_saved_camera(
+            reloaded.camera.outdoor.to_view(),
+            reloaded.camera.indoor.to_view(),
+        );
+        let got = second.enter_camera_environment(SavedCameraView::default(), false);
+        assert!((got.distance - 650.0).abs() < 1e-3);
     }
 }
