@@ -48,13 +48,10 @@ use ragnarok_ui::frame::{UiFrame, UiOutput};
 use ragnarok_ui::state::StateCache;
 use ragnarok_ui_component::account::char_create_window::CharCreateWindow;
 use ragnarok_ui_component::account::char_select_window::CharSelectWindow;
-use ragnarok_ui_component::account::login_server_list_window::{
-    LoginServerEntry, LoginServerListWindow,
-};
+use ragnarok_ui_component::account::login_server_list_window::LoginServerListWindow;
 use ragnarok_ui_component::account::login_window::{
     LoginFocus, LoginWindow, PASSWORD_ID, USERNAME_ID,
 };
-use ragnarok_ui_component::account::server_list_window::ServerListWindow;
 use ragnarok_ui_component::game::confirm_dialog::ConfirmDialog;
 use std::collections::HashMap;
 use std::path::Path;
@@ -123,7 +120,6 @@ struct App {
     login_server_list_window: Option<LoginServerListWindow>,
     selected_login_server: usize,
     active_packetver: u32,
-    server_list_window: Option<ServerListWindow>,
     char_select_window: Option<CharSelectWindow>,
     char_create_window: Option<CharCreateWindow>,
     /// Starting maps offered by the server for character creation, in display order.
@@ -202,7 +198,6 @@ impl App {
             login_server_list_window: None,
             selected_login_server: 0,
             active_packetver: 0,
-            server_list_window: None,
             char_select_window: None,
             char_create_window: None,
             starting_maps: Vec::new(),
@@ -228,29 +223,16 @@ impl App {
         }
     }
 
-    /// Show the connection-server selection screen when more than one server is
-    /// configured; otherwise go straight to the login screen with the sole server.
+    /// Always opens on the connection-server selection screen, even with a single
+    /// server; the login screen follows once one is chosen.
     fn setup_initial_screen(&mut self) {
+        if self.config.login_servers.is_empty() {
+            self.config
+                .login_servers
+                .push(config::LoginServer::default());
+        }
         self.select_login_server(0);
-        if self.config.login_servers.len() <= 1 {
-            self.game.session.app_state = AppState::Login;
-            return;
-        }
-        let entries = self
-            .config
-            .login_servers
-            .iter()
-            .map(|s| LoginServerEntry {
-                name: s.name.clone(),
-                detail: format!("{}:{}", s.host, s.port),
-            })
-            .collect();
-        let mut win = LoginServerListWindow::new(entries);
-        if let (Some(grf), Some(renderer)) = (&self.grf, &mut self.renderer) {
-            events::preload_window(&mut win, renderer, grf);
-        }
-        self.login_server_list_window = Some(win);
-        self.game.session.app_state = AppState::LoginServerSelect;
+        self.show_login_server_select(0);
     }
 
     /// Adopt the connection server at `index`, resolving the packetver it speaks.
@@ -548,32 +530,6 @@ impl App {
                         ui.block_keyboard();
                     }
                     let events = self.login_window.build(&mut ui);
-                    self.account_dialog.build(&mut ui);
-                    (ui.finish(), events)
-                } else {
-                    (UiOutput::default(), Vec::new())
-                }
-            }
-            AppState::ServerSelect => {
-                if let (Some(ui_ctx), Some(renderer), Some(server_win)) = (
-                    &mut self.ui_context,
-                    &self.renderer,
-                    &mut self.server_list_window,
-                ) {
-                    let mut ui = UiFrame::new(
-                        ui_ctx,
-                        &renderer.font_atlas,
-                        &mut self.ui_state_cache,
-                        elapsed,
-                        server_win.has_grf_textures,
-                        None,
-                        &self.saved_window_positions,
-                    );
-                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
-                    if self.account_dialog.state.is_some() {
-                        ui.block_keyboard();
-                    }
-                    let events = server_win.build(&mut ui);
                     self.account_dialog.build(&mut ui);
                     (ui.finish(), events)
                 } else {

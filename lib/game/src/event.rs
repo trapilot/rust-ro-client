@@ -140,7 +140,6 @@ pub enum GameEvent {
         start_time: u32,
     },
     BackToLogin,
-    BackToServerSelect,
     BackToLoginServerSelect,
     BackToCharacterSelect,
     ReturnToSavePoint,

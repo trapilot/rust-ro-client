@@ -338,7 +338,7 @@ impl CharSelectWindow {
             });
         }
         if ui.ctx.key_escape {
-            events.push(GameEvent::BackToServerSelect);
+            events.push(GameEvent::BackToLogin);
         }
 
         events
@@ -495,7 +495,7 @@ impl CharSelectWindow {
             .clicked()
             && !modal
         {
-            events.push(GameEvent::BackToServerSelect);
+            events.push(GameEvent::BackToLogin);
         }
 
         let action = Rect::new(ox + WIN_W - OK_RIGHT - BTN_W, btn_y, BTN_W, BTN_H);

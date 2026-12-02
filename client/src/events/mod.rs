@@ -1856,32 +1856,10 @@ impl App {
                 GameEvent::SelectLoginServer { index } => {
                     self.sound_queue
                         .ui(ragnarok_game::sound::tables::ui::BUTTON);
-                    self.select_login_server(index);
-                    self.login_server_list_window = None;
-                    self.game.session.app_state = AppState::Login;
+                    self.handle_select_login_server(index);
                 }
-                GameEvent::RequestSelectServer { index } => {
-                    self.sound_queue
-                        .ui(ragnarok_game::sound::tables::ui::BUTTON);
-                    if let Some(server_win) = &self.server_list_window
-                        && let Some(server) = server_win.servers.get(index)
-                    {
-                        let addr = format!("{}:{}", ip_u32_to_string(server.ip), server.port);
-                        self.channel.send_cmd(NetworkCommand::Disconnect);
-                        self.channel.send_cmd(NetworkCommand::Connect {
-                            addr: addr.clone(),
-                            expect_aid: true,
-                        });
-                        if let Some(session) = &mut self.game.session.login_session {
-                            session.char_server_addr = Some(addr);
-                            self.channel.send_packet(build_char_enter_packet(session));
-                            self.channel.send_cmd(NetworkCommand::SetKeepalive(
-                                KeepaliveMode::CharServer {
-                                    account_id: session.account_id,
-                                },
-                            ));
-                        }
-                    }
+                GameEvent::BackToLoginServerSelect => {
+                    self.handle_back_to_login_server_select();
                 }
                 GameEvent::RequestSelectCharacter { slot } => {
                     self.sound_queue
@@ -1986,23 +1964,8 @@ impl App {
                     self.channel
                         .send_packet(build_delete_char_cancel_packet(gid, self.active_packetver));
                 }
-                GameEvent::BackToServerSelect => {
-                    self.game.session.app_state = AppState::ServerSelect;
-                    self.char_select_window = None;
-                    self.char_create_window = None;
-                    self.account_anims.clear();
-                    self.windows.system_menu.open = false;
-                    self.channel.send_cmd(NetworkCommand::Disconnect);
-                }
                 GameEvent::BackToLogin => {
-                    self.game.session.app_state = AppState::Login;
-                    self.server_list_window = None;
-                    self.char_select_window = None;
-                    self.char_create_window = None;
-                    self.account_anims.clear();
-                    self.game.session.login_session = None;
-                    self.windows.system_menu.open = false;
-                    self.channel.send_cmd(NetworkCommand::Disconnect);
+                    self.handle_back_to_login();
                 }
                 GameEvent::BackToCharacterSelect => {
                     self.windows.system_menu.open = false;

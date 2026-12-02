@@ -23,6 +23,7 @@ impl App {
         _total_slots: u8,
     ) {
         tracing::info!("Received {} character(s)", characters.len());
+        self.account_dialog.dismiss();
         // Per-character sex is only sent from packetver 20141016; before that every
         // character on the account shares the account sex.
         let account_sex = self

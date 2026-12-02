@@ -2,35 +2,84 @@ use super::preload_window;
 use crate::App;
 use ragnarok_game::app_state::AppState;
 use ragnarok_network::session::Session;
-use ragnarok_ui_component::account::server_list_window::ServerListWindow;
+use ragnarok_ui_component::account::login_server_list_window::LoginServerEntry;
+
+use ragnarok_game::event::ServerInfo;
+use ragnarok_network::{KeepaliveMode, NetworkCommand, build_char_enter_packet, ip_u32_to_string};
+use ragnarok_ui_component::account::login_server_list_window::LoginServerListWindow;
 
 /// Index of the character server to connect to after login.
-pub(crate) fn pick_char_server(
-    _servers: &[ragnarok_game::event::ServerInfo],
-    _preferred: Option<&str>,
-) -> Option<usize> {
-    todo!()
+pub(crate) fn pick_char_server(servers: &[ServerInfo], preferred: Option<&str>) -> Option<usize> {
+    if servers.is_empty() {
+        return None;
+    }
+    Some(
+        preferred
+            .and_then(|name| servers.iter().position(|s| s.name == name))
+            .unwrap_or(0),
+    )
 }
 
 impl App {
-    pub(crate) fn handle_select_login_server(&mut self, _index: usize) {
-        todo!()
+    pub(crate) fn handle_select_login_server(&mut self, index: usize) {
+        self.select_login_server(index);
+        self.login_server_list_window = None;
+        self.game.session.app_state = AppState::Login;
     }
 
     pub(crate) fn handle_back_to_login_server_select(&mut self) {
-        todo!()
+        self.show_login_server_select(self.selected_login_server);
+        self.account_dialog.dismiss();
+        self.game.session.login_session = None;
+        self.channel.send_cmd(NetworkCommand::Disconnect);
     }
 
     pub(crate) fn handle_back_to_login(&mut self) {
         self.game.session.app_state = AppState::Login;
-        self.server_list_window = None;
         self.char_select_window = None;
         self.char_create_window = None;
         self.account_anims.clear();
         self.game.session.login_session = None;
         self.windows.system_menu.open = false;
-        self.channel
-            .send_cmd(ragnarok_network::NetworkCommand::Disconnect);
+        self.channel.send_cmd(NetworkCommand::Disconnect);
+    }
+
+    pub(crate) fn show_login_server_select(&mut self, selected: usize) {
+        let entries = self
+            .config
+            .login_servers
+            .iter()
+            .map(|s| LoginServerEntry {
+                name: s.name.clone(),
+                detail: format!("{}:{}", s.host, s.port),
+            })
+            .collect();
+        let mut win = LoginServerListWindow::new(entries);
+        if selected < win.servers.len() {
+            win.selected_index = Some(selected);
+        }
+        if let (Some(grf), Some(renderer)) = (&self.grf, &mut self.renderer) {
+            preload_window(&mut win, renderer, grf);
+        }
+        self.login_server_list_window = Some(win);
+        self.game.session.app_state = AppState::LoginServerSelect;
+    }
+
+    fn connect_char_server(&mut self, server: &ServerInfo) {
+        let addr = format!("{}:{}", ip_u32_to_string(server.ip), server.port);
+        self.channel.send_cmd(NetworkCommand::Disconnect);
+        self.channel.send_cmd(NetworkCommand::Connect {
+            addr: addr.clone(),
+            expect_aid: true,
+        });
+        if let Some(session) = &mut self.game.session.login_session {
+            session.char_server_addr = Some(addr);
+            self.channel.send_packet(build_char_enter_packet(session));
+            self.channel
+                .send_cmd(NetworkCommand::SetKeepalive(KeepaliveMode::CharServer {
+                    account_id: session.account_id,
+                }));
+        }
     }
 
     pub(super) fn handle_login_accepted(
@@ -39,19 +88,27 @@ impl App {
         login_id1: i32,
         login_id2: u32,
         sex: u8,
-        servers: Vec<ragnarok_game::event::ServerInfo>,
+        servers: Vec<ServerInfo>,
     ) {
         tracing::info!("Login accepted, {} server(s)", servers.len());
         let mut session = Session::new(self.active_packetver);
         session.store_login(account_id, login_id1, login_id2, sex);
         self.game.session.login_session = Some(session);
-        let mut server_win = ServerListWindow::new(servers);
-        if let (Some(grf), Some(renderer)) = (&self.grf, &mut self.renderer) {
-            preload_window(&mut server_win, renderer, grf);
+        let preferred = self
+            .config
+            .login_servers
+            .get(self.selected_login_server)
+            .and_then(|s| s.char_server.clone());
+        match pick_char_server(&servers, preferred.as_deref()) {
+            Some(index) => self.connect_char_server(&servers[index]),
+            None => {
+                self.account_dialog
+                    .show("No character server available", false, |_| {});
+                self.game.session.login_session = None;
+                self.channel.send_cmd(NetworkCommand::Disconnect);
+            }
         }
-        self.server_list_window = Some(server_win);
-        self.account_dialog.dismiss();
-        self.game.session.app_state = AppState::ServerSelect;
+        self.game.session.app_state = AppState::Login;
     }
 
     pub(super) fn handle_login_refused(&mut self, error_code: u8) {
@@ -75,7 +132,11 @@ impl App {
             _ => "Cannot connect to character server",
         };
         self.account_dialog.show(msg, false, |_| {});
-        self.game.session.app_state = AppState::ServerSelect;
+        if self.game.session.app_state != AppState::CharacterSelect {
+            self.game.session.app_state = AppState::Login;
+            self.game.session.login_session = None;
+            self.channel.send_cmd(NetworkCommand::Disconnect);
+        }
     }
 }
 

@@ -209,6 +209,9 @@ impl LoginWindow {
         if exit.clicked() {
             events.push(GameEvent::Disconnected("User exit".to_string()));
         }
+        if ui.ctx.key_escape {
+            events.push(GameEvent::BackToLoginServerSelect);
+        }
 
         events
     }
