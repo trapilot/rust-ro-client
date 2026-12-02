@@ -345,8 +345,9 @@ impl Default for SessionState {
 
 impl SessionState {
     /// Seed both saved slots, e.g. from the persisted config at startup.
-    pub fn restore_saved_camera(&mut self, _outdoor: SavedCameraView, _indoor: SavedCameraView) {
-        todo!()
+    pub fn restore_saved_camera(&mut self, outdoor: SavedCameraView, indoor: SavedCameraView) {
+        self.saved_camera_outdoor = outdoor;
+        self.saved_camera_indoor = indoor;
     }
 
     /// Entering a map: store `current` into the slot of the environment being
@@ -354,16 +355,30 @@ impl SessionState {
     /// view to restore for the new one.
     pub fn enter_camera_environment(
         &mut self,
-        _current: SavedCameraView,
-        _indoor: bool,
+        current: SavedCameraView,
+        indoor: bool,
     ) -> SavedCameraView {
-        todo!()
+        self.capture_camera_view(current);
+        self.camera_locked = indoor;
+        self.camera_live = true;
+        if indoor {
+            self.saved_camera_indoor
+        } else {
+            self.saved_camera_outdoor
+        }
     }
 
     /// Store `current` into the active environment's slot (no-op before the
     /// first map entry).
-    pub fn capture_camera_view(&mut self, _current: SavedCameraView) {
-        todo!()
+    pub fn capture_camera_view(&mut self, current: SavedCameraView) {
+        if !self.camera_live {
+            return;
+        }
+        if self.camera_locked {
+            self.saved_camera_indoor = current;
+        } else {
+            self.saved_camera_outdoor = current;
+        }
     }
 
     pub fn new() -> Self {
