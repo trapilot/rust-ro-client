@@ -1099,8 +1099,7 @@ impl Entity {
         self.rooted || self.status_rooted
     }
 
-    /// `speed` is what the server declares, which never includes Slow or
-    /// StatDown. Applied one after the other, rounding each time like the server.
+    /// `speed` never includes Slow or StatDown; each rounds in turn, as on the server.
     pub fn apply_walk_speed(&mut self) {
         let slowed = slowed_walk_delay(self.speed, self.slow_speed_percent);
         self.movement
@@ -1139,8 +1138,7 @@ impl Entity {
         self.ailment_expiry.clear();
     }
 
-    /// An icon packet. A timed ON also ends here by itself, as the server may
-    /// have sent its OFF to this client before the ON arrived.
+    /// A timed ON expires locally because its OFF can arrive before it.
     pub fn receive_ailment_icon(
         &mut self,
         efst: i16,
