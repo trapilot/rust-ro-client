@@ -2,6 +2,14 @@ use crate::session::Session;
 use models::enums::skill_enums::SkillEnum;
 use packets::packets::*;
 
+pub fn build_jx_pk_mode_packet(_on: bool) -> Vec<u8> {
+    todo!()
+}
+
+pub fn build_jx_mount_packet(_mount: bool) -> Vec<u8> {
+    todo!()
+}
+
 pub fn build_login_packet(username: &str, password: &str, packetver: u32) -> Vec<u8> {
     let mut pkt = PacketCaLogin::new(packetver);
     pkt.set_version(20);

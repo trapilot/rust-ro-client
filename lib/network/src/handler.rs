@@ -4601,6 +4601,58 @@ mod tests {
     }
 
     #[test]
+    fn decode_jx_stamina() {
+        for packetver in [20111102, 20120307] {
+            let wire = [0x02, 0x7a, 40, 0, 100, 0];
+            let packet = packets::packets_parser::parse(&wire, packetver);
+            let events = dispatch_packet(packet.as_ref(), packetver);
+            assert!(
+                matches!(
+                    events.as_slice(),
+                    [GameEvent::StaminaChanged {
+                        stamina: 40,
+                        max_stamina: 100
+                    }]
+                ),
+                "{packetver}: {events:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn decode_jx_move_mode() {
+        for packetver in [20111102, 20120307] {
+            let mut wire = vec![0x03, 0x7a];
+            wire.extend_from_slice(&150000u32.to_le_bytes());
+            wire.extend_from_slice(&[1, 0, 1]);
+            wire.extend_from_slice(&(-50i16).to_le_bytes());
+            let packet = packets::packets_parser::parse(&wire, packetver);
+            let events = dispatch_packet(packet.as_ref(), packetver);
+            assert!(
+                matches!(
+                    events.as_slice(),
+                    [GameEvent::MoveModeChanged {
+                        gid: 150000,
+                        pk_mode: true,
+                        mounted: false,
+                        walking: true,
+                        speed_percent: -50
+                    }]
+                ),
+                "{packetver}: {events:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn build_jx_request_packets() {
+        assert_eq!(crate::sender::build_jx_pk_mode_packet(true), [0x00, 0x7a, 1]);
+        assert_eq!(crate::sender::build_jx_pk_mode_packet(false), [0x00, 0x7a, 0]);
+        assert_eq!(crate::sender::build_jx_mount_packet(true), [0x01, 0x7a, 1]);
+        assert_eq!(crate::sender::build_jx_mount_packet(false), [0x01, 0x7a, 0]);
+    }
+
+    #[test]
     fn build_action_request_packet_has_correct_format() {
         let raw = crate::sender::build_action_request_packet(0, 2, 20120307);
         assert_eq!(raw.len(), 7);

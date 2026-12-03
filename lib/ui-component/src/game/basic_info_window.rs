@@ -31,6 +31,8 @@ const COLUMN_RIGHT: f32 = 218.0;
 const NAME_TOP: f32 = 12.0;
 const HP_TOP: f32 = 28.0;
 const SP_TOP: f32 = 43.0;
+const STAMINA_TOP: f32 = 0.0;
+const PK_LABEL: [f32; 4] = [0.0; 4];
 const BAR_H: f32 = 12.0;
 
 const SHADOW_DRAIN_SPEED: f32 = 3.0;
@@ -88,12 +90,17 @@ fn text_rows(name: &str, class: &str, measure: impl Fn(&str) -> f32) -> Vec<Text
     rows
 }
 
+fn mode_labels(_character: &Character) -> impl Iterator<Item = (&'static str, [f32; 4])> {
+    std::iter::empty()
+}
+
 /// The player frame anchored to the top-left corner.
 pub struct BasicInfoWindow {
     pub has_grf_textures: bool,
     hidden: bool,
     hp_shadow: f32,
     sp_shadow: f32,
+    stamina_shadow: f32,
 }
 
 impl Default for BasicInfoWindow {
@@ -109,6 +116,7 @@ impl BasicInfoWindow {
             hidden: false,
             hp_shadow: 1.0,
             sp_shadow: 1.0,
+            stamina_shadow: 1.0,
         }
     }
 
@@ -221,6 +229,7 @@ mod tests {
     use super::*;
     use ragnarok_game::data_table::DataTable;
     use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::draw::TextureRef;
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::{TestFrame, test_frame};
 
@@ -340,6 +349,78 @@ mod tests {
             "shadow {}",
             win.hp_shadow
         );
+    }
+
+    struct Hud {
+        stamina_shadow: f32,
+        text_calls: usize,
+        has_pk_color: bool,
+    }
+
+    fn hud(setup: impl FnOnce(&mut Character)) -> Hud {
+        let mut win = BasicInfoWindow::new();
+        let mut character = Character::new();
+        character.stamina = 40;
+        character.max_stamina = 100;
+        setup(&mut character);
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        // Long enough for a draining shadow to settle on the fill.
+        let mut ui = TestFrame::new().elapsed(1.0).build(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+
+        win.build(&mut ui, &mut build_ctx);
+
+        Hud {
+            stamina_shadow: win.stamina_shadow,
+            text_calls: ui
+                .draw_calls
+                .iter()
+                .filter(|call| matches!(call.texture, TextureRef::FontAtlas))
+                .count(),
+            has_pk_color: ui
+                .draw_calls
+                .iter()
+                .any(|call| call.vertices.iter().any(|v| v.color == PK_LABEL)),
+        }
+    }
+
+    #[test]
+    fn basic_info_shows_stamina_and_mode_labels() {
+        let plain = hud(|_| {});
+        assert!(
+            (plain.stamina_shadow - 0.4).abs() < 0.001,
+            "stamina fraction {}",
+            plain.stamina_shadow
+        );
+        assert!(!plain.has_pk_color);
+
+        let pk = hud(|c| c.pk_mode = true);
+        assert_eq!(pk.text_calls, plain.text_calls + 1);
+        assert!(pk.has_pk_color);
+
+        let walking = hud(|c| c.walking = true);
+        assert_eq!(walking.text_calls, plain.text_calls + 1);
+        assert!(!walking.has_pk_color);
+
+        let both = hud(|c| {
+            c.pk_mode = true;
+            c.walking = true;
+        });
+        assert_eq!(both.text_calls, plain.text_calls + 2);
+
+        let without_stamina = hud(|c| c.max_stamina = 0);
+        assert_eq!(without_stamina.text_calls, plain.text_calls - 1);
+
+        let mut character = Character::new();
+        character.pk_mode = true;
+        character.walking = true;
+        let labels: Vec<&str> = mode_labels(&character).map(|label| label.0).collect();
+        assert_eq!(labels, ["Đồ sát", "Đi bộ"]);
+        assert_eq!(mode_labels(&Character::new()).count(), 0);
+        assert!(STAMINA_TOP >= SP_TOP + BAR_H);
+        assert!(STAMINA_TOP + BAR_H <= BASIC_INFO_FRAME_BOTTOM);
     }
 
     fn measure(text: &str) -> f32 {

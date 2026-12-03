@@ -25,6 +25,8 @@ pub enum HotkeyAction {
     CycleMinimap,
     MercenaryFollow,
     ToggleWorldMap,
+    TogglePkMode,
+    ToggleMount,
 }
 
 impl HotkeyAction {
@@ -77,6 +79,8 @@ impl HotkeyAction {
             HotkeyAction::CycleMinimap => "Minimap",
             HotkeyAction::MercenaryFollow => "Merc. Follow",
             HotkeyAction::ToggleWorldMap => "World Map",
+            HotkeyAction::TogglePkMode => "Đồ sát",
+            HotkeyAction::ToggleMount => "Cưỡi ngựa",
         }
     }
 }
@@ -344,5 +348,22 @@ mod tests {
         assert!(ctrl_p.is_reserved_trigger());
         assert!(bindings.action_for(&ctrl_p).is_none());
         assert!(!KeyChord::new("KeyP", true, false, false).is_reserved_trigger());
+    }
+
+    #[test]
+    fn default_bindings_jx_move_mode_keys() {
+        let bindings = KeyBindings::defaults();
+        for (action, key) in [
+            (HotkeyAction::TogglePkMode, "KeyK"),
+            (HotkeyAction::ToggleMount, "KeyM"),
+        ] {
+            let chord = KeyChord::new(key, false, true, false);
+            assert_eq!(bindings.get(action), Some(&chord));
+            assert_eq!(bindings.conflict(&chord, action), None);
+            assert!(!chord.is_reserved());
+            assert!(HotkeyAction::ALL.contains(&action));
+        }
+        assert_eq!(HotkeyAction::TogglePkMode.label(), "Đồ sát");
+        assert_eq!(HotkeyAction::ToggleMount.label(), "Cưỡi ngựa");
     }
 }

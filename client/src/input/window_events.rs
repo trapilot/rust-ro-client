@@ -690,6 +690,7 @@ impl App {
                     ));
                 }
             }
+            HotkeyAction::TogglePkMode | HotkeyAction::ToggleMount => {}
             HotkeyAction::CycleMinimap => self.windows.minimap_window.cycle_visibility(),
             HotkeyAction::ToggleWorldMap => self.windows.world_map_window.toggle(),
             HotkeyAction::MercenaryFollow => {
@@ -783,6 +784,32 @@ mod tests {
         let inventory = ui.window_at(INV_WINDOW_ID, 280.0, 300.0, 17.0, 0.0, 0.0);
         assert_eq!((storage.x, storage.y), (500.0, 300.0));
         assert_eq!((inventory.x, inventory.y), (40.0, 60.0));
+    }
+
+    #[test]
+    fn toggle_actions_request_opposite_state() {
+        let mut app = App::new(Config::default());
+
+        app.dispatch_action(HotkeyAction::TogglePkMode);
+        app.game.character.pk_mode = true;
+        app.dispatch_action(HotkeyAction::TogglePkMode);
+        app.dispatch_action(HotkeyAction::ToggleMount);
+        app.game.character.mounted = true;
+        app.dispatch_action(HotkeyAction::ToggleMount);
+
+        assert!(
+            matches!(
+                app.pending_events.as_slice(),
+                [
+                    GameEvent::RequestPkMode { on: true },
+                    GameEvent::RequestPkMode { on: false },
+                    GameEvent::RequestMount { mount: true },
+                    GameEvent::RequestMount { mount: false },
+                ]
+            ),
+            "{:?}",
+            app.pending_events
+        );
     }
 
     #[test]

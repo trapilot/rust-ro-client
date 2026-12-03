@@ -20,6 +20,8 @@ impl App {
         self.effect_queue.spawn_on(effect, gid);
     }
 
+    pub(super) fn handle_stamina_changed(&mut self, _stamina: u16, _max_stamina: u16) {}
+
     pub(super) fn handle_parameter_changed(&mut self, var_id: u16, value: i32) {
         if let Some(speed) = self.game.character.apply_parameter_changed(var_id, value)
             && let Some(entity) = self.game.world.entities.player_mut()

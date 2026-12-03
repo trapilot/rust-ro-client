@@ -301,6 +301,23 @@ pub enum GameEvent {
         var_id: u16,
         value: i32,
     },
+    StaminaChanged {
+        stamina: u16,
+        max_stamina: u16,
+    },
+    MoveModeChanged {
+        gid: u32,
+        pk_mode: bool,
+        mounted: bool,
+        walking: bool,
+        speed_percent: i32,
+    },
+    RequestPkMode {
+        on: bool,
+    },
+    RequestMount {
+        mount: bool,
+    },
     Recovery {
         var_id: u16,
         amount: i32,
