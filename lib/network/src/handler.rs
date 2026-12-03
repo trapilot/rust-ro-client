@@ -1189,6 +1189,21 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             opt3: p.show_efst,
         }];
     }
+    if let Some(p) = any.downcast_ref::<PacketZcJxStamina>() {
+        return vec![GameEvent::StaminaChanged {
+            stamina: p.stamina,
+            max_stamina: p.max_stamina,
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcJxMoveMode>() {
+        return vec![GameEvent::MoveModeChanged {
+            gid: p.aid,
+            pk_mode: p.pk_mode != 0,
+            mounted: p.mounted != 0,
+            walking: p.walking != 0,
+            speed_percent: p.speed_percent.into(),
+        }];
+    }
     if let Some(p) = any.downcast_ref::<PacketZcStateChange>() {
         return vec![GameEvent::EntityOptionChanged {
             gid: p.aid,
