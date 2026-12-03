@@ -2707,6 +2707,8 @@ mod tests {
         assert_cell_walk_takes(&mut entity, 214);
         entity.apply_ailment_icon(354, true, -20);
         entity.clear_ailment_icons();
+        assert_eq!(entity.stat_down_speed_percent, 0);
+        entity.apply_walk_speed();
         assert_cell_walk_takes(&mut entity, 150);
     }
 
