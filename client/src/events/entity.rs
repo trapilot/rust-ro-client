@@ -2067,6 +2067,10 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::Config;
+    use models::enums::status::StatusTypes;
+    use ragnarok_game::path::PathNode;
+    use ragnarok_game::scheduled_hit::DamageMessage;
     use ragnarok_ui_component::game::levelup_notification_window::LevelUpClick::Job;
 
     #[test]
@@ -2111,5 +2115,177 @@ mod tests {
             level_aura_layers(JobName::SuperNovice, false),
             LEVEL_AURA_MOTES_REBIRTH
         );
+    }
+
+    const UNIT: u32 = 300123;
+    const ATTACKER: u32 = 400000;
+
+    fn monster(gid: u32) -> Entity {
+        Entity::new(
+            gid,
+            EntityType::Monster,
+            1002,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10,
+            10,
+            0,
+            150,
+        )
+    }
+
+    fn app_with_unit() -> App {
+        let mut app = App::new(Config::default());
+        app.game.world.entities.insert(monster(UNIT));
+        app
+    }
+
+    fn unit(app: &mut App) -> &mut Entity {
+        app.game.world.entities.get_mut(UNIT).unwrap()
+    }
+
+    fn icon(app: &mut App, efst: i16, active: bool, val1: i32) {
+        app.handle_status_effect_changed(UNIT, efst, active, 3000, val1);
+    }
+
+    fn one_cell_east(entity: &mut Entity) {
+        entity.movement.set_position(10.0, 10.0);
+        let step = PathNode {
+            id: 0,
+            parent_id: 0,
+            x: 11,
+            y: 10,
+            g_cost: 0,
+            f_cost: 0,
+            is_open: false,
+            is_diagonal: false,
+        };
+        entity.movement.start_move(vec![step], 0.0);
+    }
+
+    fn assert_cell_walk_takes(entity: &mut Entity, millis: u16) {
+        one_cell_east(entity);
+        entity.movement.update(f32::from(millis - 2) / 1000.0);
+        assert!(entity.movement.is_moving(), "faster than {millis} ms");
+        entity.movement.update(f32::from(millis + 2) / 1000.0);
+        assert!(!entity.movement.is_moving(), "slower than {millis} ms");
+    }
+
+    #[test]
+    fn efst_anklesnare_roots_entity() {
+        let mut app = app_with_unit();
+        one_cell_east(unit(&mut app));
+        icon(&mut app, 45, true, 0);
+        assert!(unit(&mut app).status_rooted);
+        assert!(!unit(&mut app).rooted);
+        assert!(!unit(&mut app).movement.is_moving());
+        icon(&mut app, 45, false, 0);
+        assert!(!unit(&mut app).status_rooted);
+
+        unit(&mut app).rooted = true;
+        icon(&mut app, 45, true, 0);
+        icon(&mut app, 45, false, 0);
+        assert!(unit(&mut app).rooted);
+    }
+
+    #[test]
+    fn efst_root_blocks_walking_not_actions() {
+        let mut app = app_with_unit();
+        app.game.world.entities.set_player_id(UNIT);
+        assert!(!app.is_local_player_walk_blocked());
+        icon(&mut app, 45, true, 0);
+        assert!(app.is_local_player_walk_blocked());
+        assert!(!app.is_local_player_incapacitated());
+    }
+
+    #[test]
+    fn efst_slow_adjusts_walk_speed() {
+        let mut app = app_with_unit();
+        icon(&mut app, 13, true, -30);
+        assert!(unit(&mut app).jx_ailments.slow);
+        assert_cell_walk_takes(unit(&mut app), 214);
+        icon(&mut app, 13, false, 0);
+        assert!(!unit(&mut app).jx_ailments.slow);
+        assert_cell_walk_takes(unit(&mut app), 150);
+    }
+
+    #[test]
+    fn efst_slow_survives_speed_update() {
+        let mut app = app_with_unit();
+        app.game.world.entities.set_player_id(UNIT);
+        icon(&mut app, 13, true, -30);
+        app.handle_parameter_changed(StatusTypes::Speed.value() as u16, 200);
+        assert_eq!(unit(&mut app).speed, 200);
+        assert_cell_walk_takes(unit(&mut app), 286);
+        icon(&mut app, 13, false, 0);
+        assert_cell_walk_takes(unit(&mut app), 200);
+    }
+
+    #[test]
+    fn efst_redeclared_entity_takes_the_servers_statuses() {
+        let mut app = app_with_unit();
+        icon(&mut app, 45, true, 0);
+        icon(&mut app, 13, true, -30);
+        icon(&mut app, 737, true, 0);
+        unit(&mut app).body_state = 3;
+        app.handle_entity_spawned(
+            UNIT, UNIT, 1002, 180, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 0, 0, 0, 0, 0, false, 0, 0, 0,
+            false,
+        );
+        let entity = unit(&mut app);
+        assert!(!entity.status_rooted);
+        assert_eq!(entity.jx_ailments, ailment::JxAilments::default());
+        assert_eq!((entity.body_state, entity.speed), (0, 180));
+        assert_cell_walk_takes(entity, 180);
+    }
+
+    #[test]
+    fn efst_burning_weaken_flags() {
+        let mut app = app_with_unit();
+        icon(&mut app, 737, true, 0);
+        assert!(unit(&mut app).jx_ailments.burning);
+        assert!(!unit(&mut app).jx_ailments.weaken);
+        icon(&mut app, 418, true, -20);
+        assert!(unit(&mut app).jx_ailments.weaken);
+        icon(&mut app, 737, false, 0);
+        assert!(!unit(&mut app).jx_ailments.burning);
+        assert!(unit(&mut app).jx_ailments.weaken);
+        icon(&mut app, 418, false, 0);
+        assert_eq!(unit(&mut app).jx_ailments, ailment::JxAilments::default());
+    }
+
+    #[test]
+    fn dot_tick_shows_number_without_swing() {
+        let mut app = app_with_unit();
+        app.handle_entity_action(UNIT, UNIT, ActionType::AttackNomotion, 25, 0, 0, 0, 1, 0);
+        let entity = unit(&mut app);
+        assert_eq!(entity.state(), EntityState::Standing);
+        assert_eq!(entity.target_gid, None);
+        let hits = entity.scheduled_hits.drain_ready(f32::MAX);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].damage, 25);
+        assert_eq!(hits[0].message, DamageMessage::AttackedNoMotion);
+        assert!(!hits[0].hit_effect);
+
+        app.game.world.entities.insert(monster(ATTACKER));
+        app.handle_entity_action(
+            ATTACKER,
+            UNIT,
+            ActionType::AttackNomotion,
+            25,
+            0,
+            0,
+            0,
+            1,
+            0,
+        );
+        let attacker = app.game.world.entities.get_mut(ATTACKER).unwrap();
+        assert_eq!(attacker.target_gid, Some(UNIT));
     }
 }

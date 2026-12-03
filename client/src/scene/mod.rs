@@ -231,6 +231,7 @@ impl App {
                             entity.body_state,
                             entity.health_state,
                             entity.rooted,
+                            ailment::JxAilments::default(),
                         )
                         .tint
                         {

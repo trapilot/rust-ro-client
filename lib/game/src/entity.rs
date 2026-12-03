@@ -1,3 +1,4 @@
+use crate::ailment::JxAilments;
 use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
 use models::enums::client_effect_icon::ClientEffectIcon;
@@ -363,6 +364,10 @@ pub struct Entity {
     pub health_state: i16,
     /// Blade Stop / Root: darkens the body and freezes motion until released.
     pub rooted: bool,
+    /// Root from a status effect: stops walking only.
+    pub status_rooted: bool,
+    pub jx_ailments: JxAilments,
+    pub slow_speed_percent: i32,
     /// opt3 status bits, the only channel that carries the body-buff auras.
     pub opt3: i32,
     pub base_level: i16,
@@ -502,6 +507,9 @@ impl Entity {
             body_state: 0,
             health_state: 0,
             rooted: false,
+            status_rooted: false,
+            jx_ailments: JxAilments::default(),
+            slow_speed_percent: 0,
             opt3: 0,
             base_level: 0,
             is_boss: false,
@@ -1077,6 +1085,10 @@ impl Entity {
             8 => self.shield = value,
             _ => {}
         }
+    }
+
+    pub fn is_rooted(&self) -> bool {
+        self.rooted
     }
 
     pub fn react_to_status(&mut self, icon: ClientEffectIcon, active: bool) {

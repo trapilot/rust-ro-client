@@ -18,6 +18,10 @@ impl App {
         })
     }
 
+    pub(crate) fn is_local_player_walk_blocked(&self) -> bool {
+        self.is_local_player_incapacitated()
+    }
+
     /// The local player is Hiding (not cloaking) without Tunnel Drive: the
     /// server drops any walk request, so we never send one.
     pub(crate) fn player_hide_move_blocked(&self) -> bool {

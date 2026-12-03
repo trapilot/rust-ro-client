@@ -1788,4 +1788,25 @@ mod tests {
 
         assert!(status_icon_info(-1).is_none());
     }
+
+    #[test]
+    fn jx_status_icons_vietnamese() {
+        let expected = [
+            (13, "Làm chậm", "Giảm tốc chạy và tốc đánh"),
+            (
+                45,
+                "Trói",
+                "Không thể di chuyển\nVẫn đánh và dùng kỹ năng được",
+            ),
+            (418, "Suy yếu", "Giảm sát thương gây ra"),
+            (737, "Bỏng", "Mất máu mỗi giây"),
+        ];
+        for (efst, name, description) in expected {
+            let info = status_icon_info(efst).unwrap_or_else(|| panic!("no icon for {efst}"));
+            assert_eq!((info.name, info.description), (name, description));
+            assert_eq!(info.category, StatusCategory::Debuff);
+            assert!(info.icon.ends_with(".tga"));
+        }
+        assert_eq!(status_icon_info(737).unwrap().icon, "burnt.tga");
+    }
 }
