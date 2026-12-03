@@ -1077,8 +1077,9 @@ impl App {
     ) {
         let gid = self.game.world.entities.resolve_key(gid);
         let is_player = self.game.world.entities.player_id() == Some(gid);
+        let now_ms = self.start_time.elapsed().as_millis() as u64;
         if let Some(entity) = self.game.world.entities.get_mut(gid) {
-            entity.apply_ailment_icon(efst, active, val1);
+            entity.receive_ailment_icon(efst, active, val1, now_ms, remain_ms);
         }
         let raw_reaction = status_reaction_by_efst(efst);
         let icon = ClientEffectIcon::try_from_value(efst as usize).ok();
@@ -2261,6 +2262,26 @@ mod tests {
         assert_eq!(entity.jx_ailments, ailment::JxAilments::default());
         assert_eq!((entity.body_state, entity.speed), (0, 180));
         assert_cell_walk_takes(entity, 180);
+    }
+
+    #[test]
+    fn event_stat_down_on_other_unit() {
+        let mut app = app_with_unit();
+        app.game.world.entities.set_player_id(ATTACKER);
+        icon(&mut app, 354, true, -20);
+        assert_cell_walk_takes(unit(&mut app), 188);
+        icon(&mut app, 354, false, 0);
+        assert_cell_walk_takes(unit(&mut app), 150);
+    }
+
+    #[test]
+    fn efst_expires_on_frame_update_without_off() {
+        let mut app = app_with_unit();
+        app.handle_status_effect_changed(UNIT, 45, true, 60_000, 0);
+        app.expire_entity_ailments(0);
+        assert!(unit(&mut app).status_rooted);
+        app.expire_entity_ailments(u64::MAX);
+        assert!(!unit(&mut app).status_rooted);
     }
 
     #[test]

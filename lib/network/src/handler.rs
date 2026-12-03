@@ -6679,6 +6679,33 @@ mod tests {
     }
 
     #[test]
+    fn msg_state_change_stat_down_vals() {
+        for packetver in JX_PACKETVERS {
+            let mut pkt = PacketZcMsgStateChange::new(packetver);
+            pkt.set_index(354);
+            pkt.set_aid(150000);
+            pkt.set_state(true);
+            pkt.set_remain_ms(8000);
+            pkt.set_val([-20, -10, 0]);
+            pkt.fill_raw();
+            let parsed = packets::packets_parser::parse(&pkt.raw, packetver);
+            assert!(
+                matches!(
+                    dispatch_packet(&*parsed, packetver).as_slice(),
+                    [GameEvent::StatusEffectChanged {
+                        gid: 150000,
+                        efst: 354,
+                        active: true,
+                        remain_ms: 8000,
+                        val1: -20,
+                    }]
+                ),
+                "{packetver}"
+            );
+        }
+    }
+
+    #[test]
     fn notify_act_nomotion_decodes_damage() {
         for packetver in JX_PACKETVERS {
             let mut pkt = PacketZcNotifyAct::new(packetver);

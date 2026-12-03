@@ -209,8 +209,8 @@ pub fn status_icon_info(efst: i16) -> Option<&'static StatusIconInfo> {
         },
         32 => &StatusIconInfo {
             icon: "armor_broken.tga",
-            name: "Armor is damaged",
-            description: "",
+            name: "Bùa trừ kháng",
+            description: "Giảm kháng ngũ hành và kháng hiệu ứng",
             category: StatusCategory::Debuff,
         },
         33 => &StatusIconInfo {
@@ -1067,8 +1067,8 @@ pub fn status_icon_info(efst: i16) -> Option<&'static StatusIconInfo> {
         },
         354 => &StatusIconInfo {
             icon: "marshofabyss.tga",
-            name: "Marsh of Abyss",
-            description: "Slows Movement\nReduces DEF, Flee",
+            name: "Bùa giảm thuộc tính",
+            description: "Giảm tốc chạy, tốc đánh, chính xác, né hoặc phòng thủ",
             category: StatusCategory::Debuff,
         },
         355 => &StatusIconInfo {
@@ -1820,5 +1820,31 @@ mod tests {
             assert!(info.icon.ends_with(".tga"));
         }
         assert_eq!(status_icon_info(737).unwrap().icon, "burnt.tga");
+    }
+
+    #[test]
+    fn jx_debuff_icons_vietnamese() {
+        let expected = [
+            (
+                32,
+                "Bùa trừ kháng",
+                "Giảm kháng ngũ hành và kháng hiệu ứng",
+                "armor_broken.tga",
+            ),
+            (
+                354,
+                "Bùa giảm thuộc tính",
+                "Giảm tốc chạy, tốc đánh, chính xác, né hoặc phòng thủ",
+                "marshofabyss.tga",
+            ),
+        ];
+        for (efst, name, description, icon) in expected {
+            let info = status_icon_info(efst).unwrap_or_else(|| panic!("no icon for {efst}"));
+            assert_eq!(
+                (info.name, info.description, info.icon),
+                (name, description, icon)
+            );
+            assert_eq!(info.category, StatusCategory::Debuff);
+        }
     }
 }

@@ -60,6 +60,7 @@ impl App {
         self.update_account_sprites(delta, elapsed);
         let now_ms = self.start_time.elapsed().as_millis() as u64;
         self.game.character.prune_expired(now_ms);
+        self.expire_entity_ailments(now_ms);
         self.update_movement(delta, elapsed);
         self.update_camera(delta);
         self.process_continuous_walk(delta);

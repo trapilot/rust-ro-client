@@ -1,5 +1,6 @@
 use crate::ailment::{
-    EFST_BURNING, EFST_ROOT, EFST_SLOW, EFST_WEAKEN, JxAilments, slowed_walk_delay,
+    EFST_BURNING, EFST_ROOT, EFST_SLOW, EFST_STAT_DOWN, EFST_WEAKEN, JX_EFSTS, JxAilments,
+    slowed_walk_delay,
 };
 use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
@@ -370,6 +371,9 @@ pub struct Entity {
     pub status_rooted: bool,
     pub jx_ailments: JxAilments,
     pub slow_speed_percent: i32,
+    pub stat_down_speed_percent: i32,
+    /// `(efst, time in ms)` of the icons that end by themselves if no OFF comes.
+    ailment_expiry: Vec<(i16, u64)>,
     /// opt3 status bits, the only channel that carries the body-buff auras.
     pub opt3: i32,
     pub base_level: i16,
@@ -512,6 +516,8 @@ impl Entity {
             status_rooted: false,
             jx_ailments: JxAilments::default(),
             slow_speed_percent: 0,
+            stat_down_speed_percent: 0,
+            ailment_expiry: Vec::new(),
             opt3: 0,
             base_level: 0,
             is_boss: false,
@@ -1093,10 +1099,11 @@ impl Entity {
         self.rooted || self.status_rooted
     }
 
-    /// `speed` is what the server declares, which never includes Slow.
+    /// `speed` never includes Slow or StatDown; each rounds in turn, as on the server.
     pub fn apply_walk_speed(&mut self) {
+        let slowed = slowed_walk_delay(self.speed, self.slow_speed_percent);
         self.movement
-            .set_speed(slowed_walk_delay(self.speed, self.slow_speed_percent));
+            .set_speed(slowed_walk_delay(slowed, self.stat_down_speed_percent));
     }
 
     pub fn apply_ailment_icon(&mut self, efst: i16, active: bool, val1: i32) {
@@ -1114,6 +1121,10 @@ impl Entity {
             }
             EFST_BURNING => self.jx_ailments.burning = active,
             EFST_WEAKEN => self.jx_ailments.weaken = active,
+            EFST_STAT_DOWN => {
+                self.stat_down_speed_percent = if active { val1 } else { 0 };
+                self.apply_walk_speed();
+            }
             _ => {}
         }
     }
@@ -1123,6 +1134,36 @@ impl Entity {
         self.status_rooted = false;
         self.jx_ailments = JxAilments::default();
         self.slow_speed_percent = 0;
+        self.stat_down_speed_percent = 0;
+        self.ailment_expiry.clear();
+    }
+
+    /// A timed ON expires locally because its OFF can arrive before it.
+    pub fn receive_ailment_icon(
+        &mut self,
+        efst: i16,
+        active: bool,
+        val1: i32,
+        now_ms: u64,
+        remain_ms: u32,
+    ) {
+        self.apply_ailment_icon(efst, active, val1);
+        self.ailment_expiry.retain(|(timed, _)| *timed != efst);
+        if active && remain_ms > 0 && JX_EFSTS.contains(&efst) {
+            self.ailment_expiry
+                .push((efst, now_ms.saturating_add(u64::from(remain_ms))));
+        }
+    }
+
+    pub fn expire_ailment_icons(&mut self, now_ms: u64) {
+        while let Some(index) = self
+            .ailment_expiry
+            .iter()
+            .position(|(_, ends_at)| now_ms >= *ends_at)
+        {
+            let (efst, _) = self.ailment_expiry.swap_remove(index);
+            self.apply_ailment_icon(efst, false, 0);
+        }
     }
 
     pub fn react_to_status(&mut self, icon: ClientEffectIcon, active: bool) {
@@ -2617,5 +2658,113 @@ mod tests {
         assert!(!e.is_fading());
         assert!((e.alpha() - 1.0).abs() < f32::EPSILON);
         assert!(!e.should_remove());
+    }
+
+    fn assert_cell_walk_takes(entity: &mut Entity, millis: u16) {
+        entity.movement.set_position(10.0, 10.0);
+        let step = PathNode {
+            id: 0,
+            parent_id: 0,
+            x: 11,
+            y: 10,
+            g_cost: 0,
+            f_cost: 0,
+            is_open: false,
+            is_diagonal: false,
+        };
+        entity.movement.start_move(vec![step], 0.0);
+        entity.movement.update(f32::from(millis - 2) / 1000.0);
+        assert!(entity.movement.is_moving(), "faster than {millis} ms");
+        entity.movement.update(f32::from(millis + 2) / 1000.0);
+        assert!(!entity.movement.is_moving(), "slower than {millis} ms");
+    }
+
+    fn walker() -> Entity {
+        let mut entity = make_entity();
+        entity.speed = 150;
+        entity.apply_walk_speed();
+        entity
+    }
+
+    #[test]
+    fn walk_speed_slow_and_stat_down_match_server() {
+        let mut entity = walker();
+        entity.slow_speed_percent = -30;
+        entity.stat_down_speed_percent = -20;
+        entity.apply_walk_speed();
+        assert_cell_walk_takes(&mut entity, 268);
+    }
+
+    #[test]
+    fn efst_stat_down_adjusts_walk_speed() {
+        let mut entity = walker();
+        entity.apply_ailment_icon(13, true, -30);
+        entity.apply_ailment_icon(354, true, -20);
+        assert_cell_walk_takes(&mut entity, 268);
+        entity.apply_ailment_icon(354, false, 0);
+        assert_cell_walk_takes(&mut entity, 214);
+        entity.apply_ailment_icon(354, true, -20);
+        entity.clear_ailment_icons();
+        assert_eq!(entity.stat_down_speed_percent, 0);
+        entity.apply_walk_speed();
+        assert_cell_walk_takes(&mut entity, 150);
+    }
+
+    #[test]
+    fn ailment_icon_self_expires() {
+        let mut entity = walker();
+        entity.receive_ailment_icon(45, true, 0, 0, 1000);
+        entity.expire_ailment_icons(999);
+        assert!(entity.status_rooted);
+        entity.expire_ailment_icons(1000);
+        assert!(!entity.status_rooted);
+    }
+
+    #[test]
+    fn stale_on_after_off_self_heals() {
+        let mut entity = walker();
+        entity.receive_ailment_icon(354, false, 0, 0, 0);
+        entity.receive_ailment_icon(354, true, -20, 5, 30);
+        entity.receive_ailment_icon(45, true, 0, 5, 30);
+        entity.expire_ailment_icons(34);
+        assert!(entity.status_rooted);
+        entity.expire_ailment_icons(35);
+        assert!(!entity.status_rooted);
+        assert_cell_walk_takes(&mut entity, 150);
+    }
+
+    #[test]
+    fn ailment_refresh_replaces_expiry() {
+        let mut entity = walker();
+        entity.receive_ailment_icon(354, true, -20, 0, 1000);
+        entity.receive_ailment_icon(354, true, -20, 500, 2000);
+        entity.expire_ailment_icons(2499);
+        assert_cell_walk_takes(&mut entity, 188);
+        entity.expire_ailment_icons(2500);
+        assert_cell_walk_takes(&mut entity, 150);
+    }
+
+    #[test]
+    fn ailment_expiry_only_for_timed_jx_icons() {
+        let mut entity = walker();
+        for efst in [13, 45, 418, 737, 354] {
+            entity.receive_ailment_icon(efst, true, -20, 0, 10);
+        }
+        entity.expire_ailment_icons(10);
+        assert!(!entity.status_rooted);
+        assert_eq!(entity.jx_ailments, JxAilments::default());
+        assert_cell_walk_takes(&mut entity, 150);
+
+        // An ON without a duration stays until its OFF.
+        entity.receive_ailment_icon(45, true, 0, 0, 0);
+        entity.expire_ailment_icons(u64::MAX);
+        assert!(entity.status_rooted);
+
+        // A re-declared unit forgets the old deadlines.
+        entity.receive_ailment_icon(45, true, 0, 0, 10);
+        entity.clear_ailment_icons();
+        entity.receive_ailment_icon(45, true, 0, 0, 0);
+        entity.expire_ailment_icons(10);
+        assert!(entity.status_rooted);
     }
 }
