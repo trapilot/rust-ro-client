@@ -2671,6 +2671,12 @@ impl App {
                 GameEvent::ToggleEmotionWindow => {
                     self.windows.emotion_window.toggle();
                 }
+                GameEvent::RequestPkMode { on } => {
+                    self.channel.send_packet(build_jx_pk_mode_packet(on));
+                }
+                GameEvent::RequestMount { mount } => {
+                    self.channel.send_packet(build_jx_mount_packet(mount));
+                }
                 GameEvent::RequestEmotion { emote_type } => {
                     self.channel
                         .send_packet(build_emotion_packet(emote_type, self.active_packetver));

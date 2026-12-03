@@ -690,7 +690,14 @@ impl App {
                     ));
                 }
             }
-            HotkeyAction::TogglePkMode | HotkeyAction::ToggleMount => {}
+            HotkeyAction::TogglePkMode => {
+                let on = !self.game.character.pk_mode;
+                self.pending_events.push(GameEvent::RequestPkMode { on });
+            }
+            HotkeyAction::ToggleMount => {
+                let mount = !self.game.character.mounted;
+                self.pending_events.push(GameEvent::RequestMount { mount });
+            }
             HotkeyAction::CycleMinimap => self.windows.minimap_window.cycle_visibility(),
             HotkeyAction::ToggleWorldMap => self.windows.world_map_window.toggle(),
             HotkeyAction::MercenaryFollow => {
