@@ -1,3 +1,6 @@
+use crate::ailment::{
+    EFST_BURNING, EFST_ROOT, EFST_SLOW, EFST_WEAKEN, JxAilments, slowed_walk_delay,
+};
 use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
 use models::enums::client_effect_icon::ClientEffectIcon;
@@ -363,6 +366,10 @@ pub struct Entity {
     pub health_state: i16,
     /// Blade Stop / Root: darkens the body and freezes motion until released.
     pub rooted: bool,
+    /// Root from a status effect: stops walking only.
+    pub status_rooted: bool,
+    pub jx_ailments: JxAilments,
+    pub slow_speed_percent: i32,
     /// opt3 status bits, the only channel that carries the body-buff auras.
     pub opt3: i32,
     pub base_level: i16,
@@ -502,6 +509,9 @@ impl Entity {
             body_state: 0,
             health_state: 0,
             rooted: false,
+            status_rooted: false,
+            jx_ailments: JxAilments::default(),
+            slow_speed_percent: 0,
             opt3: 0,
             base_level: 0,
             is_boss: false,
@@ -1077,6 +1087,42 @@ impl Entity {
             8 => self.shield = value,
             _ => {}
         }
+    }
+
+    pub fn is_rooted(&self) -> bool {
+        self.rooted || self.status_rooted
+    }
+
+    /// `speed` is what the server declares, which never includes Slow.
+    pub fn apply_walk_speed(&mut self) {
+        self.movement
+            .set_speed(slowed_walk_delay(self.speed, self.slow_speed_percent));
+    }
+
+    pub fn apply_ailment_icon(&mut self, efst: i16, active: bool, val1: i32) {
+        match efst {
+            EFST_ROOT => {
+                self.status_rooted = active;
+                if active {
+                    self.movement.stop();
+                }
+            }
+            EFST_SLOW => {
+                self.jx_ailments.slow = active;
+                self.slow_speed_percent = if active { val1 } else { 0 };
+                self.apply_walk_speed();
+            }
+            EFST_BURNING => self.jx_ailments.burning = active,
+            EFST_WEAKEN => self.jx_ailments.weaken = active,
+            _ => {}
+        }
+    }
+
+    /// For a re-declared unit: the server follows with every icon still active.
+    pub fn clear_ailment_icons(&mut self) {
+        self.status_rooted = false;
+        self.jx_ailments = JxAilments::default();
+        self.slow_speed_percent = 0;
     }
 
     pub fn react_to_status(&mut self, icon: ClientEffectIcon, active: bool) {

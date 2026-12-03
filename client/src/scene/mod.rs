@@ -230,7 +230,8 @@ impl App {
                         if let Some(rgb) = ailment::ailment_visual(
                             entity.body_state,
                             entity.health_state,
-                            entity.rooted,
+                            entity.is_rooted(),
+                            entity.jx_ailments,
                         )
                         .tint
                         {

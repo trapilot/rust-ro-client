@@ -6643,4 +6643,65 @@ mod tests {
             );
         }
     }
+
+    const JX_PACKETVERS: [u32; 2] = [20111102, 20120307];
+
+    fn slow_on_wire(packetver: u32) -> Vec<u8> {
+        let mut pkt = PacketZcMsgStateChange::new(packetver);
+        pkt.set_index(13);
+        pkt.set_aid(150000);
+        pkt.set_state(true);
+        pkt.set_remain_ms(3000);
+        pkt.set_val([-30, -10, 0]);
+        pkt.fill_raw();
+        assert_eq!(pkt.raw[..2], [0x3f, 0x04]);
+        pkt.raw
+    }
+
+    #[test]
+    fn msg_state_change_negative_val1() {
+        for packetver in JX_PACKETVERS {
+            let parsed = packets::packets_parser::parse(&slow_on_wire(packetver), packetver);
+            assert!(
+                matches!(
+                    dispatch_packet(&*parsed, packetver).as_slice(),
+                    [GameEvent::StatusEffectChanged {
+                        gid: 150000,
+                        efst: 13,
+                        active: true,
+                        remain_ms: 3000,
+                        val1: -30,
+                    }]
+                ),
+                "{packetver}"
+            );
+        }
+    }
+
+    #[test]
+    fn notify_act_nomotion_decodes_damage() {
+        for packetver in JX_PACKETVERS {
+            let mut pkt = PacketZcNotifyAct::new(packetver);
+            pkt.set_gid(300123);
+            pkt.set_target_gid(300123);
+            pkt.set_action(4);
+            pkt.set_damage(25);
+            pkt.set_count(1);
+            pkt.fill_raw();
+            let parsed = packets::packets_parser::parse(&pkt.raw, packetver);
+            assert!(
+                matches!(
+                    dispatch_packet(&*parsed, packetver).as_slice(),
+                    [GameEvent::EntityAction {
+                        gid: 300123,
+                        target_gid: 300123,
+                        action: ActionType::AttackNomotion,
+                        damage: 25,
+                        ..
+                    }]
+                ),
+                "{packetver}"
+            );
+        }
+    }
 }

@@ -95,8 +95,8 @@ pub fn status_icon_info(efst: i16) -> Option<&'static StatusIconInfo> {
         },
         13 => &StatusIconInfo {
             icon: "decrease_agi.tga",
-            name: "Decrease Agility",
-            description: "Reduces Movement Speed\nReduces ASPD",
+            name: "Làm chậm",
+            description: "Giảm tốc chạy và tốc đánh",
             category: StatusCategory::Debuff,
         },
         14 => &StatusIconInfo {
@@ -266,6 +266,12 @@ pub fn status_icon_info(efst: i16) -> Option<&'static StatusIconInfo> {
             name: "Increases Movement Speed",
             description: "",
             category: StatusCategory::Buff,
+        },
+        45 => &StatusIconInfo {
+            icon: "ankle_snare.tga",
+            name: "Trói",
+            description: "Không thể di chuyển\nVẫn đánh và dùng kỹ năng được",
+            category: StatusCategory::Debuff,
         },
         50 => &StatusIconInfo {
             icon: "strip_weapon.tga",
@@ -1325,8 +1331,8 @@ pub fn status_icon_info(efst: i16) -> Option<&'static StatusIconInfo> {
         },
         418 => &StatusIconInfo {
             icon: "masquerade_weakness.tga",
-            name: "Masquerade: Weakness",
-            description: "Reduces Max HP\nWhen evaded, weapon, shield is taken off.\nCannot equip weapons and shield",
+            name: "Suy yếu",
+            description: "Giảm sát thương gây ra",
             category: StatusCategory::Debuff,
         },
         419 => &StatusIconInfo {
@@ -1767,6 +1773,12 @@ pub fn status_icon_info(efst: i16) -> Option<&'static StatusIconInfo> {
             description: "",
             category: StatusCategory::Buff,
         },
+        737 => &StatusIconInfo {
+            icon: "burnt.tga",
+            name: "Bỏng",
+            description: "Mất máu mỗi giây",
+            category: StatusCategory::Debuff,
+        },
         _ => return None,
     };
     Some(info)
@@ -1787,5 +1799,26 @@ mod tests {
         assert_eq!(dec_agi.category, StatusCategory::Debuff);
 
         assert!(status_icon_info(-1).is_none());
+    }
+
+    #[test]
+    fn jx_status_icons_vietnamese() {
+        let expected = [
+            (13, "Làm chậm", "Giảm tốc chạy và tốc đánh"),
+            (
+                45,
+                "Trói",
+                "Không thể di chuyển\nVẫn đánh và dùng kỹ năng được",
+            ),
+            (418, "Suy yếu", "Giảm sát thương gây ra"),
+            (737, "Bỏng", "Mất máu mỗi giây"),
+        ];
+        for (efst, name, description) in expected {
+            let info = status_icon_info(efst).unwrap_or_else(|| panic!("no icon for {efst}"));
+            assert_eq!((info.name, info.description), (name, description));
+            assert_eq!(info.category, StatusCategory::Debuff);
+            assert!(info.icon.ends_with(".tga"));
+        }
+        assert_eq!(status_icon_info(737).unwrap().icon, "burnt.tga");
     }
 }

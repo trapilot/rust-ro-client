@@ -30,7 +30,7 @@ impl App {
                 "player movement speed from server"
             );
             entity.speed = speed;
-            entity.movement.set_speed(speed);
+            entity.apply_walk_speed();
         }
         if let Ok(StatusTypes::Baselevel) = StatusTypes::try_from_value(var_id as usize)
             && let Some(gid) = self.game.world.entities.player_id()

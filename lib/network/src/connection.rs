@@ -352,6 +352,36 @@ mod tests {
     }
 
     #[test]
+    fn msg_state_change_truncated_no_panic() {
+        for packetver in [20111102, 20120307] {
+            let mut wire = vec![0x3f, 0x04, 13, 0];
+            wire.extend_from_slice(&150000u32.to_le_bytes());
+            wire.push(1);
+            wire.extend_from_slice(&3000u32.to_le_bytes());
+            for val in [-30i32, -10, 0] {
+                wire.extend_from_slice(&val.to_le_bytes());
+            }
+            for length in 0..wire.len() {
+                let mut truncated = wire[..length].to_vec();
+                let framed =
+                    Connection::drain_packets(&mut truncated, packetver, PacketTrace::None);
+                assert!(
+                    framed.is_empty(),
+                    "{packetver}: decoded from {length} bytes"
+                );
+                assert_eq!(
+                    truncated,
+                    wire[..length],
+                    "{packetver}: lost bytes at {length}"
+                );
+            }
+            let framed = Connection::drain_packets(&mut wire, packetver, PacketTrace::None);
+            assert_eq!(framed.len(), 1, "{packetver}");
+            assert!(wire.is_empty());
+        }
+    }
+
+    #[test]
     fn hc_delete_char_cancel_truncated_does_not_panic() {
         let packetver = 20120307;
         let mut wire = vec![0x2c, 0x08];

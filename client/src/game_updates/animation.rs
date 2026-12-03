@@ -111,6 +111,7 @@ impl App {
                             entity.body_state,
                             entity.health_state,
                             entity.rooted,
+                            entity.jx_ailments,
                         )
                         .motion_locked)
                 {

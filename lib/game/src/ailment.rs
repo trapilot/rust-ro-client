@@ -15,6 +15,27 @@ pub const OPT2_ANGELUS: i16 = 0x0020;
 pub const OPT2_BLEEDING: i16 = 0x0040;
 pub const OPT2_DEADLYPOISON: i16 = 0x0080;
 
+pub const EFST_SLOW: i16 = 13;
+pub const EFST_ROOT: i16 = 45;
+pub const EFST_WEAKEN: i16 = 418;
+pub const EFST_BURNING: i16 = 737;
+
+/// Statuses the client only learns from their icon packets.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct JxAilments {
+    pub burning: bool,
+    pub slow: bool,
+    pub weaken: bool,
+}
+
+/// Must match the server's formula, or the client outruns its own character.
+pub fn slowed_walk_delay(speed: u16, speed_percent: i32) -> u16 {
+    let rate = 100i32.saturating_add(speed_percent).max(10);
+    (speed as f64 * 100.0 / rate as f64)
+        .round()
+        .min(u16::MAX as f64) as u16
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AilmentOverlay {
     Stun,
@@ -55,16 +76,26 @@ pub struct AilmentVisual {
     pub local_fullscreen_blind: bool,
 }
 
-pub fn ailment_visual(body_state: i16, health_state: i16, rooted: bool) -> AilmentVisual {
+pub fn ailment_visual(
+    body_state: i16,
+    health_state: i16,
+    rooted: bool,
+    jx: JxAilments,
+) -> AilmentVisual {
     AilmentVisual {
-        tint: ailment_tint(body_state, health_state, rooted),
+        tint: ailment_tint(body_state, health_state, rooted, jx),
         motion_locked: rooted || matches!(body_state, OPT1_FREEZE | OPT1_STONE),
         local_fullscreen_blind: health_state & OPT2_BLIND != 0,
     }
 }
 
-/// Health-state colors override body-state ones; order: Curse > Bleeding > Poison > Freeze > Stone > StoneWait > Root.
-fn ailment_tint(body_state: i16, health_state: i16, rooted: bool) -> Option<[u8; 3]> {
+/// Health-state colors override body-state ones; the order of the checks is the priority.
+fn ailment_tint(
+    body_state: i16,
+    health_state: i16,
+    rooted: bool,
+    jx: JxAilments,
+) -> Option<[u8; 3]> {
     if health_state & OPT2_CURSE != 0 {
         return Some([200, 50, 50]);
     }
@@ -74,11 +105,16 @@ fn ailment_tint(body_state: i16, health_state: i16, rooted: bool) -> Option<[u8;
     if health_state & (OPT2_POISON | OPT2_DEADLYPOISON) != 0 {
         return Some([0, 192, 64]);
     }
+    if jx.burning {
+        return Some([255, 96, 0]);
+    }
     match body_state {
         OPT1_FREEZE => Some([0, 128, 255]),
         OPT1_STONE => Some([64, 64, 64]),
         OPT1_STONEWAIT => Some([128, 128, 128]),
         _ if rooted => Some([64, 64, 64]),
+        _ if jx.slow => Some([128, 192, 255]),
+        _ if jx.weaken => Some([160, 96, 192]),
         _ => None,
     }
 }
@@ -110,37 +146,43 @@ pub fn ailment_overlays(body_state: i16, health_state: i16) -> Vec<AilmentOverla
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::entity::{Entity, EntityType};
 
     #[test]
     fn ailment_visual_tint_precedence_and_motion_lock() {
-        let v = ailment_visual(OPT1_FREEZE, 0, false);
+        let v = ailment_visual(OPT1_FREEZE, 0, false, JxAilments::default());
         assert_eq!(v.tint, Some([0, 128, 255]));
         assert!(v.motion_locked);
 
-        let v = ailment_visual(0, OPT2_POISON, false);
+        let v = ailment_visual(0, OPT2_POISON, false, JxAilments::default());
         assert_eq!(v.tint, Some([0, 192, 64]));
         assert!(!v.motion_locked);
 
-        let v = ailment_visual(0, OPT2_POISON | OPT2_BLEEDING | OPT2_CURSE, false);
+        let v = ailment_visual(
+            0,
+            OPT2_POISON | OPT2_BLEEDING | OPT2_CURSE,
+            false,
+            JxAilments::default(),
+        );
         assert_eq!(v.tint, Some([200, 50, 50]));
 
-        let v = ailment_visual(OPT1_FREEZE, OPT2_POISON, false);
+        let v = ailment_visual(OPT1_FREEZE, OPT2_POISON, false, JxAilments::default());
         assert_eq!(v.tint, Some([0, 192, 64]));
         assert!(v.motion_locked);
 
-        let v = ailment_visual(OPT1_STONEWAIT, 0, false);
+        let v = ailment_visual(OPT1_STONEWAIT, 0, false, JxAilments::default());
         assert_eq!(v.tint, Some([128, 128, 128]));
         assert!(!v.motion_locked);
     }
 
     #[test]
     fn root_darkens_and_locks_but_yields_to_a_stronger_status() {
-        let v = ailment_visual(0, 0, true);
+        let v = ailment_visual(0, 0, true, JxAilments::default());
         assert_eq!(v.tint, Some([64, 64, 64]));
         assert!(v.motion_locked);
 
         // A real status tint still wins over Root's dark grey.
-        let v = ailment_visual(0, OPT2_POISON, true);
+        let v = ailment_visual(0, OPT2_POISON, true, JxAilments::default());
         assert_eq!(v.tint, Some([0, 192, 64]));
         assert!(v.motion_locked, "still immobile while rooted");
     }
@@ -171,5 +213,88 @@ mod tests {
         assert!(!AilmentOverlay::Stun.on_body());
         assert!(ailment_overlays(0, OPT2_ANGELUS).is_empty());
         assert!(ailment_overlays(0, OPT2_BLIND).is_empty());
+    }
+
+    const BURNING: JxAilments = JxAilments {
+        burning: true,
+        slow: false,
+        weaken: false,
+    };
+
+    #[test]
+    fn burning_tint_below_poison() {
+        assert_eq!(
+            ailment_visual(0, 0, false, BURNING).tint,
+            Some([255, 96, 0])
+        );
+        let poisoned = ailment_visual(0, OPT2_POISON, false, BURNING);
+        assert_eq!(poisoned.tint, Some([0, 192, 64]));
+        let frozen = ailment_visual(OPT1_FREEZE, 0, false, BURNING);
+        assert_eq!(frozen.tint, Some([255, 96, 0]));
+        assert!(frozen.motion_locked);
+        assert!(!ailment_visual(0, 0, false, BURNING).motion_locked);
+    }
+
+    #[test]
+    fn slow_weaken_tint_priority() {
+        let both = JxAilments {
+            burning: false,
+            slow: true,
+            weaken: true,
+        };
+        let weaken_only = JxAilments {
+            slow: false,
+            ..both
+        };
+        assert_eq!(
+            ailment_visual(0, 0, false, both).tint,
+            Some([128, 192, 255])
+        );
+        assert_eq!(
+            ailment_visual(0, 0, false, weaken_only).tint,
+            Some([160, 96, 192])
+        );
+        assert_eq!(ailment_visual(0, 0, true, both).tint, Some([64, 64, 64]));
+        assert_eq!(
+            ailment_visual(OPT1_STONEWAIT, 0, false, both).tint,
+            Some([128, 128, 128])
+        );
+    }
+
+    #[test]
+    fn slowed_walk_delay_matches_server() {
+        assert_eq!(slowed_walk_delay(150, -30), 214);
+        assert_eq!(slowed_walk_delay(150, 0), 150);
+        assert_eq!(slowed_walk_delay(150, -95), 1500);
+        assert_eq!(slowed_walk_delay(150, i32::MIN), 1500);
+        assert_eq!(slowed_walk_delay(u16::MAX, -50), u16::MAX);
+    }
+
+    #[test]
+    fn status_root_blocks_movement() {
+        let mut entity = Entity::new(
+            1,
+            EntityType::Monster,
+            1002,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10,
+            10,
+            0,
+            150,
+        );
+        assert!(!entity.is_rooted());
+        entity.status_rooted = true;
+        assert!(entity.is_rooted());
+        assert!(movement_blocked(entity.body_state, entity.is_rooted()));
+        entity.status_rooted = false;
+        entity.rooted = true;
+        assert!(entity.is_rooted());
     }
 }
