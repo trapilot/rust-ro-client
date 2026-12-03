@@ -1077,8 +1077,9 @@ impl App {
     ) {
         let gid = self.game.world.entities.resolve_key(gid);
         let is_player = self.game.world.entities.player_id() == Some(gid);
+        let now_ms = self.start_time.elapsed().as_millis() as u64;
         if let Some(entity) = self.game.world.entities.get_mut(gid) {
-            entity.apply_ailment_icon(efst, active, val1);
+            entity.receive_ailment_icon(efst, active, val1, now_ms, remain_ms);
         }
         let raw_reaction = status_reaction_by_efst(efst);
         let icon = ClientEffectIcon::try_from_value(efst as usize).ok();
