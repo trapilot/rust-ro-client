@@ -21,6 +21,14 @@ pub const EFST_WEAKEN: i16 = 418;
 pub const EFST_BURNING: i16 = 737;
 pub const EFST_RESIST_DOWN: i16 = 32;
 pub const EFST_STAT_DOWN: i16 = 354;
+pub const JX_EFSTS: [i16; 6] = [
+    EFST_SLOW,
+    EFST_ROOT,
+    EFST_WEAKEN,
+    EFST_BURNING,
+    EFST_RESIST_DOWN,
+    EFST_STAT_DOWN,
+];
 
 /// Statuses the client only learns from their icon packets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

@@ -1,5 +1,6 @@
 use crate::ailment::{
-    EFST_BURNING, EFST_ROOT, EFST_SLOW, EFST_STAT_DOWN, EFST_WEAKEN, JxAilments, slowed_walk_delay,
+    EFST_BURNING, EFST_ROOT, EFST_SLOW, EFST_STAT_DOWN, EFST_WEAKEN, JX_EFSTS, JxAilments,
+    slowed_walk_delay,
 };
 use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
@@ -1138,19 +1139,33 @@ impl Entity {
         self.ailment_expiry.clear();
     }
 
+    /// An icon packet. A timed ON also ends here by itself, as the server may
+    /// have sent its OFF to this client before the ON arrived.
     pub fn receive_ailment_icon(
         &mut self,
-        _efst: i16,
-        _active: bool,
-        _val1: i32,
-        _now_ms: u64,
-        _remain_ms: u32,
+        efst: i16,
+        active: bool,
+        val1: i32,
+        now_ms: u64,
+        remain_ms: u32,
     ) {
-        todo!("receive_ailment_icon")
+        self.apply_ailment_icon(efst, active, val1);
+        self.ailment_expiry.retain(|(timed, _)| *timed != efst);
+        if active && remain_ms > 0 && JX_EFSTS.contains(&efst) {
+            self.ailment_expiry
+                .push((efst, now_ms.saturating_add(u64::from(remain_ms))));
+        }
     }
 
-    pub fn expire_ailment_icons(&mut self, _now_ms: u64) {
-        todo!("expire_ailment_icons")
+    pub fn expire_ailment_icons(&mut self, now_ms: u64) {
+        while let Some(index) = self
+            .ailment_expiry
+            .iter()
+            .position(|(_, ends_at)| now_ms >= *ends_at)
+        {
+            let (efst, _) = self.ailment_expiry.swap_remove(index);
+            self.apply_ailment_icon(efst, false, 0);
+        }
     }
 
     pub fn react_to_status(&mut self, icon: ClientEffectIcon, active: bool) {
