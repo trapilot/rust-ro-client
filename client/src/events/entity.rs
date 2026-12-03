@@ -92,12 +92,22 @@ fn is_weather_effect(id: EffectId) -> bool {
 impl App {
     pub(super) fn handle_move_mode_changed(
         &mut self,
-        _gid: u32,
-        _pk_mode: bool,
-        _mounted: bool,
-        _walking: bool,
-        _speed_percent: i32,
+        gid: u32,
+        pk_mode: bool,
+        mounted: bool,
+        walking: bool,
+        speed_percent: i32,
     ) {
+        if self.game.world.entities.player_id() == Some(gid) {
+            let character = &mut self.game.character;
+            character.pk_mode = pk_mode;
+            character.mounted = mounted;
+            character.walking = walking;
+        }
+        if let Some(entity) = self.game.world.entities.get_mut(gid) {
+            entity.move_mode_speed_percent = speed_percent;
+            entity.apply_walk_speed();
+        }
     }
 
     #[allow(clippy::too_many_arguments)]

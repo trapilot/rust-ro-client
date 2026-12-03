@@ -1101,9 +1101,10 @@ impl Entity {
         self.rooted || self.status_rooted
     }
 
-    /// `speed` never includes Slow or StatDown; each rounds in turn, as on the server.
+    /// `speed` is the base; each percent rounds in turn, as on the server.
     pub fn apply_walk_speed(&mut self) {
-        let slowed = slowed_walk_delay(self.speed, self.slow_speed_percent);
+        let moving = slowed_walk_delay(self.speed, self.move_mode_speed_percent);
+        let slowed = slowed_walk_delay(moving, self.slow_speed_percent);
         self.movement
             .set_speed(slowed_walk_delay(slowed, self.stat_down_speed_percent));
     }
