@@ -209,8 +209,8 @@ pub fn status_icon_info(efst: i16) -> Option<&'static StatusIconInfo> {
         },
         32 => &StatusIconInfo {
             icon: "armor_broken.tga",
-            name: "Armor is damaged",
-            description: "",
+            name: "Bùa trừ kháng",
+            description: "Giảm kháng ngũ hành và kháng hiệu ứng",
             category: StatusCategory::Debuff,
         },
         33 => &StatusIconInfo {
@@ -1067,8 +1067,8 @@ pub fn status_icon_info(efst: i16) -> Option<&'static StatusIconInfo> {
         },
         354 => &StatusIconInfo {
             icon: "marshofabyss.tga",
-            name: "Marsh of Abyss",
-            description: "Slows Movement\nReduces DEF, Flee",
+            name: "Bùa giảm thuộc tính",
+            description: "Giảm tốc chạy, tốc đánh, chính xác, né hoặc phòng thủ",
             category: StatusCategory::Debuff,
         },
         355 => &StatusIconInfo {

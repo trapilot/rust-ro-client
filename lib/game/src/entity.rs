@@ -1,5 +1,5 @@
 use crate::ailment::{
-    EFST_BURNING, EFST_ROOT, EFST_SLOW, EFST_WEAKEN, JxAilments, slowed_walk_delay,
+    EFST_BURNING, EFST_ROOT, EFST_SLOW, EFST_STAT_DOWN, EFST_WEAKEN, JxAilments, slowed_walk_delay,
 };
 use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
@@ -1098,10 +1098,12 @@ impl Entity {
         self.rooted || self.status_rooted
     }
 
-    /// `speed` is what the server declares, which never includes Slow.
+    /// `speed` is what the server declares, which never includes Slow or
+    /// StatDown. Applied one after the other, rounding each time like the server.
     pub fn apply_walk_speed(&mut self) {
+        let slowed = slowed_walk_delay(self.speed, self.slow_speed_percent);
         self.movement
-            .set_speed(slowed_walk_delay(self.speed, self.slow_speed_percent));
+            .set_speed(slowed_walk_delay(slowed, self.stat_down_speed_percent));
     }
 
     pub fn apply_ailment_icon(&mut self, efst: i16, active: bool, val1: i32) {
@@ -1119,6 +1121,10 @@ impl Entity {
             }
             EFST_BURNING => self.jx_ailments.burning = active,
             EFST_WEAKEN => self.jx_ailments.weaken = active,
+            EFST_STAT_DOWN => {
+                self.stat_down_speed_percent = if active { val1 } else { 0 };
+                self.apply_walk_speed();
+            }
             _ => {}
         }
     }
@@ -1128,6 +1134,8 @@ impl Entity {
         self.status_rooted = false;
         self.jx_ailments = JxAilments::default();
         self.slow_speed_percent = 0;
+        self.stat_down_speed_percent = 0;
+        self.ailment_expiry.clear();
     }
 
     pub fn receive_ailment_icon(
