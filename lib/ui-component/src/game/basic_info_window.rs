@@ -366,8 +366,10 @@ mod tests {
         let data = DataTable::new();
         let mut state = StateCache::new();
         let mut ctx = UiContext::new(800.0, 600.0);
-        // Long enough for a draining shadow to settle on the fill.
-        let mut ui = TestFrame::new().elapsed(1.0).build(&mut ctx, &mut state);
+        // A third of a second drains the shadow exactly onto the fill; longer overshoots.
+        let mut ui = TestFrame::new()
+            .elapsed(1.0 / 3.0)
+            .build(&mut ctx, &mut state);
         let mut build_ctx = BuildCtx::test(&mut character, &data);
 
         win.build(&mut ui, &mut build_ctx);
