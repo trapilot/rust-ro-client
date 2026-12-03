@@ -1,5 +1,5 @@
 use crate::helper::jx1_hud::{
-    self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT_DIM, TEXT_GOLD, bar_fraction,
+    self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT, TEXT_DIM, TEXT_GOLD, bar_fraction,
 };
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::{Character, job_class_name};
@@ -29,11 +29,16 @@ const BADGE_RADIUS: f32 = 9.0;
 const COLUMN_X: f32 = 66.0;
 const COLUMN_RIGHT: f32 = 218.0;
 const NAME_TOP: f32 = 12.0;
-const HP_TOP: f32 = 28.0;
-const SP_TOP: f32 = 43.0;
-const STAMINA_TOP: f32 = 0.0;
-const PK_LABEL: [f32; 4] = [0.0; 4];
-const BAR_H: f32 = 12.0;
+const HP_TOP: f32 = 27.0;
+const SP_TOP: f32 = 39.0;
+const STAMINA_TOP: f32 = 51.0;
+const BAR_H: f32 = 11.0;
+
+const STAMINA_FILL: [f32; 4] = [0.82, 0.60, 0.12, 1.0];
+const STAMINA_BG: [f32; 4] = [0.22, 0.15, 0.03, 0.90];
+const PK_LABEL: [f32; 4] = [1.0, 0.25, 0.20, 1.0];
+const MODE_LABEL_X: f32 = FRAME.x + FRAME.w + 6.0;
+const MODE_LABEL_LINE_H: f32 = 16.0;
 
 const SHADOW_DRAIN_SPEED: f32 = 3.0;
 const SHADOW_ALPHA: f32 = 0.45;
@@ -90,8 +95,13 @@ fn text_rows(name: &str, class: &str, measure: impl Fn(&str) -> f32) -> Vec<Text
     rows
 }
 
-fn mode_labels(_character: &Character) -> impl Iterator<Item = (&'static str, [f32; 4])> {
-    std::iter::empty()
+fn mode_labels(character: &Character) -> impl Iterator<Item = (&'static str, [f32; 4])> {
+    [
+        (character.pk_mode, "Đồ sát", PK_LABEL),
+        (character.walking, "Đi bộ", TEXT),
+    ]
+    .into_iter()
+    .filter_map(|(shown, label, color)| shown.then_some((label, color)))
 }
 
 /// The player frame anchored to the top-left corner.
@@ -143,6 +153,7 @@ impl BasicInfoWindow {
         shadow: &mut f32,
         fill: [f32; 4],
         bg: [f32; 4],
+        name: Option<&str>,
     ) {
         let fraction = bar_fraction(current, max);
         Self::update_shadow(shadow, fraction, ui.elapsed_secs);
@@ -150,7 +161,10 @@ impl BasicInfoWindow {
         let r = Rect::new(COLUMN_X, top, COLUMN_RIGHT - COLUMN_X, BAR_H);
         let shadow_color = [fill[0], fill[1], fill[2], SHADOW_ALPHA];
         jx1_hud::draw_bar(ui, r, *shadow, shadow_color, bg, None);
-        let label = format!("{current}/{max}");
+        let label = match name {
+            Some(name) => format!("{name} {current}/{max}"),
+            None => format!("{current}/{max}"),
+        };
         jx1_hud::draw_bar(ui, r, fraction, fill, NO_BG, Some(&label));
     }
 
@@ -206,6 +220,7 @@ impl InGameWindow for BasicInfoWindow {
             &mut self.hp_shadow,
             HP_FILL,
             HP_BG,
+            None,
         );
         Self::draw_gauge(
             ui,
@@ -214,7 +229,24 @@ impl InGameWindow for BasicInfoWindow {
             &mut self.sp_shadow,
             SP_FILL,
             SP_BG,
+            None,
         );
+        // A server without stamina never reports a maximum.
+        if character.max_stamina > 0 {
+            Self::draw_gauge(
+                ui,
+                STAMINA_TOP,
+                (character.stamina.into(), character.max_stamina.into()),
+                &mut self.stamina_shadow,
+                STAMINA_FILL,
+                STAMINA_BG,
+                Some("Thể lực"),
+            );
+        }
+        for (row, (label, color)) in mode_labels(character).enumerate() {
+            let y = NAME_TOP + ui.atlas.ascent + row as f32 * MODE_LABEL_LINE_H;
+            ui.text(MODE_LABEL_X, y, label, color);
+        }
 
         if portrait.clicked() {
             vec![GameEvent::ToggleCharacterInfo]
