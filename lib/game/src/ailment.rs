@@ -28,8 +28,12 @@ pub struct JxAilments {
     pub weaken: bool,
 }
 
-pub fn slowed_walk_delay(_speed: u16, _speed_percent: i32) -> u16 {
-    todo!("slowed_walk_delay")
+/// Must match the server's formula, or the client outruns its own character.
+pub fn slowed_walk_delay(speed: u16, speed_percent: i32) -> u16 {
+    let rate = 100i32.saturating_add(speed_percent).max(10);
+    (speed as f64 * 100.0 / rate as f64)
+        .round()
+        .min(u16::MAX as f64) as u16
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -76,17 +80,22 @@ pub fn ailment_visual(
     body_state: i16,
     health_state: i16,
     rooted: bool,
-    _jx: JxAilments,
+    jx: JxAilments,
 ) -> AilmentVisual {
     AilmentVisual {
-        tint: ailment_tint(body_state, health_state, rooted),
+        tint: ailment_tint(body_state, health_state, rooted, jx),
         motion_locked: rooted || matches!(body_state, OPT1_FREEZE | OPT1_STONE),
         local_fullscreen_blind: health_state & OPT2_BLIND != 0,
     }
 }
 
-/// Health-state colors override body-state ones; order: Curse > Bleeding > Poison > Freeze > Stone > StoneWait > Root.
-fn ailment_tint(body_state: i16, health_state: i16, rooted: bool) -> Option<[u8; 3]> {
+/// Health-state colors override body-state ones; the order of the checks is the priority.
+fn ailment_tint(
+    body_state: i16,
+    health_state: i16,
+    rooted: bool,
+    jx: JxAilments,
+) -> Option<[u8; 3]> {
     if health_state & OPT2_CURSE != 0 {
         return Some([200, 50, 50]);
     }
@@ -96,11 +105,16 @@ fn ailment_tint(body_state: i16, health_state: i16, rooted: bool) -> Option<[u8;
     if health_state & (OPT2_POISON | OPT2_DEADLYPOISON) != 0 {
         return Some([0, 192, 64]);
     }
+    if jx.burning {
+        return Some([255, 96, 0]);
+    }
     match body_state {
         OPT1_FREEZE => Some([0, 128, 255]),
         OPT1_STONE => Some([64, 64, 64]),
         OPT1_STONEWAIT => Some([128, 128, 128]),
         _ if rooted => Some([64, 64, 64]),
+        _ if jx.slow => Some([128, 192, 255]),
+        _ if jx.weaken => Some([160, 96, 192]),
         _ => None,
     }
 }

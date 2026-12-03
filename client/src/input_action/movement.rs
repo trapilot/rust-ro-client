@@ -18,8 +18,15 @@ impl App {
         })
     }
 
+    /// A status root leaves attacks and skills, so it is not an incapacity.
     pub(crate) fn is_local_player_walk_blocked(&self) -> bool {
         self.is_local_player_incapacitated()
+            || self
+                .game
+                .world
+                .entities
+                .player()
+                .is_some_and(|p| p.is_rooted())
     }
 
     /// The local player is Hiding (not cloaking) without Tunnel Drive: the
@@ -258,7 +265,7 @@ impl App {
             self.dispel_autocounter();
             return false;
         }
-        if self.is_local_player_incapacitated()
+        if self.is_local_player_walk_blocked()
             || self.player_hide_move_blocked()
             || self
                 .game

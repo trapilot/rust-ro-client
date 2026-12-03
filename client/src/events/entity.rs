@@ -26,7 +26,7 @@ use ragnarok_game::entity_collection::GROUND_SKILL_EXEC_SECS;
 use ragnarok_game::graffiti::Graffiti;
 use ragnarok_game::level_aura;
 use ragnarok_game::movement::direction_from_positions;
-use ragnarok_game::scheduled_hit::Swing;
+use ragnarok_game::scheduled_hit::{DamageMessage, ScheduledHit, Swing};
 use ragnarok_game::sound::tables::{
     StatusSoundKind, job_hit_sound, skill_hit_sound, status_sound, weapon_hit_sound,
 };
@@ -136,7 +136,9 @@ impl App {
             self.game.sprite_caches.sprites.remove(&gid);
             self.remove_gr2_model(gid);
         } else if let Some(existing) = self.game.world.entities.get_mut(gid) {
-            existing.movement.set_speed(speed);
+            existing.speed = speed;
+            existing.clear_ailment_icons();
+            existing.apply_walk_speed();
             // A re-declared entity is back in sight: cancel any out-of-sight fade
             // so it is not removed mid-frame, which would strip its keyed effects
             // (e.g. a warp portal) that the server will not re-send.
@@ -150,8 +152,10 @@ impl App {
                 existing.set_state(EntityState::Standing);
                 existing.state_timer = 0.0;
             }
-            let effect_changed = existing.effect_state != effect_state;
-            if effect_changed {
+            let looks_changed = existing.effect_state != effect_state
+                || existing.body_state != body_state
+                || existing.health_state != health_state;
+            if looks_changed {
                 self.handle_entity_option_changed(gid, body_state, health_state, effect_state);
             }
             self.refresh_level_aura(gid);
@@ -415,6 +419,18 @@ impl App {
                 if self.game.world.entities.is_player(gid) {
                     self.game.session.doridori.reset();
                     self.end_star_gazing();
+                }
+            }
+            // A damage-over-time tick names the unit as its own attacker: no swing.
+            ActionType::AttackNomotion if gid == target_gid => {
+                if let Some(entity) = self.game.world.entities.get_mut(gid) {
+                    entity.scheduled_hits.push(ScheduledHit {
+                        message: DamageMessage::AttackedNoMotion,
+                        fire_at: action_start,
+                        attacker_gid: gid,
+                        hit_effect: false,
+                        ..ScheduledHit::single(damage, None, false)
+                    });
                 }
             }
             ActionType::Attack
@@ -761,7 +777,7 @@ impl App {
         }
         if is_player
             && let Some(player) = self.game.world.entities.player_mut()
-            && ailment::movement_blocked(body_state, player.rooted)
+            && ailment::movement_blocked(body_state, player.is_rooted())
         {
             player.movement.stop();
         }
@@ -1061,6 +1077,9 @@ impl App {
     ) {
         let gid = self.game.world.entities.resolve_key(gid);
         let is_player = self.game.world.entities.player_id() == Some(gid);
+        if let Some(entity) = self.game.world.entities.get_mut(gid) {
+            entity.apply_ailment_icon(efst, active, val1);
+        }
         let raw_reaction = status_reaction_by_efst(efst);
         let icon = ClientEffectIcon::try_from_value(efst as usize).ok();
 
@@ -2070,7 +2089,6 @@ mod tests {
     use crate::config::Config;
     use models::enums::status::StatusTypes;
     use ragnarok_game::path::PathNode;
-    use ragnarok_game::scheduled_hit::DamageMessage;
     use ragnarok_ui_component::game::levelup_notification_window::LevelUpClick::Job;
 
     #[test]

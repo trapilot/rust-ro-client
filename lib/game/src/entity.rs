@@ -1,4 +1,6 @@
-use crate::ailment::JxAilments;
+use crate::ailment::{
+    EFST_BURNING, EFST_ROOT, EFST_SLOW, EFST_WEAKEN, JxAilments, slowed_walk_delay,
+};
 use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
 use models::enums::client_effect_icon::ClientEffectIcon;
@@ -1088,7 +1090,39 @@ impl Entity {
     }
 
     pub fn is_rooted(&self) -> bool {
-        self.rooted
+        self.rooted || self.status_rooted
+    }
+
+    /// `speed` is what the server declares, which never includes Slow.
+    pub fn apply_walk_speed(&mut self) {
+        self.movement
+            .set_speed(slowed_walk_delay(self.speed, self.slow_speed_percent));
+    }
+
+    pub fn apply_ailment_icon(&mut self, efst: i16, active: bool, val1: i32) {
+        match efst {
+            EFST_ROOT => {
+                self.status_rooted = active;
+                if active {
+                    self.movement.stop();
+                }
+            }
+            EFST_SLOW => {
+                self.jx_ailments.slow = active;
+                self.slow_speed_percent = if active { val1 } else { 0 };
+                self.apply_walk_speed();
+            }
+            EFST_BURNING => self.jx_ailments.burning = active,
+            EFST_WEAKEN => self.jx_ailments.weaken = active,
+            _ => {}
+        }
+    }
+
+    /// For a re-declared unit: the server follows with every icon still active.
+    pub fn clear_ailment_icons(&mut self) {
+        self.status_rooted = false;
+        self.jx_ailments = JxAilments::default();
+        self.slow_speed_percent = 0;
     }
 
     pub fn react_to_status(&mut self, icon: ClientEffectIcon, active: bool) {
