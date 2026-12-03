@@ -2260,7 +2260,10 @@ mod tests {
         assert_cell_walk_takes(unit(&mut app), 115);
 
         app.handle_move_mode_changed(ATTACKER, false, false, true, -50);
-        assert!(app.game.character.pk_mode, "another unit's mode is not ours");
+        assert!(
+            app.game.character.pk_mode,
+            "another unit's mode is not ours"
+        );
         assert!(!app.game.character.walking);
         assert_cell_walk_takes(unit(&mut app), 115);
     }

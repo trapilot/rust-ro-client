@@ -4661,8 +4661,14 @@ mod tests {
 
     #[test]
     fn build_jx_request_packets() {
-        assert_eq!(crate::sender::build_jx_pk_mode_packet(true), [0x00, 0x7a, 1]);
-        assert_eq!(crate::sender::build_jx_pk_mode_packet(false), [0x00, 0x7a, 0]);
+        assert_eq!(
+            crate::sender::build_jx_pk_mode_packet(true),
+            [0x00, 0x7a, 1]
+        );
+        assert_eq!(
+            crate::sender::build_jx_pk_mode_packet(false),
+            [0x00, 0x7a, 0]
+        );
         assert_eq!(crate::sender::build_jx_mount_packet(true), [0x01, 0x7a, 1]);
         assert_eq!(crate::sender::build_jx_mount_packet(false), [0x01, 0x7a, 0]);
     }
