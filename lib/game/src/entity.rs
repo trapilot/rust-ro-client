@@ -2698,6 +2698,19 @@ mod tests {
     }
 
     #[test]
+    fn stale_on_after_off_self_heals() {
+        let mut entity = walker();
+        entity.receive_ailment_icon(354, false, 0, 0, 0);
+        entity.receive_ailment_icon(354, true, -20, 5, 30);
+        entity.receive_ailment_icon(45, true, 0, 5, 30);
+        entity.expire_ailment_icons(34);
+        assert!(entity.status_rooted);
+        entity.expire_ailment_icons(35);
+        assert!(!entity.status_rooted);
+        assert_cell_walk_takes(&mut entity, 150);
+    }
+
+    #[test]
     fn ailment_refresh_replaces_expiry() {
         let mut entity = walker();
         entity.receive_ailment_icon(354, true, -20, 0, 1000);
