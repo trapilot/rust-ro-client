@@ -13464,6 +13464,7 @@ status_icon 38 aspd_potion.tga
 status_icon 39 aspd_potion.tga
 status_icon 41 increase_agi.tga
 status_icon 42 increase_agi.tga
+status_icon 45 ankle_snare.tga
 status_icon 50 strip_weapon.tga
 status_icon 51 strip_shield.tga
 status_icon 52 strip_armor.tga
@@ -13714,6 +13715,7 @@ status_icon 695 arrown.tga
 status_icon 715 frigg_song.tga
 status_icon 720 full_throttle.tga
 status_icon 730 darkcrow.tga
+status_icon 737 burnt.tga
 skill_use 16 TargetPositional _stonecurse.wav
 skill_use 249 NonPositional effect/kyrie_guard.wav
 skill_use 268 NonPositional effect/mon_combo_finish.wav
