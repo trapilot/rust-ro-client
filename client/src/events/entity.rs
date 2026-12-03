@@ -2264,6 +2264,26 @@ mod tests {
     }
 
     #[test]
+    fn event_stat_down_on_other_unit() {
+        let mut app = app_with_unit();
+        app.game.world.entities.set_player_id(ATTACKER);
+        icon(&mut app, 354, true, -20);
+        assert_cell_walk_takes(unit(&mut app), 188);
+        icon(&mut app, 354, false, 0);
+        assert_cell_walk_takes(unit(&mut app), 150);
+    }
+
+    #[test]
+    fn efst_expires_on_frame_update_without_off() {
+        let mut app = app_with_unit();
+        app.handle_status_effect_changed(UNIT, 45, true, 60_000, 0);
+        app.expire_entity_ailments(0);
+        assert!(unit(&mut app).status_rooted);
+        app.expire_entity_ailments(u64::MAX);
+        assert!(!unit(&mut app).status_rooted);
+    }
+
+    #[test]
     fn efst_burning_weaken_flags() {
         let mut app = app_with_unit();
         icon(&mut app, 737, true, 0);

@@ -41,6 +41,10 @@ fn emit_act_events(
 }
 
 impl App {
+    pub(crate) fn expire_entity_ailments(&mut self, _now_ms: u64) {
+        todo!("expire_entity_ailments")
+    }
+
     pub(crate) fn update_entity_state(&mut self, delta: f32) {
         let sprites = &self.game.sprite_caches.sprites;
         let mut refaces = Vec::new();
