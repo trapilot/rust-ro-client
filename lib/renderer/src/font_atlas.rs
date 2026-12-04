@@ -335,4 +335,41 @@ mod tests {
         assert_ne!(bold_char('A'), 'A');
         assert_eq!(bold_char('가'), '가');
     }
+
+    #[test]
+    fn atlas_contains_vietnamese_stacked_diacritics() {
+        let a = atlas();
+        for ch in "Đồ sát Đi bộ Thể lực Cưỡi ngựa ơ Ư".chars() {
+            assert!(a.glyphs.contains_key(&ch), "missing char {ch}");
+        }
+    }
+
+    #[test]
+    fn vietnamese_glyph_is_not_fallback() {
+        let a = atlas();
+        let g = a.glyph('ồ');
+        let q = a.glyph('?');
+        assert!(g.size[0] > 0.0 && g.size[1] > 0.0, "ồ not rasterized");
+        assert_ne!(g.uv_min, q.uv_min, "ồ fell back to '?'");
+        assert!(g.advance > 0.0);
+    }
+
+    #[test]
+    fn vietnamese_ranges_fit_in_atlas_at_ui_scales() {
+        for dpi in [1.0, 1.25, 1.5, 2.0] {
+            let a = FontAtlas::from_embedded(14.0, dpi);
+            for cp in (0x1A0..=0x1B0).chain(0x1EA0..=0x1EF9) {
+                let ch = char::from_u32(cp).unwrap();
+                let g = a.glyphs.get(&ch);
+                assert!(
+                    g.is_some_and(|g| g.size[0] > 0.0 && g.size[1] > 0.0),
+                    "U+{cp:04X} not rasterized at dpi {dpi}"
+                );
+            }
+            assert!(
+                a.glyphs.contains_key(&bold_char('~')),
+                "bold dropped at dpi {dpi}"
+            );
+        }
+    }
 }
