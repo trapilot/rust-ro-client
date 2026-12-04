@@ -1,4 +1,4 @@
-use crate::helper::jx1_hud::{self, HP_BG, HP_FILL, TEXT, TEXT_GOLD, bar_fraction};
+use crate::helper::wuxia_hud::{self, HP_BG, HP_FILL, TEXT, TEXT_GOLD, bar_fraction};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::party::{Party, PartyMember};
@@ -87,13 +87,13 @@ fn name_line(entry: &PartyHudEntry) -> (String, [f32; 4]) {
 fn draw_entry(ui: &mut UiFrame, r: Rect, entry: &PartyHudEntry) {
     let first_call = ui.draw_calls.len();
 
-    jx1_hud::draw_panel(ui, r);
+    wuxia_hud::draw_panel(ui, r);
     let portrait = Rect::new(r.x + 4.0, r.y + 4.0, 36.0, 36.0);
-    jx1_hud::draw_portrait(ui, portrait, &entry.name);
+    wuxia_hud::draw_portrait(ui, portrait, &entry.name);
     let (name, color) = name_line(entry);
     let baseline = r.y + 6.0 + ui.atlas.ascent;
     ui.text(r.x + 46.0, baseline, &name, color);
-    jx1_hud::draw_bar(
+    wuxia_hud::draw_bar(
         ui,
         Rect::new(r.x + 46.0, r.y + 24.0, 118.0, 10.0),
         entry.hp_fraction.unwrap_or(0.0),
@@ -168,7 +168,7 @@ impl InGameWindow for PartyHudWindow {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::helper::jx1_hud::{TEXT, TEXT_GOLD};
+    use crate::helper::wuxia_hud::{TEXT, TEXT_GOLD};
     use ragnarok_game::character::Character;
     use ragnarok_game::data_table::DataTable;
     use ragnarok_game::party::PartyMember;

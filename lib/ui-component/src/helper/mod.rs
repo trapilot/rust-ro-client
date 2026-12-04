@@ -4,9 +4,9 @@ pub mod dropdown;
 pub mod fallback;
 pub mod format;
 pub mod head_board;
-pub mod jx1_hud;
 pub mod scrollbar;
 pub mod window_chrome;
+pub mod wuxia_hud;
 
 use ragnarok_ui::frame::CheckboxTextures;
 
