@@ -98,8 +98,13 @@ impl FontAtlas {
         let line_height = (scaled.height() + scaled.line_gap()) / dpi_scale;
         let ascent = scaled.ascent() / dpi_scale;
 
+        let fallback_font =
+            FontRef::try_from_slice(FALLBACK_FONT).expect("invalid fallback font data");
+        let fallback_scaled = fallback_font.as_scaled(physical_height);
+
         let mut chars: Vec<char> = (32u8..127).map(|b| b as char).collect();
         let mut seen: std::collections::HashSet<char> = chars.iter().copied().collect();
+        let mut fallback_chars: Vec<char> = Vec::new();
         for cp in LATIN_SUPPLEMENT_RANGE
             .chain(VIETNAMESE_HORN_RANGE)
             .chain(VIETNAMESE_TONE_RANGE)
@@ -107,8 +112,12 @@ impl FontAtlas {
             let Some(ch) = char::from_u32(cp) else {
                 continue;
             };
-            if font.glyph_id(ch).0 != 0 && seen.insert(ch) {
-                chars.push(ch);
+            if font.glyph_id(ch).0 != 0 {
+                if seen.insert(ch) {
+                    chars.push(ch);
+                }
+            } else if fallback_font.glyph_id(ch).0 != 0 && seen.insert(ch) {
+                fallback_chars.push(ch);
             }
         }
         for &ch in extra_chars {
@@ -129,6 +138,15 @@ impl FontAtlas {
                 glyph_id.with_scale_and_position(physical_height, ab_glyph::point(0.0, 0.0));
             let outlined = font.outline_glyph(glyph);
             let advance = scaled.h_advance(glyph_id);
+            glyph_renders.push((ch, glyph_id, outlined, advance));
+        }
+
+        for &ch in &fallback_chars {
+            let glyph_id = fallback_font.glyph_id(ch);
+            let glyph =
+                glyph_id.with_scale_and_position(physical_height, ab_glyph::point(0.0, 0.0));
+            let outlined = fallback_font.outline_glyph(glyph);
+            let advance = fallback_scaled.h_advance(glyph_id);
             glyph_renders.push((ch, glyph_id, outlined, advance));
         }
 
