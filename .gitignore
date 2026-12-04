@@ -10,3 +10,5 @@
 /data/Font/
 /data/emblem/
 /config.json
+/graphify-out/*
+!/graphify-out/GRAPH_REPORT.md
