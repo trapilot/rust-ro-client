@@ -24,6 +24,10 @@ pub fn bold_char(c: char) -> char {
 /// keyboard layouts, none of which EUC-KR can encode.
 const LATIN_SUPPLEMENT_RANGE: std::ops::RangeInclusive<u32> = 0xA0..=0x17F;
 
+const VIETNAMESE_HORN_RANGE: std::ops::RangeInclusive<u32> = 0x1A0..=0x1B0;
+
+const VIETNAMESE_TONE_RANGE: std::ops::RangeInclusive<u32> = 0x1EA0..=0x1EF9;
+
 #[derive(Debug, Clone)]
 pub struct GlyphInfo {
     pub uv_min: [f32; 2],
@@ -96,7 +100,10 @@ impl FontAtlas {
 
         let mut chars: Vec<char> = (32u8..127).map(|b| b as char).collect();
         let mut seen: std::collections::HashSet<char> = chars.iter().copied().collect();
-        for cp in LATIN_SUPPLEMENT_RANGE {
+        for cp in LATIN_SUPPLEMENT_RANGE
+            .chain(VIETNAMESE_HORN_RANGE)
+            .chain(VIETNAMESE_TONE_RANGE)
+        {
             let Some(ch) = char::from_u32(cp) else {
                 continue;
             };
