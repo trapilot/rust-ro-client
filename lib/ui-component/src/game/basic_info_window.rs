@@ -1,5 +1,6 @@
+use crate::helper::format::format_thousands;
 use crate::helper::jx1_hud::{
-    self, EXP_FILL, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT, TEXT_DIM, TEXT_GOLD, bar_fraction,
+    self, EXP_BG, EXP_FILL, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT, TEXT_DIM, TEXT_GOLD, bar_fraction,
 };
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::{Character, job_class_name};
@@ -9,12 +10,13 @@ use ragnarok_ui::rect::Rect;
 
 pub const BASIC_INFO_WINDOW_ID: WidgetId = WidgetId(1400);
 const PORTRAIT_ID: WidgetId = WidgetId(1401);
+const EXP_BAR_ID: WidgetId = WidgetId(1402);
 
 const FRAME: Rect = Rect {
     x: 8.0,
     y: 8.0,
     w: 216.0,
-    h: 58.0,
+    h: 76.0,
 };
 const PORTRAIT: Rect = Rect {
     x: 14.0,
@@ -33,10 +35,10 @@ const HP_TOP: f32 = 27.0;
 const SP_TOP: f32 = 39.0;
 const STAMINA_TOP: f32 = 51.0;
 const BAR_H: f32 = 11.0;
-const EXP_TOP: f32 = 0.0;
-const EXP_LEFT: f32 = 0.0;
-const EXP_RIGHT: f32 = 0.0;
-const EXP_H: f32 = 0.0;
+const EXP_TOP: f32 = 67.0;
+const EXP_LEFT: f32 = PORTRAIT.x;
+const EXP_RIGHT: f32 = COLUMN_RIGHT;
+const EXP_H: f32 = BAR_H;
 
 const STAMINA_FILL: [f32; 4] = [0.82, 0.60, 0.12, 1.0];
 const STAMINA_BG: [f32; 4] = [0.22, 0.15, 0.03, 0.90];
@@ -108,15 +110,27 @@ fn mode_labels(character: &Character) -> impl Iterator<Item = (&'static str, [f3
     .filter_map(|(shown, label, color)| shown.then_some((label, color)))
 }
 
-fn exp_label(_base_exp: u32, _next_base_exp: u32) -> (f32, String) {
-    todo!("exp_label")
+/// A zero `next_base_exp` means there is no further level.
+fn exp_label(base_exp: u32, next_base_exp: u32) -> (f32, String) {
+    if next_base_exp == 0 {
+        return (1.0, "MAX".to_string());
+    }
+    let fraction = bar_fraction(base_exp.into(), next_base_exp.into());
+    (fraction, format!("{:.2}%", fraction * 100.0))
 }
 
-fn exp_tooltip(_base_exp: u32, _next_base_exp: u32) -> String {
-    todo!("exp_tooltip")
+fn exp_tooltip(base_exp: u32, next_base_exp: u32) -> String {
+    if next_base_exp == 0 {
+        return "Kinh nghiệm: MAX".to_string();
+    }
+    format!(
+        "Kinh nghiệm: {}/{}",
+        format_thousands(base_exp.into()),
+        format_thousands(next_base_exp.into())
+    )
 }
 
-/// The player frame anchored to the top-left corner.
+/// The player frame anchored to the top-left corner, base EXP bar included.
 pub struct BasicInfoWindow {
     pub has_grf_textures: bool,
     hidden: bool,
@@ -178,6 +192,17 @@ impl BasicInfoWindow {
             None => format!("{current}/{max}"),
         };
         jx1_hud::draw_bar(ui, r, fraction, fill, NO_BG, Some(&label));
+    }
+
+    fn draw_exp_bar(ui: &mut UiFrame, base_exp: u32, next_base_exp: u32) {
+        let rect = Rect::new(EXP_LEFT, EXP_TOP, EXP_RIGHT - EXP_LEFT, EXP_H);
+        let hovered = ui.interact(EXP_BAR_ID, rect).hovered();
+        let (fraction, label) = exp_label(base_exp, next_base_exp);
+        jx1_hud::draw_bar(ui, rect, fraction, EXP_FILL, EXP_BG, Some(&label));
+        if hovered {
+            let text = exp_tooltip(base_exp, next_base_exp);
+            ui.tooltip(ui.ctx.mouse_x, ui.ctx.mouse_y, &text);
+        }
     }
 
     fn draw_text_rows(ui: &mut UiFrame, character: &Character, job_class: u16) {
@@ -255,6 +280,7 @@ impl InGameWindow for BasicInfoWindow {
                 Some("Thể lực"),
             );
         }
+        Self::draw_exp_bar(ui, character.base_exp, character.next_base_exp);
         for (row, (label, color)) in mode_labels(character).enumerate() {
             let y = NAME_TOP + ui.atlas.ascent + row as f32 * MODE_LABEL_LINE_H;
             ui.text(MODE_LABEL_X, y, label, color);
