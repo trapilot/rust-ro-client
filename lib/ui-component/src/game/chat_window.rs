@@ -1,4 +1,4 @@
-use crate::helper::wuxia_hud;
+use crate::helper::hud;
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
 use ragnarok_ui::frame::{ButtonTextures, TextInputBg, UiFrame, WidgetId};
@@ -753,7 +753,7 @@ impl InGameWindow for ChatWindow {
             state.chat_w = DEFAULT_CHAT_W;
             state.pos_x = padding;
             let default_h = SIZE_CYCLE[idx] + input_h;
-            state.pos_y = screen_h - default_h - wuxia_hud::HUD_BOTTOM_RESERVED;
+            state.pos_y = screen_h - default_h - hud::HUD_BOTTOM_RESERVED;
             state.initialized = true;
         }
 
@@ -1218,7 +1218,7 @@ impl InGameWindow for ChatWindow {
 mod tests {
     use super::*;
     use crate::InGameWindow;
-    use crate::helper::wuxia_hud::HUD_BOTTOM_RESERVED;
+    use crate::helper::hud::HUD_BOTTOM_RESERVED;
     use ragnarok_game::character::Character;
     use ragnarok_game::data_table::DataTable;
 
