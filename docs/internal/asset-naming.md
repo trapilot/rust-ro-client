@@ -49,7 +49,7 @@ Examples:
 - Translate what the asset **is**, using the standard English RO names: class names as in
   iRO (`novice`, `swordman`, `knight`, `assassin_cross`), skill and status names as in iRO
   (`kyrie_eleison`, `venom_bleed`), monsters as in iRO (`poring`, `deviruchi`).
-- Do not use JX1 names here. Renaming game systems to JX1 is separate work.
+- Do not use wuxia design names here. Renaming game systems to the wuxia design is separate work.
 - Short, singular, no articles (`a`, `an`, `the`).
 - Possessive runs translate to the bare noun: `브라기의` is `bragi`, so `브라기의 시` becomes
   `bragi_poem`.

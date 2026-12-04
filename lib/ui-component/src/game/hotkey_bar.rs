@@ -5,8 +5,8 @@ use super::skill_tree_window::{SKILL_WINDOW_ID, draw_skill_tooltip};
 use crate::game::equipment_window::EQ_WINDOW_ID;
 use crate::helper::colors;
 use crate::helper::dialog_container::DialogContainer;
-use crate::helper::jx1_hud::{self, BUTTON_HOVER, PANEL_BORDER_DARK, TEXT, TEXT_GOLD};
 use crate::helper::window_chrome::draw_sys_button;
+use crate::helper::wuxia_hud::{self, BUTTON_HOVER, PANEL_BORDER_DARK, TEXT, TEXT_GOLD};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::Character;
 use ragnarok_game::data_table::skill_name_table::format_skill_display_name;
@@ -487,7 +487,7 @@ impl InGameWindow for HotkeyBarWindow {
 
         let has_grf = self.has_grf_textures;
 
-        jx1_hud::draw_panel(ui, win);
+        wuxia_hud::draw_panel(ui, win);
 
         let close_size = if has_grf {
             self.close_size.1.max(CLOSE_SIZE)
@@ -1775,7 +1775,7 @@ mod tests {
     /// margin or row height grows, the chat default must not slide under it.
     #[test]
     fn qa_the_reserved_bottom_strip_covers_a_one_row_bar() {
-        use crate::helper::jx1_hud::HUD_BOTTOM_RESERVED;
+        use crate::helper::wuxia_hud::HUD_BOTTOM_RESERVED;
         assert!(HUD_BOTTOM_RESERVED >= BOTTOM_MARGIN + ROW_H);
         for (w, h) in [(800.0, 600.0), (1024.0, 768.0), (1920.0, 1080.0)] {
             assert!(bar_rect(w, h, 1).y >= h - HUD_BOTTOM_RESERVED, "{w}x{h}");

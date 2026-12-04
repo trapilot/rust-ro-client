@@ -1,4 +1,4 @@
-//! Procedural drawing for the JX1-style HUD. There is no art for it, so every
+//! Procedural drawing for the wuxia-style HUD. There is no art for it, so every
 //! piece is built from `TextureRef::White` quads and text.
 
 use ragnarok_renderer::ui_renderer::UiVertex;

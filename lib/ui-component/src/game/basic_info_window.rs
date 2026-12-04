@@ -1,5 +1,5 @@
 use crate::helper::format::format_thousands;
-use crate::helper::jx1_hud::{
+use crate::helper::wuxia_hud::{
     self, EXP_BG, EXP_FILL, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT, TEXT_DIM, TEXT_GOLD, bar_fraction,
 };
 use crate::{BuildCtx, InGameWindow, Window};
@@ -186,19 +186,19 @@ impl BasicInfoWindow {
 
         let r = Rect::new(COLUMN_X, top, COLUMN_RIGHT - COLUMN_X, BAR_H);
         let shadow_color = [fill[0], fill[1], fill[2], SHADOW_ALPHA];
-        jx1_hud::draw_bar(ui, r, *shadow, shadow_color, bg, None);
+        wuxia_hud::draw_bar(ui, r, *shadow, shadow_color, bg, None);
         let label = match name {
             Some(name) => format!("{name} {current}/{max}"),
             None => format!("{current}/{max}"),
         };
-        jx1_hud::draw_bar(ui, r, fraction, fill, NO_BG, Some(&label));
+        wuxia_hud::draw_bar(ui, r, fraction, fill, NO_BG, Some(&label));
     }
 
     fn draw_exp_bar(ui: &mut UiFrame, base_exp: u32, next_base_exp: u32) {
         let rect = Rect::new(EXP_LEFT, EXP_TOP, EXP_RIGHT - EXP_LEFT, EXP_H);
         let hovered = ui.interact(EXP_BAR_ID, rect).hovered();
         let (fraction, label) = exp_label(base_exp, next_base_exp);
-        jx1_hud::draw_bar(ui, rect, fraction, EXP_FILL, EXP_BG, Some(&label));
+        wuxia_hud::draw_bar(ui, rect, fraction, EXP_FILL, EXP_BG, Some(&label));
         if hovered {
             let text = exp_tooltip(base_exp, next_base_exp);
             ui.tooltip(ui.ctx.mouse_x, ui.ctx.mouse_y, &text);
@@ -244,10 +244,10 @@ impl InGameWindow for BasicInfoWindow {
             ui.any_interactive_hovered = true;
         }
 
-        jx1_hud::draw_panel(ui, FRAME);
-        jx1_hud::draw_portrait(ui, PORTRAIT, &character.name);
+        wuxia_hud::draw_panel(ui, FRAME);
+        wuxia_hud::draw_portrait(ui, PORTRAIT, &character.name);
         let base_level = character.base_level.to_string();
-        jx1_hud::draw_badge(ui, BADGE_CX, BADGE_CY, BADGE_RADIUS, &base_level);
+        wuxia_hud::draw_badge(ui, BADGE_CX, BADGE_CY, BADGE_RADIUS, &base_level);
 
         Self::draw_text_rows(ui, character, ctx.job_class);
         Self::draw_gauge(
