@@ -1,6 +1,6 @@
-//! wuxia-style column of buttons on the right edge that opens the main windows.
+//! Column of buttons on the right edge that opens the main windows.
 
-use crate::helper::wuxia_hud::hud_button;
+use crate::helper::hud::hud_button;
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::keybinding::HotkeyAction;

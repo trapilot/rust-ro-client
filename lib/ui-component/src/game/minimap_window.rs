@@ -1,4 +1,4 @@
-use crate::helper::wuxia_hud::{self, HUD_CLOCK_UTC_OFFSET_HOURS, TEXT, TEXT_GOLD};
+use crate::helper::hud::{self, HUD_CLOCK_UTC_OFFSET_HOURS, TEXT, TEXT_GOLD};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
 use ragnarok_ui::draw::{self, DrawCall, TextureRef};
@@ -29,7 +29,7 @@ const BTN_ZOOM_OUT: ButtonTextures = ButtonTextures {
 const MAP_AREA_SIZE: f32 = 128.0;
 const ZOOM_BTN_SIZE: f32 = 12.0;
 const ARROW_SIZE: f32 = 12.0;
-/// How far the wuxia frame reaches past the map on each side.
+/// How far the frame reaches past the map on each side.
 const FRAME_PAD: f32 = 3.0;
 const STRIP_H: f32 = 18.0;
 const STRIP_TEXT_PAD: f32 = 4.0;
@@ -148,15 +148,15 @@ impl MinimapWindow {
             .filter(|name| !name.is_empty());
         let clock = self
             .clock_unix_secs
-            .map(|secs| wuxia_hud::format_clock(secs, HUD_CLOCK_UTC_OFFSET_HOURS));
+            .map(|secs| hud::format_clock(secs, HUD_CLOCK_UTC_OFFSET_HOURS));
         (map, clock)
     }
 
     /// The frame behind the map and the info strip under it.
     fn draw_frame_and_strip(&self, ui: &mut UiFrame, frame: Rect, strip: Rect, alpha: f32) {
         let from = ui.draw_calls.len();
-        wuxia_hud::draw_panel(ui, frame);
-        wuxia_hud::draw_panel(ui, strip);
+        hud::draw_panel(ui, frame);
+        hud::draw_panel(ui, strip);
         let (map, clock) = self.strip_labels();
         let baseline = (strip.y + (strip.h - ui.atlas.line_height) * 0.5 + ui.atlas.ascent).round();
         if let Some(map) = map {

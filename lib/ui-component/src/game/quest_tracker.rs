@@ -1,5 +1,5 @@
 use crate::game::quest_window::quest_title;
-use crate::helper::wuxia_hud::{self, TEXT, TEXT_GOLD};
+use crate::helper::hud::{self, TEXT, TEXT_GOLD};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::data_table::DataTable;
 use ragnarok_game::event::GameEvent;
@@ -123,7 +123,7 @@ impl InGameWindow for QuestTrackerWindow {
             ui.any_interactive_hovered = true;
         }
 
-        wuxia_hud::draw_panel(ui, panel);
+        hud::draw_panel(ui, panel);
         let left = panel.x + TEXT_PAD;
         let right = panel.x + panel.w - TEXT_PAD;
         let header_y = baseline(ui, header.y, header.h);

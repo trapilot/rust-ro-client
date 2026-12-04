@@ -1,4 +1,4 @@
-use crate::helper::wuxia_hud::{TEXT, TEXT_DIM, TEXT_GOLD, draw_panel, draw_portrait, hud_button};
+use crate::helper::hud::{TEXT, TEXT_DIM, TEXT_GOLD, draw_panel, draw_portrait, hud_button};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::{Character, job_class_name};
 use ragnarok_game::event::GameEvent;
@@ -125,7 +125,7 @@ fn attributes(c: &Character) -> [Attribute; 6] {
     ]
 }
 
-/// The wuxia-style character sheet.
+/// The character sheet.
 pub struct CharacterInfoWindow {
     pub has_grf_textures: bool,
     open: bool,
