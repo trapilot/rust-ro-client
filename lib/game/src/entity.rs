@@ -372,6 +372,7 @@ pub struct Entity {
     pub jx_ailments: JxAilments,
     pub slow_speed_percent: i32,
     pub stat_down_speed_percent: i32,
+    pub move_mode_speed_percent: i32,
     /// `(efst, time in ms)` of the icons that end by themselves if no OFF comes.
     ailment_expiry: Vec<(i16, u64)>,
     /// opt3 status bits, the only channel that carries the body-buff auras.
@@ -517,6 +518,7 @@ impl Entity {
             jx_ailments: JxAilments::default(),
             slow_speed_percent: 0,
             stat_down_speed_percent: 0,
+            move_mode_speed_percent: 0,
             ailment_expiry: Vec::new(),
             opt3: 0,
             base_level: 0,
@@ -1099,9 +1101,10 @@ impl Entity {
         self.rooted || self.status_rooted
     }
 
-    /// `speed` never includes Slow or StatDown; each rounds in turn, as on the server.
+    /// `speed` is the base; each percent rounds in turn, as on the server.
     pub fn apply_walk_speed(&mut self) {
-        let slowed = slowed_walk_delay(self.speed, self.slow_speed_percent);
+        let moving = slowed_walk_delay(self.speed, self.move_mode_speed_percent);
+        let slowed = slowed_walk_delay(moving, self.slow_speed_percent);
         self.movement
             .set_speed(slowed_walk_delay(slowed, self.stat_down_speed_percent));
     }
@@ -2693,6 +2696,20 @@ mod tests {
         entity.stat_down_speed_percent = -20;
         entity.apply_walk_speed();
         assert_cell_walk_takes(&mut entity, 268);
+    }
+
+    #[test]
+    fn move_mode_speed_matches_server() {
+        let mut entity = walker();
+        entity.move_mode_speed_percent = 30;
+        entity.apply_walk_speed();
+        assert_cell_walk_takes(&mut entity, 115);
+        entity.apply_ailment_icon(13, true, -30);
+        assert_cell_walk_takes(&mut entity, 164);
+        entity.apply_ailment_icon(13, false, 0);
+        entity.move_mode_speed_percent = -50;
+        entity.apply_walk_speed();
+        assert_cell_walk_takes(&mut entity, 300);
     }
 
     #[test]

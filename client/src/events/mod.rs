@@ -1001,6 +1001,21 @@ impl App {
                 GameEvent::ParameterChanged { var_id, value } => {
                     self.handle_parameter_changed(var_id, value);
                 }
+                GameEvent::StaminaChanged {
+                    stamina,
+                    max_stamina,
+                } => {
+                    self.handle_stamina_changed(stamina, max_stamina);
+                }
+                GameEvent::MoveModeChanged {
+                    gid,
+                    pk_mode,
+                    mounted,
+                    walking,
+                    speed_percent,
+                } => {
+                    self.handle_move_mode_changed(gid, pk_mode, mounted, walking, speed_percent);
+                }
                 GameEvent::Recovery { var_id, amount } => {
                     self.handle_recovery(var_id, amount);
                 }
@@ -2655,6 +2670,12 @@ impl App {
                 }
                 GameEvent::ToggleEmotionWindow => {
                     self.windows.emotion_window.toggle();
+                }
+                GameEvent::RequestPkMode { on } => {
+                    self.channel.send_packet(build_jx_pk_mode_packet(on));
+                }
+                GameEvent::RequestMount { mount } => {
+                    self.channel.send_packet(build_jx_mount_packet(mount));
                 }
                 GameEvent::RequestEmotion { emote_type } => {
                     self.channel

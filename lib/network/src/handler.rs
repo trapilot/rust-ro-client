@@ -1189,6 +1189,21 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             opt3: p.show_efst,
         }];
     }
+    if let Some(p) = any.downcast_ref::<PacketZcJxStamina>() {
+        return vec![GameEvent::StaminaChanged {
+            stamina: p.stamina,
+            max_stamina: p.max_stamina,
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcJxMoveMode>() {
+        return vec![GameEvent::MoveModeChanged {
+            gid: p.aid,
+            pk_mode: p.pk_mode != 0,
+            mounted: p.mounted != 0,
+            walking: p.walking != 0,
+            speed_percent: p.speed_percent.into(),
+        }];
+    }
     if let Some(p) = any.downcast_ref::<PacketZcStateChange>() {
         return vec![GameEvent::EntityOptionChanged {
             gid: p.aid,
@@ -4598,6 +4613,64 @@ mod tests {
             }
             other => panic!("expected OwnChatMessage, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn decode_jx_stamina() {
+        for packetver in [20111102, 20120307] {
+            let wire = [0x02, 0x7a, 40, 0, 100, 0];
+            let packet = packets::packets_parser::parse(&wire, packetver);
+            let events = dispatch_packet(packet.as_ref(), packetver);
+            assert!(
+                matches!(
+                    events.as_slice(),
+                    [GameEvent::StaminaChanged {
+                        stamina: 40,
+                        max_stamina: 100
+                    }]
+                ),
+                "{packetver}: {events:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn decode_jx_move_mode() {
+        for packetver in [20111102, 20120307] {
+            let mut wire = vec![0x03, 0x7a];
+            wire.extend_from_slice(&150000u32.to_le_bytes());
+            wire.extend_from_slice(&[1, 0, 1]);
+            wire.extend_from_slice(&(-50i16).to_le_bytes());
+            let packet = packets::packets_parser::parse(&wire, packetver);
+            let events = dispatch_packet(packet.as_ref(), packetver);
+            assert!(
+                matches!(
+                    events.as_slice(),
+                    [GameEvent::MoveModeChanged {
+                        gid: 150000,
+                        pk_mode: true,
+                        mounted: false,
+                        walking: true,
+                        speed_percent: -50
+                    }]
+                ),
+                "{packetver}: {events:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn build_jx_request_packets() {
+        assert_eq!(
+            crate::sender::build_jx_pk_mode_packet(true),
+            [0x00, 0x7a, 1]
+        );
+        assert_eq!(
+            crate::sender::build_jx_pk_mode_packet(false),
+            [0x00, 0x7a, 0]
+        );
+        assert_eq!(crate::sender::build_jx_mount_packet(true), [0x01, 0x7a, 1]);
+        assert_eq!(crate::sender::build_jx_mount_packet(false), [0x01, 0x7a, 0]);
     }
 
     #[test]

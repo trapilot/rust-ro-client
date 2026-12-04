@@ -2,6 +2,23 @@ use crate::session::Session;
 use models::enums::skill_enums::SkillEnum;
 use packets::packets::*;
 
+/// The JX packets have no packetver band.
+const VERSIONLESS: u32 = 0;
+
+pub fn build_jx_pk_mode_packet(on: bool) -> Vec<u8> {
+    let mut pkt = PacketCzJxPkMode::new(VERSIONLESS);
+    pkt.set_on(on.into());
+    pkt.fill_raw();
+    pkt.raw
+}
+
+pub fn build_jx_mount_packet(mount: bool) -> Vec<u8> {
+    let mut pkt = PacketCzJxMount::new(VERSIONLESS);
+    pkt.set_mount(mount.into());
+    pkt.fill_raw();
+    pkt.raw
+}
+
 pub fn build_login_packet(username: &str, password: &str, packetver: u32) -> Vec<u8> {
     let mut pkt = PacketCaLogin::new(packetver);
     pkt.set_version(20);

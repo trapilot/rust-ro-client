@@ -1,5 +1,5 @@
 use crate::helper::jx1_hud::{
-    self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT_DIM, TEXT_GOLD, bar_fraction,
+    self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT, TEXT_DIM, TEXT_GOLD, bar_fraction,
 };
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::{Character, job_class_name};
@@ -29,9 +29,16 @@ const BADGE_RADIUS: f32 = 9.0;
 const COLUMN_X: f32 = 66.0;
 const COLUMN_RIGHT: f32 = 218.0;
 const NAME_TOP: f32 = 12.0;
-const HP_TOP: f32 = 28.0;
-const SP_TOP: f32 = 43.0;
-const BAR_H: f32 = 12.0;
+const HP_TOP: f32 = 27.0;
+const SP_TOP: f32 = 39.0;
+const STAMINA_TOP: f32 = 51.0;
+const BAR_H: f32 = 11.0;
+
+const STAMINA_FILL: [f32; 4] = [0.82, 0.60, 0.12, 1.0];
+const STAMINA_BG: [f32; 4] = [0.22, 0.15, 0.03, 0.90];
+const PK_LABEL: [f32; 4] = [1.0, 0.25, 0.20, 1.0];
+const MODE_LABEL_X: f32 = FRAME.x + FRAME.w + 6.0;
+const MODE_LABEL_LINE_H: f32 = 16.0;
 
 const SHADOW_DRAIN_SPEED: f32 = 3.0;
 const SHADOW_ALPHA: f32 = 0.45;
@@ -88,12 +95,22 @@ fn text_rows(name: &str, class: &str, measure: impl Fn(&str) -> f32) -> Vec<Text
     rows
 }
 
+fn mode_labels(character: &Character) -> impl Iterator<Item = (&'static str, [f32; 4])> {
+    [
+        (character.pk_mode, "Đồ sát", PK_LABEL),
+        (character.walking, "Đi bộ", TEXT),
+    ]
+    .into_iter()
+    .filter_map(|(shown, label, color)| shown.then_some((label, color)))
+}
+
 /// The player frame anchored to the top-left corner.
 pub struct BasicInfoWindow {
     pub has_grf_textures: bool,
     hidden: bool,
     hp_shadow: f32,
     sp_shadow: f32,
+    stamina_shadow: f32,
 }
 
 impl Default for BasicInfoWindow {
@@ -109,6 +126,7 @@ impl BasicInfoWindow {
             hidden: false,
             hp_shadow: 1.0,
             sp_shadow: 1.0,
+            stamina_shadow: 1.0,
         }
     }
 
@@ -135,6 +153,7 @@ impl BasicInfoWindow {
         shadow: &mut f32,
         fill: [f32; 4],
         bg: [f32; 4],
+        name: Option<&str>,
     ) {
         let fraction = bar_fraction(current, max);
         Self::update_shadow(shadow, fraction, ui.elapsed_secs);
@@ -142,7 +161,10 @@ impl BasicInfoWindow {
         let r = Rect::new(COLUMN_X, top, COLUMN_RIGHT - COLUMN_X, BAR_H);
         let shadow_color = [fill[0], fill[1], fill[2], SHADOW_ALPHA];
         jx1_hud::draw_bar(ui, r, *shadow, shadow_color, bg, None);
-        let label = format!("{current}/{max}");
+        let label = match name {
+            Some(name) => format!("{name} {current}/{max}"),
+            None => format!("{current}/{max}"),
+        };
         jx1_hud::draw_bar(ui, r, fraction, fill, NO_BG, Some(&label));
     }
 
@@ -198,6 +220,7 @@ impl InGameWindow for BasicInfoWindow {
             &mut self.hp_shadow,
             HP_FILL,
             HP_BG,
+            None,
         );
         Self::draw_gauge(
             ui,
@@ -206,7 +229,24 @@ impl InGameWindow for BasicInfoWindow {
             &mut self.sp_shadow,
             SP_FILL,
             SP_BG,
+            None,
         );
+        // A server without stamina never reports a maximum.
+        if character.max_stamina > 0 {
+            Self::draw_gauge(
+                ui,
+                STAMINA_TOP,
+                (character.stamina.into(), character.max_stamina.into()),
+                &mut self.stamina_shadow,
+                STAMINA_FILL,
+                STAMINA_BG,
+                Some("Thể lực"),
+            );
+        }
+        for (row, (label, color)) in mode_labels(character).enumerate() {
+            let y = NAME_TOP + ui.atlas.ascent + row as f32 * MODE_LABEL_LINE_H;
+            ui.text(MODE_LABEL_X, y, label, color);
+        }
 
         if portrait.clicked() {
             vec![GameEvent::ToggleCharacterInfo]
@@ -221,6 +261,7 @@ mod tests {
     use super::*;
     use ragnarok_game::data_table::DataTable;
     use ragnarok_ui::context::UiContext;
+    use ragnarok_ui::draw::TextureRef;
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::{TestFrame, test_frame};
 
@@ -340,6 +381,80 @@ mod tests {
             "shadow {}",
             win.hp_shadow
         );
+    }
+
+    struct Hud {
+        stamina_shadow: f32,
+        text_calls: usize,
+        has_pk_color: bool,
+    }
+
+    fn hud(setup: impl FnOnce(&mut Character)) -> Hud {
+        let mut win = BasicInfoWindow::new();
+        let mut character = Character::new();
+        character.stamina = 40;
+        character.max_stamina = 100;
+        setup(&mut character);
+        let data = DataTable::new();
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        // A third of a second drains the shadow exactly onto the fill; longer overshoots.
+        let mut ui = TestFrame::new()
+            .elapsed(1.0 / 3.0)
+            .build(&mut ctx, &mut state);
+        let mut build_ctx = BuildCtx::test(&mut character, &data);
+
+        win.build(&mut ui, &mut build_ctx);
+
+        Hud {
+            stamina_shadow: win.stamina_shadow,
+            text_calls: ui
+                .draw_calls
+                .iter()
+                .filter(|call| matches!(call.texture, TextureRef::FontAtlas))
+                .count(),
+            has_pk_color: ui
+                .draw_calls
+                .iter()
+                .any(|call| call.vertices.iter().any(|v| v.color == PK_LABEL)),
+        }
+    }
+
+    #[test]
+    fn basic_info_shows_stamina_and_mode_labels() {
+        let plain = hud(|_| {});
+        assert!(
+            (plain.stamina_shadow - 0.4).abs() < 0.001,
+            "stamina fraction {}",
+            plain.stamina_shadow
+        );
+        assert!(!plain.has_pk_color);
+
+        let pk = hud(|c| c.pk_mode = true);
+        assert_eq!(pk.text_calls, plain.text_calls + 1);
+        assert!(pk.has_pk_color);
+
+        let walking = hud(|c| c.walking = true);
+        assert_eq!(walking.text_calls, plain.text_calls + 1);
+        assert!(!walking.has_pk_color);
+
+        let both = hud(|c| {
+            c.pk_mode = true;
+            c.walking = true;
+        });
+        assert_eq!(both.text_calls, plain.text_calls + 2);
+
+        let without_stamina = hud(|c| c.max_stamina = 0);
+        assert_eq!(without_stamina.text_calls, plain.text_calls - 1);
+
+        let mut character = Character::new();
+        character.pk_mode = true;
+        character.walking = true;
+        let labels: Vec<&str> = mode_labels(&character).map(|label| label.0).collect();
+        assert_eq!(labels, ["Đồ sát", "Đi bộ"]);
+        assert_eq!(mode_labels(&Character::new()).count(), 0);
+        assert!(STAMINA_TOP >= SP_TOP + BAR_H);
+        assert!(STAMINA_TOP + BAR_H <= BASIC_INFO_FRAME_BOTTOM);
     }
 
     fn measure(text: &str) -> f32 {

@@ -90,6 +90,26 @@ fn is_weather_effect(id: EffectId) -> bool {
 }
 
 impl App {
+    pub(super) fn handle_move_mode_changed(
+        &mut self,
+        gid: u32,
+        pk_mode: bool,
+        mounted: bool,
+        walking: bool,
+        speed_percent: i32,
+    ) {
+        if self.game.world.entities.player_id() == Some(gid) {
+            let character = &mut self.game.character;
+            character.pk_mode = pk_mode;
+            character.mounted = mounted;
+            character.walking = walking;
+        }
+        if let Some(entity) = self.game.world.entities.get_mut(gid) {
+            entity.move_mode_speed_percent = speed_percent;
+            entity.apply_walk_speed();
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub(super) fn handle_entity_spawned(
         &mut self,
@@ -2221,6 +2241,31 @@ mod tests {
         icon(&mut app, 45, true, 0);
         assert!(app.is_local_player_walk_blocked());
         assert!(!app.is_local_player_incapacitated());
+    }
+
+    #[test]
+    fn move_mode_and_stamina_update_player_state() {
+        let mut app = app_with_unit();
+        app.game.world.entities.set_player_id(UNIT);
+
+        app.handle_move_mode_changed(UNIT, true, true, false, 30);
+        app.handle_stamina_changed(40, 100);
+
+        let character = &app.game.character;
+        assert_eq!(
+            (character.pk_mode, character.mounted, character.walking),
+            (true, true, false)
+        );
+        assert_eq!((character.stamina, character.max_stamina), (40, 100));
+        assert_cell_walk_takes(unit(&mut app), 115);
+
+        app.handle_move_mode_changed(ATTACKER, false, false, true, -50);
+        assert!(
+            app.game.character.pk_mode,
+            "another unit's mode is not ours"
+        );
+        assert!(!app.game.character.walking);
+        assert_cell_walk_takes(unit(&mut app), 115);
     }
 
     #[test]
