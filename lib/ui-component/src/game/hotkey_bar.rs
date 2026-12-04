@@ -44,7 +44,7 @@ const LABEL_W: f32 = 4.0;
 const CLOSE_SIZE: f32 = 12.0;
 const RESIZE_SIZE: f32 = 13.0;
 const WIN_W: f32 = SLOT_MARGIN + (SLOT_W + SLOT_MARGIN) * HOTKEY_COLS as f32;
-/// Gap under the bar, where the EXP bar sits.
+/// Gap under the bar.
 const BOTTOM_MARGIN: f32 = 14.0;
 
 /// Physical keys, not the characters they print: a slot keeps its place on the
@@ -152,7 +152,7 @@ fn draw_slot_frame(ui: &mut UiFrame, r: Rect) {
     }
 }
 
-/// The bar is anchored: centered, just above the EXP bar.
+/// The bar is anchored: centered, just above the bottom gap.
 fn bar_rect(screen_w: f32, screen_h: f32, visible_rows: usize) -> Rect {
     let h = visible_rows as f32 * ROW_H;
     Rect::new(
@@ -1783,7 +1783,7 @@ mod tests {
     }
 
     #[test]
-    fn the_bar_is_centered_and_above_the_exp_bar_on_any_screen_and_row_count() {
+    fn the_bar_is_centered_with_a_bottom_gap_on_any_screen_and_row_count() {
         for (w, h) in [
             (800.0, 600.0),
             (1024.0, 768.0),

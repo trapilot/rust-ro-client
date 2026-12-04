@@ -1259,13 +1259,13 @@ mod tests {
     }
 
     #[test]
-    fn default_position_stays_above_the_skill_bar_and_exp_bar() {
+    fn default_position_stays_above_the_skill_bar() {
         for (w, h) in [(800.0, 600.0), (1024.0, 768.0)] {
             let ws = fresh_chat_state(w, h);
             assert_eq!(ws.size_index, DEFAULT_SIZE_INDEX);
             let bottom = ws.pos_y + ws.msg_area_h + INPUT_H;
             assert_eq!(bottom, h - HUD_BOTTOM_RESERVED, "{w}x{h}");
-            // Top of a one-row skill bar: 14 px EXP strip and a 34 px row.
+            // Top of a one-row skill bar: 14 px bottom gap and a 34 px row.
             assert!(bottom <= h - 14.0 - 34.0, "{w}x{h}: bottom {bottom}");
             assert_eq!(ws.pos_x, PADDING);
         }

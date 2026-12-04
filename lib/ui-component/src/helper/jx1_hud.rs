@@ -22,7 +22,7 @@ pub const BUTTON_HOVER: [f32; 4] = [0.30, 0.22, 0.10, 0.95];
 
 const PANEL_RADIUS: f32 = 4.0;
 
-// EXP bar strip 14 + one skill-bar row 34 + gap 4
+// bottom gap 14 + one skill-bar row 34 + gap 4
 pub const HUD_BOTTOM_RESERVED: f32 = 52.0;
 
 /// Offset of the HUD clock from UTC (Vietnam time).
