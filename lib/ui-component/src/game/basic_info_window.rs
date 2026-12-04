@@ -415,6 +415,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::assertions_on_constants)]
     fn exp_bar_sits_inside_the_frame_below_every_gauge() {
         assert!(EXP_TOP >= BADGE_CY + BADGE_RADIUS);
         assert!(EXP_TOP >= STAMINA_TOP + BAR_H);
