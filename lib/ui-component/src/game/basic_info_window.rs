@@ -1,5 +1,5 @@
 use crate::helper::jx1_hud::{
-    self, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT, TEXT_DIM, TEXT_GOLD, bar_fraction,
+    self, EXP_FILL, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT, TEXT_DIM, TEXT_GOLD, bar_fraction,
 };
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::{Character, job_class_name};
@@ -33,6 +33,10 @@ const HP_TOP: f32 = 27.0;
 const SP_TOP: f32 = 39.0;
 const STAMINA_TOP: f32 = 51.0;
 const BAR_H: f32 = 11.0;
+const EXP_TOP: f32 = 0.0;
+const EXP_LEFT: f32 = 0.0;
+const EXP_RIGHT: f32 = 0.0;
+const EXP_H: f32 = 0.0;
 
 const STAMINA_FILL: [f32; 4] = [0.82, 0.60, 0.12, 1.0];
 const STAMINA_BG: [f32; 4] = [0.22, 0.15, 0.03, 0.90];
@@ -102,6 +106,14 @@ fn mode_labels(character: &Character) -> impl Iterator<Item = (&'static str, [f3
     ]
     .into_iter()
     .filter_map(|(shown, label, color)| shown.then_some((label, color)))
+}
+
+fn exp_label(_base_exp: u32, _next_base_exp: u32) -> (f32, String) {
+    todo!("exp_label")
+}
+
+fn exp_tooltip(_base_exp: u32, _next_base_exp: u32) -> String {
+    todo!("exp_tooltip")
 }
 
 /// The player frame anchored to the top-left corner.
@@ -261,7 +273,7 @@ mod tests {
     use super::*;
     use ragnarok_game::data_table::DataTable;
     use ragnarok_ui::context::UiContext;
-    use ragnarok_ui::draw::TextureRef;
+    use ragnarok_ui::draw::{DrawCall, TextureRef};
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::{TestFrame, test_frame};
 
@@ -272,24 +284,189 @@ mod tests {
     struct Built {
         events: Vec<GameEvent>,
         pointer_taken: bool,
+        interactive: bool,
+        draws: Vec<DrawCall>,
+        tooltip: Vec<DrawCall>,
     }
 
-    fn click(win: &mut BasicInfoWindow, (x, y): (f32, f32)) -> Built {
-        let mut character = Character::new();
-        character.name = "demo_v1".into();
+    fn build_on(
+        win: &mut BasicInfoWindow,
+        character: &mut Character,
+        (screen_w, screen_h): (f32, f32),
+        (x, y): (f32, f32),
+    ) -> Built {
         let data = DataTable::new();
         let mut state = StateCache::new();
-        let mut ctx = UiContext::new(800.0, 600.0);
+        let mut ctx = UiContext::new(screen_w, screen_h);
         ctx.mouse_x = x;
         ctx.mouse_y = y;
         ctx.mouse_clicked = true;
         let mut ui = test_frame(&mut ctx, &mut state);
-        let mut build_ctx = BuildCtx::test(&mut character, &data);
+        let mut build_ctx = BuildCtx::test(character, &data);
         let events = win.build(&mut ui, &mut build_ctx);
         Built {
             events,
             pointer_taken: ui.any_hovered,
+            interactive: ui.any_interactive_hovered,
+            draws: std::mem::take(&mut ui.draw_calls),
+            tooltip: std::mem::take(&mut ui.tooltip_draw_calls),
         }
+    }
+
+    fn click(win: &mut BasicInfoWindow, at: (f32, f32)) -> Built {
+        let mut character = leveling_character();
+        build_on(win, &mut character, (800.0, 600.0), at)
+    }
+
+    fn leveling_character() -> Character {
+        let mut character = Character::new();
+        character.name = "demo_v1".into();
+        character.base_exp = 185_000;
+        character.next_base_exp = 300_000;
+        character
+    }
+
+    fn on_exp_bar() -> (f32, f32) {
+        ((EXP_LEFT + EXP_RIGHT) / 2.0, EXP_TOP + EXP_H / 2.0)
+    }
+
+    fn exp_fill_width(draws: &[DrawCall]) -> Option<f32> {
+        let xs: Vec<f32> = draws
+            .iter()
+            .flat_map(|call| &call.vertices)
+            .filter(|v| v.color == EXP_FILL)
+            .map(|v| v.position[0])
+            .collect();
+        let left = xs.iter().copied().reduce(f32::min)?;
+        let right = xs.iter().copied().reduce(f32::max)?;
+        Some(right - left)
+    }
+
+    fn glyphs(calls: &[DrawCall]) -> Vec<([f32; 2], [f32; 2])> {
+        calls
+            .iter()
+            .flat_map(|call| &call.vertices)
+            .map(|v| (v.position, v.tex_coord))
+            .collect()
+    }
+
+    fn tooltip_for((x, y): (f32, f32), text: &str) -> Vec<DrawCall> {
+        let mut state = StateCache::new();
+        let mut ctx = UiContext::new(800.0, 600.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        ui.tooltip(x, y, text);
+        std::mem::take(&mut ui.tooltip_draw_calls)
+    }
+
+    #[test]
+    fn exp_label_is_the_fraction_and_a_two_decimal_percent() {
+        assert_eq!(exp_label(4651, 10000), (0.4651, "46.51%".to_string()));
+        assert_eq!(exp_label(0, 100), (0.0, "0.00%".to_string()));
+    }
+
+    #[test]
+    fn exp_label_without_a_next_level_is_a_full_max_bar() {
+        assert_eq!(exp_label(5, 0), (1.0, "MAX".to_string()));
+        assert_eq!(exp_label(0, 0), (1.0, "MAX".to_string()));
+    }
+
+    #[test]
+    fn exp_label_clamps_exp_beyond_the_next_level() {
+        assert_eq!(exp_label(150, 100), (1.0, "100.00%".to_string()));
+    }
+
+    #[test]
+    fn exp_tooltip_shows_grouped_numbers_or_max() {
+        assert_eq!(
+            exp_tooltip(185_000, 300_000),
+            "Kinh nghiệm: 185,000/300,000"
+        );
+        assert_eq!(exp_tooltip(5, 0), "Kinh nghiệm: MAX");
+        assert_eq!(
+            exp_tooltip(u32::MAX, u32::MAX),
+            "Kinh nghiệm: 4,294,967,295/4,294,967,295"
+        );
+    }
+
+    #[test]
+    fn exp_bar_sits_inside_the_frame_below_every_gauge() {
+        assert!(EXP_TOP >= BADGE_CY + BADGE_RADIUS);
+        assert!(EXP_TOP >= STAMINA_TOP + BAR_H);
+        assert!(EXP_TOP + EXP_H <= BASIC_INFO_FRAME_BOTTOM);
+        assert!(EXP_LEFT >= FRAME.x);
+        assert!(EXP_RIGHT <= FRAME.x + FRAME.w);
+    }
+
+    #[test]
+    fn exp_bar_is_drawn_in_the_frame_not_at_the_screen_bottom() {
+        for screen in [(1024.0, 768.0), (1920.0, 1080.0)] {
+            let built = build_on(
+                &mut BasicInfoWindow::new(),
+                &mut leveling_character(),
+                screen,
+                OUTSIDE,
+            );
+            let lowest = built
+                .draws
+                .iter()
+                .flat_map(|call| &call.vertices)
+                .map(|v| v.position[1])
+                .fold(0.0f32, f32::max);
+            assert!(
+                lowest <= BASIC_INFO_FRAME_BOTTOM,
+                "{screen:?}: drawn down to {lowest}"
+            );
+            assert!(exp_fill_width(&built.draws).is_some(), "{screen:?}");
+        }
+    }
+
+    #[test]
+    fn exp_bar_fill_follows_the_character_exp() {
+        let mut character = leveling_character();
+        character.base_exp = 75_000;
+        let built = build_on(
+            &mut BasicInfoWindow::new(),
+            &mut character,
+            (800.0, 600.0),
+            OUTSIDE,
+        );
+        let width = exp_fill_width(&built.draws).expect("an EXP fill quad");
+        assert!(
+            (width - (EXP_RIGHT - EXP_LEFT) * 0.25).abs() < 0.001,
+            "fill width {width}"
+        );
+    }
+
+    #[test]
+    fn hovering_the_exp_bar_shows_the_exp_tooltip_and_click_does_nothing() {
+        let built = click(&mut BasicInfoWindow::new(), on_exp_bar());
+        assert!(built.events.is_empty());
+        assert!(built.pointer_taken);
+        assert!(!built.interactive);
+        assert!(!built.tooltip.is_empty(), "no tooltip over the EXP bar");
+        let expected = tooltip_for(on_exp_bar(), "Kinh nghiệm: 185,000/300,000");
+        assert_eq!(glyphs(&built.tooltip), glyphs(&expected));
+    }
+
+    #[test]
+    fn no_exp_tooltip_away_from_the_bar() {
+        let on_bar = click(&mut BasicInfoWindow::new(), on_exp_bar());
+        assert!(!on_bar.tooltip.is_empty(), "no tooltip over the EXP bar");
+        let beside = click(&mut BasicInfoWindow::new(), IN_FRAME_ONLY);
+        assert!(beside.tooltip.is_empty());
+    }
+
+    #[test]
+    fn exp_bar_shows_without_stamina() {
+        let mut character = leveling_character();
+        character.max_stamina = 0;
+        let built = build_on(
+            &mut BasicInfoWindow::new(),
+            &mut character,
+            (800.0, 600.0),
+            OUTSIDE,
+        );
+        assert!(exp_fill_width(&built.draws).is_some());
     }
 
     #[test]
@@ -323,6 +500,12 @@ mod tests {
         let built = click(&mut win, IN_PORTRAIT);
         assert!(built.events.is_empty());
         assert!(!built.pointer_taken);
+
+        let over_exp = click(&mut win, on_exp_bar());
+        assert!(over_exp.events.is_empty());
+        assert!(!over_exp.pointer_taken);
+        assert!(over_exp.draws.is_empty());
+        assert!(over_exp.tooltip.is_empty());
     }
 
     #[test]

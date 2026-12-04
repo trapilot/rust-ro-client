@@ -200,20 +200,23 @@ mod tests {
 
     #[test]
     fn icons_run_left_to_right_under_the_player_frame() {
-        assert_eq!(icon_pos(0), (8.0, 70.0));
-        assert_eq!(icon_pos(9), (8.0 + 9.0 * 28.0, 70.0));
+        assert_eq!(icon_pos(0), (8.0, BASIC_INFO_FRAME_BOTTOM + 4.0));
+        assert_eq!(
+            icon_pos(9),
+            (8.0 + 9.0 * 28.0, BASIC_INFO_FRAME_BOTTOM + 4.0)
+        );
     }
 
     #[test]
     fn status_icons_sit_just_below_the_compact_frame() {
-        assert!(BASIC_INFO_FRAME_BOTTOM <= 66.0);
+        assert!(BASIC_INFO_FRAME_BOTTOM <= 84.0);
         assert_eq!(icon_pos(0).1, BASIC_INFO_FRAME_BOTTOM + 4.0);
     }
 
     #[test]
     fn the_eleventh_icon_starts_a_new_row() {
-        assert_eq!(icon_pos(10), (8.0, 98.0));
-        assert_eq!(icon_pos(21), (36.0, 126.0));
+        assert_eq!(icon_pos(10), (8.0, 116.0));
+        assert_eq!(icon_pos(21), (36.0, 144.0));
     }
 
     #[test]
@@ -255,7 +258,7 @@ mod tests {
 
         let statuses = vec![status(unknown), status(0)];
 
-        assert!(hovers_an_icon(statuses.clone(), (20.0, 82.0)));
-        assert!(!hovers_an_icon(statuses, (48.0, 82.0)));
+        assert!(hovers_an_icon(statuses.clone(), (20.0, 100.0)));
+        assert!(!hovers_an_icon(statuses, (48.0, 100.0)));
     }
 }
