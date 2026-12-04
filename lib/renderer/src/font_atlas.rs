@@ -24,6 +24,10 @@ pub fn bold_char(c: char) -> char {
 /// keyboard layouts, none of which EUC-KR can encode.
 const LATIN_SUPPLEMENT_RANGE: std::ops::RangeInclusive<u32> = 0xA0..=0x17F;
 
+const VIETNAMESE_HORN_RANGE: std::ops::RangeInclusive<u32> = 0x1A0..=0x1B0;
+
+const VIETNAMESE_TONE_RANGE: std::ops::RangeInclusive<u32> = 0x1EA0..=0x1EF9;
+
 #[derive(Debug, Clone)]
 pub struct GlyphInfo {
     pub uv_min: [f32; 2],
@@ -94,14 +98,26 @@ impl FontAtlas {
         let line_height = (scaled.height() + scaled.line_gap()) / dpi_scale;
         let ascent = scaled.ascent() / dpi_scale;
 
+        let fallback_font =
+            FontRef::try_from_slice(FALLBACK_FONT).expect("invalid fallback font data");
+        let fallback_scaled = fallback_font.as_scaled(physical_height);
+
         let mut chars: Vec<char> = (32u8..127).map(|b| b as char).collect();
         let mut seen: std::collections::HashSet<char> = chars.iter().copied().collect();
-        for cp in LATIN_SUPPLEMENT_RANGE {
+        let mut fallback_chars: Vec<char> = Vec::new();
+        for cp in LATIN_SUPPLEMENT_RANGE
+            .chain(VIETNAMESE_HORN_RANGE)
+            .chain(VIETNAMESE_TONE_RANGE)
+        {
             let Some(ch) = char::from_u32(cp) else {
                 continue;
             };
-            if font.glyph_id(ch).0 != 0 && seen.insert(ch) {
-                chars.push(ch);
+            if font.glyph_id(ch).0 != 0 {
+                if seen.insert(ch) {
+                    chars.push(ch);
+                }
+            } else if fallback_font.glyph_id(ch).0 != 0 && seen.insert(ch) {
+                fallback_chars.push(ch);
             }
         }
         for &ch in extra_chars {
@@ -122,6 +138,15 @@ impl FontAtlas {
                 glyph_id.with_scale_and_position(physical_height, ab_glyph::point(0.0, 0.0));
             let outlined = font.outline_glyph(glyph);
             let advance = scaled.h_advance(glyph_id);
+            glyph_renders.push((ch, glyph_id, outlined, advance));
+        }
+
+        for &ch in &fallback_chars {
+            let glyph_id = fallback_font.glyph_id(ch);
+            let glyph =
+                glyph_id.with_scale_and_position(physical_height, ab_glyph::point(0.0, 0.0));
+            let outlined = fallback_font.outline_glyph(glyph);
+            let advance = fallback_scaled.h_advance(glyph_id);
             glyph_renders.push((ch, glyph_id, outlined, advance));
         }
 
@@ -254,6 +279,20 @@ impl FontAtlas {
 mod tests {
     use super::*;
 
+    const VIETNAMESE_SAMPLE: &str = "Đồ sát Đi bộ Thể lực Cưỡi ngựa ơ Ư";
+
+    fn assert_sample_rasterized(a: &FontAtlas, context: &str) {
+        let q = a.glyph('?');
+        for ch in VIETNAMESE_SAMPLE.chars().filter(|c| !c.is_whitespace()) {
+            let g = a.glyph(ch);
+            assert!(
+                g.size[0] > 0.0 && g.size[1] > 0.0 && g.advance > 0.0,
+                "{ch} not rasterized {context}"
+            );
+            assert_ne!(g.uv_min, q.uv_min, "{ch} fell back to '?' {context}");
+        }
+    }
+
     fn atlas() -> FontAtlas {
         FontAtlas::from_embedded(20.0, 1.0)
     }
@@ -334,5 +373,83 @@ mod tests {
         assert!(g.advance > 0.0);
         assert_ne!(bold_char('A'), 'A');
         assert_eq!(bold_char('가'), '가');
+    }
+
+    #[test]
+    fn atlas_contains_vietnamese_stacked_diacritics() {
+        let a = atlas();
+        for ch in VIETNAMESE_SAMPLE.chars() {
+            assert!(a.glyphs.contains_key(&ch), "missing char {ch}");
+        }
+    }
+
+    #[test]
+    fn vietnamese_glyph_is_not_fallback() {
+        let a = atlas();
+        let g = a.glyph('ồ');
+        let q = a.glyph('?');
+        assert!(g.size[0] > 0.0 && g.size[1] > 0.0, "ồ not rasterized");
+        assert_ne!(g.uv_min, q.uv_min, "ồ fell back to '?'");
+        assert!(g.advance > 0.0);
+    }
+
+    #[test]
+    fn vietnamese_ranges_fit_in_atlas_at_ui_scales() {
+        for dpi in [1.0, 1.25, 1.5, 2.0] {
+            let a = FontAtlas::from_embedded(14.0, dpi);
+            for cp in (0x1A0..=0x1B0).chain(0x1EA0..=0x1EF9) {
+                let ch = char::from_u32(cp).unwrap();
+                let g = a.glyphs.get(&ch);
+                assert!(
+                    g.is_some_and(|g| g.size[0] > 0.0 && g.size[1] > 0.0),
+                    "U+{cp:04X} not rasterized at dpi {dpi}"
+                );
+            }
+            assert!(
+                a.glyphs.contains_key(&bold_char('~')),
+                "bold dropped at dpi {dpi}"
+            );
+        }
+    }
+
+    #[test]
+    fn cjk_atlas_falls_back_to_noto_for_vietnamese() {
+        let a = FontAtlas::from_embedded_cjk(16.0, 1.0, &euc_kr_charset());
+        assert_sample_rasterized(&a, "in CJK atlas");
+    }
+
+    #[test]
+    fn primary_font_glyph_wins_over_fallback() {
+        let px = 16.0;
+        let primary = FontRef::try_from_slice(CJK_FONT).unwrap();
+        let fallback = FontRef::try_from_slice(FALLBACK_FONT).unwrap();
+        let advance = |font: &FontRef, ch| font.as_scaled(px).h_advance(font.glyph_id(ch));
+        let ch = (0xA1..=0xFF)
+            .filter_map(char::from_u32)
+            .find(|&ch| {
+                primary.glyph_id(ch).0 != 0
+                    && (advance(&primary, ch) - advance(&fallback, ch)).abs() > 0.01
+            })
+            .expect("no Latin-1 char distinguishes the two fonts");
+        let a = FontAtlas::from_embedded_cjk(px, 1.0, &euc_kr_charset());
+        assert_eq!(a.glyph(ch).advance, advance(&primary, ch), "char {ch}");
+    }
+
+    #[test]
+    fn cjk_atlas_vietnamese_fits_at_ui_scales() {
+        let chars = euc_kr_charset();
+        for dpi in [1.0, 1.25, 1.5, 2.0] {
+            let a = FontAtlas::from_embedded_cjk(14.0, dpi, &chars);
+            assert_sample_rasterized(&a, &format!("at dpi {dpi}"));
+            let hangul = a.glyph('가');
+            assert!(
+                hangul.size[0] > 0.0 && hangul.uv_min != a.glyph('?').uv_min,
+                "hangul not rasterized at dpi {dpi}"
+            );
+            assert!(
+                a.glyphs.contains_key(&bold_char('~')),
+                "last packed glyph dropped at dpi {dpi}"
+            );
+        }
     }
 }
