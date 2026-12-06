@@ -163,8 +163,9 @@ pub fn drag_active(state: &StateCache) -> bool {
         .is_some_and(|drag| drag.active)
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub enum WindowOrder {
+    #[default]
     Middle,
     Foreground,
     Tooltip,
@@ -174,12 +175,6 @@ pub enum WindowOrder {
 pub struct ZOrder {
     pub order: Vec<(WidgetId, WindowOrder)>,
     pending_front: Option<WidgetId>,
-}
-
-impl Default for WindowOrder {
-    fn default() -> Self {
-        WindowOrder::Middle
-    }
 }
 
 impl ZOrder {
@@ -331,17 +326,17 @@ impl<'a> UiFrame<'a> {
 
     pub fn get_z_order(&mut self) -> Vec<WidgetId> {
         let z = self.state.get_or_default::<ZOrder>(Z_ORDER_STATE_ID);
-        if let Some(front_id) = z.pending_front.take() {
-            if let Some(pos) = z.order.iter().position(|&(id, _)| id == front_id) {
-                let entry = z.order.remove(pos);
-                let insert_pos = z
-                    .order
-                    .iter()
-                    .rposition(|&(_, o)| o == entry.1)
-                    .map(|p| p + 1)
-                    .unwrap_or(z.order.len());
-                z.order.insert(insert_pos, entry);
-            }
+        if let Some(front_id) = z.pending_front.take()
+            && let Some(pos) = z.order.iter().position(|&(id, _)| id == front_id)
+        {
+            let entry = z.order.remove(pos);
+            let insert_pos = z
+                .order
+                .iter()
+                .rposition(|&(_, o)| o == entry.1)
+                .map(|p| p + 1)
+                .unwrap_or(z.order.len());
+            z.order.insert(insert_pos, entry);
         }
         z.sorted_ids()
     }
@@ -384,11 +379,11 @@ impl<'a> UiFrame<'a> {
             if wr.prev_non_interactable.contains(&id) {
                 continue;
             }
-            if let Some(rect) = wr.prev_rects.get(&id) {
-                if rect.contains(self.ctx.mouse_x, self.ctx.mouse_y) {
-                    self.hovered_window = Some(id);
-                    break;
-                }
+            if let Some(rect) = wr.prev_rects.get(&id)
+                && rect.contains(self.ctx.mouse_x, self.ctx.mouse_y)
+            {
+                self.hovered_window = Some(id);
+                break;
             }
         }
     }
@@ -552,20 +547,18 @@ impl<'a> UiFrame<'a> {
             self.bring_to_front(id);
         }
 
-        if !is_occluded {
-            if let Some((ox, oy)) = drag_offset {
-                if let Some(prev_id) = self.drag_started_this_frame {
-                    self.state.get_or_default::<WindowState>(prev_id).dragging = false;
-                }
-                let state = self.state.get_or_default::<WindowState>(id);
-                state.dragging = true;
-                state.drag_offset_x = ox;
-                state.drag_offset_y = oy;
-                self.state
-                    .get_or_default::<WindowDragOwner>(WINDOW_DRAG_STATE_ID)
-                    .0 = Some(id);
-                self.drag_started_this_frame = Some(id);
+        if !is_occluded && let Some((ox, oy)) = drag_offset {
+            if let Some(prev_id) = self.drag_started_this_frame {
+                self.state.get_or_default::<WindowState>(prev_id).dragging = false;
             }
+            let state = self.state.get_or_default::<WindowState>(id);
+            state.dragging = true;
+            state.drag_offset_x = ox;
+            state.drag_offset_y = oy;
+            self.state
+                .get_or_default::<WindowDragOwner>(WINDOW_DRAG_STATE_ID)
+                .0 = Some(id);
+            self.drag_started_this_frame = Some(id);
         }
 
         rect
@@ -955,7 +948,7 @@ impl<'a> UiFrame<'a> {
         if let Some(shadow) = shadow {
             self.text(x + 1.0, y, content, shadow);
         }
-        self.text(x, y, &content, color);
+        self.text(x, y, content, color);
     }
 
     pub fn text_centered(&mut self, x: f32, y: f32, width: f32, content: &str, color: [f32; 4]) {

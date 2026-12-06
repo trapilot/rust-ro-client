@@ -223,7 +223,7 @@ impl App {
             next_frame: Instant::now(),
             pending_events: Vec::new(),
             window_focused: true,
-            profiler: ragnarok_profiling::Profiler::default(),
+            profiler: ragnarok_profiling::Profiler,
         }
     }
 

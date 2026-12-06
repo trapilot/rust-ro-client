@@ -1,3 +1,5 @@
+#![allow(clippy::missing_safety_doc)]
+
 #[global_allocator]
 static GLOBAL: std::alloc::System = std::alloc::System;
 

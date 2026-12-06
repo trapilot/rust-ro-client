@@ -47,6 +47,7 @@ fn fill(ui: &mut UiFrame, x: f32, y: f32, w: f32, h: f32, color: [f32; 4]) {
     });
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn scrollbar(
     ui: &mut UiFrame,
     ids: ScrollbarIds,

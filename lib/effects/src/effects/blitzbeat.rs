@@ -77,6 +77,7 @@ impl BlitzbeatEffect {
             scatter: [0.0; 3],
             base_half_width: 0.0,
         }; NEEDLE_COUNT as usize];
+        #[allow(clippy::needless_range_loop)]
         for i in 0..NEEDLE_COUNT as usize {
             let salt = (i as u64) * 4;
             let theta = rand_in_range(seed, salt + 1, 0.0, std::f32::consts::TAU);

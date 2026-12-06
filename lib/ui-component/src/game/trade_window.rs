@@ -118,6 +118,7 @@ impl TradeWindow {
         self.qty_dialog = Some((index, dialog));
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn draw_item_column(
         &self,
         ui: &mut UiFrame,

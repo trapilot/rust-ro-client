@@ -6,7 +6,7 @@ const DES_BLOCK_LEN: usize = 8;
 
 pub fn nibble_swap(data: &mut [u8]) {
     for b in data.iter_mut() {
-        *b = (*b >> 4) | (*b << 4);
+        *b = (*b).rotate_left(4);
     }
 }
 
@@ -85,7 +85,7 @@ fn process_block(
     non_des_count: &mut usize,
 ) {
     let is_header = block_idx < ENCRYPTED_HEADER_LEN;
-    let is_cycle_hit = !header_only && cycle > 0 && block_idx % cycle == 0;
+    let is_cycle_hit = !header_only && cycle > 0 && block_idx.is_multiple_of(cycle);
 
     if is_header || is_cycle_hit {
         let mut val = u64::from_be_bytes(block.try_into().unwrap());

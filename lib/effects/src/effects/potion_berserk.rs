@@ -65,7 +65,7 @@ struct Spark {
 impl Spark {
     fn alive_at(&self, frame: f32) -> Option<f32> {
         let local = frame - self.spawn_frame;
-        if local < 0.0 || local >= SPARK_LIFETIME_FRAMES {
+        if !(0.0..SPARK_LIFETIME_FRAMES).contains(&local) {
             None
         } else {
             Some(local)

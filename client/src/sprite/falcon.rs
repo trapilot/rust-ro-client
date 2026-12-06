@@ -97,6 +97,7 @@ impl FalconMotion {
                         self.pos = target;
                     } else {
                         let k = 1.0 - (-FALCON_FOLLOW_RATE * delta).exp();
+                        #[allow(clippy::needless_range_loop)]
                         for i in 0..3 {
                             self.pos[i] += (target[i] - self.pos[i]) * k;
                         }
@@ -254,6 +255,33 @@ impl App {
     }
 }
 
+impl App {
+    pub(crate) fn compute_falcon_render_list(&self) -> Vec<RenderEntry> {
+        let mut render_list = Vec::new();
+        if let Some((renderer, coords, screen_w, screen_h)) = self.screen_dims() {
+            for (gid, falcon) in self.game.sprite_caches.falcons.iter() {
+                let projected = input::project_world_screen(
+                    falcon.motion.pos,
+                    coords,
+                    &renderer.camera,
+                    screen_w,
+                    screen_h,
+                );
+                Self::push_projected(
+                    &mut render_list,
+                    RenderEntryKind::Falcon,
+                    *gid,
+                    projected,
+                    None,
+                    None,
+                    |_, _, _, _| ([0.0; 4], 0.0),
+                );
+            }
+        }
+        render_list
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -306,32 +334,5 @@ mod tests {
         );
         let (action, _) = m.advance(0.016, None, false);
         assert_eq!(action, FALCON_ACTION_HOVER);
-    }
-}
-
-impl App {
-    pub(crate) fn compute_falcon_render_list(&self) -> Vec<RenderEntry> {
-        let mut render_list = Vec::new();
-        if let Some((renderer, coords, screen_w, screen_h)) = self.screen_dims() {
-            for (gid, falcon) in self.game.sprite_caches.falcons.iter() {
-                let projected = input::project_world_screen(
-                    falcon.motion.pos,
-                    coords,
-                    &renderer.camera,
-                    screen_w,
-                    screen_h,
-                );
-                Self::push_projected(
-                    &mut render_list,
-                    RenderEntryKind::Falcon,
-                    *gid,
-                    projected,
-                    None,
-                    None,
-                    |_, _, _, _| ([0.0; 4], 0.0),
-                );
-            }
-        }
-        render_list
     }
 }

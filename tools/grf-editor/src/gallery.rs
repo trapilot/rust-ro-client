@@ -34,18 +34,10 @@ fn kind(name: &str, archive: &GrfArchive) -> Option<Kind> {
     None
 }
 
+#[derive(Default)]
 pub struct Gallery {
     pub enabled: bool,
     thumbs: HashMap<String, Option<egui::TextureHandle>>,
-}
-
-impl Default for Gallery {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            thumbs: HashMap::new(),
-        }
-    }
 }
 
 impl Gallery {
@@ -207,7 +199,7 @@ fn cell_ui(
                 painter.rect_stroke(
                     rect,
                     2.0,
-                    egui::Stroke::new(2.0, egui::Color32::from_rgb(90, 150, 220)),
+                    egui::Stroke::new(2.0_f32, egui::Color32::from_rgb(90, 150, 220)),
                     egui::StrokeKind::Inside,
                 );
             }

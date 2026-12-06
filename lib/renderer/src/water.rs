@@ -107,6 +107,7 @@ fn texture_frame_at(elapsed: f32, anim_speed: f32) -> usize {
 }
 
 impl WaterRenderer {
+    #[allow(clippy::too_many_arguments)]
     pub fn from_water_settings(
         water: &WaterSettings,
         gnd: &GndFile,

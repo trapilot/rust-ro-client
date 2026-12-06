@@ -333,11 +333,13 @@ fn calculate_layer_anim(layer: &EffectLayer, key_index: f32) -> LayerAnim {
     let delta = key_index - from.frame_index as f32;
 
     let mut color = [0f32; 4];
+    #[allow(clippy::needless_range_loop)]
     for i in 0..4 {
         color[i] = from.color[i] + to.color[i] * delta;
     }
 
     let mut positions = [0f32; 8];
+    #[allow(clippy::needless_range_loop)]
     for i in 0..8 {
         positions[i] = from.positions[i] + to.positions[i] * delta;
     }

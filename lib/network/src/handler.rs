@@ -300,9 +300,9 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         push_opt3(
             &mut events,
             p.gid,
-            p.effect_state as i32,
+            p.effect_state,
             p.clevel as i32,
-            p.virtue as i32,
+            p.virtue,
         );
         return events;
     }
@@ -337,9 +337,9 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         push_opt3(
             &mut events,
             p.gid,
-            p.effect_state as i32,
+            p.effect_state,
             p.clevel as i32,
-            p.virtue as i32,
+            p.virtue,
         );
         return events;
     }
@@ -450,7 +450,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             p.gid,
             p.effect_state,
             p.clevel as i32,
-            p.virtue as i32,
+            p.virtue,
         );
         return events;
     }
@@ -477,7 +477,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
                 direction,
                 body_state: p.body_state,
                 health_state: p.health_state,
-                effect_state: p.effect_state as i32,
+                effect_state: p.effect_state,
                 base_level: p.clevel,
                 is_boss: p.is_boss,
                 posture: 0,
@@ -497,9 +497,9 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         push_opt3(
             &mut events,
             p.gid,
-            p.effect_state as i32,
+            p.effect_state,
             p.clevel as i32,
-            p.virtue as i32,
+            p.virtue,
         );
         return events;
     }
@@ -627,9 +627,9 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         push_opt3(
             &mut events,
             p.gid,
-            p.effect_state as i32,
+            p.effect_state,
             p.clevel as i32,
-            p.virtue as i32,
+            p.virtue,
         );
         return events;
     }
@@ -6546,7 +6546,7 @@ mod tests {
         clear.set_npc_id(555);
         clear.set_atype(0);
         apply(&mut log, &mut markers, &clear);
-        assert!(markers.get(&555).is_none());
+        assert!(!markers.contains_key(&555));
     }
 
     #[test]

@@ -287,10 +287,9 @@ fn read_with_ext_fallback(path: &str, grf: &GrfArchive) -> Option<(Vec<u8>, Stri
     }
     let alt = if let Some(stem) = path.strip_suffix(".tga") {
         format!("{stem}.bmp")
-    } else if let Some(stem) = path.strip_suffix(".bmp") {
-        format!("{stem}.tga")
     } else {
-        return None;
+        let stem = path.strip_suffix(".bmp")?;
+        format!("{stem}.tga")
     };
     grf.read_file(&alt).ok().map(|d| (d, alt))
 }
@@ -611,6 +610,7 @@ pub fn create_font_atlas_bind_group(
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn create_texture_bind_group_from_rgba(
     device: &wgpu::Device,
     queue: &wgpu::Queue,

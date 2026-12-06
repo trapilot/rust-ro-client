@@ -38,6 +38,7 @@ impl Dropdown {
     /// Draws the closed control (box + label + caret) and toggles `open` on click.
     /// When open, returns the option-list rect, flipped above the box when it would
     /// overflow `content_bounds`.
+    #[allow(clippy::too_many_arguments)]
     pub fn show(
         &mut self,
         ui: &mut UiFrame,

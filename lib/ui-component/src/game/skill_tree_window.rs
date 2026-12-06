@@ -16,7 +16,6 @@ use ragnarok_game::data_table::skill_name_table::format_skill_display_name;
 
 pub const SKILL_WINDOW_ID: WidgetId = WidgetId(1200);
 const SKILL_CLOSE_BTN_ID: WidgetId = WidgetId(1201);
-const SKILL_USE_BTN_ID: WidgetId = WidgetId(1202);
 const SKILL_SCROLL_UP_ID: WidgetId = WidgetId(1203);
 const SKILL_SCROLL_DOWN_ID: WidgetId = WidgetId(1204);
 const SKILL_SCROLL_THUMB_ID: WidgetId = WidgetId(1205);
@@ -278,7 +277,7 @@ impl InGameWindow for SkillTreeWindow {
             let display_name = format_skill_display_name(&skill.skill, data.skill_name.as_ref());
             let name_x = icon_x + ICON_SIZE + 6.0;
             let name_y = row_y + 14.0;
-            ui.text(name_x, name_y, &display_name, tc);
+            ui.text(name_x, name_y, display_name, tc);
 
             let level_y = row_y + 28.0;
             let level_color = [tc[0] * 0.7, tc[1] * 0.7, tc[2] * 0.7, tc[3]];

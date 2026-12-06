@@ -97,7 +97,7 @@ impl Effect for NapalmBeatEffect {
     fn collect_draws(&self, out: &mut EffectDrawList, _ctx: &EffectRenderCtx) {
         for p in &self.particles {
             let local_age = self.age_frames - p.spawn_frame;
-            if local_age < 0.0 || local_age >= PARTICLE_DURATION {
+            if !(0.0..PARTICLE_DURATION).contains(&local_age) {
                 continue;
             }
 

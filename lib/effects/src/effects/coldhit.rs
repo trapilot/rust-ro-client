@@ -34,7 +34,7 @@ const SMOKE_CHANGE_FRAME: f32 = 10.0;
 const TOTAL_FRAMES: f32 = 33.0;
 
 fn shard_dims(a: usize, seed: u32) -> (f32, f32, f32) {
-    if a % 3 == 0 {
+    if a.is_multiple_of(3) {
         (
             9.0,
             90.0 + hash01(seed) * 10.0,
@@ -114,7 +114,7 @@ impl ColdHitEffect {
     fn collect_smoke(&self, out: &mut EffectDrawList, frame: f32) {
         for (i, &birth) in SMOKE_BIRTHS.iter().enumerate() {
             let local = frame - birth;
-            if local < 0.0 || local > SMOKE_LIFE {
+            if !(0.0..=SMOKE_LIFE).contains(&local) {
                 continue;
             }
             let alpha = fade_in_out(

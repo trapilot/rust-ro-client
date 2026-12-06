@@ -54,6 +54,7 @@ pub fn has_identity_tables(grf: &GrfArchive) -> bool {
     .any(|p| grf.file_exists(p))
 }
 
+#[allow(clippy::unnecessary_to_owned)]
 pub fn collect(
     grf: &GrfArchive,
     opts: &Options,

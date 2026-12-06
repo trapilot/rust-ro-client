@@ -281,6 +281,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn live_position_sets_then_clears() {
         let mut guild = Guild::default();
         guild.members = vec![member(11, 0, true)];

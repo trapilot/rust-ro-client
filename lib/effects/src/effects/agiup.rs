@@ -50,7 +50,11 @@ impl Particle {
             rise_speed: 0.15 + hash01(i, 4) * 0.25,
             half_w: 0.25 + hash01(i, 5) * 0.2,
             half_h: 1.0 + hash01(i, 6) * 2.5,
-            tint: if i % 2 == 0 { TINT_BLUE } else { TINT_YELLOW },
+            tint: if i.is_multiple_of(2) {
+                TINT_BLUE
+            } else {
+                TINT_YELLOW
+            },
         }
     }
 }
@@ -91,7 +95,7 @@ impl Effect for AgiUpEffect {
         for i in 0..self.particle_count() {
             let p = Particle::from_index(i);
             let local_age = self.age_frames - p.spawn_frame;
-            if local_age < 0.0 || local_age >= PARTICLE_LIFE_FRAMES {
+            if !(0.0..PARTICLE_LIFE_FRAMES).contains(&local_age) {
                 continue;
             }
             let t = local_age / PARTICLE_LIFE_FRAMES;
@@ -157,7 +161,10 @@ mod tests {
         let mut e = AgiUpEffect::new([0.0; 3]);
         step(&mut e, 12.0);
         let prims = draws(&e);
-        assert!(prims.len() >= 4 && prims.len() % 2 == 0, "paired legs");
+        assert!(
+            prims.len() >= 4 && prims.len().is_multiple_of(2),
+            "paired legs"
+        );
         // First particle's two legs differ by 90° in yaw.
         let yaw = |p: &EffectPrimitiveDraw| match p {
             EffectPrimitiveDraw::Texture3D {

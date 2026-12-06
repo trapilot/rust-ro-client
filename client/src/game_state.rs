@@ -244,9 +244,7 @@ pub fn cursor_type_from_hover(
         || pending.marriage_targeting
     {
         CursorType::Lock
-    } else if hover.hovered_chat_room.is_some() {
-        CursorType::Click
-    } else if hover.hovered_vending.is_some() {
+    } else if hover.hovered_chat_room.is_some() || hover.hovered_vending.is_some() {
         CursorType::Click
     } else if let Some(cursor) = hover.hovered_entity_cursor {
         cursor
@@ -1124,6 +1122,7 @@ mod cursor_from_hover_tests {
     }
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn cursor_follows_hover_priority_chain() {
         let mut hover = HoverState::default();
 
@@ -1187,6 +1186,7 @@ mod cursor_from_hover_tests {
     }
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn item_drag_keeps_default_cursor_over_world_targets() {
         let mut hover = HoverState::default();
         hover.cell_cursor = CursorType::NoWalk;
@@ -1444,6 +1444,7 @@ mod camera_session_tests {
     }
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn camera_persist_cycle_restores_zoom_after_restart() {
         let mut first = SessionState::new();
         let config_a = Config::default();

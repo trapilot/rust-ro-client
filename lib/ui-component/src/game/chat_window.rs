@@ -340,6 +340,7 @@ impl ChatWindow {
         self.add_message(message, RED, ChatChannel::System);
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn draw_visual_lines(
         &self,
         ui: &mut UiFrame,

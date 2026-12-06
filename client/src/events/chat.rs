@@ -201,10 +201,10 @@ impl App {
 
     pub(super) fn handle_exp_gained(
         &mut self,
-        aid: u32,
+        _aid: u32,
         amount: i32,
         is_base: bool,
-        is_quest: bool,
+        _is_quest: bool,
     ) {
         if !self.game.prefs.show_exp {
             return;

@@ -40,10 +40,8 @@ fn main() {
     println!("\n=== All files containing peco or crusader mount patterns ===");
     for name in grf.file_names() {
         let lower = name.to_lowercase();
-        if lower.contains("peco") || lower.contains("crusader") {
-            if name.contains("sprite") {
-                println!("  {}", name);
-            }
+        if (lower.contains("peco") || lower.contains("crusader")) && name.contains("sprite") {
+            println!("  {}", name);
         }
     }
 }

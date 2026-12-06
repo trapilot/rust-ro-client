@@ -424,10 +424,10 @@ impl CharSelectWindow {
         }
 
         let slot = self.selected_slot();
-        if ui.ctx.key_enter {
-            if let Some(event) = self.activate(slot) {
-                events.push(event);
-            }
+        if ui.ctx.key_enter
+            && let Some(event) = self.activate(slot)
+        {
+            events.push(event);
         }
         if ui.ctx.key_escape {
             events.push(GameEvent::BackToLogin);
@@ -687,10 +687,11 @@ impl CharSelectWindow {
                 events.push(GameEvent::RequestSelectCharacter { slot: slot as u8 });
             }
             let del = Rect::new(ox + DEL_LEFT, btn_y, BTN_W, BTN_H);
-            if ui.button(DEL_ID, del, &DEL_BTN, "del").clicked() && !modal {
-                if let Some(gid) = selected_gid {
-                    self.open_delete_dialog(gid, 0);
-                }
+            if ui.button(DEL_ID, del, &DEL_BTN, "del").clicked()
+                && !modal
+                && let Some(gid) = selected_gid
+            {
+                self.open_delete_dialog(gid, 0);
             }
         } else if let Some(gid) = undo_gid {
             let clicked = ui.button(UNDO_ID, action, &OK_BTN, "Undo").clicked();
@@ -1141,7 +1142,7 @@ mod tests {
             views.iter().map(|v| v.locked).collect::<Vec<_>>(),
             [false, true]
         );
-        assert_eq!(views[1].selected, true);
+        assert!(views[1].selected);
     }
 
     #[test]
@@ -1163,7 +1164,7 @@ mod tests {
         assert!(!has_select(&events));
 
         settle(&mut win, &mut state);
-        let events = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        let events = build_with_click(&mut win, &mut state, ok_button_center, false);
         assert!(!has_select(&events));
     }
 
@@ -1174,7 +1175,7 @@ mod tests {
         win.set_now_unix(NOW);
 
         settle(&mut win, &mut state);
-        let events = build_with_click(&mut win, &mut state, |w| delete_button_center(w), false);
+        let events = build_with_click(&mut win, &mut state, delete_button_center, false);
 
         assert!(win.delete_dialog.is_none());
         assert!(events.is_empty());
@@ -1225,7 +1226,7 @@ mod tests {
         let gid = win.characters[0].gid;
 
         settle(&mut win, &mut state);
-        let events = build_with_click(&mut win, &mut state, |w| delete_button_center(w), false);
+        let events = build_with_click(&mut win, &mut state, delete_button_center, false);
         assert!(win.delete_dialog.is_some());
         assert!(
             !events
@@ -1409,7 +1410,7 @@ mod tests {
         win.set_now_unix(NOW);
         let gid = win.characters[0].gid;
 
-        let events = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        let events = build_with_click(&mut win, &mut state, ok_button_center, false);
 
         assert_eq!(events.len(), 1, "unexpected events: {events:?}");
         assert!(has_cancel_request(&events, gid));
@@ -1421,10 +1422,10 @@ mod tests {
         let mut state = StateCache::new();
         let mut win = grid_win(vec![pending(0, "Doomed")]);
         win.set_now_unix(NOW);
-        let first = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        let first = build_with_click(&mut win, &mut state, ok_button_center, false);
         assert_eq!(first.len(), 1);
 
-        let events = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        let events = build_with_click(&mut win, &mut state, ok_button_center, false);
 
         assert!(events.is_empty(), "unexpected events: {events:?}");
     }
@@ -1435,7 +1436,7 @@ mod tests {
         let mut win = grid_win(vec![expired(0, "Gone")]);
         win.set_now_unix(NOW);
 
-        let events = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        let events = build_with_click(&mut win, &mut state, ok_button_center, false);
 
         assert!(events.is_empty(), "unexpected events: {events:?}");
     }
@@ -1462,7 +1463,7 @@ mod tests {
         let mut win = grid_win(vec![pending(0, "Doomed")]);
         win.set_now_unix(NOW);
         let gid = win.characters[0].gid;
-        let first = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        let first = build_with_click(&mut win, &mut state, ok_button_center, false);
         assert!(has_cancel_request(&first, gid));
         let locked_until = win.characters[0].delete_date;
 
@@ -1474,7 +1475,7 @@ mod tests {
             win.delete_status.as_deref(),
             Some("Failed to cancel deletion.")
         );
-        let retry = build_with_click(&mut win, &mut state, |w| ok_button_center(w), false);
+        let retry = build_with_click(&mut win, &mut state, ok_button_center, false);
         assert!(has_cancel_request(&retry, gid));
     }
 
@@ -1498,12 +1499,7 @@ mod tests {
         let gid = win.characters[0].gid;
         win.open_delete_dialog(gid, 0);
 
-        let events = build_with_click(
-            &mut win,
-            &mut state,
-            |w| dialog_cancel_button_center(w),
-            false,
-        );
+        let events = build_with_click(&mut win, &mut state, dialog_cancel_button_center, false);
 
         assert!(win.delete_dialog.is_none());
         assert!(events.is_empty(), "unexpected events: {events:?}");

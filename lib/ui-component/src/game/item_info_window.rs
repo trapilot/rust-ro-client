@@ -24,7 +24,6 @@ const CARD_INFO_CLOSE_ID: WidgetId = WidgetId(1011);
 const CARD_INFO_SCROLL_UP_ID: WidgetId = WidgetId(1012);
 const CARD_INFO_SCROLL_DOWN_ID: WidgetId = WidgetId(1013);
 const CARD_INFO_SCROLL_THUMB_ID: WidgetId = WidgetId(1014);
-const VIEW_BTN_ID: WidgetId = WidgetId(1015);
 const CARD_INFO_VIEW_BTN_ID: WidgetId = WidgetId(1016);
 const READ_BTN_ID: WidgetId = WidgetId(1017);
 const CARD_ILLUST_WINDOW_ID: WidgetId = WidgetId(1020);
@@ -168,6 +167,7 @@ impl ItemInfoWindow {
 
         let mut card_icon_paths: [Option<String>; 4] = [None, None, None, None];
         if item.is_equipment() && item.producer_char_id().is_none() {
+            #[allow(clippy::needless_range_loop)]
             for i in 0..4usize {
                 let card_id = item.slot[i];
                 if card_id != 0 && card_id != SLOT_EMPTY {
@@ -743,6 +743,7 @@ struct InfoWindowResult {
     closed: bool,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_info_window(
     ui: &mut UiFrame,
     item_data: &ItemInfoData,

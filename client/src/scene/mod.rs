@@ -69,6 +69,7 @@ impl App {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn compose_and_render(
         &mut self,
         render_list: &[RenderEntry],
@@ -356,36 +357,34 @@ impl App {
                             &entity.emotion,
                             &self.game.assets.emotion_act,
                             &self.game.assets.emotion_textures,
-                        ) {
-                            if let Some((action_idx, delay_ms, frames)) =
-                                ragnarok_game::emotion::emote_timing(emo_act, emo.emotion_type)
-                            {
-                                let motion_idx =
-                                    (((emo.elapsed * 1000.0) / delay_ms) as usize).min(frames - 1);
-                                let motion = &emo_act.actions[action_idx].motions[motion_idx];
-                                let emo_center = [
-                                    entry.screen_anchor[0],
-                                    entry.screen_anchor[1]
-                                        - entry.head_offset
-                                        - 6.0 * entry.sprite_scale,
-                                ];
-                                for clip in &motion.clips {
-                                    if let Some((vertices, indices, tex_idx)) = build_clip_quad(
-                                        clip,
-                                        emo_tex,
-                                        emo_center,
-                                        entry.depth,
-                                        [0.0, 0.0],
-                                    ) && tex_idx < emo_tex.bind_groups.len()
-                                    {
-                                        sprite_batches.push(SpriteBatch {
-                                            vertices,
-                                            indices,
-                                            texture: &emo_tex.bind_groups[tex_idx],
-                                            additive: false,
-                                            no_depth: false,
-                                        });
-                                    }
+                        ) && let Some((action_idx, delay_ms, frames)) =
+                            ragnarok_game::emotion::emote_timing(emo_act, emo.emotion_type)
+                        {
+                            let motion_idx =
+                                (((emo.elapsed * 1000.0) / delay_ms) as usize).min(frames - 1);
+                            let motion = &emo_act.actions[action_idx].motions[motion_idx];
+                            let emo_center = [
+                                entry.screen_anchor[0],
+                                entry.screen_anchor[1]
+                                    - entry.head_offset
+                                    - 6.0 * entry.sprite_scale,
+                            ];
+                            for clip in &motion.clips {
+                                if let Some((vertices, indices, tex_idx)) = build_clip_quad(
+                                    clip,
+                                    emo_tex,
+                                    emo_center,
+                                    entry.depth,
+                                    [0.0, 0.0],
+                                ) && tex_idx < emo_tex.bind_groups.len()
+                                {
+                                    sprite_batches.push(SpriteBatch {
+                                        vertices,
+                                        indices,
+                                        texture: &emo_tex.bind_groups[tex_idx],
+                                        additive: false,
+                                        no_depth: false,
+                                    });
                                 }
                             }
                         }
@@ -990,15 +989,7 @@ impl App {
                             (cell.0 as f32, cell.1 as f32)
                         }
                     };
-                    project_cell_offset(
-                        (cx as f32, cy as f32),
-                        offset,
-                        gat,
-                        coords?,
-                        camera,
-                        screen_w,
-                        screen_h,
-                    )
+                    project_cell_offset((cx, cy), offset, gat, coords?, camera, screen_w, screen_h)
                 },
             );
             if let (Some(num_tex), Some(num_act)) = (

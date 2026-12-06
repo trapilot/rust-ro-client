@@ -111,6 +111,7 @@ pub struct SpritePreview {
 }
 
 impl SpritePreview {
+    #[allow(clippy::field_reassign_with_default)]
     pub fn new() -> Option<Self> {
         let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
             backends: wgpu::Backends::all().with_env(),
@@ -441,11 +442,11 @@ impl SpritePreview {
             self.global_uniforms
                 .update_light(&self.queue, &model_light());
         }
-        if matches!(self.content, Content::Gr2) {
-            if let (Some(gr2), Some(pose)) = (&self.gr2, &self.gr2_pose) {
-                let clip = &self.gr2_clips[self.gr2_action];
-                gr2.set_palette(&self.queue, &gr2_palette(clip, pose, self.gr2_time));
-            }
+        if matches!(self.content, Content::Gr2)
+            && let (Some(gr2), Some(pose)) = (&self.gr2, &self.gr2_pose)
+        {
+            let clip = &self.gr2_clips[self.gr2_action];
+            gr2.set_palette(&self.queue, &gr2_palette(clip, pose, self.gr2_time));
         }
 
         let mut encoder = self.device.create_command_encoder(&Default::default());

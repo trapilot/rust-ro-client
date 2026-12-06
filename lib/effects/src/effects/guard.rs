@@ -146,6 +146,7 @@ impl Effect for GuardEffect {
                 let (sn_lon, cs_lon) = (rot_start + add).to_radians().sin_cos();
                 let (sn_o1, cs_o1) = (rot_start + add - 90.0).to_radians().sin_cos();
 
+                #[allow(clippy::needless_range_loop)]
                 for layer in 0..3 {
                     let radius =
                         mh + LAYER_RADIUS_ADD[layer] + if layer == 2 { height0 } else { 0.0 };
@@ -189,7 +190,10 @@ impl Effect for GuardEffect {
     }
 
     fn body_tint(&self) -> Option<BodyTint> {
-        if self.params.body_flash && (10..=30).contains(&self.frames) && self.frames % 2 == 0 {
+        if self.params.body_flash
+            && (10..=30).contains(&self.frames)
+            && self.frames.is_multiple_of(2)
+        {
             Some(BodyTint {
                 rgb: [250, 250, 250],
             })

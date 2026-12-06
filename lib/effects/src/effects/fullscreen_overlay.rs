@@ -205,6 +205,7 @@ fn camera_basis(cam: &CameraView) -> ([f32; 3], [f32; 3]) {
     (right, up)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn push_world_vignette(
     out: &mut EffectDrawList,
     center: [f32; 3],
@@ -261,6 +262,7 @@ fn push_world_vignette(
     band(out, -f, -d, -d, d);
 }
 
+#[allow(clippy::type_complexity)]
 fn slash_quad(
     i: usize,
     process: f32,
@@ -415,6 +417,7 @@ mod tests {
         }
     }
 
+    #[allow(clippy::type_complexity)]
     fn quads(
         e: &FullscreenOverlayEffect,
     ) -> Vec<([[f32; 2]; 4], [[f32; 2]; 4], &'static str, [f32; 4])> {

@@ -67,7 +67,7 @@ impl CartRevolutionEffect {
     }
 
     fn emit_burst(&self, out: &mut EffectDrawList, local_frame: f32) {
-        if local_frame < 0.0 || local_frame >= SUB_DURATION_FRAMES {
+        if !(0.0..SUB_DURATION_FRAMES).contains(&local_frame) {
             return;
         }
 

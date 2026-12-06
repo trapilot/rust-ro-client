@@ -142,6 +142,7 @@ fn tessellate_catmull_rom(control: &[[f32; 3]], segments: u32) -> Vec<[f32; 3]> 
     out
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_ribbon(
     points: &[[f32; 3]],
     half_width: f32,

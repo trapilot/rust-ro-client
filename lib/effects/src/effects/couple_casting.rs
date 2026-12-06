@@ -12,7 +12,7 @@ const CONFIG: SaintCastingConfig = SaintCastingConfig {
     texture: TEXTURE,
     pass_textures: None,
     max_heights: [20.0, 19.0, 18.0, 17.0],
-    color_rgb: [255.0 / 255.0, 89.0 / 255.0, 182.0 / 255.0],
+    color_rgb: [1.0, 89.0 / 255.0, 182.0 / 255.0],
     blend: BlendKind::Additive,
     refill_per_frame: 10.0,
     reset_rise_deg: 74.0,
