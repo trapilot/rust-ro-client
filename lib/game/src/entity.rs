@@ -420,7 +420,7 @@ impl HoverState {
         self.move_deg = (self.move_deg + 2) % 360;
         match target {
             Some(target) => {
-                if self.move_deg % 30 == 0 {
+                if self.move_deg.is_multiple_of(30) {
                     self.now += (target - self.now).signum();
                 }
             }
@@ -435,6 +435,7 @@ impl HoverState {
 }
 
 impl Entity {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         id: u32,
         entity_type: EntityType,
@@ -571,6 +572,7 @@ impl Entity {
         self.hover.lift_px(camera_distance)
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn new_player(
         id: u32,
         job: u16,

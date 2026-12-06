@@ -146,7 +146,7 @@ pub const INTIMIDATE: RgCoinParams = RgCoinParams {
         count: 80,
         size: 3.5,
     }],
-    color: [100.0 / 255.0, 150.0 / 255.0, 255.0 / 255.0],
+    color: [100.0 / 255.0, 150.0 / 255.0, 1.0],
     growth: 1.5,
     spin_deg_per_frame: 5.0,
     style: CoinStyle::FlipY,

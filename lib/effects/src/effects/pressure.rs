@@ -242,35 +242,33 @@ impl Effect for PressureEffect {
             self.push_icon(out, self.icon_pos, self.icon_spin_deg, self.icon_alpha);
         }
 
-        if let Some(age) = self.ring_age() {
-            if age < RING_LIFE_FRAMES {
-                let distance = RING_START_DISTANCE * RING_GROWTH_PER_FRAME.powf(age);
-                let alpha = if age < RING_FADE_IN_FRAMES {
-                    RING_PEAK_ALPHA * (age / RING_FADE_IN_FRAMES)
-                } else {
-                    RING_PEAK_ALPHA
-                        * (1.0
-                            - (age - RING_FADE_IN_FRAMES)
-                                / (RING_LIFE_FRAMES - RING_FADE_IN_FRAMES))
-                };
-                let r = distance * RING_CORNER_FACTOR;
-                let y = self.impact[1] + RING_Y_OFFSET;
-                let mut corners = [[0.0_f32; 3]; 4];
-                for (i, c) in corners.iter_mut().enumerate() {
-                    let (s, cs) = (i as f32 * 90.0).to_radians().sin_cos();
-                    *c = [self.impact[0] + cs * r, y, self.impact[2] + s * r];
-                }
-                let t = self.params.ring_tint;
-                for _ in 0..self.params.ring_draws {
-                    out.push(EffectPrimitiveDraw::WorldQuad {
-                        corners,
-                        uv: [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
-                        texture: self.params.ring_texture,
-                        color: [t[0], t[1], t[2], alpha.max(0.0)],
-                        blend: BlendKind::Additive,
-                        no_depth: false,
-                    });
-                }
+        if let Some(age) = self.ring_age()
+            && age < RING_LIFE_FRAMES
+        {
+            let distance = RING_START_DISTANCE * RING_GROWTH_PER_FRAME.powf(age);
+            let alpha = if age < RING_FADE_IN_FRAMES {
+                RING_PEAK_ALPHA * (age / RING_FADE_IN_FRAMES)
+            } else {
+                RING_PEAK_ALPHA
+                    * (1.0 - (age - RING_FADE_IN_FRAMES) / (RING_LIFE_FRAMES - RING_FADE_IN_FRAMES))
+            };
+            let r = distance * RING_CORNER_FACTOR;
+            let y = self.impact[1] + RING_Y_OFFSET;
+            let mut corners = [[0.0_f32; 3]; 4];
+            for (i, c) in corners.iter_mut().enumerate() {
+                let (s, cs) = (i as f32 * 90.0).to_radians().sin_cos();
+                *c = [self.impact[0] + cs * r, y, self.impact[2] + s * r];
+            }
+            let t = self.params.ring_tint;
+            for _ in 0..self.params.ring_draws {
+                out.push(EffectPrimitiveDraw::WorldQuad {
+                    corners,
+                    uv: [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
+                    texture: self.params.ring_texture,
+                    color: [t[0], t[1], t[2], alpha.max(0.0)],
+                    blend: BlendKind::Additive,
+                    no_depth: false,
+                });
             }
         }
     }

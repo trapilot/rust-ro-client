@@ -350,11 +350,12 @@ impl ChemicalEffect {
             }
         }
 
-        if let Some((wave, at)) = self.params.sfx {
-            if !self.sfx_fired && self.age >= at {
-                self.sfx_fired = true;
-                self.pending_sfx = Some(wave);
-            }
+        if let Some((wave, at)) = self.params.sfx
+            && !self.sfx_fired
+            && self.age >= at
+        {
+            self.sfx_fired = true;
+            self.pending_sfx = Some(wave);
         }
     }
 

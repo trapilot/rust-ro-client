@@ -35,7 +35,7 @@ impl BarrierEffect {
 
     fn alpha(&self) -> f32 {
         let f = self.age_frames;
-        if f < 0.0 || f >= DURATION_FRAMES {
+        if !(0.0..DURATION_FRAMES).contains(&f) {
             return 0.0;
         }
         let in_curve = (f / FADE_IN_FRAMES).clamp(0.0, 1.0);

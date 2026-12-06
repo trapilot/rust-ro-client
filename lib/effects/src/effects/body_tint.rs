@@ -377,15 +377,17 @@ impl Effect for BodyTintEffect {
     fn update(&mut self, ctx: &EffectUpdateCtx) -> EffectStatus {
         let before = self.process;
         self.process += ctx.delta * FPS;
-        if let Some(at) = self.params.quake_at {
-            if before < at && self.process >= at {
-                self.quake_pending = true;
-            }
+        if let Some(at) = self.params.quake_at
+            && before < at
+            && self.process >= at
+        {
+            self.quake_pending = true;
         }
-        if let Some((at, _)) = self.params.sfx {
-            if before < at && self.process >= at {
-                self.sfx_pending = true;
-            }
+        if let Some((at, _)) = self.params.sfx
+            && before < at
+            && self.process >= at
+        {
+            self.sfx_pending = true;
         }
         if self.process >= self.life_frames.unwrap_or(self.params.total_frames) {
             EffectStatus::Dead
@@ -429,7 +431,7 @@ impl Effect for BodyTintEffect {
         let y = self.params.yaw_per_frame?;
         let start = self.params.window.0;
         (self.process >= start && self.process < self.params.total_frames)
-            .then(|| (self.process - start) * y)
+            .then_some((self.process - start) * y)
     }
 
     fn body_copies(&self) -> Option<Vec<BodyCopy>> {
@@ -471,7 +473,7 @@ impl Effect for BodyTintEffect {
         }
 
         if let TintMode::Strobe { rgb, period } = self.params.mode {
-            if (self.process.floor() as u32) % (period as u32) != 0 {
+            if !(self.process.floor() as u32).is_multiple_of(period as u32) {
                 return None;
             }
             let copy = BodyCopy {
@@ -493,20 +495,21 @@ impl Effect for BodyTintEffect {
             Some((period, on)) => self.process.rem_euclid(period) < on,
             None => true,
         };
-        if self.params.glow > 0.0 && blink_on {
-            if let Some(tint) = self.current_color() {
-                copies.push(BodyCopy {
-                    offset_px: [0.0, 0.0],
-                    margin_px: 0.0,
-                    scale: [1.0, 1.0],
-                    tint,
-                    alpha: self.params.glow,
-                    additive: true,
-                    behind: false,
-                    body_layers_only: false,
-                    glow: None,
-                });
-            }
+        if self.params.glow > 0.0
+            && blink_on
+            && let Some(tint) = self.current_color()
+        {
+            copies.push(BodyCopy {
+                offset_px: [0.0, 0.0],
+                margin_px: 0.0,
+                scale: [1.0, 1.0],
+                tint,
+                alpha: self.params.glow,
+                additive: true,
+                behind: false,
+                body_layers_only: false,
+                glow: None,
+            });
         }
         if let (Some(halo), true) = (self.params.double_body, self.in_window()) {
             let tint = self.current_color().unwrap_or([255, 255, 255]);

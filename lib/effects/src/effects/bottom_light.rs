@@ -91,6 +91,7 @@ impl Effect for BottomLightEffect {
         let m2 = 90.0 / middle;
         let pr_mod = 1.0 + 0.3 * st.pr.to_radians().sin();
         let mut heights = [0.0f32; E_DIVISION];
+        #[allow(clippy::needless_range_loop)]
         for i in 0..E_DIVISION {
             let sin_limit_deg = 90.0 + (i as f32 - middle) * m2;
             heights[i] = self.max_height * sin_limit_deg.to_radians().sin() * pr_mod;

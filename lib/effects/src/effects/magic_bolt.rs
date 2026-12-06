@@ -340,7 +340,7 @@ impl Effect for MagicBoltEffect {
     fn collect_draws(&self, out: &mut EffectDrawList, _ctx: &EffectRenderCtx) {
         for bolt in &self.bolts {
             let life = self.age_frames - bolt.spawn_frame;
-            if life < 0.0 || life > BOLT_LIFE_FRAMES {
+            if !(0.0..=BOLT_LIFE_FRAMES).contains(&life) {
                 continue;
             }
             let travelled = BOLT_SPEED_PER_FRAME * life;
@@ -361,7 +361,7 @@ impl Effect for MagicBoltEffect {
             }
 
             let ring_age = life - bolt.impact_life;
-            if ring_age >= 0.0 && ring_age <= RING_LIFE_FRAMES {
+            if (0.0..=RING_LIFE_FRAMES).contains(&ring_age) {
                 self.push_ring(out, ring_age);
             }
         }

@@ -405,6 +405,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn feed_cycle_updates_hunger_and_intimacy() {
         let mut pet = PetState::default();
         pet.hunger = 20;

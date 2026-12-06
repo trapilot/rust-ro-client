@@ -142,6 +142,7 @@ impl ActorLightmap {
         let mut color = [0.0f32; 3];
         for (weight, i) in w.iter().zip(idx) {
             shadow += self.shadow[i] as f32 * weight;
+            #[allow(clippy::needless_range_loop)]
             for c in 0..3 {
                 color[c] += self.color[i][c] as f32 * weight;
             }

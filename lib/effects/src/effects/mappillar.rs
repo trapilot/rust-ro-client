@@ -90,6 +90,7 @@ impl Effect for MappillarEffect {
 
     fn collect_draws(&self, out: &mut EffectDrawList, _ctx: &EffectRenderCtx) {
         let [r, g, b] = self.params.color_rgb;
+        #[allow(clippy::needless_range_loop)]
         for slot in 0..4 {
             let height = self.slot_height(slot);
             if height <= 0.0 {

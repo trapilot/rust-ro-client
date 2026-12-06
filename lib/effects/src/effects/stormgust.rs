@@ -370,7 +370,7 @@ mod tests {
         step(&mut s, 2.45);
         let count = draws(&s).len();
         assert!(
-            count >= 6 && count <= 8,
+            (6..=8).contains(&count),
             "expected 6-8 spikes alive at peak, got {count}"
         );
     }
@@ -455,6 +455,8 @@ mod tests {
         // Sanity: TOTAL_DURATION_MS should equal FINAL_FRAME / 60 * 1000.
         let expected = ((FINAL_FRAME / FRAMES_PER_SECOND) * 1000.0) as u32;
         assert_eq!(TOTAL_DURATION_MS, expected);
-        assert!(TOTAL_DURATION_MS >= 3500 && TOTAL_DURATION_MS <= 3700);
+        const {
+            assert!(TOTAL_DURATION_MS >= 3500 && TOTAL_DURATION_MS <= 3700);
+        }
     }
 }

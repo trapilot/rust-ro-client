@@ -189,6 +189,7 @@ impl InventoryData {
             .collect()
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn apply_item_pickup(
         &mut self,
         index: u16,

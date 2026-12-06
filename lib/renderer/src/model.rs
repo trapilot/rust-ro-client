@@ -82,6 +82,7 @@ pub struct RswModelRenderers {
 }
 
 impl ModelRenderer {
+    #[allow(clippy::too_many_arguments)]
     pub fn from_rsw(
         rsw: &RswFile,
         gnd: &GndFile,
@@ -265,6 +266,7 @@ impl ModelRenderer {
     /// Build a renderer for a single RSM placed at a world position, scaled by
     /// the map's `scale_factor` (`zoom / 10`) so it matches props baked from the
     /// RSW. Used for skill-unit models (traps) placed at runtime.
+    #[allow(clippy::too_many_arguments)]
     pub fn from_rsm_at(
         rsm: &RsmFile,
         grf: &GrfArchive,
@@ -767,6 +769,7 @@ struct ModelInstance {
 
 /// Groups a map's model objects by RSM, splitting off the ones whose RSW entry
 /// asks for animation and whose RSM actually has a moving track.
+#[allow(clippy::type_complexity)]
 fn load_rsw_instances(
     rsw_models: &[&ragnarok_formats::rsw::RswModel],
     gnd: &GndFile,
@@ -1055,6 +1058,7 @@ fn calc_bounding_box(rsm: &RsmFile) -> (BoundingBox, Vec<glam::Mat4>) {
     (bbox, node_matrices)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn compile_node(
     node: &RsmNode,
     rsm: &RsmFile,
@@ -1213,12 +1217,12 @@ fn preload_rsm_textures(
     queue: &wgpu::Queue,
 ) {
     for tex_name in &rsm.textures {
-        let path = ragnarok_resources::texture::named(&tex_name);
+        let path = ragnarok_resources::texture::named(tex_name);
         texture_cache.get_or_load(&path, grf, device, queue, false);
     }
     for node in &rsm.nodes {
         for tex_name in &node.texture_names {
-            let path = ragnarok_resources::texture::named(&tex_name);
+            let path = ragnarok_resources::texture::named(tex_name);
             texture_cache.get_or_load(&path, grf, device, queue, false);
         }
     }

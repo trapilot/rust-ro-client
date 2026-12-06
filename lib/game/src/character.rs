@@ -514,6 +514,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn staged_trade_item_leaves_the_inventory_and_frees_its_slot() {
         use crate::data_table::item_name_table::ItemNameTable;
         use crate::inventory::NormalItemData;

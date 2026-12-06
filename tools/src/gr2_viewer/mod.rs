@@ -147,6 +147,7 @@ fn apply_emblem_override(
 }
 
 impl Scene {
+    #[allow(clippy::field_reassign_with_default)]
     fn new(
         device: &wgpu::Device,
         queue: &wgpu::Queue,
@@ -396,10 +397,10 @@ impl ApplicationHandler for App {
                                 scene.set_action(n);
                             }
                             self.update_title();
-                        } else if ch == "r" || ch == "R" {
-                            if let Some(scene) = &mut self.scene {
-                                scene.frame_camera();
-                            }
+                        } else if (ch == "r" || ch == "R")
+                            && let Some(scene) = &mut self.scene
+                        {
+                            scene.frame_camera();
                         }
                     }
                     _ => {}

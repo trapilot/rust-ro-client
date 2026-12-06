@@ -34,6 +34,7 @@ impl App {
         Some((renderer, coords, screen_w, screen_h))
     }
 
+    #[allow(clippy::type_complexity)]
     pub(crate) fn push_projected(
         list: &mut Vec<RenderEntry>,
         kind: RenderEntryKind,

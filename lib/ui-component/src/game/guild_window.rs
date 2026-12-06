@@ -48,7 +48,6 @@ const POS_TAX_INPUT_BASE: u32 = 5420;
 const POS_INVITE_BASE: u32 = 5440;
 const POS_PUNISH_BASE: u32 = 5460;
 const SKILL_UP_BASE: u32 = 5500;
-const SKILL_DOWN_BASE: u32 = 5520;
 const MEMBER_POS_DROPDOWN_BASE: u32 = 5600;
 const MEMBER_POS_OPTION_BASE: u32 = 5700;
 
@@ -181,6 +180,7 @@ pub struct GuildWindow {
     member_head_slots: Vec<(u32, [f32; 2])>,
     head_insert_index: Option<usize>,
     open_member_dropdown: Option<u32>,
+    #[allow(clippy::type_complexity)]
     member_pos_overlay: Option<(u32, u32, Rect, Vec<(i32, String)>)>,
     member_pos_dropdown: Dropdown,
 }
@@ -446,10 +446,10 @@ impl InGameWindow for GuildWindow {
         }
 
         let tab_y = y + TITLE_H;
-        if let Some(tab) = self.build_tab_strip(ui, x, tab_y) {
-            if let Some(atype) = tab.request_type() {
-                events.push(GameEvent::RequestGuildMenu { atype });
-            }
+        if let Some(tab) = self.build_tab_strip(ui, x, tab_y)
+            && let Some(atype) = tab.request_type()
+        {
+            events.push(GameEvent::RequestGuildMenu { atype });
         }
 
         let content_y = tab_y + TAB_H;
@@ -515,7 +515,7 @@ impl GuildWindow {
                 clicked_tab = Some(self.tab);
             }
             ui.text(tx + 4.0 + TAB_PAD[i], tab_y + TAB_H - 7.0, label, TEXT);
-            start_x = start_x + TAB_WIDTH[i];
+            start_x += TAB_WIDTH[i];
         }
         clicked_tab
     }
@@ -694,6 +694,7 @@ impl GuildWindow {
         ui.text(gx + size + 3.0, gy + size / 2.0 + 3.0, "F", black);
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn build_relation_box(
         &self,
         ui: &mut UiFrame,
@@ -870,7 +871,7 @@ impl GuildWindow {
             ui.text(lv_x, baseline, &m.level.to_string(), color);
             ui.text(note_x, baseline, &m.note, color);
             let devotion = if total_exp > 0 {
-                (m.contribution_exp as i64 * 100 / total_exp) as i64
+                m.contribution_exp as i64 * 100 / total_exp
             } else {
                 0
             };
@@ -1160,7 +1161,7 @@ impl GuildWindow {
 
             let name_color = if dim { OFFLINE_COLOR } else { TEXT };
             let display = format_skill_display_name(&s.skill, data.skill_name.as_ref());
-            ui.text(x + 45.0, row_y + 12.0, &display, name_color);
+            ui.text(x + 45.0, row_y + 12.0, display, name_color);
             ui.text(
                 x + 45.0,
                 row_y + 25.0,
@@ -1379,6 +1380,7 @@ mod tests {
     use ragnarok_ui::test_support::test_frame;
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn right_click_alliance_row_requests_delete() {
         let mut win = GuildWindow::new();
         win.open();
@@ -1480,6 +1482,7 @@ mod tests {
     // Apply must send exactly one CZ_UPGRADE_SKILLLEVEL per pending point, for every pending
     // skill: the server spends one guild point per packet.
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn applying_several_pending_guild_points_requests_one_upgrade_per_point() {
         let mut win = GuildWindow::new();
         win.open();

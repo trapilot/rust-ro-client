@@ -225,11 +225,11 @@ impl GrfEditorApp {
             let dest = dir.join(filename);
             match grf.archive.read_file(filename) {
                 Ok(data) => {
-                    if let Some(parent) = dest.parent() {
-                        if let Err(e) = std::fs::create_dir_all(parent) {
-                            self.error_msg = Some(format!("Failed to create directories: {e}"));
-                            return;
-                        }
+                    if let Some(parent) = dest.parent()
+                        && let Err(e) = std::fs::create_dir_all(parent)
+                    {
+                        self.error_msg = Some(format!("Failed to create directories: {e}"));
+                        return;
                     }
                     match std::fs::write(&dest, &data) {
                         Ok(()) => {
@@ -328,12 +328,10 @@ impl GrfEditorApp {
             if ui
                 .add_enabled(has_selection && is_writable, egui::Button::new("Remove"))
                 .clicked()
+                && let Some(grf) = self.archives.get(self.active_tab)
+                && grf.selected_file.is_some()
             {
-                if let Some(grf) = self.archives.get(self.active_tab) {
-                    if grf.selected_file.is_some() {
-                        self.confirm_delete = grf.selected_file;
-                    }
-                }
+                self.confirm_delete = grf.selected_file;
             }
 
             ui.separator();
@@ -439,26 +437,26 @@ impl GrfEditorApp {
         );
 
         for action in actions {
-            if let Action::SetSelected(selected) = action {
-                if let Some(&selected_id) = selected.last() {
-                    if let Some(node) = tree::find_node_by_id(&tree_nodes, selected_id) {
-                        if node.is_dir {
-                            grf.selected_dir = node.full_path.clone();
-                        } else {
-                            if let Some(pos) = node.full_path.rfind('/') {
-                                grf.selected_dir = format!("{}/", &node.full_path[..pos]);
-                            } else {
-                                grf.selected_dir.clear();
-                            }
-                            if let Some(file_idx) = node.file_index {
-                                grf.selected_file = Some(file_idx);
-                            }
-                        }
+            if let Action::SetSelected(selected) = action
+                && let Some(&selected_id) = selected.last()
+            {
+                if let Some(node) = tree::find_node_by_id(&tree_nodes, selected_id) {
+                    if node.is_dir {
+                        grf.selected_dir = node.full_path.clone();
                     } else {
-                        grf.selected_dir.clear();
+                        if let Some(pos) = node.full_path.rfind('/') {
+                            grf.selected_dir = format!("{}/", &node.full_path[..pos]);
+                        } else {
+                            grf.selected_dir.clear();
+                        }
+                        if let Some(file_idx) = node.file_index {
+                            grf.selected_file = Some(file_idx);
+                        }
                     }
-                    grf.update_visible_files();
+                } else {
+                    grf.selected_dir.clear();
                 }
+                grf.update_visible_files();
             }
         }
     }

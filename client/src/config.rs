@@ -62,6 +62,7 @@ impl CameraViewConfig {
         }
     }
 
+    #[allow(clippy::wrong_self_convention)]
     pub fn to_view(&self) -> SavedCameraView {
         sanitize_view(SavedCameraView {
             yaw: self.yaw_deg.to_radians(),
@@ -1055,7 +1056,7 @@ mod tests {
 
     #[test]
     fn load_nonexistent_returns_default() {
-        let config = Config::load_or_default("/tmp/nonexistent_ragnarok_config.json");
+        let _config = Config::load_or_default("/tmp/nonexistent_ragnarok_config.json");
     }
 
     #[test]

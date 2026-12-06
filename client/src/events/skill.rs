@@ -739,7 +739,7 @@ impl App {
                 .add(DamageNumber::effect_number(
                     target_gid,
                     level as i32,
-                    [85.0 / 255.0, 177.0 / 255.0, 255.0 / 255.0],
+                    [85.0 / 255.0, 177.0 / 255.0, 1.0],
                     0.0,
                 ));
         }

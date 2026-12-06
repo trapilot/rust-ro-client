@@ -189,8 +189,10 @@ pub struct Bash3dEffect {
 impl Bash3dEffect {
     pub fn new(world_pos: [f32; 3], params: BashParams) -> Self {
         let mut emitters = [RadialEmitter::empty(); MAX_SUB_INSTANCES];
+        #[allow(clippy::needless_range_loop)]
         for f1 in 0..params.sub_instances {
             let mut slots = [RadialEmitterSlot::dormant(); RADIAL_EMITTER_SLOTS];
+            #[allow(clippy::needless_range_loop)]
             for ec in 0..RADIAL_EMITTER_SLOTS {
                 let rise = (ec as f32) * RISE_ANGLE_STEP_PER_SLOT_DEG
                     + (f1 as f32) * params.rise_angle_step_per_f1_deg;

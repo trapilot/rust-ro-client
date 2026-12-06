@@ -663,8 +663,10 @@ mod tests {
         let labels: Vec<&str> = mode_labels(&character).map(|label| label.0).collect();
         assert_eq!(labels, ["Đồ sát", "Đi bộ"]);
         assert_eq!(mode_labels(&Character::new()).count(), 0);
-        assert!(STAMINA_TOP >= SP_TOP + BAR_H);
-        assert!(STAMINA_TOP + BAR_H <= BASIC_INFO_FRAME_BOTTOM);
+        const {
+            assert!(STAMINA_TOP >= SP_TOP + BAR_H);
+            assert!(STAMINA_TOP + BAR_H <= BASIC_INFO_FRAME_BOTTOM);
+        }
     }
 
     fn measure(text: &str) -> f32 {

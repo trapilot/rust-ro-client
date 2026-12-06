@@ -29,6 +29,7 @@ pub fn grf_texture_paths(icons: &[&'static str]) -> Vec<&'static str> {
 
 /// Draw a labeled board above a head: frame + a left icon (only when
 /// `container` has GRF art) + the `label` as-is (callers pre-clip/compose it).
+#[allow(clippy::too_many_arguments)]
 pub fn draw_board(
     draw_calls: &mut Vec<DrawCall>,
     container: &DialogContainer,

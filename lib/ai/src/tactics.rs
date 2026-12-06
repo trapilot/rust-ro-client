@@ -11,7 +11,9 @@ use crate::consts::{
 /// single cast at level `-N`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "i32", into = "i32")]
+#[derive(Default)]
 pub enum SkillUse {
+    #[default]
     Never,
     Always,
     Times(u8),
@@ -37,12 +39,6 @@ impl From<SkillUse> for i32 {
             SkillUse::Times(n) => n as i32,
             SkillUse::OnceAtLevel(l) => -(l as i32),
         }
-    }
-}
-
-impl Default for SkillUse {
-    fn default() -> Self {
-        SkillUse::Never
     }
 }
 
@@ -159,6 +155,7 @@ fn is_treasure_class(class_id: u32) -> bool {
 
 /// Builds a per-mob row. Every ported row shares the same cast/pushback/debuff/
 /// rescue/sp/snipe/ks columns, so only the varying ones are passed.
+#[allow(clippy::too_many_arguments)]
 fn tac(
     id: u32,
     name: &str,

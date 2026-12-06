@@ -550,6 +550,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn direction_index_rotates_with_yaw() {
         let mut camera = Camera::default();
         camera.yaw = std::f32::consts::FRAC_PI_2;
@@ -569,6 +570,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn yaw_interpolation_turns_the_short_way_and_settles() {
         let mut camera = Camera::default();
         camera.yaw = 10_f32.to_radians();
@@ -662,6 +664,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)]
     fn indoor_entry_faces_the_fixed_angle_and_rotation_stays_banded() {
         let mut camera = Camera::default();
         camera.dest_yaw = std::f32::consts::PI;

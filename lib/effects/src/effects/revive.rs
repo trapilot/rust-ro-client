@@ -79,7 +79,7 @@ impl Ring {
 
     fn alive_at(&self, parent_frame: f32) -> Option<f32> {
         let local = parent_frame - self.spawn_frame;
-        if local < 0.0 || local >= RING_LIFETIME_FRAMES {
+        if !(0.0..RING_LIFETIME_FRAMES).contains(&local) {
             None
         } else {
             Some(local)

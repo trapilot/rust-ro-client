@@ -238,7 +238,7 @@ impl Effect for PierceEffect {
 
         for c in &self.cylinders {
             let local = frame - c.spawn_frame;
-            if local < 0.0 || local >= CYLINDER_LIFETIME_FRAMES {
+            if !(0.0..CYLINDER_LIFETIME_FRAMES).contains(&local) {
                 continue;
             }
             let t = local;

@@ -178,6 +178,7 @@ impl QuestWindow {
             fill(ui, x, y, TAB_STRIP_W, TAB_STRIP_H, TAB_BAR_BG);
         }
         let tab_h = TAB_STRIP_H / TAB_COUNT as f32;
+        #[allow(clippy::needless_range_loop)]
         for i in 0..TAB_COUNT {
             let ty = y + i as f32 * tab_h;
             let rect = Rect::new(x, ty, TAB_STRIP_W, tab_h);
@@ -204,6 +205,7 @@ impl QuestWindow {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn list_panel(
         &mut self,
         ui: &mut UiFrame,
@@ -411,10 +413,9 @@ impl InGameWindow for QuestWindow {
         if ui
             .button(VIEW_BTN_ID, view_rect, &VIEW_BTN, "View")
             .clicked()
+            && let Some(id) = self.selected
         {
-            if let Some(id) = self.selected {
-                events.push(GameEvent::OpenQuestDetail { quest_id: id });
-            }
+            events.push(GameEvent::OpenQuestDetail { quest_id: id });
         }
         let close2_rect = Rect::new(x + WIN_W - 48.0, footer_y + 2.0, 42.0, 20.0);
         if ui

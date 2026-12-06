@@ -29,6 +29,12 @@ pub struct TestFrame {
     positions: &'static HashMap<u32, [f32; 2]>,
 }
 
+impl Default for TestFrame {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl TestFrame {
     pub fn new() -> Self {
         Self {

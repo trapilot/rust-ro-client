@@ -136,7 +136,7 @@ mod tests {
     fn background_colours_split_the_blue_maps_and_leave_the_rest_black() {
         let light = map_background_color("yuno").unwrap();
         let deep = map_background_color("GONRYUN.RSW").unwrap();
-        assert_eq!(light, [153.0 / 255.0, 204.0 / 255.0, 255.0 / 255.0]);
+        assert_eq!(light, [153.0 / 255.0, 204.0 / 255.0, 1.0]);
         assert_eq!(deep, [102.0 / 255.0, 153.0 / 255.0, 204.0 / 255.0]);
         assert_eq!(
             map_background_color("thana_boss").unwrap()[0],

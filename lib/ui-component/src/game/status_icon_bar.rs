@@ -80,7 +80,7 @@ impl InGameWindow for StatusIconBarWindow {
             let rect = Rect::new(x, y, ICON, ICON);
 
             if status.icon_loaded {
-                let path = ragnarok_resources::texture::effect::named(&info.icon);
+                let path = ragnarok_resources::texture::effect::named(info.icon);
                 let (v, idx) = draw::quad_vertices(x, y, ICON, ICON, [1.0, 1.0, 1.0, 1.0]);
                 ui.draw_calls.push(DrawCall {
                     vertices: v.to_vec(),
@@ -209,7 +209,9 @@ mod tests {
 
     #[test]
     fn status_icons_sit_just_below_the_compact_frame() {
-        assert!(BASIC_INFO_FRAME_BOTTOM <= 84.0);
+        const {
+            assert!(BASIC_INFO_FRAME_BOTTOM <= 84.0);
+        }
         assert_eq!(icon_pos(0).1, BASIC_INFO_FRAME_BOTTOM + 4.0);
     }
 

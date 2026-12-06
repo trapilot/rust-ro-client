@@ -435,20 +435,18 @@ impl SpriteAnimationState {
             self.prev_motion.min(motion_count - 1)
         };
         if cur >= old {
-            for m in (old + 1)..=cur {
-                if motions[m].event_id != -1 {
-                    out.push(motions[m].event_id);
+            for motion in &motions[(old + 1)..=cur] {
+                if motion.event_id != -1 {
+                    out.push(motion.event_id);
                 }
             }
         } else {
-            for m in (old + 1)..motion_count {
-                if motions[m].event_id != -1 {
-                    out.push(motions[m].event_id);
-                }
-            }
-            for m in 0..=cur {
-                if motions[m].event_id != -1 {
-                    out.push(motions[m].event_id);
+            for motion in motions[(old + 1)..motion_count]
+                .iter()
+                .chain(&motions[..=cur])
+            {
+                if motion.event_id != -1 {
+                    out.push(motion.event_id);
                 }
             }
         }

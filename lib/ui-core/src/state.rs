@@ -7,6 +7,12 @@ pub struct StateCache {
     map: HashMap<(WidgetId, TypeId), Box<dyn Any>>,
 }
 
+impl Default for StateCache {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl StateCache {
     pub fn new() -> Self {
         Self {
@@ -70,10 +76,10 @@ mod tests {
         let mut cache = StateCache::new();
         let id = WidgetId(1);
 
-        cache.set::<f32>(id, 3.14);
+        cache.set::<f32>(id, 2.5);
         cache.set::<String>(id, "hello".into());
 
-        assert_eq!(cache.get::<f32>(id), Some(&3.14));
+        assert_eq!(cache.get::<f32>(id), Some(&2.5));
         assert_eq!(cache.get::<String>(id), Some(&"hello".to_string()));
     }
 }

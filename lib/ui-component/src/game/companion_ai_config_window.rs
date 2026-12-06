@@ -1179,6 +1179,7 @@ pub struct CompanionAiConfigWindow {
     tactic_sel: usize,
     enum_dd: Dropdown,
     open_enum: Option<u32>,
+    #[allow(clippy::type_complexity)]
     enum_overlay_cur: Option<(Rect, u32, &'static [(i32, &'static str)])>,
     enum_overlay_prev: Option<Rect>,
 }

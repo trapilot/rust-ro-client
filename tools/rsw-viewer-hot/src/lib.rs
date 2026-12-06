@@ -1,3 +1,5 @@
+#![allow(clippy::missing_safety_doc)]
+
 // Force System allocator so Vec/String allocations are interchangeable with the
 // host binary across the cdylib boundary.
 #[global_allocator]

@@ -336,10 +336,9 @@ impl App {
             .homunculus
             .as_mut()
             .filter(|h| h.gid == gid)
+            && matches!(vanish_type, VanishType::Die)
         {
-            if matches!(vanish_type, VanishType::Die) {
-                h.hp = 0;
-            }
+            h.hp = 0;
         }
         if let Some(m) = self
             .game
@@ -347,10 +346,9 @@ impl App {
             .mercenary
             .as_mut()
             .filter(|m| m.gid == gid)
+            && matches!(vanish_type, VanishType::Die)
         {
-            if matches!(vanish_type, VanishType::Die) {
-                m.hp = 0;
-            }
+            m.hp = 0;
         }
         match vanish_type {
             VanishType::Die => {
@@ -392,8 +390,8 @@ impl App {
                     self.effect_queue.spawn_at(effect, pos);
                 }
                 self.despawn_entity_effects(gid);
-                let r1 = self.game.world.entities.remove(gid).is_some();
-                let r2 = self.game.sprite_caches.sprites.remove(&gid).is_some();
+                let _r1 = self.game.world.entities.remove(gid).is_some();
+                let _r2 = self.game.sprite_caches.sprites.remove(&gid).is_some();
                 self.remove_gr2_model(gid);
             }
         }
@@ -898,10 +896,11 @@ impl App {
             }
             let gained_hide =
                 old_effect_state & OPTION_HIDE == 0 && effect_state & OPTION_HIDE != 0;
-            if gained_hide && self.player_hide_move_blocked() {
-                if let Some(player) = self.game.world.entities.player_mut() {
-                    player.movement.stop();
-                }
+            if gained_hide
+                && self.player_hide_move_blocked()
+                && let Some(player) = self.game.world.entities.player_mut()
+            {
+                player.movement.stop();
             }
         }
         self.refresh_level_aura(gid);
@@ -1280,7 +1279,7 @@ impl App {
         }
         let loaded = match status_icon_info(efst) {
             Some(info) => {
-                let path = ragnarok_resources::texture::effect::named(&info.icon);
+                let path = ragnarok_resources::texture::effect::named(info.icon);
                 match (self.renderer.as_mut(), self.grf.as_ref()) {
                     (Some(r), Some(g)) => r.preload_textures(&[path.as_str()], g),
                     _ => false,
@@ -1902,7 +1901,7 @@ impl App {
     pub(super) fn handle_skill_unit_entered(
         &mut self,
         aid: u32,
-        creator_aid: u32,
+        _creator_aid: u32,
         x: i16,
         y: i16,
         unit_id: u8,
@@ -1968,7 +1967,7 @@ impl App {
         //     "[song-unit] SPAWN      unit_id={unit_id:#x} aid={aid} creator={creator_aid} cell=({x},{y})"
         // );
         if let Some(sfx) = skill_unit_entry_sound(unit_id)
-            && (sfx.one_in <= 1 || self.next_sfx_rand() % sfx.one_in as u32 == 0)
+            && (sfx.one_in <= 1 || self.next_sfx_rand().is_multiple_of(sfx.one_in as u32))
         {
             self.sound_queue.world(sfx.wave.to_string(), world);
         }
@@ -2110,7 +2109,6 @@ mod tests {
     use crate::config::Config;
     use models::enums::status::StatusTypes;
     use ragnarok_game::path::PathNode;
-    use ragnarok_ui_component::game::levelup_notification_window::LevelUpClick::Job;
 
     #[test]
     fn weather_ids_dedup_but_fireworks_throw_stays_one_shot() {

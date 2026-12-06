@@ -60,7 +60,7 @@ impl DragonsmokeEffect {
 
     fn puff_alpha(&self, puff: Puff) -> f32 {
         let t = (self.age - puff.spawn_age) / PUFF_LIFETIME_S;
-        if t < 0.0 || t > 1.0 {
+        if !(0.0..=1.0).contains(&t) {
             return 0.0;
         }
         if t < FADE_OUT_START_FRACTION {

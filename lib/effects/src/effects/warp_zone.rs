@@ -15,7 +15,7 @@
 //! that rise from the ground at an angle and slowly collapse inward
 //! (`distance -= 0.05`/frame, wrapping back to 10), tilting from flat at radius
 //! 10 (`rise_angle = 90 − distance·9`) toward vertical as they shrink. That angle
-//! + slow inward drift is what reads as a 3-D swirling portal rather than a flat
+//! slow inward drift is what reads as a 3-D swirling portal rather than a flat
 //! disc.
 //!
 //! `EffectId::Warpzone` runs for the spec's `duration_ms` (2.5 s in the
@@ -226,7 +226,7 @@ impl Sparkle {
             age: 0.0,
             initial_longitude_deg: (index as f32 * 47.0) % 360.0,
             radius: SPARKLE_BASE_RADIUS + k * SPARKLE_RADIUS_STEP / 2.0,
-            long_speed_deg: if index % 2 == 0 {
+            long_speed_deg: if index.is_multiple_of(2) {
                 SPARKLE_LONG_SPEED_DEG
             } else {
                 -SPARKLE_LONG_SPEED_DEG
@@ -604,13 +604,6 @@ mod tests {
         let mut burst = WarpZoneEffect::new([0.0; 3], PARAMS_BURST);
         step(&mut burst, SPARKLE_INTERVAL_S * 2.5);
         assert_eq!(count_sparkles(&draws(&burst)), 0);
-    }
-
-    fn funnel_rings(prims: &[EffectPrimitiveDraw]) -> Vec<&EffectPrimitiveDraw> {
-        prims
-            .iter()
-            .filter(|p| matches!(p, EffectPrimitiveDraw::Frustum { .. }))
-            .collect()
     }
 
     #[test]

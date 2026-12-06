@@ -267,14 +267,11 @@ fn main() {
     let mut example_name = "inventory".to_string();
     let mut i = 1;
     while i < args.len() {
-        match args[i].as_str() {
-            "--example" => {
-                i += 1;
-                if i < args.len() {
-                    example_name = args[i].clone();
-                }
+        if args[i].as_str() == "--example" {
+            i += 1;
+            if i < args.len() {
+                example_name = args[i].clone();
             }
-            _ => {}
         }
         i += 1;
     }
@@ -308,48 +305,48 @@ fn main() {
 
     shared::UiExampleApp::new("Hot Reload", win_w, win_h, move |ctx| {
         // Poll for dylib changes (mtime check is cheap)
-        if let Some(mtime) = dylib_mtime(&dylib_path) {
-            if mtime > last_mtime {
-                last_mtime = mtime;
-                reload_counter += 1;
-                let tmp_path = dylib_path.with_extension(format!("hot{reload_counter}.so"));
-                if std::fs::copy(&dylib_path, &tmp_path).is_err() {
-                    eprintln!("Failed to copy dylib to temp file");
-                    return;
+        if let Some(mtime) = dylib_mtime(&dylib_path)
+            && mtime > last_mtime
+        {
+            last_mtime = mtime;
+            reload_counter += 1;
+            let tmp_path = dylib_path.with_extension(format!("hot{reload_counter}.so"));
+            if std::fs::copy(&dylib_path, &tmp_path).is_err() {
+                eprintln!("Failed to copy dylib to temp file");
+                return;
+            }
+
+            eprintln!("Reloading dylib...");
+
+            // StateCache holds Box<dyn Any> with vtable pointers into the dylib.
+            // Must drop these entries BEFORE dlclose, otherwise the vtables are
+            // unmapped memory and Drop/downcast_mut segfaults.
+            ctx.ui.state.clear();
+
+            // Destroy old state and unload old dylib BEFORE loading new one.
+            let old = unsafe { std::ptr::read(&hot_lib) };
+            old.unload();
+
+            // 2. Load new dylib and create fresh state
+            match HotLib::load(&tmp_path, &example_name_for_closure) {
+                Some(new_lib) => {
+                    unsafe { std::ptr::write(&mut hot_lib, new_lib) };
+                    grf_initialized = false;
+                    eprintln!("Reload complete.");
                 }
-
-                eprintln!("Reloading dylib...");
-
-                // StateCache holds Box<dyn Any> with vtable pointers into the dylib.
-                // Must drop these entries BEFORE dlclose, otherwise the vtables are
-                // unmapped memory and Drop/downcast_mut segfaults.
-                ctx.ui.state.clear();
-
-                // Destroy old state and unload old dylib BEFORE loading new one.
-                let old = unsafe { std::ptr::read(&hot_lib) };
-                old.unload();
-
-                // 2. Load new dylib and create fresh state
-                match HotLib::load(&tmp_path, &example_name_for_closure) {
-                    Some(new_lib) => {
-                        unsafe { std::ptr::write(&mut hot_lib, new_lib) };
-                        grf_initialized = false;
-                        eprintln!("Reload complete.");
-                    }
-                    None => {
-                        // Fallback: reload original dylib
-                        eprintln!("Failed to load new dylib, falling back to original");
-                        let fallback = HotLib::load(&dylib_path, &example_name_for_closure)
-                            .expect("Failed to reload original dylib");
-                        unsafe { std::ptr::write(&mut hot_lib, fallback) };
-                    }
+                None => {
+                    // Fallback: reload original dylib
+                    eprintln!("Failed to load new dylib, falling back to original");
+                    let fallback = HotLib::load(&dylib_path, &example_name_for_closure)
+                        .expect("Failed to reload original dylib");
+                    unsafe { std::ptr::write(&mut hot_lib, fallback) };
                 }
+            }
 
-                // Clean up previous temp file
-                if reload_counter > 1 {
-                    let prev = dylib_path.with_extension(format!("hot{}.so", reload_counter - 1));
-                    let _ = std::fs::remove_file(prev);
-                }
+            // Clean up previous temp file
+            if reload_counter > 1 {
+                let prev = dylib_path.with_extension(format!("hot{}.so", reload_counter - 1));
+                let _ = std::fs::remove_file(prev);
             }
         }
 

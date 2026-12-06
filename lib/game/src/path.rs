@@ -355,21 +355,21 @@ mod tests {
         fn run(&mut self, frames: u32, mut move_target: impl FnMut(u32, &mut (i32, i32))) {
             for frame in 0..frames {
                 self.cooldown = (self.cooldown - FRAME_SECS).max(0.0);
-                if let Some((ack_frame, dest)) = self.pending_ack {
-                    if frame >= ack_frame {
-                        self.pending_ack = None;
-                        self.moving_dest = Some(dest);
-                        self.frames_into_cell = 0;
-                        self.walk = try_move_to(
-                            &self.gat,
-                            self.player.0,
-                            self.player.1,
-                            dest.0 as i32,
-                            dest.1 as i32,
-                        )
-                        .map(|action| action.path.iter().map(|n| (n.x, n.y)).collect())
-                        .unwrap_or_default();
-                    }
+                if let Some((ack_frame, dest)) = self.pending_ack
+                    && frame >= ack_frame
+                {
+                    self.pending_ack = None;
+                    self.moving_dest = Some(dest);
+                    self.frames_into_cell = 0;
+                    self.walk = try_move_to(
+                        &self.gat,
+                        self.player.0,
+                        self.player.1,
+                        dest.0 as i32,
+                        dest.1 as i32,
+                    )
+                    .map(|action| action.path.iter().map(|n| (n.x, n.y)).collect())
+                    .unwrap_or_default();
                 }
                 if let Some(next) = self.walk.front().copied() {
                     self.frames_into_cell += 1;

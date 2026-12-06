@@ -760,7 +760,7 @@ fn entries_with_original_names_pairs_key_and_decoded_name() {
 
     let mut pairs: Vec<(&str, &str)> = grf.entries_with_original_names().collect();
     pairs.sort();
-    let mut expected = vec![
+    let mut expected = [
         (
             normalize("data/texture/유저인터페이스/a.bmp"),
             "data\\texture\\유저인터페이스\\A.BMP".to_string(),
@@ -862,7 +862,7 @@ fn layered_entries_with_original_names_resolves_each_key_once() {
     .unwrap();
 
     let pairs = grf.layered_entries_with_original_names();
-    let mut expected = vec![
+    let mut expected = [
         ("data/b.txt".to_string(), "data/B.txt".to_string()),
         (normalize("data/검사.txt"), english.clone()),
         ("data/c.txt".to_string(), "data/c.txt".to_string()),
