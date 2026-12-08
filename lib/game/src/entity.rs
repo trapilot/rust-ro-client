@@ -117,12 +117,14 @@ pub enum Posture {
     #[default]
     Standing,
     Meditating,
+    Transferring,
 }
 
 impl Posture {
     pub fn from_u8(value: u8) -> Self {
         match value {
             1 => Self::Meditating,
+            2 => Self::Transferring,
             _ => Self::Standing,
         }
     }
@@ -131,6 +133,7 @@ impl Posture {
         match self {
             Self::Standing => 0,
             Self::Meditating => 1,
+            Self::Transferring => 2,
         }
     }
 }
@@ -424,6 +427,7 @@ pub struct Entity {
     /// Account is listed as a GM: Operator body sprite and yellow name/guild/chat.
     pub is_gm: bool,
     hover: HoverState,
+    pub float_height: f32,
 }
 
 /// The Star Gladiator Union hover: a slow bob whose height chases a target set
@@ -438,6 +442,8 @@ struct HoverState {
 }
 
 pub const JOB_STAR_GLADIATOR_UNION: u16 = 4048;
+
+const FLOAT_RISE_SECS: f32 = 0.5;
 
 impl HoverState {
     fn tick_frame(&mut self, target: Option<i16>) {
@@ -563,6 +569,7 @@ impl Entity {
             pet_accessory: 0,
             is_gm: false,
             hover: HoverState::default(),
+            float_height: 0.0,
         }
     }
 
@@ -590,11 +597,39 @@ impl Entity {
         }
     }
 
-    pub fn hover_lift_px(&self, camera_distance: f32) -> f32 {
-        if self.job != JOB_STAR_GLADIATOR_UNION {
-            return 0.0;
+    pub fn tick_float(&mut self, delta: f32, target_height: f32) {
+        let target = if self.is_floating() {
+            target_height
+        } else {
+            0.0
+        };
+        let step = target_height * delta / FLOAT_RISE_SECS;
+        self.float_height = if self.float_height < target {
+            (self.float_height + step).min(target)
+        } else {
+            (self.float_height - step).max(target)
+        };
+    }
+
+    fn is_floating(&self) -> bool {
+        self.posture == Posture::Transferring && self.state == EntityState::Sitting
+    }
+
+    /// A body seated in the air still casts its shadow on the ground.
+    pub fn hides_shadow(&self) -> bool {
+        match self.state {
+            EntityState::Sitting => self.job != JOB_STAR_GLADIATOR_UNION && !self.is_floating(),
+            EntityState::Dead => true,
+            _ => false,
         }
-        self.hover.lift_px(camera_distance)
+    }
+
+    pub fn hover_lift_px(&self, camera_distance: f32) -> f32 {
+        let float = self.float_height * 400.0 / camera_distance;
+        if self.job != JOB_STAR_GLADIATOR_UNION {
+            return float;
+        }
+        self.hover.lift_px(camera_distance) + float
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1542,6 +1577,44 @@ mod tests {
         assert!(entity.is_resting());
         entity.posture = Posture::Meditating;
         assert!(!entity.is_resting());
+    }
+
+    #[test]
+    fn posture_transfer_floats() {
+        const HEIGHT: f32 = 24.0;
+        let mut entity = make_entity();
+        entity.set_state(EntityState::Sitting);
+        assert!(entity.hides_shadow());
+        entity.posture = Posture::Transferring;
+        assert!(!entity.hides_shadow());
+
+        entity.tick_float(0.25, HEIGHT);
+        assert_eq!(entity.float_height, HEIGHT / 2.0);
+        entity.tick_float(0.25, HEIGHT);
+        assert_eq!(entity.float_height, HEIGHT);
+        entity.tick_float(1.0, HEIGHT);
+        assert_eq!(entity.float_height, HEIGHT);
+        assert_eq!(entity.hover_lift_px(200.0), HEIGHT * 2.0);
+        assert!(entity.hover_lift_px(800.0) < entity.hover_lift_px(200.0));
+
+        entity.posture = Posture::Standing;
+        entity.set_state(EntityState::Standing);
+        entity.tick_float(0.5, HEIGHT);
+        assert_eq!(entity.float_height, 0.0);
+
+        for posture in [Posture::Meditating, Posture::Standing] {
+            entity.posture = posture;
+            entity.set_state(EntityState::Sitting);
+            entity.tick_float(1.0, HEIGHT);
+            assert_eq!(entity.float_height, 0.0, "{posture:?}");
+            assert!(entity.hides_shadow(), "{posture:?}");
+        }
+
+        entity.set_state(EntityState::Dead);
+        entity.posture = Posture::Transferring;
+        entity.tick_float(1.0, HEIGHT);
+        assert_eq!(entity.float_height, 0.0);
+        assert!(entity.hides_shadow());
     }
 
     #[test]

@@ -137,6 +137,7 @@ pub struct CustomConfig {
     /// window and camera range; raise this to push fog back on a screen that
     /// shows more of the map, lower it to pull fog in. 1.0 is the original.
     pub fog_scale: f32,
+    pub transfer_float_height: f32,
     /// Deprecated alias of `accessibility.bold_name_plates`, folded into it at
     /// load time and never written back.
     #[serde(skip_serializing)]
@@ -151,12 +152,25 @@ pub struct CustomConfig {
     pub skill: CustomSkillConfig,
 }
 
+const DEFAULT_TRANSFER_FLOAT_HEIGHT: f32 = 24.0;
+
+impl CustomConfig {
+    pub fn transfer_float_height_px(&self) -> f32 {
+        if self.transfer_float_height.is_finite() {
+            self.transfer_float_height.clamp(0.0, 100.0)
+        } else {
+            DEFAULT_TRANSFER_FLOAT_HEIGHT
+        }
+    }
+}
+
 impl Default for CustomConfig {
     fn default() -> Self {
         Self {
             boss_aura: false,
             aura_level: ragnarok_game::level_aura::LEVEL_AURA_THRESHOLD,
             fog_scale: 1.0,
+            transfer_float_height: DEFAULT_TRANSFER_FLOAT_HEIGHT,
             accessibility: false,
             latency_coupled_walk: false,
             filtering: CustomFilteringConfig::default(),
@@ -956,6 +970,28 @@ mod tests {
         let json = r#"{"custom": {"fog_scale": 2.5}}"#;
         let config: Config = serde_json::from_str(json).unwrap();
         assert_eq!(config.custom.fog_scale, 2.5);
+    }
+
+    #[test]
+    fn transfer_float_height_is_sanitized() {
+        let height = |json: &str| {
+            let config: Config = serde_json::from_str(json).unwrap();
+            config.custom.transfer_float_height_px()
+        };
+        assert_eq!(height("{}"), 24.0);
+        assert_eq!(height(r#"{"custom": {"fog_scale": 2.0}}"#), 24.0);
+        assert_eq!(height(r#"{"custom": {"transfer_float_height": 40}}"#), 40.0);
+        assert_eq!(height(r#"{"custom": {"transfer_float_height": -5}}"#), 0.0);
+        assert_eq!(
+            height(r#"{"custom": {"transfer_float_height": 250}}"#),
+            100.0
+        );
+
+        let mut config = Config::default();
+        for value in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            config.custom.transfer_float_height = value;
+            assert_eq!(config.custom.transfer_float_height_px(), 24.0, "{value}");
+        }
     }
 
     #[test]

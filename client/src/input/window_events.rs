@@ -8,6 +8,7 @@ use ragnarok_game::app_state::AppState;
 use ragnarok_game::entity::{EntityState, EntityType, Posture};
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::keybinding::{HotkeyAction, KeyChord};
+use ragnarok_game::mentorship::{MentorshipAction, MentorshipRole};
 use ragnarok_network::build_action_request_packet;
 use ragnarok_renderer::camera::CameraControl;
 use ragnarok_ui::context::{DOUBLE_CLICK_DISTANCE, DOUBLE_CLICK_THRESHOLD_MS};
@@ -381,6 +382,7 @@ impl App {
                 action: ContextMenuAction::InviteToParty { target_aid },
             },
         ];
+        items.extend(self.mentorship_menu_items(entity_id));
         if matches!(entity.job, 0..=6 | 23) {
             items.push(ContextMenuItem {
                 label: "Adopt as Baby".to_string(),
@@ -436,6 +438,34 @@ impl App {
         self.windows
             .context_menu
             .open_at(mx as f32, my as f32, items);
+    }
+
+    fn mentorship_menu_items(&self, char_id: u32) -> Vec<ContextMenuItem> {
+        let relation = self
+            .game
+            .character
+            .mentorship
+            .iter()
+            .find(|member| member.char_id == char_id)
+            .map(|member| member.role);
+        let choices: &[(&str, MentorshipAction)] = match relation {
+            Some(MentorshipRole::Disciple) => &[("Truyền công", MentorshipAction::Transfer)],
+            Some(MentorshipRole::Mentor) => &[],
+            None => &[
+                ("Nhận làm đệ tử", MentorshipAction::TakeDisciple),
+                ("Bái sư", MentorshipAction::AskForMentor),
+            ],
+        };
+        choices
+            .iter()
+            .map(|&(label, action)| ContextMenuItem {
+                label: label.to_string(),
+                action: ContextMenuAction::Mentorship {
+                    action,
+                    target_id: char_id,
+                },
+            })
+            .collect()
     }
 
     pub(crate) fn handle_cursor_moved(&mut self, position: winit::dpi::PhysicalPosition<f64>) {
@@ -702,13 +732,17 @@ impl App {
                 if self.player_hidden() {
                     return;
                 }
-                let posture = if self.game.character.meditating {
+                let posture = if self.game.character.meditating || self.game.character.transferring
+                {
                     Posture::Standing
                 } else {
                     Posture::Meditating
                 };
                 self.pending_events
                     .push(GameEvent::RequestPosture { posture });
+            }
+            HotkeyAction::ToggleMentorship => {
+                self.pending_events.push(GameEvent::ToggleMentorshipWindow);
             }
             HotkeyAction::CycleMinimap => self.windows.minimap_window.cycle_visibility(),
             HotkeyAction::ToggleWorldMap => self.windows.world_map_window.toggle(),
@@ -818,6 +852,11 @@ mod tests {
         app.dispatch_action(HotkeyAction::ToggleMeditate);
         app.game.character.meditating = true;
         app.dispatch_action(HotkeyAction::ToggleMeditate);
+        app.game.character.meditating = false;
+        app.game.character.transferring = true;
+        app.dispatch_action(HotkeyAction::ToggleMeditate);
+        app.game.character.transferring = false;
+        app.dispatch_action(HotkeyAction::ToggleMentorship);
 
         assert!(
             matches!(
@@ -833,11 +872,86 @@ mod tests {
                     GameEvent::RequestPosture {
                         posture: Posture::Standing
                     },
+                    GameEvent::RequestPosture {
+                        posture: Posture::Standing
+                    },
+                    GameEvent::ToggleMentorshipWindow,
                 ]
             ),
             "{:?}",
             app.pending_events
         );
+    }
+
+    #[test]
+    fn mentorship_context_menu_items() {
+        use ragnarok_game::entity::Entity;
+        use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
+        use ragnarok_ui_component::game::context_menu::ContextMenuAction;
+
+        const CHAR_ID: u32 = 150001;
+        const ACCOUNT_ID: u32 = 2000001;
+        let menu = |relation: Option<MentorshipRole>| {
+            let mut app = App::new(Config::default());
+            let entity = Entity::new(
+                CHAR_ID,
+                EntityType::Player,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                10,
+                10,
+                0,
+                150,
+            );
+            app.game.world.entities.insert(entity);
+            app.game
+                .world
+                .entities
+                .register_account_id(ACCOUNT_ID, CHAR_ID);
+            app.game.character.mentorship = relation
+                .map(|role| MentorshipMember {
+                    char_id: CHAR_ID,
+                    role,
+                    level: 10,
+                    online: true,
+                    name: "An".to_string(),
+                })
+                .into_iter()
+                .collect();
+            app.open_entity_context_menu(Some(CHAR_ID));
+            app.windows
+                .context_menu
+                .items()
+                .iter()
+                .filter_map(|item| match item.action {
+                    ContextMenuAction::Mentorship { action, target_id } => {
+                        Some((item.label.clone(), action, target_id))
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let item = |label: &str, action: MentorshipAction| (label.to_string(), action, CHAR_ID);
+
+        assert_eq!(
+            menu(None),
+            [
+                item("Nhận làm đệ tử", MentorshipAction::TakeDisciple),
+                item("Bái sư", MentorshipAction::AskForMentor),
+            ]
+        );
+        assert_eq!(
+            menu(Some(MentorshipRole::Disciple)),
+            [item("Truyền công", MentorshipAction::Transfer)]
+        );
+        assert!(menu(Some(MentorshipRole::Mentor)).is_empty());
     }
 
     #[test]

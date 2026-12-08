@@ -24,6 +24,7 @@ use ragnarok_ui_component::game::hotkey_config_window::HOTKEY_CONFIG_WINDOW_ID;
 use ragnarok_ui_component::game::inventory_window::INV_WINDOW_ID;
 use ragnarok_ui_component::game::mailbox_window::MAILBOX_WINDOW_ID;
 use ragnarok_ui_component::game::make_item_window::MAKE_ITEM_WINDOW_ID;
+use ragnarok_ui_component::game::mentorship_window::MENTORSHIP_WINDOW_ID;
 use ragnarok_ui_component::game::mercenary_skill_window::MERCENARY_SKILL_WINDOW_ID;
 use ragnarok_ui_component::game::mercenary_window::MERCENARY_WINDOW_ID;
 use ragnarok_ui_component::game::monster_info_window::MONSTER_INFO_WINDOW_ID;
@@ -70,6 +71,7 @@ pub const ESC_WINDOW_NAMES: &[(&str, WidgetId)] = &[
     ("World Map", WORLD_MAP_WINDOW_ID),
     ("Emotion", EMOTION_WINDOW_ID),
     ("Shortcuts", SHORTCUT_LIST_WINDOW_ID),
+    ("Mentorship", MENTORSHIP_WINDOW_ID),
     ("Chat Room Create", CHAT_ROOM_CREATE_WINDOW_ID),
     ("Chat Room", CHAT_ROOM_MEMBER_WINDOW_ID),
     ("Homunculus", HOMUN_WINDOW_ID),

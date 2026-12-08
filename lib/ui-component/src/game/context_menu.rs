@@ -1,5 +1,6 @@
 use crate::helper::window_chrome::text_color;
 use ragnarok_game::event::GameEvent;
+use ragnarok_game::mentorship::MentorshipAction;
 use ragnarok_ui::draw::{self, DrawCall, TextureRef};
 use ragnarok_ui::frame::{UiFrame, WidgetId};
 use ragnarok_ui::rect::Rect;
@@ -71,6 +72,10 @@ pub enum ContextMenuAction {
     AccountName {
         aid: u32,
     },
+    Mentorship {
+        action: MentorshipAction,
+        target_id: u32,
+    },
 }
 
 pub struct ContextMenuItem {
@@ -104,6 +109,10 @@ impl ContextMenu {
     pub fn close(&mut self) {
         self.open = false;
         self.items.clear();
+    }
+
+    pub fn items(&self) -> &[ContextMenuItem] {
+        &self.items
     }
 
     pub fn is_open(&self) -> bool {
@@ -148,6 +157,9 @@ impl ContextMenu {
 
         if let Some(action) = clicked_item {
             match action {
+                ContextMenuAction::Mentorship { action, target_id } => {
+                    events.push(GameEvent::RequestMentorship { action, target_id });
+                }
                 ContextMenuAction::InviteToParty { target_aid } => {
                     events.push(GameEvent::RequestPartyInvite { target_aid });
                 }

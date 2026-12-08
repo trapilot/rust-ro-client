@@ -20,6 +20,7 @@ use ragnarok_game::guild::{
 };
 use ragnarok_game::inventory::{EquipmentItemData, NormalItemData};
 use ragnarok_game::mail::{MailEntry, MailItem, OpenedMail};
+use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
 use ragnarok_game::minimap_mark::MarkAction;
 use ragnarok_game::monster_info::MonsterInfo;
 use ragnarok_game::quest::{QuestHuntEntry, QuestListEntry, QuestMissionData, QuestObjective};
@@ -1204,6 +1205,43 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             walking: p.walking != 0,
             speed_percent: p.speed_percent.into(),
         }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcMentorshipInvite>() {
+        let Some(action) = MentorshipAction::from_u8(p.action) else {
+            return Vec::new();
+        };
+        return vec![GameEvent::MentorshipInvited {
+            action,
+            inviter_id: p.inviter_id,
+            name: p.name.iter().take_while(|c| **c != '\0').collect(),
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcMentorshipResult>() {
+        return vec![GameEvent::MentorshipResult {
+            result: p.result,
+            name: p.name.iter().take_while(|c| **c != '\0').collect(),
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcMentorshipList>() {
+        let members = p
+            .members
+            .iter()
+            .filter_map(|m| {
+                let role = match m.role {
+                    0 => MentorshipRole::Mentor,
+                    1 => MentorshipRole::Disciple,
+                    _ => return None,
+                };
+                Some(MentorshipMember {
+                    char_id: m.char_id,
+                    role,
+                    level: m.level,
+                    online: m.online != 0,
+                    name: m.name.iter().take_while(|c| **c != '\0').collect(),
+                })
+            })
+            .collect();
+        return vec![GameEvent::MentorshipListReceived { members }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcPosture>() {
         return vec![GameEvent::PostureChanged {
@@ -4672,6 +4710,7 @@ mod tests {
             for (value, expected) in [
                 (0u8, Posture::Standing),
                 (1, Posture::Meditating),
+                (2, Posture::Transferring),
                 (9, Posture::Standing),
             ] {
                 let mut wire = vec![0x05, 0x7a];
@@ -4688,6 +4727,126 @@ mod tests {
                 );
             }
         }
+    }
+
+    fn wire_name(name: &str) -> [u8; 24] {
+        let mut bytes = [0u8; 24];
+        bytes[..name.len()].copy_from_slice(name.as_bytes());
+        bytes
+    }
+
+    #[test]
+    fn decode_mentorship() {
+        use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
+        for packetver in [20111102, 20120307] {
+            let decode = |wire: &[u8]| {
+                let packet = packets::packets_parser::parse(wire, packetver);
+                dispatch_packet(packet.as_ref(), packetver)
+            };
+
+            for (value, expected) in [
+                (1u8, MentorshipAction::TakeDisciple),
+                (2, MentorshipAction::AskForMentor),
+                (4, MentorshipAction::Transfer),
+            ] {
+                let mut invite = vec![0x08, 0x7a, value];
+                invite.extend_from_slice(&150000u32.to_le_bytes());
+                invite.extend_from_slice(&wire_name("Master"));
+                let events = decode(&invite);
+                assert!(
+                    matches!(
+                        events.as_slice(),
+                        [GameEvent::MentorshipInvited { action, inviter_id: 150000, name }]
+                            if *action == expected && name == "Master"
+                    ),
+                    "{packetver} {value}: {events:?}"
+                );
+            }
+
+            let mut result = vec![0x09, 0x7a, 13];
+            result.extend_from_slice(&wire_name("Pupil"));
+            let events = decode(&result);
+            assert!(
+                matches!(
+                    events.as_slice(),
+                    [GameEvent::MentorshipResult { result: 13, name }] if name == "Pupil"
+                ),
+                "{packetver}: {events:?}"
+            );
+
+            let mut list = vec![0x0a, 0x7a, 68, 0];
+            for (char_id, role, level, online, name) in [
+                (150000u32, 0u8, 99u16, 1u8, "Master"),
+                (150002, 1, 0, 0, "Pupil"),
+            ] {
+                list.extend_from_slice(&char_id.to_le_bytes());
+                list.push(role);
+                list.extend_from_slice(&level.to_le_bytes());
+                list.push(online);
+                list.extend_from_slice(&wire_name(name));
+            }
+            let events = decode(&list);
+            let [GameEvent::MentorshipListReceived { members }] = events.as_slice() else {
+                panic!("{packetver}: {events:?}");
+            };
+            assert_eq!(
+                members,
+                &[
+                    MentorshipMember {
+                        char_id: 150000,
+                        role: MentorshipRole::Mentor,
+                        level: 99,
+                        online: true,
+                        name: "Master".to_string(),
+                    },
+                    MentorshipMember {
+                        char_id: 150002,
+                        role: MentorshipRole::Disciple,
+                        level: 0,
+                        online: false,
+                        name: "Pupil".to_string(),
+                    },
+                ]
+            );
+
+            let events = decode(&[0x0a, 0x7a, 4, 0]);
+            assert!(
+                matches!(
+                    events.as_slice(),
+                    [GameEvent::MentorshipListReceived { members }] if members.is_empty()
+                ),
+                "{packetver}: {events:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn build_mentorship_packets() {
+        use ragnarok_game::mentorship::MentorshipAction;
+        assert_eq!(
+            crate::sender::build_mentorship_packet(MentorshipAction::Transfer.to_u8(), 150001),
+            [0x06, 0x7a, 4, 0xf1, 0x49, 0x02, 0x00]
+        );
+        assert_eq!(
+            crate::sender::build_mentorship_packet(MentorshipAction::List.to_u8(), 0),
+            [0x06, 0x7a, 0, 0, 0, 0, 0]
+        );
+        assert_eq!(
+            crate::sender::build_mentorship_reply_packet(
+                MentorshipAction::AskForMentor.to_u8(),
+                150000,
+                true
+            ),
+            [0x07, 0x7a, 2, 0xf0, 0x49, 0x02, 0x00, 1]
+        );
+        assert_eq!(
+            crate::sender::build_mentorship_reply_packet(
+                MentorshipAction::TakeDisciple.to_u8(),
+                150000,
+                false
+            ),
+            [0x07, 0x7a, 1, 0xf0, 0x49, 0x02, 0x00, 0]
+        );
     }
 
     #[test]

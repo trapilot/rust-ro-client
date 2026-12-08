@@ -114,7 +114,9 @@ impl App {
         if let Some(entity) = self.game.world.entities.get_mut(gid) {
             entity.posture = posture;
             let state = match posture {
-                Posture::Meditating if entity.state() != EntityState::Dead => {
+                Posture::Meditating | Posture::Transferring
+                    if entity.state() != EntityState::Dead =>
+                {
                     Some(EntityState::Sitting)
                 }
                 Posture::Standing if entity.state() == EntityState::Sitting => {
@@ -129,6 +131,7 @@ impl App {
         }
         if self.game.world.entities.is_player(gid) {
             self.game.character.meditating = posture == Posture::Meditating;
+            self.game.character.transferring = posture == Posture::Transferring;
             if posture == Posture::Standing {
                 self.game.session.doridori.reset();
                 self.end_star_gazing();
@@ -2314,6 +2317,33 @@ mod tests {
         app.handle_posture_changed(UNIT, Posture::Standing);
         assert_eq!(state_of(&mut app), EntityState::Hurt);
         assert_eq!(unit(&mut app).posture, Posture::Standing);
+    }
+
+    #[test]
+    fn posture_transfer_changes_entity() {
+        for own in [true, false] {
+            let mut app = app_with_unit();
+            app.game
+                .world
+                .entities
+                .set_player_id(if own { UNIT } else { ATTACKER });
+
+            app.handle_posture_changed(UNIT, Posture::Transferring);
+            assert_eq!(state_of(&mut app), EntityState::Sitting, "own {own}");
+            assert_eq!(unit(&mut app).posture, Posture::Transferring);
+            assert!(!unit(&mut app).is_resting());
+            assert_eq!(app.game.character.transferring, own);
+            assert!(!app.game.character.meditating);
+
+            app.handle_posture_changed(UNIT, Posture::Standing);
+            assert_eq!(state_of(&mut app), EntityState::Standing, "own {own}");
+            assert!(!app.game.character.transferring);
+        }
+
+        let mut app = app_with_unit();
+        unit(&mut app).set_state(EntityState::Dead);
+        app.handle_posture_changed(UNIT, Posture::Transferring);
+        assert_eq!(state_of(&mut app), EntityState::Dead);
     }
 
     #[test]
