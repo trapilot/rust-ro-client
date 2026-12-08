@@ -112,6 +112,23 @@ pub enum EntityState {
     Pickup,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Posture {
+    #[default]
+    Standing,
+    Meditating,
+}
+
+impl Posture {
+    pub fn from_u8(_value: u8) -> Self {
+        Self::Standing
+    }
+
+    pub fn to_u8(self) -> u8 {
+        0
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ForcedAnimation {
     pub action: usize,
@@ -325,6 +342,7 @@ pub struct Entity {
     pub head_dir: u8,
     pub speed: u16,
     state: EntityState,
+    pub posture: Posture,
     /// Counts state entries. The sprite animation restarts whenever it differs
     /// from the entry it last started on, so re-entering the same state
     /// (a second swing) rewinds too.
@@ -488,6 +506,7 @@ impl Entity {
             head_dir: 0,
             speed,
             state: EntityState::Standing,
+            posture: Posture::Standing,
             motion_epoch: 0,
             state_timer: 0.0,
             cast_remaining: 0.0,
@@ -657,6 +676,10 @@ impl Entity {
 
     pub fn motion_epoch(&self) -> u32 {
         self.motion_epoch
+    }
+
+    pub fn is_resting(&self) -> bool {
+        false
     }
 
     /// Changes state, restarting the animation only when the state differs.
@@ -1502,6 +1525,16 @@ mod tests {
 
     fn make_entity() -> Entity {
         Entity::new_player(1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 100, 100, 0)
+    }
+
+    #[test]
+    fn posture_resting_only_for_plain_sitting() {
+        let mut entity = make_entity();
+        assert!(!entity.is_resting());
+        entity.set_state(EntityState::Sitting);
+        assert!(entity.is_resting());
+        entity.posture = Posture::Meditating;
+        assert!(!entity.is_resting());
     }
 
     #[test]

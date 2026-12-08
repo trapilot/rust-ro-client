@@ -4660,6 +4660,45 @@ mod tests {
     }
 
     #[test]
+    fn decode_posture() {
+        use ragnarok_game::entity::Posture;
+        for packetver in [20111102, 20120307] {
+            for (value, expected) in [
+                (0u8, Posture::Standing),
+                (1, Posture::Meditating),
+                (9, Posture::Standing),
+            ] {
+                let mut wire = vec![0x05, 0x7a];
+                wire.extend_from_slice(&150000u32.to_le_bytes());
+                wire.push(value);
+                let packet = packets::packets_parser::parse(&wire, packetver);
+                let events = dispatch_packet(packet.as_ref(), packetver);
+                assert!(
+                    matches!(
+                        events.as_slice(),
+                        [GameEvent::PostureChanged { gid: 150000, posture }] if *posture == expected
+                    ),
+                    "{packetver} {value}: {events:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn build_posture_request_packet() {
+        use ragnarok_game::entity::Posture;
+        assert_eq!(crate::sender::build_posture_packet(1), [0x04, 0x7a, 1]);
+        assert_eq!(
+            crate::sender::build_posture_packet(Posture::Meditating.to_u8()),
+            [0x04, 0x7a, 1]
+        );
+        assert_eq!(
+            crate::sender::build_posture_packet(Posture::Standing.to_u8()),
+            [0x04, 0x7a, 0]
+        );
+    }
+
+    #[test]
     fn build_jx_request_packets() {
         assert_eq!(
             crate::sender::build_jx_pk_mode_packet(true),

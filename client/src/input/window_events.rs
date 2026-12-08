@@ -698,6 +698,7 @@ impl App {
                 let mount = !self.game.character.mounted;
                 self.pending_events.push(GameEvent::RequestMount { mount });
             }
+            HotkeyAction::ToggleMeditate => {}
             HotkeyAction::CycleMinimap => self.windows.minimap_window.cycle_visibility(),
             HotkeyAction::ToggleWorldMap => self.windows.world_map_window.toggle(),
             HotkeyAction::MercenaryFollow => {
@@ -803,6 +804,9 @@ mod tests {
         app.dispatch_action(HotkeyAction::ToggleMount);
         app.game.character.mounted = true;
         app.dispatch_action(HotkeyAction::ToggleMount);
+        app.dispatch_action(HotkeyAction::ToggleMeditate);
+        app.game.character.meditating = true;
+        app.dispatch_action(HotkeyAction::ToggleMeditate);
 
         assert!(
             matches!(
@@ -812,6 +816,12 @@ mod tests {
                     GameEvent::RequestPkMode { on: false },
                     GameEvent::RequestMount { mount: true },
                     GameEvent::RequestMount { mount: false },
+                    GameEvent::RequestPosture {
+                        posture: ragnarok_game::entity::Posture::Meditating
+                    },
+                    GameEvent::RequestPosture {
+                        posture: ragnarok_game::entity::Posture::Standing
+                    },
                 ]
             ),
             "{:?}",

@@ -41,7 +41,7 @@ pub use sender::{
     build_npc_close_packet, build_npc_deal_type_packet, build_npc_input_number_packet,
     build_npc_input_string_packet, build_npc_menu_select_packet, build_npc_next_packet,
     build_party_chat_packet, build_party_invite_by_name_packet, build_pet_act_packet,
-    build_pickup_item_packet, build_progress_done_packet, build_purchase_frommc_dispatch,
+    build_pickup_item_packet, build_posture_packet, build_progress_done_packet, build_purchase_frommc_dispatch,
     build_purchase_item_list_packet, build_reg_change_guild_positioninfo,
     build_register_guild_emblem, build_remember_warppoint_packet, build_remove_option_packet,
     build_rename_homun_packet, build_rename_pet_packet, build_req_ally_guild, build_req_ban_guild,

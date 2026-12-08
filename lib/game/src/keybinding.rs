@@ -27,6 +27,7 @@ pub enum HotkeyAction {
     ToggleWorldMap,
     TogglePkMode,
     ToggleMount,
+    ToggleMeditate,
 }
 
 impl HotkeyAction {
@@ -83,6 +84,7 @@ impl HotkeyAction {
             HotkeyAction::ToggleWorldMap => "World Map",
             HotkeyAction::TogglePkMode => "Đồ sát",
             HotkeyAction::ToggleMount => "Cưỡi ngựa",
+            HotkeyAction::ToggleMeditate => "",
         }
     }
 }
@@ -360,6 +362,7 @@ mod tests {
         for (action, key) in [
             (HotkeyAction::TogglePkMode, "KeyK"),
             (HotkeyAction::ToggleMount, "KeyM"),
+            (HotkeyAction::ToggleMeditate, "KeyN"),
         ] {
             let chord = KeyChord::new(key, false, true, false);
             assert_eq!(bindings.get(action), Some(&chord));
@@ -369,5 +372,7 @@ mod tests {
         }
         assert_eq!(HotkeyAction::TogglePkMode.label(), "Đồ sát");
         assert_eq!(HotkeyAction::ToggleMount.label(), "Cưỡi ngựa");
+        assert_eq!(HotkeyAction::ToggleMeditate.label(), "Ngồi thiền");
+        assert_eq!(HotkeyAction::ALL.len(), 25);
     }
 }
