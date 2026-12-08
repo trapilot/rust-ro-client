@@ -381,7 +381,7 @@ impl App {
         let Some(entity) = self.game.world.entities.player_mut() else {
             return false;
         };
-        if entity.state() != EntityState::Sitting {
+        if !entity.is_resting() {
             return false;
         }
         let (src_x, src_y) = entity.movement.cell_position();

@@ -1007,6 +1007,9 @@ impl App {
                 } => {
                     self.handle_stamina_changed(stamina, max_stamina);
                 }
+                GameEvent::PostureChanged { gid, posture } => {
+                    self.handle_posture_changed(gid, posture);
+                }
                 GameEvent::MoveModeChanged {
                     gid,
                     pk_mode,

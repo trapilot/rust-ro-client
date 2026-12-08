@@ -684,8 +684,9 @@ impl Entity {
         self.motion_epoch
     }
 
+    /// Meditation shares the sitting pose but must not block actions.
     pub fn is_resting(&self) -> bool {
-        false
+        self.state == EntityState::Sitting && self.posture == Posture::Standing
     }
 
     /// Changes state, restarting the animation only when the state differs.

@@ -47,10 +47,8 @@ impl App {
 
         if self.game.casting_blocks_action()
             || self.game.world.entities.player().is_some_and(|player| {
-                matches!(
-                    player.state(),
-                    EntityState::SkillExec | EntityState::Dead | EntityState::Sitting
-                )
+                player.is_resting()
+                    || matches!(player.state(), EntityState::SkillExec | EntityState::Dead)
             })
         {
             self.game.combat.attack_target_id = None;
@@ -109,10 +107,8 @@ impl App {
             }
         } else if !self.game.casting_blocks_action()
             && let Some(player) = self.game.world.entities.player()
-            && !matches!(
-                player.state(),
-                EntityState::SkillExec | EntityState::Dead | EntityState::Sitting
-            )
+            && !player.is_resting()
+            && !matches!(player.state(), EntityState::SkillExec | EntityState::Dead)
         {
             self.try_move_toward(target_pos.0 as i32, target_pos.1 as i32, px, py, range);
         }
@@ -170,13 +166,11 @@ impl App {
         }
 
         if let Some(player) = self.game.world.entities.player()
-            && matches!(
-                player.state(),
-                EntityState::Casting
-                    | EntityState::SkillExec
-                    | EntityState::Dead
-                    | EntityState::Sitting
-            )
+            && (player.is_resting()
+                || matches!(
+                    player.state(),
+                    EntityState::Casting | EntityState::SkillExec | EntityState::Dead
+                ))
         {
             return;
         }
@@ -246,13 +240,11 @@ impl App {
         };
 
         if let Some(player) = self.game.world.entities.player()
-            && matches!(
-                player.state(),
-                EntityState::Casting
-                    | EntityState::SkillExec
-                    | EntityState::Dead
-                    | EntityState::Sitting
-            )
+            && (player.is_resting()
+                || matches!(
+                    player.state(),
+                    EntityState::Casting | EntityState::SkillExec | EntityState::Dead
+                ))
         {
             return;
         }
@@ -306,13 +298,11 @@ impl App {
         };
 
         if let Some(player) = self.game.world.entities.player()
-            && matches!(
-                player.state(),
-                EntityState::Casting
-                    | EntityState::SkillExec
-                    | EntityState::Dead
-                    | EntityState::Sitting
-            )
+            && (player.is_resting()
+                || matches!(
+                    player.state(),
+                    EntityState::Casting | EntityState::SkillExec | EntityState::Dead
+                ))
         {
             return;
         }

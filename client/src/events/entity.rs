@@ -110,7 +110,31 @@ impl App {
         }
     }
 
-    pub(super) fn handle_posture_changed(&mut self, _gid: u32, _posture: Posture) {}
+    pub(super) fn handle_posture_changed(&mut self, gid: u32, posture: Posture) {
+        if let Some(entity) = self.game.world.entities.get_mut(gid) {
+            entity.posture = posture;
+            let state = match posture {
+                Posture::Meditating if entity.state() != EntityState::Dead => {
+                    Some(EntityState::Sitting)
+                }
+                Posture::Standing if entity.state() == EntityState::Sitting => {
+                    Some(EntityState::Standing)
+                }
+                _ => None,
+            };
+            if let Some(state) = state {
+                entity.set_state(state);
+                entity.state_timer = 0.0;
+            }
+        }
+        if self.game.world.entities.is_player(gid) {
+            self.game.character.meditating = posture == Posture::Meditating;
+            if posture == Posture::Standing {
+                self.game.session.doridori.reset();
+                self.end_star_gazing();
+            }
+        }
+    }
 
     #[allow(clippy::too_many_arguments)]
     pub(super) fn handle_entity_spawned(
