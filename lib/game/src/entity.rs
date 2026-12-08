@@ -120,12 +120,18 @@ pub enum Posture {
 }
 
 impl Posture {
-    pub fn from_u8(_value: u8) -> Self {
-        Self::Standing
+    pub fn from_u8(value: u8) -> Self {
+        match value {
+            1 => Self::Meditating,
+            _ => Self::Standing,
+        }
     }
 
     pub fn to_u8(self) -> u8 {
-        0
+        match self {
+            Self::Standing => 0,
+            Self::Meditating => 1,
+        }
     }
 }
 

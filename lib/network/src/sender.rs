@@ -19,8 +19,11 @@ pub fn build_jx_mount_packet(mount: bool) -> Vec<u8> {
     pkt.raw
 }
 
-pub fn build_posture_packet(_posture: u8) -> Vec<u8> {
-    Vec::new()
+pub fn build_posture_packet(posture: u8) -> Vec<u8> {
+    let mut pkt = PacketCzPosture::new(VERSIONLESS);
+    pkt.set_posture(posture);
+    pkt.fill_raw();
+    pkt.raw
 }
 
 pub fn build_login_packet(username: &str, password: &str, packetver: u32) -> Vec<u8> {

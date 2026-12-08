@@ -8,6 +8,7 @@ use packets::packets::*;
 use ragnarok_game::banner::BannerKind;
 use ragnarok_game::boss_info::BossInfoKind;
 use ragnarok_game::chat_room::ChatRoomMember;
+use ragnarok_game::entity::Posture;
 use ragnarok_game::event::{
     AccessibleMap, CharacterInfo, FameKind, FriendData, GameEvent, GuildMemberAppearance,
     HomunculusProperty, MercenaryInfo, MvpFeedbackKind, PartyMemberData, PetProperty,
@@ -1202,6 +1203,12 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             mounted: p.mounted != 0,
             walking: p.walking != 0,
             speed_percent: p.speed_percent.into(),
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcPosture>() {
+        return vec![GameEvent::PostureChanged {
+            gid: p.aid,
+            posture: Posture::from_u8(p.posture),
         }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcStateChange>() {
@@ -4661,7 +4668,6 @@ mod tests {
 
     #[test]
     fn decode_posture() {
-        use ragnarok_game::entity::Posture;
         for packetver in [20111102, 20120307] {
             for (value, expected) in [
                 (0u8, Posture::Standing),
