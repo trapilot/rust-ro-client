@@ -501,6 +501,14 @@ mod tests {
     use crate::inventory::EquipmentItemData;
 
     #[test]
+    fn posture_is_forgotten_on_logout() {
+        let mut character = Character::new();
+        character.meditating = true;
+        character.clear();
+        assert!(!character.meditating);
+    }
+
+    #[test]
     fn exp_gain_percentage_follows_the_next_level_requirement() {
         use models::enums::EnumWithNumberValue;
         use models::enums::status::StatusTypes;
