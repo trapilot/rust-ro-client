@@ -480,6 +480,7 @@ impl Character {
         self.critical = 0;
         self.aspd = 0;
         self.effect_state = 0;
+        self.meditating = false;
         self.cart_design = None;
         self.active_statuses.clear();
         self.partner_name.clear();
