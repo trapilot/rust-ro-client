@@ -1824,6 +1824,19 @@ impl App {
                 GameEvent::AdoptionMessage { msg_no } => {
                     self.handle_adoption_message(msg_no);
                 }
+                GameEvent::MentorshipInvited {
+                    action,
+                    inviter_id,
+                    name,
+                } => {
+                    self.handle_mentorship_invited(action, inviter_id, name);
+                }
+                GameEvent::MentorshipResult { result, name } => {
+                    self.handle_mentorship_result(result, &name);
+                }
+                GameEvent::MentorshipListReceived { members } => {
+                    self.handle_mentorship_list(members);
+                }
 
                 _ => {}
             }
@@ -2802,6 +2815,27 @@ impl App {
                         accept,
                         self.active_packetver,
                     ));
+                }
+                GameEvent::RequestMentorship { action, target_id } => {
+                    self.channel
+                        .send_packet(build_mentorship_packet(action.to_u8(), target_id));
+                }
+                GameEvent::RespondMentorshipInvite {
+                    action,
+                    inviter_id,
+                    accept,
+                } => {
+                    self.channel.send_packet(build_mentorship_reply_packet(
+                        action.to_u8(),
+                        inviter_id,
+                        accept,
+                    ));
+                }
+                GameEvent::ConfirmLeaveMentorship { target_id, name } => {
+                    self.handle_confirm_leave_mentorship(target_id, &name);
+                }
+                GameEvent::ToggleMentorshipWindow => {
+                    self.toggle_mentorship_window();
                 }
                 GameEvent::RequestAdoption { target_aid } => {
                     self.channel.send_packet(build_adopt_request_packet(

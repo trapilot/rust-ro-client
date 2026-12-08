@@ -8,6 +8,7 @@ use ragnarok_game::app_state::AppState;
 use ragnarok_game::entity::{EntityState, EntityType, Posture};
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::keybinding::{HotkeyAction, KeyChord};
+use ragnarok_game::mentorship::{MentorshipAction, MentorshipRole};
 use ragnarok_network::build_action_request_packet;
 use ragnarok_renderer::camera::CameraControl;
 use ragnarok_ui::context::{DOUBLE_CLICK_DISTANCE, DOUBLE_CLICK_THRESHOLD_MS};
@@ -381,6 +382,7 @@ impl App {
                 action: ContextMenuAction::InviteToParty { target_aid },
             },
         ];
+        items.extend(self.mentorship_menu_items(entity_id));
         if matches!(entity.job, 0..=6 | 23) {
             items.push(ContextMenuItem {
                 label: "Adopt as Baby".to_string(),
@@ -436,6 +438,34 @@ impl App {
         self.windows
             .context_menu
             .open_at(mx as f32, my as f32, items);
+    }
+
+    fn mentorship_menu_items(&self, char_id: u32) -> Vec<ContextMenuItem> {
+        let relation = self
+            .game
+            .character
+            .mentorship
+            .iter()
+            .find(|member| member.char_id == char_id)
+            .map(|member| member.role);
+        let choices: &[(&str, MentorshipAction)] = match relation {
+            Some(MentorshipRole::Disciple) => &[("Truyền công", MentorshipAction::Transfer)],
+            Some(MentorshipRole::Mentor) => &[],
+            None => &[
+                ("Nhận làm đệ tử", MentorshipAction::TakeDisciple),
+                ("Bái sư", MentorshipAction::AskForMentor),
+            ],
+        };
+        choices
+            .iter()
+            .map(|&(label, action)| ContextMenuItem {
+                label: label.to_string(),
+                action: ContextMenuAction::Mentorship {
+                    action,
+                    target_id: char_id,
+                },
+            })
+            .collect()
     }
 
     pub(crate) fn handle_cursor_moved(&mut self, position: winit::dpi::PhysicalPosition<f64>) {
@@ -702,7 +732,8 @@ impl App {
                 if self.player_hidden() {
                     return;
                 }
-                let posture = if self.game.character.meditating {
+                let posture = if self.game.character.meditating || self.game.character.transferring
+                {
                     Posture::Standing
                 } else {
                     Posture::Meditating
@@ -710,7 +741,9 @@ impl App {
                 self.pending_events
                     .push(GameEvent::RequestPosture { posture });
             }
-            HotkeyAction::ToggleMentorship => {}
+            HotkeyAction::ToggleMentorship => {
+                self.pending_events.push(GameEvent::ToggleMentorshipWindow);
+            }
             HotkeyAction::CycleMinimap => self.windows.minimap_window.cycle_visibility(),
             HotkeyAction::ToggleWorldMap => self.windows.world_map_window.toggle(),
             HotkeyAction::MercenaryFollow => {

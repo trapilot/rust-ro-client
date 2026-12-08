@@ -54,6 +54,7 @@ use ragnarok_ui_component::game::mailbox_window::MailboxWindow;
 use ragnarok_ui_component::game::make_item_window::MAKE_ITEM_WINDOW_ID;
 use ragnarok_ui_component::game::make_item_window::MakeItemWindow;
 use ragnarok_ui_component::game::map_missing_window::MapMissingWindow;
+use ragnarok_ui_component::game::mentorship_window::MENTORSHIP_WINDOW_ID;
 use ragnarok_ui_component::game::mentorship_window::MentorshipWindow;
 use ragnarok_ui_component::game::mercenary_skill_window::MERCENARY_SKILL_WINDOW_ID;
 use ragnarok_ui_component::game::mercenary_skill_window::MercenarySkillWindow;
@@ -403,6 +404,10 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         SHORTCUT_LIST_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.shortcut_list_window as &mut dyn InGameWindow),
+    ),
+    (
+        MENTORSHIP_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.mentorship_window as &mut dyn InGameWindow),
     ),
     (
         QUEST_WINDOW_ID,

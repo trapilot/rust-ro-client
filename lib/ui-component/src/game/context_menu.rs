@@ -157,7 +157,9 @@ impl ContextMenu {
 
         if let Some(action) = clicked_item {
             match action {
-                ContextMenuAction::Mentorship { .. } => {}
+                ContextMenuAction::Mentorship { action, target_id } => {
+                    events.push(GameEvent::RequestMentorship { action, target_id });
+                }
                 ContextMenuAction::InviteToParty { target_aid } => {
                     events.push(GameEvent::RequestPartyInvite { target_aid });
                 }

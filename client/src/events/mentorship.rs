@@ -1,22 +1,59 @@
 use crate::App;
-use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember};
+use ragnarok_game::event::GameEvent;
+use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, result_message};
+use ragnarok_network::build_mentorship_packet;
 
 impl App {
     pub(super) fn handle_mentorship_invited(
         &mut self,
-        _action: MentorshipAction,
-        _inviter_id: u32,
-        _name: String,
+        action: MentorshipAction,
+        inviter_id: u32,
+        name: String,
     ) {
+        let message = match action {
+            MentorshipAction::TakeDisciple => format!("{name} muốn nhận bạn làm đệ tử. Đồng ý?"),
+            MentorshipAction::AskForMentor => format!("{name} muốn bái bạn làm sư phụ. Đồng ý?"),
+            MentorshipAction::Transfer => format!("{name} muốn truyền công cho bạn. Đồng ý?"),
+            MentorshipAction::List | MentorshipAction::Leave => return,
+        };
+        self.game
+            .arm_confirm(&mut self.windows, &message, move |accept| {
+                Some(GameEvent::RespondMentorshipInvite {
+                    action,
+                    inviter_id,
+                    accept,
+                })
+            });
     }
 
-    pub(super) fn handle_mentorship_result(&mut self, _result: u8, _name: &str) {}
+    pub(super) fn handle_mentorship_result(&mut self, result: u8, name: &str) {
+        if let Some(message) = result_message(result, name) {
+            self.windows.chat_window.add_system(message);
+        }
+    }
 
-    pub(super) fn handle_mentorship_list(&mut self, _members: Vec<MentorshipMember>) {}
+    pub(super) fn handle_mentorship_list(&mut self, members: Vec<MentorshipMember>) {
+        self.game.character.mentorship = members;
+    }
 
-    pub(super) fn handle_confirm_leave_mentorship(&mut self, _target_id: u32, _name: &str) {}
+    pub(super) fn handle_confirm_leave_mentorship(&mut self, target_id: u32, name: &str) {
+        let message = format!("Kết thúc quan hệ sư đồ với {name}?");
+        self.game
+            .arm_confirm(&mut self.windows, &message, move |accept| {
+                accept.then_some(GameEvent::RequestMentorship {
+                    action: MentorshipAction::Leave,
+                    target_id,
+                })
+            });
+    }
 
-    pub(super) fn toggle_mentorship_window(&mut self) {}
+    pub(super) fn toggle_mentorship_window(&mut self) {
+        self.windows.mentorship_window.toggle();
+        if self.windows.mentorship_window.is_open() {
+            self.channel
+                .send_packet(build_mentorship_packet(MentorshipAction::List.to_u8(), 0));
+        }
+    }
 }
 
 #[cfg(test)]

@@ -1,14 +1,37 @@
+use crate::helper::window_chrome::{
+    SYS_BASE_OFF_TEX, SYS_BASE_ON_TEX, TITLEBAR_TEX, draw_container, draw_sys_button,
+    draw_titlebar, text_color,
+};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
-use ragnarok_game::mentorship::MentorshipMember;
+use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
 use ragnarok_ui::frame::{UiFrame, WidgetId};
 use ragnarok_ui::rect::Rect;
 
 pub const MENTORSHIP_WINDOW_ID: WidgetId = WidgetId(6500);
+const CLOSE_BTN_ID: WidgetId = WidgetId(6501);
+const LEAVE_BTN_BASE: u32 = 6510;
+const TRANSFER_BTN_BASE: u32 = 6520;
+
+const CLOSE_OFF_TEX: &str = ragnarok_resources::ui::basic::SYS_CLOSE_OFF;
+const CLOSE_ON_TEX: &str = ragnarok_resources::ui::basic::SYS_CLOSE_ON;
 
 pub const MAX_ROWS: usize = 10;
 const WIN_X: f32 = 280.0;
 const WIN_Y: f32 = 160.0;
+const WIN_W: f32 = 360.0;
+const TITLE_H: f32 = 17.0;
+const ROW_H: f32 = 22.0;
+const PAD: f32 = 8.0;
+const CLOSE_BTN_SIZE: f32 = 11.0;
+const NAME_X: f32 = 46.0;
+const STATUS_X: f32 = 150.0;
+const BTN_H: f32 = 18.0;
+const LEAVE_BTN_W: f32 = 60.0;
+const TRANSFER_BTN_W: f32 = 80.0;
+const BTN_GAP: f32 = 4.0;
+
+const WIN_H: f32 = TITLE_H + PAD + MAX_ROWS as f32 * ROW_H + PAD;
 
 #[derive(Debug, PartialEq, Eq)]
 struct MentorshipRow {
@@ -19,16 +42,51 @@ struct MentorshipRow {
     can_transfer: bool,
 }
 
-fn rows(_members: &[MentorshipMember]) -> Vec<MentorshipRow> {
-    Vec::new()
+fn rows(members: &[MentorshipMember]) -> Vec<MentorshipRow> {
+    members
+        .iter()
+        .take(MAX_ROWS)
+        .map(|member| {
+            let is_disciple = member.role == MentorshipRole::Disciple;
+            MentorshipRow {
+                role: if is_disciple {
+                    "Đệ tử"
+                } else {
+                    "Sư phụ"
+                },
+                name: member.name.clone(),
+                status: if member.online {
+                    format!("Cấp {}", member.level)
+                } else {
+                    "Offline".to_string()
+                },
+                leave_label: if is_disciple { "Khai trừ" } else { "Rời" },
+                can_transfer: is_disciple && member.online,
+            }
+        })
+        .collect()
 }
 
-fn leave_rect(_x: f32, _y: f32, _index: usize) -> Rect {
-    Rect::new(0.0, 0.0, 0.0, 0.0)
+fn row_y(y: f32, index: usize) -> f32 {
+    y + TITLE_H + PAD + index as f32 * ROW_H
 }
 
-fn transfer_rect(_x: f32, _y: f32, _index: usize) -> Rect {
-    Rect::new(0.0, 0.0, 0.0, 0.0)
+fn leave_rect(x: f32, y: f32, index: usize) -> Rect {
+    Rect::new(
+        x + WIN_W - PAD - LEAVE_BTN_W,
+        row_y(y, index),
+        LEAVE_BTN_W,
+        BTN_H,
+    )
+}
+
+fn transfer_rect(x: f32, y: f32, index: usize) -> Rect {
+    Rect::new(
+        leave_rect(x, y, index).x - BTN_GAP - TRANSFER_BTN_W,
+        row_y(y, index),
+        TRANSFER_BTN_W,
+        BTN_H,
+    )
 }
 
 #[derive(Default)]
@@ -46,9 +104,13 @@ impl MentorshipWindow {
         self.open
     }
 
-    pub fn toggle(&mut self) {}
+    pub fn toggle(&mut self) {
+        self.open = !self.open;
+    }
 
-    pub fn close(&mut self) {}
+    pub fn close(&mut self) {
+        self.open = false;
+    }
 }
 
 impl Window for MentorshipWindow {
@@ -58,14 +120,116 @@ impl Window for MentorshipWindow {
     fn set_has_grf_textures(&mut self, value: bool) {
         self.has_grf_textures = value;
     }
+    fn window_size(&self) -> (f32, f32) {
+        (WIN_W, WIN_H)
+    }
     fn grf_texture_paths() -> Vec<&'static str> {
-        Vec::new()
+        vec![
+            TITLEBAR_TEX,
+            SYS_BASE_OFF_TEX,
+            SYS_BASE_ON_TEX,
+            CLOSE_OFF_TEX,
+            CLOSE_ON_TEX,
+        ]
     }
 }
 
 impl InGameWindow for MentorshipWindow {
-    fn build(&mut self, _ui: &mut UiFrame, _ctx: &mut BuildCtx) -> Vec<GameEvent> {
+    fn wants_escape(&self, _ctx: &BuildCtx) -> bool {
+        self.is_open()
+    }
+
+    fn on_escape(&mut self, _ctx: &mut BuildCtx) -> Vec<GameEvent> {
+        self.close();
         Vec::new()
+    }
+
+    fn build(&mut self, ui: &mut UiFrame, ctx: &mut BuildCtx) -> Vec<GameEvent> {
+        if !self.open {
+            return Vec::new();
+        }
+        let mut events = Vec::new();
+
+        let prev_grf = ui.has_grf_textures;
+        ui.has_grf_textures = self.has_grf_textures;
+        let grf = self.has_grf_textures;
+        let tc = text_color(grf);
+
+        let win = ui.window_at(MENTORSHIP_WINDOW_ID, WIN_W, WIN_H, TITLE_H, WIN_X, WIN_Y);
+        let (x, y) = (win.x, win.y);
+        ui.interact(MENTORSHIP_WINDOW_ID, Rect::new(x, y, WIN_W, WIN_H));
+
+        draw_titlebar(ui, x, y, WIN_W, TITLE_H, grf);
+        ui.text(x + 16.0, y + TITLE_H - 3.0, "Sư đồ", tc);
+
+        let close_rect = Rect::new(
+            x + WIN_W - CLOSE_BTN_SIZE - 3.0,
+            y + (TITLE_H - CLOSE_BTN_SIZE) / 2.0,
+            CLOSE_BTN_SIZE,
+            CLOSE_BTN_SIZE,
+        );
+        let close_resp = ui.interact(CLOSE_BTN_ID, close_rect);
+        if close_resp.hovered() {
+            ui.any_interactive_hovered = true;
+        }
+        draw_sys_button(
+            ui,
+            close_rect,
+            (CLOSE_BTN_SIZE, CLOSE_BTN_SIZE),
+            close_resp.hovered(),
+            grf,
+            CLOSE_ON_TEX,
+            CLOSE_OFF_TEX,
+            Some('x'),
+        );
+        if close_resp.clicked() {
+            self.close();
+            ui.has_grf_textures = prev_grf;
+            return events;
+        }
+
+        draw_container(ui, x, y + TITLE_H, WIN_W, WIN_H - TITLE_H, grf);
+
+        let members = &ctx.character.mentorship;
+        if members.is_empty() {
+            ui.text(x + PAD, row_y(y, 0) + 13.0, "Chưa có sư đồ.", tc);
+        }
+        for (i, (member, row)) in members.iter().zip(rows(members)).enumerate() {
+            let text_y = row_y(y, i) + 13.0;
+            ui.text(x + PAD, text_y, row.role, tc);
+            ui.text(x + NAME_X, text_y, &row.name, tc);
+            ui.text(x + STATUS_X, text_y, &row.status, tc);
+            if row.can_transfer
+                && ui
+                    .text_button(
+                        WidgetId(TRANSFER_BTN_BASE + i as u32),
+                        transfer_rect(x, y, i),
+                        "Truyền công",
+                    )
+                    .clicked()
+            {
+                events.push(GameEvent::RequestMentorship {
+                    action: MentorshipAction::Transfer,
+                    target_id: member.char_id,
+                });
+            }
+            if ui
+                .text_button(
+                    WidgetId(LEAVE_BTN_BASE + i as u32),
+                    leave_rect(x, y, i),
+                    row.leave_label,
+                )
+                .clicked()
+            {
+                events.push(GameEvent::ConfirmLeaveMentorship {
+                    target_id: member.char_id,
+                    name: member.name.clone(),
+                });
+            }
+        }
+
+        ui.has_grf_textures = prev_grf;
+        events
     }
 }
 

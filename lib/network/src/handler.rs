@@ -8,7 +8,6 @@ use packets::packets::*;
 use ragnarok_game::banner::BannerKind;
 use ragnarok_game::boss_info::BossInfoKind;
 use ragnarok_game::chat_room::ChatRoomMember;
-use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
 use ragnarok_game::entity::Posture;
 use ragnarok_game::event::{
     AccessibleMap, CharacterInfo, FameKind, FriendData, GameEvent, GuildMemberAppearance,
@@ -21,6 +20,7 @@ use ragnarok_game::guild::{
 };
 use ragnarok_game::inventory::{EquipmentItemData, NormalItemData};
 use ragnarok_game::mail::{MailEntry, MailItem, OpenedMail};
+use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
 use ragnarok_game::minimap_mark::MarkAction;
 use ragnarok_game::monster_info::MonsterInfo;
 use ragnarok_game::quest::{QuestHuntEntry, QuestListEntry, QuestMissionData, QuestObjective};

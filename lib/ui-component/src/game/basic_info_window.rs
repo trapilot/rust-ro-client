@@ -106,6 +106,7 @@ fn mode_labels(character: &Character) -> impl Iterator<Item = (&'static str, [f3
         (character.pk_mode, "Đồ sát", PK_LABEL),
         (character.walking, "Đi bộ", TEXT),
         (character.meditating, "Ngồi thiền", TEXT),
+        (character.transferring, "Truyền công", TEXT),
     ]
     .into_iter()
     .filter_map(|(shown, label, color)| shown.then_some((label, color)))
