@@ -152,9 +152,15 @@ pub struct CustomConfig {
     pub skill: CustomSkillConfig,
 }
 
+const DEFAULT_TRANSFER_FLOAT_HEIGHT: f32 = 24.0;
+
 impl CustomConfig {
     pub fn transfer_float_height_px(&self) -> f32 {
-        self.transfer_float_height
+        if self.transfer_float_height.is_finite() {
+            self.transfer_float_height.clamp(0.0, 100.0)
+        } else {
+            DEFAULT_TRANSFER_FLOAT_HEIGHT
+        }
     }
 }
 
@@ -164,7 +170,7 @@ impl Default for CustomConfig {
             boss_aura: false,
             aura_level: ragnarok_game::level_aura::LEVEL_AURA_THRESHOLD,
             fog_scale: 1.0,
-            transfer_float_height: 0.0,
+            transfer_float_height: DEFAULT_TRANSFER_FLOAT_HEIGHT,
             accessibility: false,
             latency_coupled_walk: false,
             filtering: CustomFilteringConfig::default(),

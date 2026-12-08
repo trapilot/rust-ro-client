@@ -85,9 +85,11 @@ impl App {
             .map(|e| e.id)
             .filter(|id| self.effect_holder.has_red_body_flash(*id))
             .collect();
+        let float_height = self.config.custom.transfer_float_height_px();
         for entity in self.game.world.entities.iter_mut() {
             let warm = warm.contains(&entity.id);
             entity.tick_hover(delta, warm);
+            entity.tick_float(delta, float_height);
         }
     }
 

@@ -114,7 +114,9 @@ impl App {
         if let Some(entity) = self.game.world.entities.get_mut(gid) {
             entity.posture = posture;
             let state = match posture {
-                Posture::Meditating if entity.state() != EntityState::Dead => {
+                Posture::Meditating | Posture::Transferring
+                    if entity.state() != EntityState::Dead =>
+                {
                     Some(EntityState::Sitting)
                 }
                 Posture::Standing if entity.state() == EntityState::Sitting => {
@@ -129,6 +131,7 @@ impl App {
         }
         if self.game.world.entities.is_player(gid) {
             self.game.character.meditating = posture == Posture::Meditating;
+            self.game.character.transferring = posture == Posture::Transferring;
             if posture == Posture::Standing {
                 self.game.session.doridori.reset();
                 self.end_star_gazing();

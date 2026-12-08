@@ -178,16 +178,7 @@ impl App {
                         // Tunnel Drive) but no body.
                         let visible_body = !is_fading
                             && matches!(render, HiddenRender::Visible | HiddenRender::ShadowOnly);
-                        // A hovering Star Gladiator Union keeps its shadow while
-                        // seated, since it is seated in the air.
-                        let sits_or_lies = match entity.state() {
-                            EntityState::Sitting => {
-                                entity.job != ragnarok_game::entity::JOB_STAR_GLADIATOR_UNION
-                            }
-                            EntityState::Dead => true,
-                            _ => false,
-                        };
-                        if visible_body && !sits_or_lies {
+                        if visible_body && !entity.hides_shadow() {
                             let shadow_scale =
                                 entry.sprite_scale * SHADOW_SCALE * shadow_size(entity.job);
                             let mut shadow = sprite.build_shadow_batches(
