@@ -8,12 +8,25 @@ pub enum MentorshipAction {
 }
 
 impl MentorshipAction {
-    pub fn from_u8(_value: u8) -> Option<Self> {
-        None
+    pub fn from_u8(value: u8) -> Option<Self> {
+        match value {
+            0 => Some(Self::List),
+            1 => Some(Self::TakeDisciple),
+            2 => Some(Self::AskForMentor),
+            3 => Some(Self::Leave),
+            4 => Some(Self::Transfer),
+            _ => None,
+        }
     }
 
     pub fn to_u8(self) -> u8 {
-        0
+        match self {
+            Self::List => 0,
+            Self::TakeDisciple => 1,
+            Self::AskForMentor => 2,
+            Self::Leave => 3,
+            Self::Transfer => 4,
+        }
     }
 }
 
@@ -32,8 +45,27 @@ pub struct MentorshipMember {
     pub name: String,
 }
 
-pub fn result_message(_code: u8, _name: &str) -> Option<String> {
-    None
+pub fn result_message(code: u8, name: &str) -> Option<String> {
+    let text = match code {
+        0 => format!("Bạn và {name} đã kết thành sư đồ."),
+        1 => format!("Quan hệ sư đồ với {name} đã kết thúc."),
+        2 => format!("{name} đã từ chối."),
+        3 if name.is_empty() => "Người đó không ở gần bạn.".to_string(),
+        3 => format!("{name} không ở gần bạn."),
+        4 => "Cấp độ của hai người chưa phù hợp.".to_string(),
+        5 => "Sư phụ đã nhận đủ đệ tử.".to_string(),
+        6 => "Đệ tử đã có sư phụ, hoặc hai người đã là sư đồ.".to_string(),
+        7 => "Hai người không phải sư đồ.".to_string(),
+        8 => "Một trong hai người đang bận, hãy thử lại sau.".to_string(),
+        9 => "Hôm nay đã hết thời gian truyền công.".to_string(),
+        10 => format!("Bắt đầu truyền công với {name}."),
+        11 => "Truyền công đã kết thúc.".to_string(),
+        12 => "Lời mời đã hết hạn.".to_string(),
+        13 => format!("Đã gửi lời mời đến {name}."),
+        14 => "Chức năng sư đồ đang tạm đóng.".to_string(),
+        _ => return None,
+    };
+    Some(text)
 }
 
 #[cfg(test)]

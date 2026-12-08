@@ -124,6 +124,7 @@ impl Posture {
     pub fn from_u8(value: u8) -> Self {
         match value {
             1 => Self::Meditating,
+            2 => Self::Transferring,
             _ => Self::Standing,
         }
     }
@@ -442,6 +443,8 @@ struct HoverState {
 
 pub const JOB_STAR_GLADIATOR_UNION: u16 = 4048;
 
+const FLOAT_RISE_SECS: f32 = 0.5;
+
 impl HoverState {
     fn tick_frame(&mut self, target: Option<i16>) {
         self.move_deg = (self.move_deg + 2) % 360;
@@ -594,17 +597,39 @@ impl Entity {
         }
     }
 
-    pub fn tick_float(&mut self, _delta: f32, _target_height: f32) {}
+    pub fn tick_float(&mut self, delta: f32, target_height: f32) {
+        let target = if self.is_floating() {
+            target_height
+        } else {
+            0.0
+        };
+        let step = target_height * delta / FLOAT_RISE_SECS;
+        self.float_height = if self.float_height < target {
+            (self.float_height + step).min(target)
+        } else {
+            (self.float_height - step).max(target)
+        };
+    }
 
+    fn is_floating(&self) -> bool {
+        self.posture == Posture::Transferring && self.state == EntityState::Sitting
+    }
+
+    /// A body seated in the air still casts its shadow on the ground.
     pub fn hides_shadow(&self) -> bool {
-        false
+        match self.state {
+            EntityState::Sitting => self.job != JOB_STAR_GLADIATOR_UNION && !self.is_floating(),
+            EntityState::Dead => true,
+            _ => false,
+        }
     }
 
     pub fn hover_lift_px(&self, camera_distance: f32) -> f32 {
+        let float = self.float_height * 400.0 / camera_distance;
         if self.job != JOB_STAR_GLADIATOR_UNION {
-            return 0.0;
+            return float;
         }
-        self.hover.lift_px(camera_distance)
+        self.hover.lift_px(camera_distance) + float
     }
 
     #[allow(clippy::too_many_arguments)]

@@ -26,12 +26,21 @@ pub fn build_posture_packet(posture: u8) -> Vec<u8> {
     pkt.raw
 }
 
-pub fn build_mentorship_packet(_action: u8, _target_id: u32) -> Vec<u8> {
-    Vec::new()
+pub fn build_mentorship_packet(action: u8, target_id: u32) -> Vec<u8> {
+    let mut pkt = PacketCzMentorship::new(VERSIONLESS);
+    pkt.set_action(action);
+    pkt.set_target_id(target_id);
+    pkt.fill_raw();
+    pkt.raw
 }
 
-pub fn build_mentorship_reply_packet(_action: u8, _inviter_id: u32, _accept: bool) -> Vec<u8> {
-    Vec::new()
+pub fn build_mentorship_reply_packet(action: u8, inviter_id: u32, accept: bool) -> Vec<u8> {
+    let mut pkt = PacketCzMentorshipReply::new(VERSIONLESS);
+    pkt.set_action(action);
+    pkt.set_inviter_id(inviter_id);
+    pkt.set_accept(accept.into());
+    pkt.fill_raw();
+    pkt.raw
 }
 
 pub fn build_login_packet(username: &str, password: &str, packetver: u32) -> Vec<u8> {

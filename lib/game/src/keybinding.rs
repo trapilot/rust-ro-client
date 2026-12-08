@@ -32,7 +32,7 @@ pub enum HotkeyAction {
 }
 
 impl HotkeyAction {
-    pub const ALL: [HotkeyAction; 25] = [
+    pub const ALL: [HotkeyAction; 26] = [
         HotkeyAction::ToggleInventory,
         HotkeyAction::ToggleEquipment,
         HotkeyAction::ToggleSkillTree,
@@ -58,6 +58,7 @@ impl HotkeyAction {
         HotkeyAction::TogglePkMode,
         HotkeyAction::ToggleMount,
         HotkeyAction::ToggleMeditate,
+        HotkeyAction::ToggleMentorship,
     ];
 
     pub fn label(self) -> &'static str {
@@ -87,7 +88,7 @@ impl HotkeyAction {
             HotkeyAction::TogglePkMode => "Đồ sát",
             HotkeyAction::ToggleMount => "Cưỡi ngựa",
             HotkeyAction::ToggleMeditate => "Ngồi thiền",
-            HotkeyAction::ToggleMentorship => "",
+            HotkeyAction::ToggleMentorship => "Sư đồ",
         }
     }
 }
@@ -258,6 +259,7 @@ impl KeyBindings {
             (HotkeyAction::TogglePkMode, ctrl("KeyK")),
             (HotkeyAction::ToggleMount, ctrl("KeyM")),
             (HotkeyAction::ToggleMeditate, ctrl("KeyN")),
+            (HotkeyAction::ToggleMentorship, ctrl("KeyB")),
         ]);
         Self { map }
     }

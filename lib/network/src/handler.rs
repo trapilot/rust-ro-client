@@ -8,6 +8,7 @@ use packets::packets::*;
 use ragnarok_game::banner::BannerKind;
 use ragnarok_game::boss_info::BossInfoKind;
 use ragnarok_game::chat_room::ChatRoomMember;
+use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
 use ragnarok_game::entity::Posture;
 use ragnarok_game::event::{
     AccessibleMap, CharacterInfo, FameKind, FriendData, GameEvent, GuildMemberAppearance,
@@ -1204,6 +1205,43 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             walking: p.walking != 0,
             speed_percent: p.speed_percent.into(),
         }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcMentorshipInvite>() {
+        let Some(action) = MentorshipAction::from_u8(p.action) else {
+            return Vec::new();
+        };
+        return vec![GameEvent::MentorshipInvited {
+            action,
+            inviter_id: p.inviter_id,
+            name: p.name.iter().take_while(|c| **c != '\0').collect(),
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcMentorshipResult>() {
+        return vec![GameEvent::MentorshipResult {
+            result: p.result,
+            name: p.name.iter().take_while(|c| **c != '\0').collect(),
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcMentorshipList>() {
+        let members = p
+            .members
+            .iter()
+            .filter_map(|m| {
+                let role = match m.role {
+                    0 => MentorshipRole::Mentor,
+                    1 => MentorshipRole::Disciple,
+                    _ => return None,
+                };
+                Some(MentorshipMember {
+                    char_id: m.char_id,
+                    role,
+                    level: m.level,
+                    online: m.online != 0,
+                    name: m.name.iter().take_while(|c| **c != '\0').collect(),
+                })
+            })
+            .collect();
+        return vec![GameEvent::MentorshipListReceived { members }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcPosture>() {
         return vec![GameEvent::PostureChanged {
