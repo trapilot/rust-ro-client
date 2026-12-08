@@ -5,7 +5,7 @@ use models::enums::class::JobName;
 use models::enums::skill_enums::SkillEnum;
 use ragnarok_game::ailment::OPT2_BLIND;
 use ragnarok_game::app_state::AppState;
-use ragnarok_game::entity::{EntityState, EntityType};
+use ragnarok_game::entity::{EntityState, EntityType, Posture};
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::keybinding::{HotkeyAction, KeyChord};
 use ragnarok_network::build_action_request_packet;
@@ -698,7 +698,18 @@ impl App {
                 let mount = !self.game.character.mounted;
                 self.pending_events.push(GameEvent::RequestMount { mount });
             }
-            HotkeyAction::ToggleMeditate => {}
+            HotkeyAction::ToggleMeditate => {
+                if self.player_hidden() {
+                    return;
+                }
+                let posture = if self.game.character.meditating {
+                    Posture::Standing
+                } else {
+                    Posture::Meditating
+                };
+                self.pending_events
+                    .push(GameEvent::RequestPosture { posture });
+            }
             HotkeyAction::CycleMinimap => self.windows.minimap_window.cycle_visibility(),
             HotkeyAction::ToggleWorldMap => self.windows.world_map_window.toggle(),
             HotkeyAction::MercenaryFollow => {
@@ -817,10 +828,10 @@ mod tests {
                     GameEvent::RequestMount { mount: true },
                     GameEvent::RequestMount { mount: false },
                     GameEvent::RequestPosture {
-                        posture: ragnarok_game::entity::Posture::Meditating
+                        posture: Posture::Meditating
                     },
                     GameEvent::RequestPosture {
-                        posture: ragnarok_game::entity::Posture::Standing
+                        posture: Posture::Standing
                     },
                 ]
             ),

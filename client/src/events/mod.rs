@@ -2680,6 +2680,10 @@ impl App {
                 GameEvent::RequestMount { mount } => {
                     self.channel.send_packet(build_jx_mount_packet(mount));
                 }
+                GameEvent::RequestPosture { posture } => {
+                    self.channel
+                        .send_packet(build_posture_packet(posture.to_u8()));
+                }
                 GameEvent::RequestEmotion { emote_type } => {
                     self.channel
                         .send_packet(build_emotion_packet(emote_type, self.active_packetver));
