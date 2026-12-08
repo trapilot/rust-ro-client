@@ -352,6 +352,31 @@ mod tests {
     }
 
     #[test]
+    fn posture_truncated_payload_does_not_panic() {
+        for packetver in [20111102, 20120307] {
+            let wire = vec![0x05, 0x7a, 0xf0, 0x49, 2, 0, 1];
+            for length in 0..wire.len() {
+                let mut truncated = wire[..length].to_vec();
+                let framed =
+                    Connection::drain_packets(&mut truncated, packetver, PacketTrace::None);
+                assert!(
+                    framed.is_empty(),
+                    "{packetver}: decoded from {length} bytes"
+                );
+                assert_eq!(
+                    truncated,
+                    wire[..length],
+                    "{packetver}: lost bytes at {length}"
+                );
+            }
+            let mut whole = wire.clone();
+            let framed = Connection::drain_packets(&mut whole, packetver, PacketTrace::None);
+            assert_eq!(framed.len(), 1, "{packetver}");
+            assert!(whole.is_empty(), "{packetver}");
+        }
+    }
+
+    #[test]
     fn jx_move_mode_truncated_payload_does_not_panic() {
         for packetver in [20111102, 20120307] {
             let stamina = vec![0x02, 0x7a, 40, 0, 100, 0];

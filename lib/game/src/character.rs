@@ -78,6 +78,7 @@ pub struct Character {
     pub effect_state: i32,
     pub pk_mode: bool,
     pub mounted: bool,
+    pub meditating: bool,
     pub walking: bool,
     pub stamina: u16,
     pub max_stamina: u16,
@@ -160,6 +161,7 @@ impl Character {
             effect_state: 0,
             pk_mode: false,
             mounted: false,
+            meditating: false,
             walking: false,
             stamina: 0,
             max_stamina: 0,
@@ -478,6 +480,7 @@ impl Character {
         self.critical = 0;
         self.aspd = 0;
         self.effect_state = 0;
+        self.meditating = false;
         self.cart_design = None;
         self.active_statuses.clear();
         self.partner_name.clear();
@@ -497,6 +500,14 @@ pub fn job_class_name(class_id: u16) -> &'static str {
 mod tests {
     use super::*;
     use crate::inventory::EquipmentItemData;
+
+    #[test]
+    fn posture_is_forgotten_on_logout() {
+        let mut character = Character::new();
+        character.meditating = true;
+        character.clear();
+        assert!(!character.meditating);
+    }
 
     #[test]
     fn exp_gain_percentage_follows_the_next_level_requirement() {

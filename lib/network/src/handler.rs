@@ -8,6 +8,7 @@ use packets::packets::*;
 use ragnarok_game::banner::BannerKind;
 use ragnarok_game::boss_info::BossInfoKind;
 use ragnarok_game::chat_room::ChatRoomMember;
+use ragnarok_game::entity::Posture;
 use ragnarok_game::event::{
     AccessibleMap, CharacterInfo, FameKind, FriendData, GameEvent, GuildMemberAppearance,
     HomunculusProperty, MercenaryInfo, MvpFeedbackKind, PartyMemberData, PetProperty,
@@ -1202,6 +1203,12 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             mounted: p.mounted != 0,
             walking: p.walking != 0,
             speed_percent: p.speed_percent.into(),
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcPosture>() {
+        return vec![GameEvent::PostureChanged {
+            gid: p.aid,
+            posture: Posture::from_u8(p.posture),
         }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcStateChange>() {
@@ -4657,6 +4664,44 @@ mod tests {
                 "{packetver}: {events:?}"
             );
         }
+    }
+
+    #[test]
+    fn decode_posture() {
+        for packetver in [20111102, 20120307] {
+            for (value, expected) in [
+                (0u8, Posture::Standing),
+                (1, Posture::Meditating),
+                (9, Posture::Standing),
+            ] {
+                let mut wire = vec![0x05, 0x7a];
+                wire.extend_from_slice(&150000u32.to_le_bytes());
+                wire.push(value);
+                let packet = packets::packets_parser::parse(&wire, packetver);
+                let events = dispatch_packet(packet.as_ref(), packetver);
+                assert!(
+                    matches!(
+                        events.as_slice(),
+                        [GameEvent::PostureChanged { gid: 150000, posture }] if *posture == expected
+                    ),
+                    "{packetver} {value}: {events:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn build_posture_request_packet() {
+        use ragnarok_game::entity::Posture;
+        assert_eq!(crate::sender::build_posture_packet(1), [0x04, 0x7a, 1]);
+        assert_eq!(
+            crate::sender::build_posture_packet(Posture::Meditating.to_u8()),
+            [0x04, 0x7a, 1]
+        );
+        assert_eq!(
+            crate::sender::build_posture_packet(Posture::Standing.to_u8()),
+            [0x04, 0x7a, 0]
+        );
     }
 
     #[test]

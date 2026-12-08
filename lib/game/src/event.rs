@@ -318,6 +318,13 @@ pub enum GameEvent {
     RequestMount {
         mount: bool,
     },
+    PostureChanged {
+        gid: u32,
+        posture: crate::entity::Posture,
+    },
+    RequestPosture {
+        posture: crate::entity::Posture,
+    },
     Recovery {
         var_id: u16,
         amount: i32,

@@ -105,6 +105,7 @@ fn mode_labels(character: &Character) -> impl Iterator<Item = (&'static str, [f3
     [
         (character.pk_mode, "Đồ sát", PK_LABEL),
         (character.walking, "Đi bộ", TEXT),
+        (character.meditating, "Ngồi thiền", TEXT),
     ]
     .into_iter()
     .filter_map(|(shown, label, color)| shown.then_some((label, color)))
@@ -663,6 +664,13 @@ mod tests {
         let labels: Vec<&str> = mode_labels(&character).map(|label| label.0).collect();
         assert_eq!(labels, ["Đồ sát", "Đi bộ"]);
         assert_eq!(mode_labels(&Character::new()).count(), 0);
+
+        let meditating = hud(|c| c.meditating = true);
+        assert_eq!(meditating.text_calls, plain.text_calls + 1);
+        assert!(!meditating.has_pk_color);
+        character.meditating = true;
+        let labels: Vec<&str> = mode_labels(&character).map(|label| label.0).collect();
+        assert_eq!(labels, ["Đồ sát", "Đi bộ", "Ngồi thiền"]);
         const {
             assert!(STAMINA_TOP >= SP_TOP + BAR_H);
             assert!(STAMINA_TOP + BAR_H <= BASIC_INFO_FRAME_BOTTOM);

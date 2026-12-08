@@ -1007,6 +1007,9 @@ impl App {
                 } => {
                     self.handle_stamina_changed(stamina, max_stamina);
                 }
+                GameEvent::PostureChanged { gid, posture } => {
+                    self.handle_posture_changed(gid, posture);
+                }
                 GameEvent::MoveModeChanged {
                     gid,
                     pk_mode,
@@ -2676,6 +2679,10 @@ impl App {
                 }
                 GameEvent::RequestMount { mount } => {
                     self.channel.send_packet(build_jx_mount_packet(mount));
+                }
+                GameEvent::RequestPosture { posture } => {
+                    self.channel
+                        .send_packet(build_posture_packet(posture.to_u8()));
                 }
                 GameEvent::RequestEmotion { emote_type } => {
                     self.channel

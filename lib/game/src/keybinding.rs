@@ -27,10 +27,11 @@ pub enum HotkeyAction {
     ToggleWorldMap,
     TogglePkMode,
     ToggleMount,
+    ToggleMeditate,
 }
 
 impl HotkeyAction {
-    pub const ALL: [HotkeyAction; 24] = [
+    pub const ALL: [HotkeyAction; 25] = [
         HotkeyAction::ToggleInventory,
         HotkeyAction::ToggleEquipment,
         HotkeyAction::ToggleSkillTree,
@@ -55,6 +56,7 @@ impl HotkeyAction {
         HotkeyAction::ToggleWorldMap,
         HotkeyAction::TogglePkMode,
         HotkeyAction::ToggleMount,
+        HotkeyAction::ToggleMeditate,
     ];
 
     pub fn label(self) -> &'static str {
@@ -83,6 +85,7 @@ impl HotkeyAction {
             HotkeyAction::ToggleWorldMap => "World Map",
             HotkeyAction::TogglePkMode => "Đồ sát",
             HotkeyAction::ToggleMount => "Cưỡi ngựa",
+            HotkeyAction::ToggleMeditate => "Ngồi thiền",
         }
     }
 }
@@ -252,6 +255,7 @@ impl KeyBindings {
             (HotkeyAction::ToggleWorldMap, ctrl("Backquote")),
             (HotkeyAction::TogglePkMode, ctrl("KeyK")),
             (HotkeyAction::ToggleMount, ctrl("KeyM")),
+            (HotkeyAction::ToggleMeditate, ctrl("KeyN")),
         ]);
         Self { map }
     }
@@ -360,6 +364,7 @@ mod tests {
         for (action, key) in [
             (HotkeyAction::TogglePkMode, "KeyK"),
             (HotkeyAction::ToggleMount, "KeyM"),
+            (HotkeyAction::ToggleMeditate, "KeyN"),
         ] {
             let chord = KeyChord::new(key, false, true, false);
             assert_eq!(bindings.get(action), Some(&chord));
@@ -369,5 +374,7 @@ mod tests {
         }
         assert_eq!(HotkeyAction::TogglePkMode.label(), "Đồ sát");
         assert_eq!(HotkeyAction::ToggleMount.label(), "Cưỡi ngựa");
+        assert_eq!(HotkeyAction::ToggleMeditate.label(), "Ngồi thiền");
+        assert_eq!(HotkeyAction::ALL.len(), 25);
     }
 }

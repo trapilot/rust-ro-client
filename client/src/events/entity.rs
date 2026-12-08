@@ -21,7 +21,7 @@ use ragnarok_game::effect::{
     status_reaction, status_reaction_by_efst, trap_idle_effect, trap_model_name,
     trap_trigger_effect,
 };
-use ragnarok_game::entity::{ChatBubbleState, Entity, EntityState, EntityType};
+use ragnarok_game::entity::{ChatBubbleState, Entity, EntityState, EntityType, Posture};
 use ragnarok_game::entity_collection::GROUND_SKILL_EXEC_SECS;
 use ragnarok_game::graffiti::Graffiti;
 use ragnarok_game::level_aura;
@@ -107,6 +107,32 @@ impl App {
         if let Some(entity) = self.game.world.entities.get_mut(gid) {
             entity.move_mode_speed_percent = speed_percent;
             entity.apply_walk_speed();
+        }
+    }
+
+    pub(super) fn handle_posture_changed(&mut self, gid: u32, posture: Posture) {
+        if let Some(entity) = self.game.world.entities.get_mut(gid) {
+            entity.posture = posture;
+            let state = match posture {
+                Posture::Meditating if entity.state() != EntityState::Dead => {
+                    Some(EntityState::Sitting)
+                }
+                Posture::Standing if entity.state() == EntityState::Sitting => {
+                    Some(EntityState::Standing)
+                }
+                _ => None,
+            };
+            if let Some(state) = state {
+                entity.set_state(state);
+                entity.state_timer = 0.0;
+            }
+        }
+        if self.game.world.entities.is_player(gid) {
+            self.game.character.meditating = posture == Posture::Meditating;
+            if posture == Posture::Standing {
+                self.game.session.doridori.reset();
+                self.end_star_gazing();
+            }
         }
     }
 
@@ -2239,6 +2265,55 @@ mod tests {
         icon(&mut app, 45, true, 0);
         assert!(app.is_local_player_walk_blocked());
         assert!(!app.is_local_player_incapacitated());
+    }
+
+    fn state_of(app: &mut App) -> EntityState {
+        unit(app).state()
+    }
+
+    #[test]
+    fn posture_changes_other_entity() {
+        let mut app = app_with_unit();
+        app.game.world.entities.set_player_id(ATTACKER);
+
+        app.handle_posture_changed(UNIT, Posture::Meditating);
+        assert_eq!(state_of(&mut app), EntityState::Sitting);
+        assert_eq!(unit(&mut app).posture, Posture::Meditating);
+        assert!(!app.game.character.meditating);
+
+        app.game.character.meditating = true;
+        app.handle_posture_changed(UNIT, Posture::Standing);
+        assert_eq!(state_of(&mut app), EntityState::Standing);
+        assert_eq!(unit(&mut app).posture, Posture::Standing);
+        assert!(app.game.character.meditating);
+    }
+
+    #[test]
+    fn posture_changes_player() {
+        let mut app = app_with_unit();
+        app.game.world.entities.set_player_id(UNIT);
+
+        app.handle_posture_changed(UNIT, Posture::Meditating);
+        assert_eq!(state_of(&mut app), EntityState::Sitting);
+        assert!(app.game.character.meditating);
+
+        app.handle_posture_changed(UNIT, Posture::Standing);
+        assert_eq!(state_of(&mut app), EntityState::Standing);
+        assert!(!app.game.character.meditating);
+    }
+
+    #[test]
+    fn posture_keeps_dead_and_hurt_states() {
+        let mut app = app_with_unit();
+        unit(&mut app).set_state(EntityState::Dead);
+        app.handle_posture_changed(UNIT, Posture::Meditating);
+        assert_eq!(state_of(&mut app), EntityState::Dead);
+        assert_eq!(unit(&mut app).posture, Posture::Meditating);
+
+        unit(&mut app).set_state(EntityState::Hurt);
+        app.handle_posture_changed(UNIT, Posture::Standing);
+        assert_eq!(state_of(&mut app), EntityState::Hurt);
+        assert_eq!(unit(&mut app).posture, Posture::Standing);
     }
 
     #[test]
