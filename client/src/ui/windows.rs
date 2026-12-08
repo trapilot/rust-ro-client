@@ -54,6 +54,7 @@ use ragnarok_ui_component::game::mailbox_window::MailboxWindow;
 use ragnarok_ui_component::game::make_item_window::MAKE_ITEM_WINDOW_ID;
 use ragnarok_ui_component::game::make_item_window::MakeItemWindow;
 use ragnarok_ui_component::game::map_missing_window::MapMissingWindow;
+use ragnarok_ui_component::game::mentorship_window::MentorshipWindow;
 use ragnarok_ui_component::game::mercenary_skill_window::MERCENARY_SKILL_WINDOW_ID;
 use ragnarok_ui_component::game::mercenary_skill_window::MercenarySkillWindow;
 use ragnarok_ui_component::game::mercenary_window::MERCENARY_WINDOW_ID;
@@ -125,6 +126,7 @@ pub struct Windows {
     pub chat_room_member_window: ChatRoomMemberWindow,
     pub emotion_window: EmotionWindow,
     pub shortcut_list_window: ShortcutListWindow,
+    pub mentorship_window: MentorshipWindow,
     pub quest_window: QuestWindow,
     pub quest_detail_window: QuestDetailWindow,
     pub system_menu: SystemMenu,
@@ -199,6 +201,7 @@ impl Windows {
             chat_room_member_window: ChatRoomMemberWindow::new(),
             emotion_window: EmotionWindow::new(),
             shortcut_list_window: ShortcutListWindow::new(),
+            mentorship_window: MentorshipWindow::new(),
             quest_window: QuestWindow::new(),
             quest_detail_window: QuestDetailWindow::new(),
             system_menu: SystemMenu::new(),

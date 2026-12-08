@@ -7,6 +7,7 @@ use crate::inventory::{EquipmentItemData, NormalItemData};
 use crate::item::Item;
 use crate::keybinding::HotkeyAction;
 use crate::mail::{MailEntry, OpenedMail};
+use crate::mentorship::{MentorshipAction, MentorshipMember};
 use crate::minimap_mark::MarkAction;
 use crate::monster_info::MonsterInfo;
 use crate::show_digit::ShowDigitMode;
@@ -1765,6 +1766,34 @@ pub enum GameEvent {
         image: String,
         position: u8,
     },
+
+    // --- Mentorship ---
+    MentorshipInvited {
+        action: MentorshipAction,
+        inviter_id: u32,
+        name: String,
+    },
+    MentorshipResult {
+        result: u8,
+        name: String,
+    },
+    MentorshipListReceived {
+        members: Vec<MentorshipMember>,
+    },
+    RequestMentorship {
+        action: MentorshipAction,
+        target_id: u32,
+    },
+    RespondMentorshipInvite {
+        action: MentorshipAction,
+        inviter_id: u32,
+        accept: bool,
+    },
+    ConfirmLeaveMentorship {
+        target_id: u32,
+        name: String,
+    },
+    ToggleMentorshipWindow,
 
     // --- Adoption ---
     /// 0x1f6: a married couple wishes to adopt the local player. `father_aid`/

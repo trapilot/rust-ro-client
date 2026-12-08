@@ -4,6 +4,7 @@ use crate::event::CharacterInfo;
 use crate::hotkey::HotkeyBar;
 use crate::inventory::{CartData, InventoryData, StorageData};
 use crate::mail::MailState;
+use crate::mentorship::MentorshipMember;
 use crate::skill::{ItemSkills, SkillList};
 use crate::sprite_path::{dual_wield_type, weapon_view_id_to_type};
 use crate::trade::TradeData;
@@ -79,6 +80,8 @@ pub struct Character {
     pub pk_mode: bool,
     pub mounted: bool,
     pub meditating: bool,
+    pub transferring: bool,
+    pub mentorship: Vec<MentorshipMember>,
     pub walking: bool,
     pub stamina: u16,
     pub max_stamina: u16,
@@ -162,6 +165,8 @@ impl Character {
             pk_mode: false,
             mounted: false,
             meditating: false,
+            transferring: false,
+            mentorship: Vec::new(),
             walking: false,
             stamina: 0,
             max_stamina: 0,
@@ -505,8 +510,18 @@ mod tests {
     fn posture_is_forgotten_on_logout() {
         let mut character = Character::new();
         character.meditating = true;
+        character.transferring = true;
+        character.mentorship.push(MentorshipMember {
+            char_id: 150001,
+            role: crate::mentorship::MentorshipRole::Disciple,
+            level: 10,
+            online: true,
+            name: "An".to_string(),
+        });
         character.clear();
         assert!(!character.meditating);
+        assert!(!character.transferring);
+        assert!(character.mentorship.is_empty());
     }
 
     #[test]

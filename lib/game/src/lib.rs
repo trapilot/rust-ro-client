@@ -44,6 +44,7 @@ pub mod lightmap;
 pub mod mail;
 pub mod map_cloud;
 pub mod map_loader;
+pub mod mentorship;
 pub mod minimap_mark;
 pub mod mob_info;
 pub mod monster_info;

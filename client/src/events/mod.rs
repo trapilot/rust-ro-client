@@ -13,6 +13,7 @@ mod lifecycle;
 mod login;
 mod mail;
 pub(crate) mod marriage;
+mod mentorship;
 mod npc;
 mod party;
 mod pet;

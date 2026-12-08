@@ -352,6 +352,57 @@ mod tests {
     }
 
     #[test]
+    fn mentorship_truncated_payload_does_not_panic() {
+        use ragnarok_game::event::GameEvent;
+        let mut invite = vec![0x08, 0x7a, 1, 0xf0, 0x49, 2, 0];
+        invite.extend_from_slice(&[b'A'; 24]);
+        let mut result = vec![0x09, 0x7a, 0];
+        result.extend_from_slice(&[b'A'; 24]);
+        let mut list = vec![0x0a, 0x7a, 68, 0];
+        list.extend_from_slice(&[0; 64]);
+        for packetver in [20111102, 20120307] {
+            for wire in [&invite, &result, &list] {
+                for length in 0..wire.len() {
+                    let mut truncated = wire[..length].to_vec();
+                    let framed =
+                        Connection::drain_packets(&mut truncated, packetver, PacketTrace::None);
+                    assert!(
+                        framed.is_empty(),
+                        "{packetver}: decoded from {length} bytes"
+                    );
+                    assert_eq!(truncated, wire[..length]);
+                }
+                let mut whole = wire.clone();
+                let framed = Connection::drain_packets(&mut whole, packetver, PacketTrace::None);
+                assert_eq!(framed.len(), 1, "{packetver}");
+                let events = crate::handler::dispatch_packet(framed[0].as_ref(), packetver);
+                assert_eq!(events.len(), 1, "{packetver}: {:02x?}", &wire[..2]);
+            }
+            for declared in 0..68u8 {
+                let mut wire = list.clone();
+                wire.truncate(usize::from(declared).max(4));
+                wire[2] = declared;
+                wire.extend_from_slice(&result);
+                let framed = Connection::drain_packets(&mut wire, packetver, PacketTrace::None);
+                let members: Vec<usize> = framed
+                    .iter()
+                    .flat_map(|p| crate::handler::dispatch_packet(p.as_ref(), packetver))
+                    .filter_map(|event| match event {
+                        GameEvent::MentorshipListReceived { members } => Some(members.len()),
+                        _ => None,
+                    })
+                    .collect();
+                assert!(
+                    members
+                        .iter()
+                        .all(|count| *count <= usize::from(declared.saturating_sub(4)) / 32),
+                    "{packetver}: declared {declared} gave {members:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn posture_truncated_payload_does_not_panic() {
         for packetver in [20111102, 20120307] {
             let wire = vec![0x05, 0x7a, 0xf0, 0x49, 2, 0, 1];

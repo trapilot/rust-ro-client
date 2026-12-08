@@ -710,6 +710,7 @@ impl App {
                 self.pending_events
                     .push(GameEvent::RequestPosture { posture });
             }
+            HotkeyAction::ToggleMentorship => {}
             HotkeyAction::CycleMinimap => self.windows.minimap_window.cycle_visibility(),
             HotkeyAction::ToggleWorldMap => self.windows.world_map_window.toggle(),
             HotkeyAction::MercenaryFollow => {
@@ -818,6 +819,11 @@ mod tests {
         app.dispatch_action(HotkeyAction::ToggleMeditate);
         app.game.character.meditating = true;
         app.dispatch_action(HotkeyAction::ToggleMeditate);
+        app.game.character.meditating = false;
+        app.game.character.transferring = true;
+        app.dispatch_action(HotkeyAction::ToggleMeditate);
+        app.game.character.transferring = false;
+        app.dispatch_action(HotkeyAction::ToggleMentorship);
 
         assert!(
             matches!(
@@ -833,11 +839,86 @@ mod tests {
                     GameEvent::RequestPosture {
                         posture: Posture::Standing
                     },
+                    GameEvent::RequestPosture {
+                        posture: Posture::Standing
+                    },
+                    GameEvent::ToggleMentorshipWindow,
                 ]
             ),
             "{:?}",
             app.pending_events
         );
+    }
+
+    #[test]
+    fn mentorship_context_menu_items() {
+        use ragnarok_game::entity::Entity;
+        use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
+        use ragnarok_ui_component::game::context_menu::ContextMenuAction;
+
+        const CHAR_ID: u32 = 150001;
+        const ACCOUNT_ID: u32 = 2000001;
+        let menu = |relation: Option<MentorshipRole>| {
+            let mut app = App::new(Config::default());
+            let entity = Entity::new(
+                CHAR_ID,
+                EntityType::Player,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                10,
+                10,
+                0,
+                150,
+            );
+            app.game.world.entities.insert(entity);
+            app.game
+                .world
+                .entities
+                .register_account_id(ACCOUNT_ID, CHAR_ID);
+            app.game.character.mentorship = relation
+                .map(|role| MentorshipMember {
+                    char_id: CHAR_ID,
+                    role,
+                    level: 10,
+                    online: true,
+                    name: "An".to_string(),
+                })
+                .into_iter()
+                .collect();
+            app.open_entity_context_menu(Some(CHAR_ID));
+            app.windows
+                .context_menu
+                .items()
+                .iter()
+                .filter_map(|item| match item.action {
+                    ContextMenuAction::Mentorship { action, target_id } => {
+                        Some((item.label.clone(), action, target_id))
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let item = |label: &str, action: MentorshipAction| (label.to_string(), action, CHAR_ID);
+
+        assert_eq!(
+            menu(None),
+            [
+                item("Nhận làm đệ tử", MentorshipAction::TakeDisciple),
+                item("Bái sư", MentorshipAction::AskForMentor),
+            ]
+        );
+        assert_eq!(
+            menu(Some(MentorshipRole::Disciple)),
+            [item("Truyền công", MentorshipAction::Transfer)]
+        );
+        assert!(menu(Some(MentorshipRole::Mentor)).is_empty());
     }
 
     #[test]

@@ -117,6 +117,7 @@ pub enum Posture {
     #[default]
     Standing,
     Meditating,
+    Transferring,
 }
 
 impl Posture {
@@ -131,6 +132,7 @@ impl Posture {
         match self {
             Self::Standing => 0,
             Self::Meditating => 1,
+            Self::Transferring => 2,
         }
     }
 }
@@ -424,6 +426,7 @@ pub struct Entity {
     /// Account is listed as a GM: Operator body sprite and yellow name/guild/chat.
     pub is_gm: bool,
     hover: HoverState,
+    pub float_height: f32,
 }
 
 /// The Star Gladiator Union hover: a slow bob whose height chases a target set
@@ -563,6 +566,7 @@ impl Entity {
             pet_accessory: 0,
             is_gm: false,
             hover: HoverState::default(),
+            float_height: 0.0,
         }
     }
 
@@ -588,6 +592,12 @@ impl Entity {
             self.hover.frame_accum -= 1.0;
             self.hover.tick_frame(target);
         }
+    }
+
+    pub fn tick_float(&mut self, _delta: f32, _target_height: f32) {}
+
+    pub fn hides_shadow(&self) -> bool {
+        false
     }
 
     pub fn hover_lift_px(&self, camera_distance: f32) -> f32 {
@@ -1542,6 +1552,44 @@ mod tests {
         assert!(entity.is_resting());
         entity.posture = Posture::Meditating;
         assert!(!entity.is_resting());
+    }
+
+    #[test]
+    fn posture_transfer_floats() {
+        const HEIGHT: f32 = 24.0;
+        let mut entity = make_entity();
+        entity.set_state(EntityState::Sitting);
+        assert!(entity.hides_shadow());
+        entity.posture = Posture::Transferring;
+        assert!(!entity.hides_shadow());
+
+        entity.tick_float(0.25, HEIGHT);
+        assert_eq!(entity.float_height, HEIGHT / 2.0);
+        entity.tick_float(0.25, HEIGHT);
+        assert_eq!(entity.float_height, HEIGHT);
+        entity.tick_float(1.0, HEIGHT);
+        assert_eq!(entity.float_height, HEIGHT);
+        assert_eq!(entity.hover_lift_px(200.0), HEIGHT * 2.0);
+        assert!(entity.hover_lift_px(800.0) < entity.hover_lift_px(200.0));
+
+        entity.posture = Posture::Standing;
+        entity.set_state(EntityState::Standing);
+        entity.tick_float(0.5, HEIGHT);
+        assert_eq!(entity.float_height, 0.0);
+
+        for posture in [Posture::Meditating, Posture::Standing] {
+            entity.posture = posture;
+            entity.set_state(EntityState::Sitting);
+            entity.tick_float(1.0, HEIGHT);
+            assert_eq!(entity.float_height, 0.0, "{posture:?}");
+            assert!(entity.hides_shadow(), "{posture:?}");
+        }
+
+        entity.set_state(EntityState::Dead);
+        entity.posture = Posture::Transferring;
+        entity.tick_float(1.0, HEIGHT);
+        assert_eq!(entity.float_height, 0.0);
+        assert!(entity.hides_shadow());
     }
 
     #[test]

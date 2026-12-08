@@ -2317,6 +2317,33 @@ mod tests {
     }
 
     #[test]
+    fn posture_transfer_changes_entity() {
+        for own in [true, false] {
+            let mut app = app_with_unit();
+            app.game
+                .world
+                .entities
+                .set_player_id(if own { UNIT } else { ATTACKER });
+
+            app.handle_posture_changed(UNIT, Posture::Transferring);
+            assert_eq!(state_of(&mut app), EntityState::Sitting, "own {own}");
+            assert_eq!(unit(&mut app).posture, Posture::Transferring);
+            assert!(!unit(&mut app).is_resting());
+            assert_eq!(app.game.character.transferring, own);
+            assert!(!app.game.character.meditating);
+
+            app.handle_posture_changed(UNIT, Posture::Standing);
+            assert_eq!(state_of(&mut app), EntityState::Standing, "own {own}");
+            assert!(!app.game.character.transferring);
+        }
+
+        let mut app = app_with_unit();
+        unit(&mut app).set_state(EntityState::Dead);
+        app.handle_posture_changed(UNIT, Posture::Transferring);
+        assert_eq!(state_of(&mut app), EntityState::Dead);
+    }
+
+    #[test]
     fn move_mode_and_stamina_update_player_state() {
         let mut app = app_with_unit();
         app.game.world.entities.set_player_id(UNIT);
