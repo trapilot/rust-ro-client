@@ -57,8 +57,8 @@ pub(crate) struct ServerListLayout {
 
 pub(crate) fn fit_layout(
     tex: (f32, f32),
-    btn: (f32, f32),
-    _cancel_btn: (f32, f32),
+    ok_btn: (f32, f32),
+    cancel_btn: (f32, f32),
     screen: (f32, f32),
 ) -> ServerListLayout {
     let max_w = (screen.0 * WIN_SCREEN_W_FRAC).max(WIN_MIN_W);
@@ -70,13 +70,25 @@ pub(crate) fn fit_layout(
     let margin = (LIST_X * scale).max(MIN_MARGIN);
     let header = (HEADER_H * scale).max(MIN_MARGIN);
 
-    let cancel = Rect::new(w - margin - btn.0, h - margin - btn.1, btn.0, btn.1);
-    let ok = Rect::new(cancel.x - BTN_GAP - btn.0, cancel.y, btn.0, btn.1);
+    let row_h = ok_btn.1.max(cancel_btn.1);
+    let row_y = h - margin - row_h;
+    let cancel = Rect::new(
+        w - margin - cancel_btn.0,
+        row_y + row_h - cancel_btn.1,
+        cancel_btn.0,
+        cancel_btn.1,
+    );
+    let ok = Rect::new(
+        cancel.x - BTN_GAP - ok_btn.0,
+        row_y + row_h - ok_btn.1,
+        ok_btn.0,
+        ok_btn.1,
+    );
     let list = Rect::new(
         margin,
         header,
         w - 2.0 * margin,
-        (cancel.y - LIST_BTN_GAP - header).max(ROW_H),
+        (row_y - LIST_BTN_GAP - header).max(ROW_H),
     );
 
     ServerListLayout {
@@ -100,7 +112,8 @@ pub struct LoginServerListWindow {
     pub has_grf_textures: bool,
     tex_size: (f32, f32),
     win_size: (f32, f32),
-    btn_size: (f32, f32),
+    ok_size: (f32, f32),
+    cancel_size: (f32, f32),
 }
 
 impl LoginServerListWindow {
@@ -112,7 +125,8 @@ impl LoginServerListWindow {
             has_grf_textures: false,
             tex_size: (FALLBACK_WIN_W, FALLBACK_WIN_W),
             win_size: (FALLBACK_WIN_W, FALLBACK_WIN_W),
-            btn_size: (FALLBACK_BTN_W, FALLBACK_BTN_H),
+            ok_size: (FALLBACK_BTN_W, FALLBACK_BTN_H),
+            cancel_size: (FALLBACK_BTN_W, FALLBACK_BTN_H),
         }
     }
 
@@ -153,8 +167,8 @@ impl LoginServerListWindow {
     fn build_grf(&mut self, ui: &mut UiFrame, events: &mut Vec<GameEvent>) {
         let layout = fit_layout(
             self.tex_size,
-            self.btn_size,
-            self.btn_size,
+            self.ok_size,
+            self.cancel_size,
             (ui.ctx.screen_width, ui.ctx.screen_height),
         );
         self.win_size = (layout.w, layout.h);
@@ -419,7 +433,10 @@ impl Window for LoginServerListWindow {
             self.win_size = self.tex_size;
         }
         if let Some((w, h)) = size_fn(OK_BTN.normal) {
-            self.btn_size = (w as f32, h as f32);
+            self.ok_size = (w as f32, h as f32);
+        }
+        if let Some((w, h)) = size_fn(CANCEL_BTN.normal) {
+            self.cancel_size = (w as f32, h as f32);
         }
     }
 
