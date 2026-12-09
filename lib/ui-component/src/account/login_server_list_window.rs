@@ -10,7 +10,6 @@ const FALLBACK_BTN_H: f32 = 20.0;
 
 const HEADER_H: f32 = 22.0;
 const LIST_X: f32 = 12.0;
-const LIST_BOTTOM: f32 = 32.0;
 const ROW_H: f32 = 17.0;
 const ROW_PAD_LEFT: f32 = 5.0;
 const ROW_PAD_TOP: f32 = 2.0;
@@ -21,9 +20,6 @@ const MIN_MARGIN: f32 = 4.0;
 const BTN_GAP: f32 = 4.0;
 const LIST_BTN_GAP: f32 = 4.0;
 const WIN_ALPHA: f32 = 0.85;
-const OK_BTN_RIGHT: f32 = 50.0;
-const CANCEL_BTN_RIGHT: f32 = 5.0;
-const BTN_BOTTOM: f32 = 4.0;
 
 pub const LOGIN_SERVER_LIST_WINDOW_ID: WidgetId = WidgetId(4400);
 const FALLBACK_TITLE_BAR_H: f32 = 30.0;
@@ -45,9 +41,9 @@ const CANCEL_BTN: ButtonTextures = ButtonTextures {
     pressed: ragnarok_resources::ui::BTN_CANCEL_B,
 };
 
-const SELECTED_COLOR: [f32; 4] = [0.804, 0.878, 1.0, 1.0];
-const LIST_BG_COLOR: [f32; 4] = [0.969, 0.969, 0.969, 1.0];
-const LIST_BORDER_COLOR: [f32; 4] = [0.78, 0.78, 0.78, 1.0];
+const SELECTED_COLOR: [f32; 4] = [0.804, 0.878, 1.0, 0.7];
+const LIST_BG_COLOR: [f32; 4] = [0.969, 0.969, 0.969, 0.55];
+const LIST_BORDER_COLOR: [f32; 4] = [0.78, 0.78, 0.78, 0.6];
 
 pub(crate) struct ServerListLayout {
     pub w: f32,
@@ -58,11 +54,7 @@ pub(crate) struct ServerListLayout {
     pub cancel: Rect,
 }
 
-pub(crate) fn fit_layout(
-    tex: (f32, f32),
-    btn: (f32, f32),
-    screen: (f32, f32),
-) -> ServerListLayout {
+pub(crate) fn fit_layout(tex: (f32, f32), btn: (f32, f32), screen: (f32, f32)) -> ServerListLayout {
     let max_w = (screen.0 * WIN_SCREEN_W_FRAC).max(WIN_MIN_W);
     let max_h = screen.1 * WIN_SCREEN_H_FRAC;
     let scale = (max_w / tex.0).min(max_h / tex.1).min(1.0);
@@ -100,6 +92,7 @@ pub struct LoginServerListWindow {
     pub servers: Vec<LoginServerEntry>,
     pub selected_index: Option<usize>,
     pub has_grf_textures: bool,
+    tex_size: (f32, f32),
     win_size: (f32, f32),
     btn_size: (f32, f32),
 }
@@ -111,6 +104,7 @@ impl LoginServerListWindow {
             servers,
             selected_index,
             has_grf_textures: false,
+            tex_size: (FALLBACK_WIN_W, FALLBACK_WIN_W),
             win_size: (FALLBACK_WIN_W, FALLBACK_WIN_W),
             btn_size: (FALLBACK_BTN_W, FALLBACK_BTN_H),
         }
@@ -151,20 +145,34 @@ impl LoginServerListWindow {
     }
 
     fn build_grf(&mut self, ui: &mut UiFrame, events: &mut Vec<GameEvent>) {
-        let (win_w, win_h) = self.win_size;
-        let (btn_w, btn_h) = self.btn_size;
-        let win = ui.window_account(LOGIN_SERVER_LIST_WINDOW_ID, win_w, win_h, HEADER_H);
+        let layout = fit_layout(
+            self.tex_size,
+            self.btn_size,
+            (ui.ctx.screen_width, ui.ctx.screen_height),
+        );
+        self.win_size = (layout.w, layout.h);
+        let win = ui.window_account(
+            LOGIN_SERVER_LIST_WINDOW_ID,
+            layout.w,
+            layout.h,
+            layout.list.y,
+        );
 
-        let (v, i) = draw::quad_vertices(win.x, win.y, win_w, win_h, [1.0, 1.0, 1.0, 1.0]);
+        let (v, i) =
+            draw::quad_vertices(win.x, win.y, layout.w, layout.h, [1.0, 1.0, 1.0, WIN_ALPHA]);
         ui.draw_calls.push(DrawCall {
             vertices: v.to_vec(),
             indices: i.to_vec(),
             texture: TextureRef::Named(WIN_TEXTURE.to_string()),
         });
 
-        let list_w = win_w - LIST_X * 2.0;
-        let list_h = win_h - HEADER_H - LIST_BOTTOM;
-        let list_rect = Rect::new(win.x + LIST_X, win.y + HEADER_H, list_w, list_h);
+        let list_w = layout.list.w;
+        let list_rect = Rect::new(
+            win.x + layout.list.x,
+            win.y + layout.list.y,
+            list_w,
+            layout.list.h,
+        );
         let (v, i) = draw::quad_vertices(
             list_rect.x,
             list_rect.y,
@@ -238,13 +246,17 @@ impl LoginServerListWindow {
             );
         }
 
-        let btn_y = win.y + win_h - BTN_BOTTOM - btn_h;
-        let ok_rect = Rect::new(win.x + win_w - OK_BTN_RIGHT - btn_w, btn_y, btn_w, btn_h);
+        let ok_rect = Rect::new(
+            win.x + layout.ok.x,
+            win.y + layout.ok.y,
+            layout.ok.w,
+            layout.ok.h,
+        );
         let cancel_rect = Rect::new(
-            win.x + win_w - CANCEL_BTN_RIGHT - btn_w,
-            btn_y,
-            btn_w,
-            btn_h,
+            win.x + layout.cancel.x,
+            win.y + layout.cancel.y,
+            layout.cancel.w,
+            layout.cancel.h,
         );
         let ok = ui.button(OK_ID, ok_rect, &OK_BTN, "OK");
         let cancel = ui.button(CANCEL_ID, cancel_rect, &CANCEL_BTN, "Cancel");
@@ -396,7 +408,8 @@ impl Window for LoginServerListWindow {
 
     fn set_texture_sizes(&mut self, size_fn: &dyn Fn(&str) -> Option<(u32, u32)>) {
         if let Some((w, h)) = size_fn(WIN_TEXTURE) {
-            self.win_size = (w as f32, h as f32);
+            self.tex_size = (w as f32, h as f32);
+            self.win_size = self.tex_size;
         }
         if let Some((w, h)) = size_fn(OK_BTN.normal) {
             self.btn_size = (w as f32, h as f32);
