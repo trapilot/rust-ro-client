@@ -8,8 +8,11 @@ const FALLBACK_WIN_W: f32 = 280.0;
 const FALLBACK_BTN_W: f32 = 42.0;
 const FALLBACK_BTN_H: f32 = 20.0;
 
-const HEADER_H: f32 = 22.0;
 const LIST_X: f32 = 12.0;
+const LIST_LEFT_FRAC: f32 = 0.40;
+const LIST_TOP_FRAC: f32 = 0.14;
+const LIST_RIGHT_FRAC: f32 = 0.95;
+const LIST_BOTTOM_FRAC: f32 = 0.76;
 const ROW_H: f32 = 17.0;
 const ROW_PAD_LEFT: f32 = 5.0;
 const ROW_PAD_TOP: f32 = 2.0;
@@ -41,9 +44,10 @@ const CANCEL_BTN: ButtonTextures = ButtonTextures {
     pressed: ragnarok_resources::ui::BTN_CANCEL_B,
 };
 
-const SELECTED_COLOR: [f32; 4] = [0.804, 0.878, 1.0, 0.7];
-const LIST_BG_COLOR: [f32; 4] = [0.969, 0.969, 0.969, 0.55];
-const LIST_BORDER_COLOR: [f32; 4] = [0.78, 0.78, 0.78, 0.6];
+const SELECTED_COLOR: [f32; 4] = [0.80, 0.66, 0.38, 0.45];
+const HOVER_COLOR: [f32; 4] = [0.80, 0.66, 0.38, 0.20];
+const TEXT_COLOR: [f32; 4] = [0.24, 0.16, 0.08, 1.0];
+const LIST_BG_COLOR: [f32; 4] = [0.96, 0.92, 0.82, 0.35];
 
 pub(crate) struct ServerListLayout {
     pub w: f32,
@@ -68,7 +72,6 @@ pub(crate) fn fit_layout(
     let h = (tex.1 * scale).floor();
 
     let margin = (LIST_X * scale).max(MIN_MARGIN);
-    let header = (HEADER_H * scale).max(MIN_MARGIN);
 
     let row_h = ok_btn.1.max(cancel_btn.1);
     let row_y = h - margin - row_h;
@@ -84,12 +87,11 @@ pub(crate) fn fit_layout(
         ok_btn.0,
         ok_btn.1,
     );
-    let list = Rect::new(
-        margin,
-        header,
-        w - 2.0 * margin,
-        (row_y - LIST_BTN_GAP - header).max(ROW_H),
-    );
+    let left = (w * LIST_LEFT_FRAC).floor();
+    let top = (h * LIST_TOP_FRAC).floor();
+    let right = (w * LIST_RIGHT_FRAC).floor();
+    let bottom = (h * LIST_BOTTOM_FRAC).min(row_y - LIST_BTN_GAP);
+    let list = Rect::new(left, top, right - left, (bottom - top).max(ROW_H));
 
     ServerListLayout {
         w,
@@ -207,22 +209,6 @@ impl LoginServerListWindow {
             texture: TextureRef::White,
         });
 
-        let b = 1.0;
-        for (bx, by, bw, bh) in [
-            (list_rect.x, list_rect.y, list_rect.w, b),
-            (list_rect.x, list_rect.y + list_rect.h - b, list_rect.w, b),
-            (list_rect.x, list_rect.y, b, list_rect.h),
-            (list_rect.x + list_rect.w - b, list_rect.y, b, list_rect.h),
-        ] {
-            let (v, i) = draw::quad_vertices(bx, by, bw, bh, LIST_BORDER_COLOR);
-            ui.draw_calls.push(DrawCall {
-                vertices: v.to_vec(),
-                indices: i.to_vec(),
-                texture: TextureRef::White,
-            });
-        }
-
-        let text_color = [0.0, 0.0, 0.0, 1.0];
         for (idx, server) in self.servers.iter().enumerate() {
             let row_y = list_rect.y + ROW_PAD_TOP + idx as f32 * ROW_H;
             if row_y + ROW_H > list_rect.y + list_rect.h {
@@ -240,14 +226,16 @@ impl LoginServerListWindow {
                 self.selected_index = Some(idx);
             }
 
-            if self.selected_index == Some(idx) {
-                let (v, i) = draw::quad_vertices(
-                    row_rect.x,
-                    row_rect.y,
-                    row_rect.w,
-                    row_rect.h,
-                    SELECTED_COLOR,
-                );
+            let highlight = if self.selected_index == Some(idx) {
+                Some(SELECTED_COLOR)
+            } else if row.hovered() {
+                Some(HOVER_COLOR)
+            } else {
+                None
+            };
+            if let Some(color) = highlight {
+                let (v, i) =
+                    draw::quad_vertices(row_rect.x, row_rect.y, row_rect.w, row_rect.h, color);
                 ui.draw_calls.push(DrawCall {
                     vertices: v.to_vec(),
                     indices: i.to_vec(),
@@ -256,15 +244,7 @@ impl LoginServerListWindow {
             }
 
             let text_y = row_y + ROW_H - 3.0;
-            ui.text(list_rect.x + ROW_PAD_LEFT, text_y, &server.name, text_color);
-
-            let detail_w = ui.atlas.measure_text(&server.detail);
-            ui.text(
-                list_rect.x + list_w - ROW_PAD_LEFT - detail_w - 2.0,
-                text_y,
-                &server.detail,
-                text_color,
-            );
+            ui.text(list_rect.x + ROW_PAD_LEFT, text_y, &server.name, TEXT_COLOR);
         }
 
         let ok_rect = Rect::new(
@@ -374,14 +354,6 @@ impl LoginServerListWindow {
                 text_y,
                 &server.name,
                 [1.0, 1.0, 1.0, 1.0],
-            );
-
-            let detail_w = ui.atlas.measure_text(&server.detail);
-            ui.text(
-                win.x + win.w - padding - 4.0 - detail_w,
-                text_y,
-                &server.detail,
-                [0.7, 0.7, 0.7, 1.0],
             );
         }
 
@@ -515,6 +487,12 @@ mod tests {
 
     const BIG_TEX: (f32, f32) = (1560.0, 670.0);
     const BTN: (f32, f32) = (42.0, 20.0);
+    const PARCHMENT_BG: [f32; 4] = [0.96, 0.92, 0.82, 0.35];
+    const GOLD_SELECTED: [f32; 4] = [0.80, 0.66, 0.38, 0.45];
+    const GOLD_HOVER: [f32; 4] = [0.80, 0.66, 0.38, 0.20];
+    const BROWN_TEXT: [f32; 4] = [0.24, 0.16, 0.08, 1.0];
+    const OLD_BORDER: [f32; 4] = [0.78, 0.78, 0.78, 0.6];
+    const CUSTOM_BTN: (f32, f32) = (85.0, 28.0);
 
     fn layout_cases() -> Vec<((f32, f32), (f32, f32))> {
         vec![
@@ -665,12 +643,9 @@ mod tests {
         let list_bg = ui
             .draw_calls
             .iter()
-            .find(|c| {
-                matches!(c.texture, TextureRef::White)
-                    && (c.vertices[0].color[0] - 0.969).abs() < 1e-3
-            })
+            .find(|c| matches!(c.texture, TextureRef::White) && c.vertices[0].color == PARCHMENT_BG)
             .expect("list background drawn");
-        assert_eq!(list_bg.vertices[0].color[3], 0.55);
+        assert_eq!(list_bg.vertices[0].color[3], 0.35);
     }
 
     #[test]
@@ -745,6 +720,166 @@ mod tests {
         assert_eq!((ok_w, ok_h), (85.0, 28.0));
         assert_eq!((cancel_w, cancel_h), (70.0, 24.0));
         assert!(ok_x + ok_w <= cancel_x, "buttons overlap");
+    }
+
+    fn white_quad_with_color<'a>(ui: &'a UiFrame, color: [f32; 4]) -> Vec<&'a DrawCall> {
+        ui.draw_calls
+            .iter()
+            .filter(|c| matches!(c.texture, TextureRef::White) && c.vertices[0].color == color)
+            .collect()
+    }
+
+    fn text_calls_in_band<'a>(ui: &'a UiFrame, y0: f32, y1: f32) -> Vec<&'a DrawCall> {
+        ui.draw_calls
+            .iter()
+            .filter(|c| {
+                matches!(c.texture, TextureRef::FontAtlas)
+                    && c.vertices
+                        .iter()
+                        .all(|v| v.position[1] >= y0 && v.position[1] <= y1)
+            })
+            .collect()
+    }
+
+    fn grf_window_custom_buttons() -> LoginServerListWindow {
+        let mut win = LoginServerListWindow::new(make_servers());
+        win.has_grf_textures = true;
+        win.set_texture_sizes(&|path| {
+            if path == WIN_TEXTURE {
+                Some((1560, 670))
+            } else {
+                Some((85, 28))
+            }
+        });
+        win
+    }
+
+    fn abs_list(screen: (f32, f32)) -> (Rect, ServerListLayout) {
+        let layout = fit_layout(BIG_TEX, CUSTOM_BTN, CUSTOM_BTN, screen);
+        let win_x = ((screen.0 - layout.w) / 2.0).floor();
+        let win_y = ((screen.1 - layout.h) / 2.0).floor();
+        let list = Rect::new(
+            win_x + layout.list.x,
+            win_y + layout.list.y,
+            layout.list.w,
+            layout.list.h,
+        );
+        (list, layout)
+    }
+
+    #[test]
+    fn list_starts_right_of_wuxing_circle_below_title() {
+        let l = fit_layout(BIG_TEX, CUSTOM_BTN, CUSTOM_BTN, (1920.0, 1080.0));
+        assert_eq!(l.list.x, 245.0);
+        assert_eq!(l.list.y, 36.0);
+        assert_eq!(l.list.x + l.list.w, 583.0);
+    }
+
+    #[test]
+    fn list_ends_inside_inner_panel_above_buttons() {
+        let l = fit_layout(BIG_TEX, CUSTOM_BTN, CUSTOM_BTN, (1920.0, 1080.0));
+        assert!(l.list.y + l.list.h <= 263.0 * 0.76 + 0.01);
+        assert!(l.list.y + l.list.h <= l.ok.y - LIST_BTN_GAP + 0.01);
+    }
+
+    #[test]
+    fn list_fractions_hold_at_every_resolution() {
+        for screen in [(1920.0, 1080.0), (1280.0, 720.0), (800.0, 600.0)] {
+            let l = fit_layout(BIG_TEX, CUSTOM_BTN, CUSTOM_BTN, screen);
+            assert!(l.list.x >= 0.40 * l.w - 1.0, "x at {screen:?}");
+            assert!(l.list.y >= 0.14 * l.h - 1.0, "y at {screen:?}");
+            assert!(l.list.h >= ROW_H, "h at {screen:?}");
+            assert!(inside(&l.list, l.w, l.h), "outside at {screen:?}");
+        }
+    }
+
+    #[test]
+    fn rows_draw_name_only() {
+        let mut win = grf_window_custom_buttons();
+        let mut state = StateCache::new();
+        let mut ctx = account_ctx(1920.0, 1080.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        ui.has_grf_textures = true;
+        win.build(&mut ui);
+        let (list, _) = abs_list((1920.0, 1080.0));
+        let rows = text_calls_in_band(&ui, list.y, list.y + list.h);
+        assert_eq!(rows.len(), 2);
+        let detail_x = list.x + list.w - 30.0;
+        assert!(
+            rows.iter()
+                .all(|c| c.vertices.iter().all(|v| v.position[0] < detail_x)),
+            "text found where the detail was drawn"
+        );
+    }
+
+    #[test]
+    fn fallback_rows_draw_name_only() {
+        let count_calls = |blank_detail: bool| {
+            let mut servers = make_servers();
+            if blank_detail {
+                for s in &mut servers {
+                    s.detail.clear();
+                }
+            }
+            let mut win = LoginServerListWindow::new(servers);
+            let mut state = StateCache::new();
+            let mut ctx = account_ctx(1920.0, 1080.0);
+            let mut ui = test_frame(&mut ctx, &mut state);
+            win.build(&mut ui);
+            let win_y = ((1080.0 - win.window_size().1) / 2.0).floor();
+            let band = text_calls_in_band(
+                &ui,
+                win_y + FALLBACK_TITLE_BAR_H,
+                win_y + FALLBACK_TITLE_BAR_H + 2.0 * ROW_H,
+            )
+            .len();
+            let all = ui
+                .draw_calls
+                .iter()
+                .filter(|c| matches!(c.texture, TextureRef::FontAtlas))
+                .count();
+            (band, all)
+        };
+        let with_detail = count_calls(false);
+        let without_detail = count_calls(true);
+        assert_eq!(with_detail.0, 2);
+        assert_eq!(with_detail, without_detail);
+    }
+
+    #[test]
+    fn list_uses_parchment_colors_without_border() {
+        let mut win = grf_window_custom_buttons();
+        let mut state = StateCache::new();
+        let mut ctx = account_ctx(1920.0, 1080.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        ui.has_grf_textures = true;
+        win.build(&mut ui);
+        assert_eq!(white_quad_with_color(&ui, PARCHMENT_BG).len(), 1);
+        assert_eq!(white_quad_with_color(&ui, GOLD_SELECTED).len(), 1);
+        assert!(white_quad_with_color(&ui, OLD_BORDER).is_empty());
+    }
+
+    #[test]
+    fn hovered_row_is_highlighted_in_gold() {
+        let mut win = grf_window_custom_buttons();
+        let mut state = StateCache::new();
+        let (list, _) = abs_list((1920.0, 1080.0));
+        let row1_y = list.y + ROW_PAD_TOP + ROW_H;
+
+        let mut ctx = account_ctx(1920.0, 1080.0);
+        ctx.mouse_x = list.x + 10.0;
+        ctx.mouse_y = row1_y + ROW_H / 2.0;
+        let mut ui = test_frame(&mut ctx, &mut state);
+        ui.has_grf_textures = true;
+        win.build(&mut ui);
+
+        assert_eq!(win.selected_index, Some(0));
+        let hover = white_quad_with_color(&ui, GOLD_HOVER);
+        assert_eq!(hover.len(), 1);
+        assert_eq!(hover[0].vertices[0].position[1], row1_y);
+        let row1_text = text_calls_in_band(&ui, row1_y, row1_y + ROW_H);
+        assert_eq!(row1_text.len(), 1);
+        assert!(row1_text[0].vertices.iter().all(|v| v.color == BROWN_TEXT));
     }
 
     #[test]
