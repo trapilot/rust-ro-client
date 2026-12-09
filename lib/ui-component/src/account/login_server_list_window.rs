@@ -48,6 +48,7 @@ const LIST_BORDER_COLOR: [f32; 4] = [0.78, 0.78, 0.78, 0.6];
 pub(crate) struct ServerListLayout {
     pub w: f32,
     pub h: f32,
+    #[cfg_attr(not(test), allow(dead_code))]
     pub scale: f32,
     pub list: Rect,
     pub ok: Rect,
