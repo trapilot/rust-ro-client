@@ -13,7 +13,9 @@
     "rows": 4
   },
   "keep_login_id": true,
-  "fullscreen": false,
+  "screen_width": 1920,
+  "screen_height": 1080,
+  "fullscreen": true,
   "dpi_scale": 125.0,
   "grf_paths": [
     "data/data.grf"

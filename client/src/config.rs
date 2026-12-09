@@ -7,6 +7,7 @@ const BASE_FONT_PX_HEIGHT: f32 = 15.0;
 
 pub const DEFAULT_SCREEN_WIDTH: u32 = 1920;
 pub const DEFAULT_SCREEN_HEIGHT: u32 = 1080;
+pub const DEFAULT_FULLSCREEN: bool = true;
 const LEGACY_SCREEN_SIZE: (u32, u32) = (1024, 768);
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -575,7 +576,7 @@ impl Default for Config {
             hotkey_visible_rows: 1,
             battle_mode: false,
             fog: true,
-            fullscreen: false,
+            fullscreen: DEFAULT_FULLSCREEN,
             show_skill_effects: true,
             refuse_trade: false,
             no_item_amount_question: false,
