@@ -44,9 +44,10 @@ const CANCEL_BTN: ButtonTextures = ButtonTextures {
     pressed: ragnarok_resources::ui::BTN_CANCEL_B,
 };
 
-const SELECTED_COLOR: [f32; 4] = [0.804, 0.878, 1.0, 0.7];
-const LIST_BG_COLOR: [f32; 4] = [0.969, 0.969, 0.969, 0.55];
-const LIST_BORDER_COLOR: [f32; 4] = [0.78, 0.78, 0.78, 0.6];
+const SELECTED_COLOR: [f32; 4] = [0.80, 0.66, 0.38, 0.45];
+const HOVER_COLOR: [f32; 4] = [0.80, 0.66, 0.38, 0.20];
+const TEXT_COLOR: [f32; 4] = [0.24, 0.16, 0.08, 1.0];
+const LIST_BG_COLOR: [f32; 4] = [0.96, 0.92, 0.82, 0.35];
 
 pub(crate) struct ServerListLayout {
     pub w: f32,
@@ -208,22 +209,6 @@ impl LoginServerListWindow {
             texture: TextureRef::White,
         });
 
-        let b = 1.0;
-        for (bx, by, bw, bh) in [
-            (list_rect.x, list_rect.y, list_rect.w, b),
-            (list_rect.x, list_rect.y + list_rect.h - b, list_rect.w, b),
-            (list_rect.x, list_rect.y, b, list_rect.h),
-            (list_rect.x + list_rect.w - b, list_rect.y, b, list_rect.h),
-        ] {
-            let (v, i) = draw::quad_vertices(bx, by, bw, bh, LIST_BORDER_COLOR);
-            ui.draw_calls.push(DrawCall {
-                vertices: v.to_vec(),
-                indices: i.to_vec(),
-                texture: TextureRef::White,
-            });
-        }
-
-        let text_color = [0.0, 0.0, 0.0, 1.0];
         for (idx, server) in self.servers.iter().enumerate() {
             let row_y = list_rect.y + ROW_PAD_TOP + idx as f32 * ROW_H;
             if row_y + ROW_H > list_rect.y + list_rect.h {
@@ -241,14 +226,16 @@ impl LoginServerListWindow {
                 self.selected_index = Some(idx);
             }
 
-            if self.selected_index == Some(idx) {
-                let (v, i) = draw::quad_vertices(
-                    row_rect.x,
-                    row_rect.y,
-                    row_rect.w,
-                    row_rect.h,
-                    SELECTED_COLOR,
-                );
+            let highlight = if self.selected_index == Some(idx) {
+                Some(SELECTED_COLOR)
+            } else if row.hovered() {
+                Some(HOVER_COLOR)
+            } else {
+                None
+            };
+            if let Some(color) = highlight {
+                let (v, i) =
+                    draw::quad_vertices(row_rect.x, row_rect.y, row_rect.w, row_rect.h, color);
                 ui.draw_calls.push(DrawCall {
                     vertices: v.to_vec(),
                     indices: i.to_vec(),
@@ -257,15 +244,7 @@ impl LoginServerListWindow {
             }
 
             let text_y = row_y + ROW_H - 3.0;
-            ui.text(list_rect.x + ROW_PAD_LEFT, text_y, &server.name, text_color);
-
-            let detail_w = ui.atlas.measure_text(&server.detail);
-            ui.text(
-                list_rect.x + list_w - ROW_PAD_LEFT - detail_w - 2.0,
-                text_y,
-                &server.detail,
-                text_color,
-            );
+            ui.text(list_rect.x + ROW_PAD_LEFT, text_y, &server.name, TEXT_COLOR);
         }
 
         let ok_rect = Rect::new(
@@ -375,14 +354,6 @@ impl LoginServerListWindow {
                 text_y,
                 &server.name,
                 [1.0, 1.0, 1.0, 1.0],
-            );
-
-            let detail_w = ui.atlas.measure_text(&server.detail);
-            ui.text(
-                win.x + win.w - padding - 4.0 - detail_w,
-                text_y,
-                &server.detail,
-                [0.7, 0.7, 0.7, 1.0],
             );
         }
 
