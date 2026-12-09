@@ -305,6 +305,10 @@ fn format_from_extension(name: &str) -> Option<image::ImageFormat> {
     }
 }
 
+fn needs_white_edge_key(_name: &str) -> bool {
+    false
+}
+
 fn decode_texture(name: &str, grf: &GrfArchive) -> Option<image::RgbaImage> {
     let data = match grf.read_file(name) {
         Ok(d) => d,
@@ -703,4 +707,21 @@ fn create_texture_bind_group_filtered(
         wgpu::TextureFormat::Rgba8UnormSrgb,
         address_mode,
     )
+}
+
+#[cfg(test)]
+mod white_edge_key_tests {
+    use super::needs_white_edge_key;
+    use ragnarok_resources::ui;
+
+    #[test]
+    fn white_edge_key_only_for_ok_cancel_buttons() {
+        for path in ui::WHITE_EDGE_KEYED {
+            assert!(needs_white_edge_key(path), "{path}");
+        }
+        assert!(needs_white_edge_key(&ui::BTN_OK.to_ascii_uppercase()));
+        assert!(!needs_white_edge_key(ui::login::WIN_SERVICE));
+        assert!(!needs_white_edge_key(ui::login::BTN_EXIT));
+        assert!(!needs_white_edge_key(ui::BTN_APPLY));
+    }
 }

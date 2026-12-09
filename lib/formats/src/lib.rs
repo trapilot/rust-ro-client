@@ -84,6 +84,13 @@ pub fn apply_magenta_transparency(rgba_data: &mut [u8]) {
     }
 }
 
+pub const WHITE_KEY_MIN_CHANNEL: u8 = 0xC0;
+pub const WHITE_KEY_MAX_SPREAD: u8 = 24;
+
+pub fn clear_white_edge_background(_rgba: &mut [u8], _width: u32, _height: u32) -> bool {
+    false
+}
+
 pub fn zlib_compress(data: &[u8]) -> Vec<u8> {
     let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
     if encoder.write_all(data).is_err() {
@@ -142,6 +149,112 @@ pub(crate) fn version_at_least(version: (u8, u8), major: u8, minor: u8) -> bool 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const WHITE: [u8; 4] = [255, 255, 255, 255];
+    const BROWN: [u8; 4] = [120, 90, 60, 255];
+    const CLEAR: [u8; 4] = [0, 0, 0, 0];
+
+    fn image(w: usize, h: usize, fill: [u8; 4]) -> Vec<u8> {
+        fill.repeat(w * h)
+    }
+
+    fn set(img: &mut [u8], w: usize, x: usize, y: usize, px: [u8; 4]) {
+        img[(y * w + x) * 4..(y * w + x) * 4 + 4].copy_from_slice(&px);
+    }
+
+    fn get(img: &[u8], w: usize, x: usize, y: usize) -> [u8; 4] {
+        let i = (y * w + x) * 4;
+        [img[i], img[i + 1], img[i + 2], img[i + 3]]
+    }
+
+    fn ring_image() -> Vec<u8> {
+        let mut img = image(6, 4, WHITE);
+        for y in 1..3 {
+            for x in 1..5 {
+                set(&mut img, 6, x, y, BROWN);
+            }
+        }
+        img
+    }
+
+    #[test]
+    fn white_edge_ring_becomes_transparent() {
+        let mut img = ring_image();
+        assert!(clear_white_edge_background(&mut img, 6, 4));
+        for y in 0..4 {
+            for x in 0..6 {
+                let inner = (1..5).contains(&x) && (1..3).contains(&y);
+                let expected = if inner { BROWN } else { CLEAR };
+                assert_eq!(get(&img, 6, x, y), expected, "pixel {x},{y}");
+            }
+        }
+    }
+
+    #[test]
+    fn white_edge_keeps_enclosed_white() {
+        let mut img = image(5, 5, WHITE);
+        for y in 1..4 {
+            for x in 1..4 {
+                set(&mut img, 5, x, y, BROWN);
+            }
+        }
+        set(&mut img, 5, 2, 2, WHITE);
+        assert!(clear_white_edge_background(&mut img, 5, 5));
+        assert_eq!(get(&img, 5, 2, 2), WHITE);
+        assert_eq!(get(&img, 5, 0, 0), CLEAR);
+    }
+
+    #[test]
+    fn white_edge_skips_magenta_cornered_image() {
+        let mut img = image(4, 4, BROWN);
+        for (x, y) in [(0, 0), (3, 0), (0, 3), (3, 3)] {
+            set(&mut img, 4, x, y, CLEAR);
+        }
+        for (x, y) in [(1, 0), (2, 0), (0, 1), (3, 2)] {
+            set(&mut img, 4, x, y, [230, 230, 230, 255]);
+        }
+        let before = img.clone();
+        assert!(!clear_white_edge_background(&mut img, 4, 4));
+        assert_eq!(img, before);
+    }
+
+    #[test]
+    fn white_edge_thresholds_and_stops_at_non_white() {
+        let mut img = image(5, 3, WHITE);
+        set(&mut img, 5, 1, 0, [226, 228, 229, 255]);
+        set(&mut img, 5, 2, 0, [184, 182, 178, 255]);
+        set(&mut img, 5, 3, 0, [230, 200, 170, 255]);
+        for y in 1..3 {
+            for x in 1..4 {
+                set(&mut img, 5, x, y, BROWN);
+            }
+        }
+        set(&mut img, 5, 2, 1, [250, 250, 250, 255]);
+        assert!(clear_white_edge_background(&mut img, 5, 3));
+        assert_eq!(get(&img, 5, 1, 0), CLEAR);
+        assert_eq!(get(&img, 5, 2, 0), [184, 182, 178, 255]);
+        assert_eq!(get(&img, 5, 3, 0), [230, 200, 170, 255]);
+        assert_eq!(get(&img, 5, 2, 1), [250, 250, 250, 255]);
+    }
+
+    #[test]
+    fn white_edge_rejects_bad_dimensions() {
+        let mut img = image(4, 4, WHITE);
+        let before = img.clone();
+        assert!(!clear_white_edge_background(&mut img, 3, 4));
+        assert!(!clear_white_edge_background(&mut img, 0, 4));
+        assert!(!clear_white_edge_background(&mut img, 4, 0));
+        assert_eq!(img, before);
+        let mut empty: Vec<u8> = Vec::new();
+        assert!(!clear_white_edge_background(&mut empty, 0, 0));
+    }
+
+    #[test]
+    fn white_edge_large_image_is_iterative() {
+        let mut img = image(1024, 1024, WHITE);
+        assert!(clear_white_edge_background(&mut img, 1024, 1024));
+        assert!(img.chunks_exact(4).all(|p| p == CLEAR));
+    }
 
     #[test]
     fn near_magenta_keys_out_but_neighbouring_colours_stay() {

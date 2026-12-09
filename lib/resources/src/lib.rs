@@ -603,6 +603,15 @@ pub mod ui {
         WORLDMAP = "data/texture/user_interface/worldmap.bmp";
     }
 
+    pub const WHITE_EDGE_KEYED: &[&str] = &[
+        BTN_OK,
+        BTN_OK_A,
+        BTN_OK_B,
+        BTN_CANCEL,
+        BTN_CANCEL_A,
+        BTN_CANCEL_B,
+    ];
+
     /// Shared window chrome and the in-game HUD.
     pub mod basic {
         crate::paths! {
