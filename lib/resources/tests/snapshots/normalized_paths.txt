@@ -287,9 +287,9 @@ static[285] data/texture/user_interface/esc_08b.bmp
 static[286] data/texture/user_interface/esc_08c.bmp
 static[287] data/texture/user_interface/radiobtn_off.bmp
 static[288] data/texture/user_interface/radiobtn_on.bmp
-static[289] data/texture/user_interface/background/bgi_title_01.bmp
-static[290] data/texture/user_interface/background/bgi_title_02.bmp
-static[291] data/texture/user_interface/background/bgi_title_03.bmp
+static[289] data/texture/user_interface/bgi_title_01.bmp
+static[290] data/texture/user_interface/bgi_title_02.bmp
+static[291] data/texture/user_interface/bgi_title_03.bmp
 static[292] data/texture/user_interface/scroll0bar_down.bmp
 static[293] data/texture/user_interface/scroll0bar_mid.bmp
 static[294] data/texture/user_interface/scroll0bar_up.bmp
@@ -485,7 +485,7 @@ static[483] data/texture/user_interface/login_interface/btn_exit_a.bmp
 static[484] data/texture/user_interface/login_interface/btn_exit_b.bmp
 static[485] data/texture/user_interface/login_interface/chk_saveoff.bmp
 static[486] data/texture/user_interface/login_interface/chk_saveon.bmp
-static[487] data/texture/user_interface/login_interface/name-edit.bmp
+static[487] data/texture/user_interface/login_interface/name_edit.bmp
 static[488] data/texture/user_interface/login_interface/win_login.bmp
 static[489] data/texture/user_interface/login_interface/win_make.bmp
 static[490] data/texture/user_interface/login_interface/win_make2.bmp

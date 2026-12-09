@@ -578,9 +578,9 @@ pub mod ui {
         ESC_08C = "data/texture/user_interface/esc_08c.bmp";
         RADIOBTN_OFF = "data/texture/user_interface/radiobtn_off.bmp";
         RADIOBTN_ON = "data/texture/user_interface/radiobtn_on.bmp";
-        BGI_TITLE_01 = "data/texture/user_interface/background/bgi_title_01.bmp";
-        BGI_TITLE_02 = "data/texture/user_interface/background/bgi_title_02.bmp";
-        BGI_TITLE_03 = "data/texture/user_interface/background/bgi_title_03.bmp";
+        BGI_TITLE_01 = "data/texture/user_interface/bgi_title_01.bmp";
+        BGI_TITLE_02 = "data/texture/user_interface/bgi_title_02.bmp";
+        BGI_TITLE_03 = "data/texture/user_interface/bgi_title_03.bmp";
         SCROLL0BAR_DOWN = "data/texture/user_interface/scroll0bar_down.bmp";
         SCROLL0BAR_MID = "data/texture/user_interface/scroll0bar_mid.bmp";
         SCROLL0BAR_UP = "data/texture/user_interface/scroll0bar_up.bmp";
@@ -827,7 +827,7 @@ pub mod ui {
             BTN_EXIT_B = "data/texture/user_interface/login_interface/btn_exit_b.bmp";
             CHK_SAVEOFF = "data/texture/user_interface/login_interface/chk_saveoff.bmp";
             CHK_SAVEON = "data/texture/user_interface/login_interface/chk_saveon.bmp";
-            NAME_EDIT = "data/texture/user_interface/login_interface/name-edit.bmp";
+            NAME_EDIT = "data/texture/user_interface/login_interface/name_edit.bmp";
             WIN_LOGIN = "data/texture/user_interface/login_interface/win_login.bmp";
             WIN_MAKE = "data/texture/user_interface/login_interface/win_make.bmp";
             WIN_MAKE2 = "data/texture/user_interface/login_interface/win_make2.bmp";
