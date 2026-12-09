@@ -55,7 +55,12 @@ pub(crate) struct ServerListLayout {
     pub cancel: Rect,
 }
 
-pub(crate) fn fit_layout(tex: (f32, f32), btn: (f32, f32), screen: (f32, f32)) -> ServerListLayout {
+pub(crate) fn fit_layout(
+    tex: (f32, f32),
+    btn: (f32, f32),
+    _cancel_btn: (f32, f32),
+    screen: (f32, f32),
+) -> ServerListLayout {
     let max_w = (screen.0 * WIN_SCREEN_W_FRAC).max(WIN_MIN_W);
     let max_h = screen.1 * WIN_SCREEN_H_FRAC;
     let scale = (max_w / tex.0).min(max_h / tex.1).min(1.0);
@@ -148,6 +153,7 @@ impl LoginServerListWindow {
     fn build_grf(&mut self, ui: &mut UiFrame, events: &mut Vec<GameEvent>) {
         let layout = fit_layout(
             self.tex_size,
+            self.btn_size,
             self.btn_size,
             (ui.ctx.screen_width, ui.ctx.screen_height),
         );
@@ -508,7 +514,7 @@ mod tests {
 
     #[test]
     fn fit_layout_shrinks_large_texture_to_screen_fraction() {
-        let l = fit_layout(BIG_TEX, BTN, (1920.0, 1080.0));
+        let l = fit_layout(BIG_TEX, BTN, BTN, (1920.0, 1080.0));
         assert_eq!(l.w, 614.0);
         assert_eq!(l.h, 263.0);
         assert!(l.scale < 1.0);
@@ -516,13 +522,13 @@ mod tests {
 
     #[test]
     fn fit_layout_never_upscales_small_texture() {
-        let l = fit_layout((280.0, 200.0), BTN, (1920.0, 1080.0));
+        let l = fit_layout((280.0, 200.0), BTN, BTN, (1920.0, 1080.0));
         assert_eq!((l.w, l.h, l.scale), (280.0, 200.0, 1.0));
     }
 
     #[test]
     fn fit_layout_respects_screen_height() {
-        let l = fit_layout((600.0, 1000.0), BTN, (1280.0, 720.0));
+        let l = fit_layout((600.0, 1000.0), BTN, BTN, (1280.0, 720.0));
         assert!(l.h <= 432.0);
         assert!((l.scale - 0.432).abs() < 0.001);
         assert!((l.w / l.h - 600.0 / 1000.0).abs() * l.h < 1.0);
@@ -530,14 +536,14 @@ mod tests {
 
     #[test]
     fn fit_layout_applies_min_width() {
-        let l = fit_layout(BIG_TEX, BTN, (800.0, 600.0));
+        let l = fit_layout(BIG_TEX, BTN, BTN, (800.0, 600.0));
         assert!(l.w == 299.0 || l.w == 300.0, "w = {}", l.w);
     }
 
     #[test]
     fn fit_layout_buttons_inside_window_below_list() {
         for (tex, screen) in layout_cases() {
-            let l = fit_layout(tex, BTN, screen);
+            let l = fit_layout(tex, BTN, BTN, screen);
             assert!(inside(&l.ok, l.w, l.h), "ok outside for {tex:?}");
             assert!(inside(&l.cancel, l.w, l.h), "cancel outside for {tex:?}");
             assert!(l.ok.x + l.ok.w <= l.cancel.x, "buttons overlap for {tex:?}");
@@ -551,7 +557,7 @@ mod tests {
     #[test]
     fn fit_layout_list_has_room_for_a_row() {
         for (tex, screen) in layout_cases() {
-            let l = fit_layout(tex, BTN, screen);
+            let l = fit_layout(tex, BTN, BTN, screen);
             assert!(l.list.h >= ROW_H, "list.h {} for {tex:?}", l.list.h);
             assert!(l.list.x >= MIN_MARGIN, "list.x for {tex:?}");
             assert!(
@@ -559,6 +565,28 @@ mod tests {
                 "list right edge for {tex:?}"
             );
         }
+    }
+
+    #[test]
+    fn fit_layout_custom_buttons_do_not_overlap() {
+        for screen in [(1920.0, 1080.0), (800.0, 600.0)] {
+            let l = fit_layout(BIG_TEX, (85.0, 28.0), (85.0, 28.0), screen);
+            assert!(
+                l.ok.x + l.ok.w + BTN_GAP <= l.cancel.x,
+                "overlap at {screen:?}"
+            );
+            assert!(inside(&l.ok, l.w, l.h), "ok outside at {screen:?}");
+            assert!(inside(&l.cancel, l.w, l.h), "cancel outside at {screen:?}");
+            assert_eq!((l.ok.w, l.cancel.w), (85.0, 85.0));
+        }
+    }
+
+    #[test]
+    fn fit_layout_uses_each_button_texture_size() {
+        let l = fit_layout(BIG_TEX, (85.0, 28.0), (70.0, 24.0), (1920.0, 1080.0));
+        assert_eq!((l.ok.w, l.ok.h), (85.0, 28.0));
+        assert_eq!((l.cancel.w, l.cancel.h), (70.0, 24.0));
+        assert_eq!(l.ok.y + l.ok.h, l.cancel.y + l.cancel.h);
     }
 
     fn grf_window() -> LoginServerListWindow {
@@ -632,7 +660,7 @@ mod tests {
     fn click_selects_row_in_fitted_list() {
         let mut win = grf_window();
         let mut state = StateCache::new();
-        let layout = fit_layout(BIG_TEX, BTN, (1920.0, 1080.0));
+        let layout = fit_layout(BIG_TEX, BTN, BTN, (1920.0, 1080.0));
         let win_x = ((1920.0 - layout.w) / 2.0).floor();
         let win_y = ((1080.0 - layout.h) / 2.0).floor();
 
@@ -659,6 +687,47 @@ mod tests {
         let mut ui = test_frame(&mut ctx, &mut state);
         win.build(&mut ui);
         assert_eq!(win.window_size().0, 409.0);
+    }
+
+    #[test]
+    fn build_draws_each_button_at_its_texture_size() {
+        let mut win = LoginServerListWindow::new(make_servers());
+        win.has_grf_textures = true;
+        win.set_texture_sizes(&|path| {
+            if path == WIN_TEXTURE {
+                Some((1560, 670))
+            } else if path == OK_BTN.normal {
+                Some((85, 28))
+            } else if path == CANCEL_BTN.normal {
+                Some((70, 24))
+            } else {
+                None
+            }
+        });
+        let mut state = StateCache::new();
+        let mut ctx = account_ctx(1920.0, 1080.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        ui.has_grf_textures = true;
+        win.build(&mut ui);
+
+        let quad = |name: &str| {
+            let call = ui
+                .draw_calls
+                .iter()
+                .find(|c| matches!(&c.texture, TextureRef::Named(n) if n == name))
+                .expect("button drawn");
+            let v = &call.vertices;
+            (
+                v[0].position[0],
+                v[1].position[0] - v[0].position[0],
+                v[2].position[1] - v[0].position[1],
+            )
+        };
+        let (ok_x, ok_w, ok_h) = quad(OK_BTN.normal);
+        let (cancel_x, cancel_w, cancel_h) = quad(CANCEL_BTN.normal);
+        assert_eq!((ok_w, ok_h), (85.0, 28.0));
+        assert_eq!((cancel_w, cancel_h), (70.0, 24.0));
+        assert!(ok_x + ok_w <= cancel_x, "buttons overlap");
     }
 
     #[test]
