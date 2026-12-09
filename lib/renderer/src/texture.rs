@@ -101,6 +101,10 @@ impl TextureCache {
             let is_bmp = name.to_ascii_lowercase().ends_with(".bmp");
             if is_bmp {
                 apply_magenta_transparency(&mut img);
+                if needs_white_edge_key(name) {
+                    let (w, h) = img.dimensions();
+                    ragnarok_formats::clear_white_edge_background(img.as_mut(), w, h);
+                }
             }
 
             let logical_w = img.width();
@@ -305,8 +309,10 @@ fn format_from_extension(name: &str) -> Option<image::ImageFormat> {
     }
 }
 
-fn needs_white_edge_key(_name: &str) -> bool {
-    false
+fn needs_white_edge_key(name: &str) -> bool {
+    ragnarok_resources::ui::WHITE_EDGE_KEYED
+        .iter()
+        .any(|keyed| keyed.eq_ignore_ascii_case(name))
 }
 
 fn decode_texture(name: &str, grf: &GrfArchive) -> Option<image::RgbaImage> {
