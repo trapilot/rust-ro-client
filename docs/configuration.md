@@ -25,7 +25,7 @@ are lost on the next save.
 | `saved_username` | Login ID written back by the login screen when `keep_login_id` is on. | `""` | No |
 | `screen_width` | Requested initial window width, in logical pixels. Multiplied by the OS scale factor, not by `dpi_scale`. Only a request, and rewritten on exit: see [Window size](#window-size). | `1920` | No |
 | `screen_height` | Requested initial window height, in logical pixels. Same handling as `screen_width`. | `1080` | No |
-| `fullscreen` | Start borderless fullscreen. Also toggled from the graphic options window. | `true` | No |
+| `fullscreen` | Start borderless fullscreen. Also toggled from the graphic options window. | `false` | No |
 | `dpi_scale` | UI scale in percent. `125.0` means 1.25x. Values at or below `0` fall back to 1.0x. | `125.0` | No |
 | `grf_paths` | GRF archives to mount, in priority order. | `["data/data.grf"]` | Yes |
 | `data_dir` | Directory of files extracted from a GRF. Its contents mirror the inside of the archive's `data/` folder (`sprite/…`, `texture/…`) and take priority over every entry in `grf_paths`. | `null` | No |
@@ -375,9 +375,8 @@ Wayland `with_name`, so the surface has no `app_id` and a compositor rule keyed
 on window class will not match. Match on the title instead, which is
 `Ragnarok Online`.
 
-The default is 1920x1080 (16:9). A saved `config.json` holding exactly the old
-default `1024x768`, or a `0` in either value, is treated as never chosen and is
-replaced by the new default on load. Any other saved size is kept.
+The default is 1920x1080 (16:9). A `0` in either value is treated as never chosen and is
+replaced by the default on load. Any other size, `1024x768` included, is kept.
 
 If the requested size, multiplied by the OS scale factor, does not fit the
 primary monitor, the window is created at the largest size with the same aspect
@@ -391,9 +390,8 @@ at close, not on every resize event. `fullscreen: true` skips the capture and
 overrides both keys at startup: the client requests the size, then immediately
 switches to borderless fullscreen.
 
-A missing `fullscreen` key, or no config file at all, starts the client in borderless
-fullscreen. `screen_width` and `screen_height` stay the window size used when the
-player turns fullscreen off.
+A missing `fullscreen` key, or no config file at all, starts the client windowed at
+`screen_width` x `screen_height`. Set `fullscreen` to `true` for borderless fullscreen.
 
 Whatever size we end up with is correct from the client's point of view. After
 creation the actual physical size is read back from the window, and every

@@ -7,8 +7,7 @@ const BASE_FONT_PX_HEIGHT: f32 = 15.0;
 
 pub const DEFAULT_SCREEN_WIDTH: u32 = 1920;
 pub const DEFAULT_SCREEN_HEIGHT: u32 = 1080;
-pub const DEFAULT_FULLSCREEN: bool = true;
-const LEGACY_SCREEN_SIZE: (u32, u32) = (1024, 768);
+pub const DEFAULT_FULLSCREEN: bool = false;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -630,8 +629,7 @@ impl Config {
     }
 
     pub fn migrate_legacy_window_size(&mut self) {
-        let size = (self.screen_width, self.screen_height);
-        if size == LEGACY_SCREEN_SIZE || self.screen_width == 0 || self.screen_height == 0 {
+        if self.screen_width == 0 || self.screen_height == 0 {
             self.screen_width = DEFAULT_SCREEN_WIDTH;
             self.screen_height = DEFAULT_SCREEN_HEIGHT;
         }
