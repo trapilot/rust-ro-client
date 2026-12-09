@@ -782,10 +782,10 @@ mod tests {
     }
 
     #[test]
-    fn legacy_1024x768_migrates_to_1920x1080() {
+    fn explicit_1024x768_is_kept() {
         let mut config = config_with_size(1024, 768);
         config.migrate_legacy_window_size();
-        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+        assert_eq!((config.screen_width, config.screen_height), (1024, 768));
     }
 
     #[test]
@@ -814,7 +814,7 @@ mod tests {
     }
 
     #[test]
-    fn load_or_default_migrates_legacy_size() {
+    fn load_or_default_keeps_1024x768() {
         let dir = std::env::temp_dir().join(format!("ro-client-config-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("legacy_config.json");
@@ -823,21 +823,27 @@ mod tests {
         let loaded = Config::load_or_default(path.to_str().unwrap());
         let _ = std::fs::remove_dir_all(&dir);
 
-        assert_eq!((loaded.screen_width, loaded.screen_height), (1920, 1080));
+        assert_eq!((loaded.screen_width, loaded.screen_height), (1024, 768));
     }
 
     #[test]
-    fn missing_fullscreen_defaults_to_true() {
+    fn missing_fullscreen_defaults_to_false() {
         let config: Config = serde_json::from_str("{}").unwrap();
-        assert!(config.fullscreen);
+        assert!(!config.fullscreen);
         assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
     }
 
     #[test]
-    fn default_config_is_1920x1080_fullscreen() {
+    fn default_config_is_1920x1080_windowed() {
         let config = Config::default();
-        assert!(config.fullscreen);
+        assert!(!config.fullscreen);
         assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
+    fn explicit_fullscreen_is_kept() {
+        let config: Config = serde_json::from_str(r#"{"fullscreen": true}"#).unwrap();
+        assert!(config.fullscreen);
     }
 
     #[test]
@@ -847,15 +853,15 @@ mod tests {
     }
 
     #[test]
-    fn custom_size_without_fullscreen_key_is_fullscreen() {
+    fn custom_size_without_fullscreen_key_is_windowed() {
         let config: Config =
             serde_json::from_str(r#"{"screen_width":1280,"screen_height":720}"#).unwrap();
         assert_eq!((config.screen_width, config.screen_height), (1280, 720));
-        assert!(config.fullscreen);
+        assert!(!config.fullscreen);
     }
 
     #[test]
-    fn missing_config_file_is_written_fullscreen() {
+    fn missing_config_file_is_written_windowed() {
         let dir = std::env::temp_dir().join(format!("ro-client-config-new-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("config.json");
@@ -865,15 +871,15 @@ mod tests {
         let written = std::fs::read_to_string(&path).unwrap_or_default();
         let _ = std::fs::remove_dir_all(&dir);
 
-        assert!(loaded.fullscreen);
-        assert!(written.contains("\"fullscreen\": true"));
+        assert!(!loaded.fullscreen);
+        assert!(written.contains("\"fullscreen\": false"));
     }
 
     #[test]
-    fn sample_config_is_1920x1080_fullscreen() {
+    fn sample_config_is_1920x1080_windowed() {
         let config: Config =
             serde_json::from_str(include_str!("../../config.sample.json")).unwrap();
-        assert!(config.fullscreen);
+        assert!(!config.fullscreen);
         assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
     }
 
