@@ -826,6 +826,57 @@ mod tests {
     }
 
     #[test]
+    fn missing_fullscreen_defaults_to_true() {
+        let config: Config = serde_json::from_str("{}").unwrap();
+        assert!(config.fullscreen);
+        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
+    fn default_config_is_1920x1080_fullscreen() {
+        let config = Config::default();
+        assert!(config.fullscreen);
+        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
+    fn explicit_windowed_is_kept() {
+        let config: Config = serde_json::from_str(r#"{"fullscreen": false}"#).unwrap();
+        assert!(!config.fullscreen);
+    }
+
+    #[test]
+    fn custom_size_without_fullscreen_key_is_fullscreen() {
+        let config: Config =
+            serde_json::from_str(r#"{"screen_width":1280,"screen_height":720}"#).unwrap();
+        assert_eq!((config.screen_width, config.screen_height), (1280, 720));
+        assert!(config.fullscreen);
+    }
+
+    #[test]
+    fn missing_config_file_is_written_fullscreen() {
+        let dir = std::env::temp_dir().join(format!("ro-client-config-new-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("config.json");
+        let _ = std::fs::remove_file(&path);
+
+        let loaded = Config::load_or_default(path.to_str().unwrap());
+        let written = std::fs::read_to_string(&path).unwrap_or_default();
+        let _ = std::fs::remove_dir_all(&dir);
+
+        assert!(loaded.fullscreen);
+        assert!(written.contains("\"fullscreen\": true"));
+    }
+
+    #[test]
+    fn sample_config_is_1920x1080_fullscreen() {
+        let config: Config =
+            serde_json::from_str(include_str!("../../config.sample.json")).unwrap();
+        assert!(config.fullscreen);
+        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
+    }
+
+    #[test]
     fn default_config_roundtrips() {
         let config = Config::default();
         let json = serde_json::to_string_pretty(&config).unwrap();
