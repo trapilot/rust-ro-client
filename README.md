@@ -100,7 +100,7 @@ The fields a newcomer sets by hand:
 | `bgm_path` | string | `BGM` | Folder holding background music. `config.json` ships with `data/BGM`. |
 | `emblem_path` | string | `emblem` | Folder holding guild emblem `.bmp` files. `config.json` ships with `data/emblem`. |
 | `screen_width` / `screen_height` | number | `1920` / `1080` | Initial window size. |
-| `fullscreen` | bool | `false` | Start in fullscreen. |
+| `fullscreen` | bool | `true` | Start in fullscreen. |
 | `dpi_scale` | number | `125.0` | UI scale in percent. This is the high dpi support: raise it on high resolution screens. |
 | `bgm_volume` / `sfx_volume` | number | `0.8` | Volume, `0.0` to `1.0`. |
 | `bgm_enabled` / `sfx_enabled` | bool | `true` | Sound toggles. |
