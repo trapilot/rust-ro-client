@@ -60,17 +60,34 @@ pub(crate) struct ServerListLayout {
 
 pub(crate) fn fit_layout(
     tex: (f32, f32),
-    _btn: (f32, f32),
-    _screen: (f32, f32),
+    btn: (f32, f32),
+    screen: (f32, f32),
 ) -> ServerListLayout {
-    let zero = Rect::new(0.0, 0.0, 0.0, 0.0);
+    let max_w = (screen.0 * WIN_SCREEN_W_FRAC).max(WIN_MIN_W);
+    let max_h = screen.1 * WIN_SCREEN_H_FRAC;
+    let scale = (max_w / tex.0).min(max_h / tex.1).min(1.0);
+    let w = (tex.0 * scale).floor();
+    let h = (tex.1 * scale).floor();
+
+    let margin = (LIST_X * scale).max(MIN_MARGIN);
+    let header = (HEADER_H * scale).max(MIN_MARGIN);
+
+    let cancel = Rect::new(w - margin - btn.0, h - margin - btn.1, btn.0, btn.1);
+    let ok = Rect::new(cancel.x - BTN_GAP - btn.0, cancel.y, btn.0, btn.1);
+    let list = Rect::new(
+        margin,
+        header,
+        w - 2.0 * margin,
+        (cancel.y - LIST_BTN_GAP - header).max(ROW_H),
+    );
+
     ServerListLayout {
-        w: tex.0,
-        h: tex.1,
-        scale: 1.0,
-        list: zero,
-        ok: zero,
-        cancel: zero,
+        w,
+        h,
+        scale,
+        list,
+        ok,
+        cancel,
     }
 }
 
