@@ -87,8 +87,64 @@ pub fn apply_magenta_transparency(rgba_data: &mut [u8]) {
 pub const WHITE_KEY_MIN_CHANNEL: u8 = 0xC0;
 pub const WHITE_KEY_MAX_SPREAD: u8 = 24;
 
-pub fn clear_white_edge_background(_rgba: &mut [u8], _width: u32, _height: u32) -> bool {
-    false
+fn is_near_white(px: &[u8]) -> bool {
+    let (min, max) = (px[0].min(px[1]).min(px[2]), px[0].max(px[1]).max(px[2]));
+    px[3] != 0 && min >= WHITE_KEY_MIN_CHANNEL && max - min <= WHITE_KEY_MAX_SPREAD
+}
+
+/// Makes the near-white background connected to the image border transparent.
+/// Returns true when it changed the image.
+pub fn clear_white_edge_background(rgba: &mut [u8], width: u32, height: u32) -> bool {
+    let (w, h) = (width as usize, height as usize);
+    if w == 0 || h == 0 || rgba.len() != w * h * 4 {
+        return false;
+    }
+    let near_white = |rgba: &[u8], x: usize, y: usize| is_near_white(&rgba[(y * w + x) * 4..]);
+    let corners = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)];
+    if !corners.iter().all(|&(x, y)| near_white(rgba, x, y)) {
+        return false;
+    }
+
+    let mut visited = vec![false; w * h];
+    let mut stack: Vec<(usize, usize)> = Vec::new();
+    let mut seed = |x: usize, y: usize, stack: &mut Vec<(usize, usize)>| {
+        if !visited[y * w + x] && near_white(rgba, x, y) {
+            visited[y * w + x] = true;
+            stack.push((x, y));
+        }
+    };
+    for x in 0..w {
+        seed(x, 0, &mut stack);
+        seed(x, h - 1, &mut stack);
+    }
+    for y in 0..h {
+        seed(0, y, &mut stack);
+        seed(w - 1, y, &mut stack);
+    }
+
+    while let Some((x, y)) = stack.pop() {
+        let i = (y * w + x) * 4;
+        rgba[i..i + 4].copy_from_slice(&[0, 0, 0, 0]);
+        let mut visit = |nx: usize, ny: usize| {
+            if !visited[ny * w + nx] && is_near_white(&rgba[(ny * w + nx) * 4..]) {
+                visited[ny * w + nx] = true;
+                stack.push((nx, ny));
+            }
+        };
+        if x > 0 {
+            visit(x - 1, y);
+        }
+        if x + 1 < w {
+            visit(x + 1, y);
+        }
+        if y > 0 {
+            visit(x, y - 1);
+        }
+        if y + 1 < h {
+            visit(x, y + 1);
+        }
+    }
+    true
 }
 
 pub fn zlib_compress(data: &[u8]) -> Vec<u8> {
