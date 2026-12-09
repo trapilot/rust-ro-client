@@ -14,6 +14,13 @@ const LIST_BOTTOM: f32 = 32.0;
 const ROW_H: f32 = 17.0;
 const ROW_PAD_LEFT: f32 = 5.0;
 const ROW_PAD_TOP: f32 = 2.0;
+const WIN_SCREEN_W_FRAC: f32 = 0.32;
+const WIN_SCREEN_H_FRAC: f32 = 0.6;
+const WIN_MIN_W: f32 = 300.0;
+const MIN_MARGIN: f32 = 4.0;
+const BTN_GAP: f32 = 4.0;
+const LIST_BTN_GAP: f32 = 4.0;
+const WIN_ALPHA: f32 = 0.85;
 const OK_BTN_RIGHT: f32 = 50.0;
 const CANCEL_BTN_RIGHT: f32 = 5.0;
 const BTN_BOTTOM: f32 = 4.0;
@@ -41,6 +48,31 @@ const CANCEL_BTN: ButtonTextures = ButtonTextures {
 const SELECTED_COLOR: [f32; 4] = [0.804, 0.878, 1.0, 1.0];
 const LIST_BG_COLOR: [f32; 4] = [0.969, 0.969, 0.969, 1.0];
 const LIST_BORDER_COLOR: [f32; 4] = [0.78, 0.78, 0.78, 1.0];
+
+pub(crate) struct ServerListLayout {
+    pub w: f32,
+    pub h: f32,
+    pub scale: f32,
+    pub list: Rect,
+    pub ok: Rect,
+    pub cancel: Rect,
+}
+
+pub(crate) fn fit_layout(
+    tex: (f32, f32),
+    _btn: (f32, f32),
+    _screen: (f32, f32),
+) -> ServerListLayout {
+    let zero = Rect::new(0.0, 0.0, 0.0, 0.0);
+    ServerListLayout {
+        w: tex.0,
+        h: tex.1,
+        scale: 1.0,
+        list: zero,
+        ok: zero,
+        cancel: zero,
+    }
+}
 
 pub struct LoginServerEntry {
     pub name: String,
@@ -425,5 +457,183 @@ mod tests {
                 .iter()
                 .any(|e| matches!(e, GameEvent::Disconnected(_)))
         );
+    }
+
+    const BIG_TEX: (f32, f32) = (1560.0, 670.0);
+    const BTN: (f32, f32) = (42.0, 20.0);
+
+    fn layout_cases() -> Vec<((f32, f32), (f32, f32))> {
+        vec![
+            (BIG_TEX, (1920.0, 1080.0)),
+            ((280.0, 200.0), (1920.0, 1080.0)),
+            ((600.0, 1000.0), (1280.0, 720.0)),
+            (BIG_TEX, (800.0, 600.0)),
+        ]
+    }
+
+    fn inside(r: &Rect, w: f32, h: f32) -> bool {
+        r.x >= 0.0 && r.y >= 0.0 && r.x + r.w <= w + 0.01 && r.y + r.h <= h + 0.01
+    }
+
+    #[test]
+    fn fit_layout_shrinks_large_texture_to_screen_fraction() {
+        let l = fit_layout(BIG_TEX, BTN, (1920.0, 1080.0));
+        assert_eq!(l.w, 614.0);
+        assert_eq!(l.h, 263.0);
+        assert!(l.scale < 1.0);
+    }
+
+    #[test]
+    fn fit_layout_never_upscales_small_texture() {
+        let l = fit_layout((280.0, 200.0), BTN, (1920.0, 1080.0));
+        assert_eq!((l.w, l.h, l.scale), (280.0, 200.0, 1.0));
+    }
+
+    #[test]
+    fn fit_layout_respects_screen_height() {
+        let l = fit_layout((600.0, 1000.0), BTN, (1280.0, 720.0));
+        assert!(l.h <= 432.0);
+        assert!((l.scale - 0.432).abs() < 0.001);
+        assert!((l.w / l.h - 600.0 / 1000.0).abs() * l.h < 1.0);
+    }
+
+    #[test]
+    fn fit_layout_applies_min_width() {
+        let l = fit_layout(BIG_TEX, BTN, (800.0, 600.0));
+        assert!(l.w == 299.0 || l.w == 300.0, "w = {}", l.w);
+    }
+
+    #[test]
+    fn fit_layout_buttons_inside_window_below_list() {
+        for (tex, screen) in layout_cases() {
+            let l = fit_layout(tex, BTN, screen);
+            assert!(inside(&l.ok, l.w, l.h), "ok outside for {tex:?}");
+            assert!(inside(&l.cancel, l.w, l.h), "cancel outside for {tex:?}");
+            assert!(l.ok.x + l.ok.w <= l.cancel.x, "buttons overlap for {tex:?}");
+            assert!(
+                l.list.y + l.list.h <= l.ok.y - LIST_BTN_GAP + 0.01,
+                "list overlaps buttons for {tex:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn fit_layout_list_has_room_for_a_row() {
+        for (tex, screen) in layout_cases() {
+            let l = fit_layout(tex, BTN, screen);
+            assert!(l.list.h >= ROW_H, "list.h {} for {tex:?}", l.list.h);
+            assert!(l.list.x >= MIN_MARGIN, "list.x for {tex:?}");
+            assert!(
+                l.list.x + l.list.w <= l.w - MIN_MARGIN,
+                "list right edge for {tex:?}"
+            );
+        }
+    }
+
+    fn grf_window() -> LoginServerListWindow {
+        let mut win = LoginServerListWindow::new(make_servers());
+        win.has_grf_textures = true;
+        win.set_texture_sizes(&|path| {
+            if path == WIN_TEXTURE {
+                Some((1560, 670))
+            } else {
+                Some((42, 20))
+            }
+        });
+        win
+    }
+
+    fn account_ctx(w: f32, h: f32) -> UiContext {
+        let mut ctx = UiContext::new(w, h);
+        ctx.lock_account_windows = true;
+        ctx
+    }
+
+    fn win_texture_quad(ui: &UiFrame) -> (f32, f32, f32, f32) {
+        let call = ui
+            .draw_calls
+            .iter()
+            .find(|c| matches!(&c.texture, TextureRef::Named(n) if n == WIN_TEXTURE))
+            .expect("window texture drawn");
+        let v = &call.vertices;
+        (
+            v[0].position[0],
+            v[0].position[1],
+            v[1].position[0] - v[0].position[0],
+            v[0].color[3],
+        )
+    }
+
+    #[test]
+    fn build_draws_fitted_window_centered() {
+        let mut win = grf_window();
+        let mut state = StateCache::new();
+        let mut ctx = account_ctx(1920.0, 1080.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        win.build(&mut ui);
+        let (x, _, w, _) = win_texture_quad(&ui);
+        assert_eq!(w, 614.0);
+        assert_eq!(x, ((1920.0 - 614.0) / 2.0_f32).floor());
+    }
+
+    #[test]
+    fn build_list_and_frame_are_translucent() {
+        let mut win = grf_window();
+        let mut state = StateCache::new();
+        let mut ctx = account_ctx(1920.0, 1080.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        win.build(&mut ui);
+        let (_, _, _, alpha) = win_texture_quad(&ui);
+        assert_eq!(alpha, WIN_ALPHA);
+        assert!(alpha < 1.0);
+        let list_bg = ui
+            .draw_calls
+            .iter()
+            .find(|c| {
+                matches!(c.texture, TextureRef::White)
+                    && (c.vertices[0].color[0] - 0.969).abs() < 1e-3
+            })
+            .expect("list background drawn");
+        assert_eq!(list_bg.vertices[0].color[3], 0.55);
+    }
+
+    #[test]
+    fn click_selects_row_in_fitted_list() {
+        let mut win = grf_window();
+        let mut state = StateCache::new();
+        let layout = fit_layout(BIG_TEX, BTN, (1920.0, 1080.0));
+        let win_x = ((1920.0 - layout.w) / 2.0).floor();
+        let win_y = ((1080.0 - layout.h) / 2.0).floor();
+
+        let mut ctx = account_ctx(1920.0, 1080.0);
+        ctx.mouse_x = win_x + layout.list.x + 10.0;
+        ctx.mouse_y = win_y + layout.list.y + ROW_PAD_TOP + ROW_H * 1.5;
+        ctx.mouse_clicked = true;
+        let mut ui = test_frame(&mut ctx, &mut state);
+        win.build(&mut ui);
+        assert_eq!(win.selected_index, Some(1));
+    }
+
+    #[test]
+    fn window_refits_when_screen_resizes() {
+        let mut win = grf_window();
+        let mut state = StateCache::new();
+
+        let mut ctx = account_ctx(1920.0, 1080.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        win.build(&mut ui);
+        assert_eq!(win.window_size().0, 614.0);
+
+        let mut ctx = account_ctx(1280.0, 720.0);
+        let mut ui = test_frame(&mut ctx, &mut state);
+        win.build(&mut ui);
+        assert_eq!(win.window_size().0, 409.0);
+    }
+
+    #[test]
+    fn fallback_window_size_unchanged() {
+        let win = LoginServerListWindow::new(make_servers());
+        let expected_h = FALLBACK_TITLE_BAR_H + 2.0 * ROW_H + 8.0 + FALLBACK_BTN_H + 8.0;
+        assert_eq!(win.window_size(), (280.0, expected_h));
     }
 }
