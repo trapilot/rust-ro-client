@@ -8,8 +8,11 @@ const FALLBACK_WIN_W: f32 = 280.0;
 const FALLBACK_BTN_W: f32 = 42.0;
 const FALLBACK_BTN_H: f32 = 20.0;
 
-const HEADER_H: f32 = 22.0;
 const LIST_X: f32 = 12.0;
+const LIST_LEFT_FRAC: f32 = 0.40;
+const LIST_TOP_FRAC: f32 = 0.14;
+const LIST_RIGHT_FRAC: f32 = 0.95;
+const LIST_BOTTOM_FRAC: f32 = 0.76;
 const ROW_H: f32 = 17.0;
 const ROW_PAD_LEFT: f32 = 5.0;
 const ROW_PAD_TOP: f32 = 2.0;
@@ -68,7 +71,6 @@ pub(crate) fn fit_layout(
     let h = (tex.1 * scale).floor();
 
     let margin = (LIST_X * scale).max(MIN_MARGIN);
-    let header = (HEADER_H * scale).max(MIN_MARGIN);
 
     let row_h = ok_btn.1.max(cancel_btn.1);
     let row_y = h - margin - row_h;
@@ -84,12 +86,11 @@ pub(crate) fn fit_layout(
         ok_btn.0,
         ok_btn.1,
     );
-    let list = Rect::new(
-        margin,
-        header,
-        w - 2.0 * margin,
-        (row_y - LIST_BTN_GAP - header).max(ROW_H),
-    );
+    let left = (w * LIST_LEFT_FRAC).floor();
+    let top = (h * LIST_TOP_FRAC).floor();
+    let right = (w * LIST_RIGHT_FRAC).floor();
+    let bottom = (h * LIST_BOTTOM_FRAC).min(row_y - LIST_BTN_GAP);
+    let list = Rect::new(left, top, right - left, (bottom - top).max(ROW_H));
 
     ServerListLayout {
         w,
