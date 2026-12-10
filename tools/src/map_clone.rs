@@ -2,13 +2,65 @@
 
 use ragnarok_formats::FormatError;
 use ragnarok_formats::grf::GrfArchive;
+use ragnarok_formats::rsw::RswFile;
+use ragnarok_resources::map;
+use ragnarok_resources::ui::minimap;
 
+const RSW_NAME_FIELD_LEN: usize = 40;
+
+/// Returns `(path relative to the data directory, bytes)` for every file of `dst`.
 pub fn clone_map(
-    _grf: &GrfArchive,
-    _src: &str,
-    _dst: &str,
+    grf: &GrfArchive,
+    src: &str,
+    dst: &str,
 ) -> Result<Vec<(String, Vec<u8>)>, FormatError> {
-    todo!()
+    let gat = grf.read_file(&map::gat(src))?;
+    let gnd = grf.read_file(&map::gnd(src))?;
+    let mut rsw = grf.read_file(&map::rsw(src))?;
+    rename_rsw_references(&mut rsw, src, dst)?;
+
+    let mut files = vec![
+        (format!("{dst}.gat"), gat),
+        (format!("{dst}.gnd"), gnd),
+        (format!("{dst}.rsw"), rsw),
+    ];
+    if let Ok(bmp) = grf.read_file(&minimap::of(src)) {
+        let path = minimap::of(dst);
+        let relative = path.strip_prefix("data/").unwrap_or(&path);
+        files.push((relative.to_string(), bmp));
+    }
+    Ok(files)
+}
+
+fn rename_rsw_references(rsw: &mut [u8], src: &str, dst: &str) -> Result<(), FormatError> {
+    let header = RswFile::parse(rsw)?;
+    let names_start = match header.version {
+        version if version >= (2, 5) => 11,
+        version if version >= (2, 2) => 7,
+        _ => 6,
+    };
+    let field_count = 3 + usize::from(header.source_file.is_some());
+
+    let names = &mut rsw[names_start..names_start + field_count * RSW_NAME_FIELD_LEN];
+    for field in names.chunks_exact_mut(RSW_NAME_FIELD_LEN) {
+        let value = field.split(|&b| b == 0).next().unwrap_or_default();
+        let Some(dot) = value.iter().rposition(|&b| b == b'.') else {
+            continue;
+        };
+        if !value[..dot].eq_ignore_ascii_case(src.as_bytes()) {
+            continue;
+        }
+        let renamed = [dst.as_bytes(), &value[dot..]].concat();
+        if !dst.is_ascii() || renamed.len() >= RSW_NAME_FIELD_LEN {
+            return Err(FormatError::Io(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("map name {dst} must be ASCII and fit an RSW name field"),
+            )));
+        }
+        field.fill(0);
+        field[..renamed.len()].copy_from_slice(&renamed);
+    }
+    Ok(())
 }
 
 #[cfg(test)]
