@@ -739,8 +739,7 @@ impl ApplicationHandler for App {
         if !self.config.grf_paths.is_empty() {
             let data_dir = self.config.data_dir.as_deref().map(Path::new);
             match GrfArchive::open_layered(&self.config.grf_paths, data_dir) {
-                Ok(mut grf) => {
-                    ragnarok_game::builtin_maps::register_builtin_maps(&mut grf);
+                Ok(grf) => {
                     println!(
                         "GRF loaded: {} ({} files, {} overlay archive(s), data_dir: {})",
                         self.config.grf_paths[0],
@@ -811,6 +810,7 @@ impl ApplicationHandler for App {
                         let text = String::from_utf8_lossy(&bytes);
                         self.bgm_table =
                             ragnarok_game::sound::bgm_table::parse_mp3_name_table(&text);
+                        ragnarok_game::builtin_maps::alias_builtin_bgm(&mut self.bgm_table);
                     }
                     let grf = std::sync::Arc::new(grf);
                     self.gr2_loader = Some(sprite::gr2_loader::Gr2Loader::spawn(grf.clone()));
