@@ -78,10 +78,8 @@ mod tests {
 
     impl TempGrf {
         fn create(test: &str, files: &[(&str, &[u8])]) -> (Self, GrfArchive) {
-            let path = std::env::temp_dir().join(format!(
-                "ro_map_clone_{}_{test}.grf",
-                std::process::id()
-            ));
+            let path = std::env::temp_dir()
+                .join(format!("ro_map_clone_{}_{test}.grf", std::process::id()));
             let _ = std::fs::remove_file(&path);
             let mut grf = GrfArchive::create(&path).expect("create temp grf");
             for (name, data) in files {

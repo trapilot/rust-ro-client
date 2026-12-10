@@ -28,7 +28,10 @@ mod tests {
         let own = aliased("payon.rsw#bgm\\\\14.mp3#\ntanthu.rsw#bgm\\\\99.mp3#\n");
         let no_source = aliased("prontera.rsw#bgm\\\\08.mp3#\n");
 
-        assert_eq!(borrowed.get("tanthu.rsw").map(String::as_str), Some("14.mp3"));
+        assert_eq!(
+            borrowed.get("tanthu.rsw").map(String::as_str),
+            Some("14.mp3")
+        );
         assert_eq!(own.get("tanthu.rsw").map(String::as_str), Some("99.mp3"));
         assert_eq!(no_source.get("tanthu.rsw"), None);
     }

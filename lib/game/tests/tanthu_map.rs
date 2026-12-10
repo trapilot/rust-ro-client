@@ -15,8 +15,7 @@ impl Drop for TempGrf {
 
 /// An empty archive under the repository's committed `data/extracted`.
 fn committed_data(test: &str) -> (TempGrf, GrfArchive) {
-    let path =
-        std::env::temp_dir().join(format!("ro_tanthu_{}_{test}.grf", std::process::id()));
+    let path = std::env::temp_dir().join(format!("ro_tanthu_{}_{test}.grf", std::process::id()));
     let _ = std::fs::remove_file(&path);
     GrfArchive::create(&path)
         .and_then(|mut grf| grf.save())
