@@ -1,6 +1,5 @@
 /data/*.grf
 /data/testdata
-/data/extracted
 /target/
 .idea
 .pi-lens/

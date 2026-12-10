@@ -428,29 +428,29 @@ fn job_name_kr(job_class: u16) -> &'static str {
     }
 }
 
-fn sex_kr(sex: u8) -> &'static str {
+fn sex_name(sex: u8) -> &'static str {
     if sex == 0 { "female" } else { "male" }
 }
 
 pub fn body_sprite_path(job_class: u16, sex: u8) -> String {
     let job = job_name_kr(job_class);
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::sprite::player::body(job, sex_str)
 }
 
 pub fn gm_body_sprite_path(sex: u8) -> String {
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::sprite::player::gm_body(sex_str)
 }
 
 pub fn gm_weapon_sprite_path(sex: u8) -> String {
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::sprite::player::gm_weapon(sex_str)
 }
 
 pub fn imf_path(job_class: u16, sex: u8) -> String {
     let job = job_name_kr(job_class);
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::imf::for_job(job, sex_str)
 }
 
@@ -496,7 +496,7 @@ fn head_name(head_id: u16, sex: u8) -> &'static str {
 }
 
 pub fn head_sprite_path(head_id: u16, sex: u8) -> String {
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::sprite::player::head(head_name(clamp_head_id(head_id), sex), sex_str)
 }
 
@@ -510,13 +510,13 @@ pub fn head_palette_path(head_id: u16, job_class: u16, sex: u8, palette_id: u16)
         },
         id => id,
     };
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::palette::head(head_name(head_id, sex), sex_str, palette_id)
 }
 
 pub fn body_palette_path(job_class: u16, sex: u8, palette_id: u16) -> String {
     let job = job_name_kr(job_class);
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::palette::body(job, sex_str, palette_id)
 }
 
@@ -649,7 +649,7 @@ pub fn dual_wield_type(right: WeaponType, left: WeaponType) -> Option<WeaponType
 }
 
 pub fn headgear_sprite_path(suffix: &str, sex: u8) -> String {
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::sprite::accessory::of(sex_str, suffix)
 }
 
@@ -684,13 +684,13 @@ pub fn shield_sprite_path(view_id: u16, job_class: u16, sex: u8) -> Option<Strin
     let resolved = resolve_shield_view_id(view_id);
     let shield = shield_name_kr(resolved)?;
     let job = job_name_kr(job_class);
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     Some(ragnarok_resources::sprite::shield::of(job, sex_str, shield))
 }
 
 pub fn shield_sprite_path_numeric(view_id: u16, job_class: u16, sex: u8) -> String {
     let job = job_name_kr(job_class);
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::sprite::shield::of(job, sex_str, view_id)
 }
 
@@ -716,7 +716,7 @@ pub fn transcendent_to_base_class(job_class: u16) -> Option<JobName> {
 
 pub fn weapon_sprite_path(job_class: u16, sex: u8, weapon_type: WeaponType) -> String {
     let job = job_name_kr(job_class);
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     let suffix = weapon_suffix(weapon_type);
     ragnarok_resources::sprite::player::weapon(job, sex_str, suffix)
 }
@@ -726,7 +726,7 @@ pub fn weapon_sprite_path(job_class: u16, sex: u8, weapon_type: WeaponType) -> S
 /// when the archive has no such file.
 pub fn weapon_item_sprite_path(job_class: u16, sex: u8, item_id: u16) -> String {
     let job = job_name_kr(job_class);
-    let sex_str = sex_kr(sex);
+    let sex_str = sex_name(sex);
     ragnarok_resources::sprite::player::weapon_by_item(job, sex_str, item_id)
 }
 
@@ -784,7 +784,7 @@ pub fn weapon_trail_sprite_path(
 
 /// The kick flash a TaeKwon-line actor wears in place of a weapon.
 pub fn kick_glow_sprite_path(job_class: u16, sex: u8) -> String {
-    ragnarok_resources::sprite::player::weapon(job_name_kr(job_class), sex_kr(sex), "_glow")
+    ragnarok_resources::sprite::player::weapon(job_name_kr(job_class), sex_name(sex), "_glow")
 }
 
 #[cfg(test)]
@@ -1202,11 +1202,11 @@ mod tests {
     fn head_palette_path_formats_correctly() {
         assert_eq!(
             head_palette_path(1, 0, 1, 3),
-            "data/palette/hair/hair2_male_3.pal"
+            "data/palette/head/head_2_male_3.pal"
         );
         assert_eq!(
             head_palette_path(5, 0, 0, 7),
-            "data/palette/hair/hair5_female_7.pal"
+            "data/palette/head/head_5_female_7.pal"
         );
     }
 
@@ -1214,11 +1214,11 @@ mod tests {
     fn head_zero_palette_follows_the_job() {
         assert_eq!(
             head_palette_path(0, 1, 1, 2),
-            "data/palette/hair/hair1_male_2.pal"
+            "data/palette/head/head_1_male_2.pal"
         );
         assert_eq!(
             head_palette_path(0, 0, 1, 2),
-            "data/palette/hair/hair2_male_2.pal"
+            "data/palette/head/head_2_male_2.pal"
         );
         assert_eq!(head_sprite_path(0, 1), "data/sprite/human/head/male/2_male");
     }

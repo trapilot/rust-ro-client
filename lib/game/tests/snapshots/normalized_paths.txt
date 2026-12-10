@@ -12877,251 +12877,251 @@ weapon 9999 1 34 data/sprite/human/novice/novice_male_sword
 gm_body 0 data/sprite/human/body/female/gm_female
 gm_weapon 0 data/sprite/human/gm/gm_female_sword
 head 0 0 data/sprite/human/head/female/2_female
-head_pal 0 0 0 data/palette/hair/hair2_female_2.pal
-head_pal 0 1 0 data/palette/hair/hair4_female_2.pal
-head_pal 0 6 0 data/palette/hair/hair6_female_2.pal
-head_pal 0 7 0 data/palette/hair/hair2_female_2.pal
-head_pal 0 4001 0 data/palette/hair/hair2_female_2.pal
+head_pal 0 0 0 data/palette/head/head_2_female_2.pal
+head_pal 0 1 0 data/palette/head/head_4_female_2.pal
+head_pal 0 6 0 data/palette/head/head_6_female_2.pal
+head_pal 0 7 0 data/palette/head/head_2_female_2.pal
+head_pal 0 4001 0 data/palette/head/head_2_female_2.pal
 head 1 0 data/sprite/human/head/female/2_female
-head_pal 1 0 0 data/palette/hair/hair2_female_2.pal
-head_pal 1 1 0 data/palette/hair/hair2_female_2.pal
-head_pal 1 6 0 data/palette/hair/hair2_female_2.pal
-head_pal 1 7 0 data/palette/hair/hair2_female_2.pal
-head_pal 1 4001 0 data/palette/hair/hair2_female_2.pal
+head_pal 1 0 0 data/palette/head/head_2_female_2.pal
+head_pal 1 1 0 data/palette/head/head_2_female_2.pal
+head_pal 1 6 0 data/palette/head/head_2_female_2.pal
+head_pal 1 7 0 data/palette/head/head_2_female_2.pal
+head_pal 1 4001 0 data/palette/head/head_2_female_2.pal
 head 2 0 data/sprite/human/head/female/4_female
-head_pal 2 0 0 data/palette/hair/hair4_female_2.pal
-head_pal 2 1 0 data/palette/hair/hair4_female_2.pal
-head_pal 2 6 0 data/palette/hair/hair4_female_2.pal
-head_pal 2 7 0 data/palette/hair/hair4_female_2.pal
-head_pal 2 4001 0 data/palette/hair/hair4_female_2.pal
+head_pal 2 0 0 data/palette/head/head_4_female_2.pal
+head_pal 2 1 0 data/palette/head/head_4_female_2.pal
+head_pal 2 6 0 data/palette/head/head_4_female_2.pal
+head_pal 2 7 0 data/palette/head/head_4_female_2.pal
+head_pal 2 4001 0 data/palette/head/head_4_female_2.pal
 head 3 0 data/sprite/human/head/female/7_female
-head_pal 3 0 0 data/palette/hair/hair7_female_2.pal
-head_pal 3 1 0 data/palette/hair/hair7_female_2.pal
-head_pal 3 6 0 data/palette/hair/hair7_female_2.pal
-head_pal 3 7 0 data/palette/hair/hair7_female_2.pal
-head_pal 3 4001 0 data/palette/hair/hair7_female_2.pal
+head_pal 3 0 0 data/palette/head/head_7_female_2.pal
+head_pal 3 1 0 data/palette/head/head_7_female_2.pal
+head_pal 3 6 0 data/palette/head/head_7_female_2.pal
+head_pal 3 7 0 data/palette/head/head_7_female_2.pal
+head_pal 3 4001 0 data/palette/head/head_7_female_2.pal
 head 4 0 data/sprite/human/head/female/1_female
-head_pal 4 0 0 data/palette/hair/hair1_female_2.pal
-head_pal 4 1 0 data/palette/hair/hair1_female_2.pal
-head_pal 4 6 0 data/palette/hair/hair1_female_2.pal
-head_pal 4 7 0 data/palette/hair/hair1_female_2.pal
-head_pal 4 4001 0 data/palette/hair/hair1_female_2.pal
+head_pal 4 0 0 data/palette/head/head_1_female_2.pal
+head_pal 4 1 0 data/palette/head/head_1_female_2.pal
+head_pal 4 6 0 data/palette/head/head_1_female_2.pal
+head_pal 4 7 0 data/palette/head/head_1_female_2.pal
+head_pal 4 4001 0 data/palette/head/head_1_female_2.pal
 head 5 0 data/sprite/human/head/female/5_female
-head_pal 5 0 0 data/palette/hair/hair5_female_2.pal
-head_pal 5 1 0 data/palette/hair/hair5_female_2.pal
-head_pal 5 6 0 data/palette/hair/hair5_female_2.pal
-head_pal 5 7 0 data/palette/hair/hair5_female_2.pal
-head_pal 5 4001 0 data/palette/hair/hair5_female_2.pal
+head_pal 5 0 0 data/palette/head/head_5_female_2.pal
+head_pal 5 1 0 data/palette/head/head_5_female_2.pal
+head_pal 5 6 0 data/palette/head/head_5_female_2.pal
+head_pal 5 7 0 data/palette/head/head_5_female_2.pal
+head_pal 5 4001 0 data/palette/head/head_5_female_2.pal
 head 6 0 data/sprite/human/head/female/3_female
-head_pal 6 0 0 data/palette/hair/hair3_female_2.pal
-head_pal 6 1 0 data/palette/hair/hair3_female_2.pal
-head_pal 6 6 0 data/palette/hair/hair3_female_2.pal
-head_pal 6 7 0 data/palette/hair/hair3_female_2.pal
-head_pal 6 4001 0 data/palette/hair/hair3_female_2.pal
+head_pal 6 0 0 data/palette/head/head_3_female_2.pal
+head_pal 6 1 0 data/palette/head/head_3_female_2.pal
+head_pal 6 6 0 data/palette/head/head_3_female_2.pal
+head_pal 6 7 0 data/palette/head/head_3_female_2.pal
+head_pal 6 4001 0 data/palette/head/head_3_female_2.pal
 head 7 0 data/sprite/human/head/female/6_female
-head_pal 7 0 0 data/palette/hair/hair6_female_2.pal
-head_pal 7 1 0 data/palette/hair/hair6_female_2.pal
-head_pal 7 6 0 data/palette/hair/hair6_female_2.pal
-head_pal 7 7 0 data/palette/hair/hair6_female_2.pal
-head_pal 7 4001 0 data/palette/hair/hair6_female_2.pal
+head_pal 7 0 0 data/palette/head/head_6_female_2.pal
+head_pal 7 1 0 data/palette/head/head_6_female_2.pal
+head_pal 7 6 0 data/palette/head/head_6_female_2.pal
+head_pal 7 7 0 data/palette/head/head_6_female_2.pal
+head_pal 7 4001 0 data/palette/head/head_6_female_2.pal
 head 8 0 data/sprite/human/head/female/12_female
-head_pal 8 0 0 data/palette/hair/hair12_female_2.pal
-head_pal 8 1 0 data/palette/hair/hair12_female_2.pal
-head_pal 8 6 0 data/palette/hair/hair12_female_2.pal
-head_pal 8 7 0 data/palette/hair/hair12_female_2.pal
-head_pal 8 4001 0 data/palette/hair/hair12_female_2.pal
+head_pal 8 0 0 data/palette/head/head_12_female_2.pal
+head_pal 8 1 0 data/palette/head/head_12_female_2.pal
+head_pal 8 6 0 data/palette/head/head_12_female_2.pal
+head_pal 8 7 0 data/palette/head/head_12_female_2.pal
+head_pal 8 4001 0 data/palette/head/head_12_female_2.pal
 head 9 0 data/sprite/human/head/female/10_female
-head_pal 9 0 0 data/palette/hair/hair10_female_2.pal
-head_pal 9 1 0 data/palette/hair/hair10_female_2.pal
-head_pal 9 6 0 data/palette/hair/hair10_female_2.pal
-head_pal 9 7 0 data/palette/hair/hair10_female_2.pal
-head_pal 9 4001 0 data/palette/hair/hair10_female_2.pal
+head_pal 9 0 0 data/palette/head/head_10_female_2.pal
+head_pal 9 1 0 data/palette/head/head_10_female_2.pal
+head_pal 9 6 0 data/palette/head/head_10_female_2.pal
+head_pal 9 7 0 data/palette/head/head_10_female_2.pal
+head_pal 9 4001 0 data/palette/head/head_10_female_2.pal
 head 10 0 data/sprite/human/head/female/9_female
-head_pal 10 0 0 data/palette/hair/hair9_female_2.pal
-head_pal 10 1 0 data/palette/hair/hair9_female_2.pal
-head_pal 10 6 0 data/palette/hair/hair9_female_2.pal
-head_pal 10 7 0 data/palette/hair/hair9_female_2.pal
-head_pal 10 4001 0 data/palette/hair/hair9_female_2.pal
+head_pal 10 0 0 data/palette/head/head_9_female_2.pal
+head_pal 10 1 0 data/palette/head/head_9_female_2.pal
+head_pal 10 6 0 data/palette/head/head_9_female_2.pal
+head_pal 10 7 0 data/palette/head/head_9_female_2.pal
+head_pal 10 4001 0 data/palette/head/head_9_female_2.pal
 head 11 0 data/sprite/human/head/female/11_female
-head_pal 11 0 0 data/palette/hair/hair11_female_2.pal
-head_pal 11 1 0 data/palette/hair/hair11_female_2.pal
-head_pal 11 6 0 data/palette/hair/hair11_female_2.pal
-head_pal 11 7 0 data/palette/hair/hair11_female_2.pal
-head_pal 11 4001 0 data/palette/hair/hair11_female_2.pal
+head_pal 11 0 0 data/palette/head/head_11_female_2.pal
+head_pal 11 1 0 data/palette/head/head_11_female_2.pal
+head_pal 11 6 0 data/palette/head/head_11_female_2.pal
+head_pal 11 7 0 data/palette/head/head_11_female_2.pal
+head_pal 11 4001 0 data/palette/head/head_11_female_2.pal
 head 12 0 data/sprite/human/head/female/8_female
-head_pal 12 0 0 data/palette/hair/hair8_female_2.pal
-head_pal 12 1 0 data/palette/hair/hair8_female_2.pal
-head_pal 12 6 0 data/palette/hair/hair8_female_2.pal
-head_pal 12 7 0 data/palette/hair/hair8_female_2.pal
-head_pal 12 4001 0 data/palette/hair/hair8_female_2.pal
+head_pal 12 0 0 data/palette/head/head_8_female_2.pal
+head_pal 12 1 0 data/palette/head/head_8_female_2.pal
+head_pal 12 6 0 data/palette/head/head_8_female_2.pal
+head_pal 12 7 0 data/palette/head/head_8_female_2.pal
+head_pal 12 4001 0 data/palette/head/head_8_female_2.pal
 head 13 0 data/sprite/human/head/female/13_female
-head_pal 13 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 13 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 13 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 13 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 13 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 13 0 0 data/palette/head/head_13_female_2.pal
+head_pal 13 1 0 data/palette/head/head_13_female_2.pal
+head_pal 13 6 0 data/palette/head/head_13_female_2.pal
+head_pal 13 7 0 data/palette/head/head_13_female_2.pal
+head_pal 13 4001 0 data/palette/head/head_13_female_2.pal
 head 14 0 data/sprite/human/head/female/14_female
-head_pal 14 0 0 data/palette/hair/hair14_female_2.pal
-head_pal 14 1 0 data/palette/hair/hair14_female_2.pal
-head_pal 14 6 0 data/palette/hair/hair14_female_2.pal
-head_pal 14 7 0 data/palette/hair/hair14_female_2.pal
-head_pal 14 4001 0 data/palette/hair/hair14_female_2.pal
+head_pal 14 0 0 data/palette/head/head_14_female_2.pal
+head_pal 14 1 0 data/palette/head/head_14_female_2.pal
+head_pal 14 6 0 data/palette/head/head_14_female_2.pal
+head_pal 14 7 0 data/palette/head/head_14_female_2.pal
+head_pal 14 4001 0 data/palette/head/head_14_female_2.pal
 head 15 0 data/sprite/human/head/female/15_female
-head_pal 15 0 0 data/palette/hair/hair15_female_2.pal
-head_pal 15 1 0 data/palette/hair/hair15_female_2.pal
-head_pal 15 6 0 data/palette/hair/hair15_female_2.pal
-head_pal 15 7 0 data/palette/hair/hair15_female_2.pal
-head_pal 15 4001 0 data/palette/hair/hair15_female_2.pal
+head_pal 15 0 0 data/palette/head/head_15_female_2.pal
+head_pal 15 1 0 data/palette/head/head_15_female_2.pal
+head_pal 15 6 0 data/palette/head/head_15_female_2.pal
+head_pal 15 7 0 data/palette/head/head_15_female_2.pal
+head_pal 15 4001 0 data/palette/head/head_15_female_2.pal
 head 16 0 data/sprite/human/head/female/16_female
-head_pal 16 0 0 data/palette/hair/hair16_female_2.pal
-head_pal 16 1 0 data/palette/hair/hair16_female_2.pal
-head_pal 16 6 0 data/palette/hair/hair16_female_2.pal
-head_pal 16 7 0 data/palette/hair/hair16_female_2.pal
-head_pal 16 4001 0 data/palette/hair/hair16_female_2.pal
+head_pal 16 0 0 data/palette/head/head_16_female_2.pal
+head_pal 16 1 0 data/palette/head/head_16_female_2.pal
+head_pal 16 6 0 data/palette/head/head_16_female_2.pal
+head_pal 16 7 0 data/palette/head/head_16_female_2.pal
+head_pal 16 4001 0 data/palette/head/head_16_female_2.pal
 head 17 0 data/sprite/human/head/female/17_female
-head_pal 17 0 0 data/palette/hair/hair17_female_2.pal
-head_pal 17 1 0 data/palette/hair/hair17_female_2.pal
-head_pal 17 6 0 data/palette/hair/hair17_female_2.pal
-head_pal 17 7 0 data/palette/hair/hair17_female_2.pal
-head_pal 17 4001 0 data/palette/hair/hair17_female_2.pal
+head_pal 17 0 0 data/palette/head/head_17_female_2.pal
+head_pal 17 1 0 data/palette/head/head_17_female_2.pal
+head_pal 17 6 0 data/palette/head/head_17_female_2.pal
+head_pal 17 7 0 data/palette/head/head_17_female_2.pal
+head_pal 17 4001 0 data/palette/head/head_17_female_2.pal
 head 18 0 data/sprite/human/head/female/18_female
-head_pal 18 0 0 data/palette/hair/hair18_female_2.pal
-head_pal 18 1 0 data/palette/hair/hair18_female_2.pal
-head_pal 18 6 0 data/palette/hair/hair18_female_2.pal
-head_pal 18 7 0 data/palette/hair/hair18_female_2.pal
-head_pal 18 4001 0 data/palette/hair/hair18_female_2.pal
+head_pal 18 0 0 data/palette/head/head_18_female_2.pal
+head_pal 18 1 0 data/palette/head/head_18_female_2.pal
+head_pal 18 6 0 data/palette/head/head_18_female_2.pal
+head_pal 18 7 0 data/palette/head/head_18_female_2.pal
+head_pal 18 4001 0 data/palette/head/head_18_female_2.pal
 head 19 0 data/sprite/human/head/female/19_female
-head_pal 19 0 0 data/palette/hair/hair19_female_2.pal
-head_pal 19 1 0 data/palette/hair/hair19_female_2.pal
-head_pal 19 6 0 data/palette/hair/hair19_female_2.pal
-head_pal 19 7 0 data/palette/hair/hair19_female_2.pal
-head_pal 19 4001 0 data/palette/hair/hair19_female_2.pal
+head_pal 19 0 0 data/palette/head/head_19_female_2.pal
+head_pal 19 1 0 data/palette/head/head_19_female_2.pal
+head_pal 19 6 0 data/palette/head/head_19_female_2.pal
+head_pal 19 7 0 data/palette/head/head_19_female_2.pal
+head_pal 19 4001 0 data/palette/head/head_19_female_2.pal
 head 20 0 data/sprite/human/head/female/20_female
-head_pal 20 0 0 data/palette/hair/hair20_female_2.pal
-head_pal 20 1 0 data/palette/hair/hair20_female_2.pal
-head_pal 20 6 0 data/palette/hair/hair20_female_2.pal
-head_pal 20 7 0 data/palette/hair/hair20_female_2.pal
-head_pal 20 4001 0 data/palette/hair/hair20_female_2.pal
+head_pal 20 0 0 data/palette/head/head_20_female_2.pal
+head_pal 20 1 0 data/palette/head/head_20_female_2.pal
+head_pal 20 6 0 data/palette/head/head_20_female_2.pal
+head_pal 20 7 0 data/palette/head/head_20_female_2.pal
+head_pal 20 4001 0 data/palette/head/head_20_female_2.pal
 head 21 0 data/sprite/human/head/female/21_female
-head_pal 21 0 0 data/palette/hair/hair21_female_2.pal
-head_pal 21 1 0 data/palette/hair/hair21_female_2.pal
-head_pal 21 6 0 data/palette/hair/hair21_female_2.pal
-head_pal 21 7 0 data/palette/hair/hair21_female_2.pal
-head_pal 21 4001 0 data/palette/hair/hair21_female_2.pal
+head_pal 21 0 0 data/palette/head/head_21_female_2.pal
+head_pal 21 1 0 data/palette/head/head_21_female_2.pal
+head_pal 21 6 0 data/palette/head/head_21_female_2.pal
+head_pal 21 7 0 data/palette/head/head_21_female_2.pal
+head_pal 21 4001 0 data/palette/head/head_21_female_2.pal
 head 22 0 data/sprite/human/head/female/22_female
-head_pal 22 0 0 data/palette/hair/hair22_female_2.pal
-head_pal 22 1 0 data/palette/hair/hair22_female_2.pal
-head_pal 22 6 0 data/palette/hair/hair22_female_2.pal
-head_pal 22 7 0 data/palette/hair/hair22_female_2.pal
-head_pal 22 4001 0 data/palette/hair/hair22_female_2.pal
+head_pal 22 0 0 data/palette/head/head_22_female_2.pal
+head_pal 22 1 0 data/palette/head/head_22_female_2.pal
+head_pal 22 6 0 data/palette/head/head_22_female_2.pal
+head_pal 22 7 0 data/palette/head/head_22_female_2.pal
+head_pal 22 4001 0 data/palette/head/head_22_female_2.pal
 head 23 0 data/sprite/human/head/female/23_female
-head_pal 23 0 0 data/palette/hair/hair23_female_2.pal
-head_pal 23 1 0 data/palette/hair/hair23_female_2.pal
-head_pal 23 6 0 data/palette/hair/hair23_female_2.pal
-head_pal 23 7 0 data/palette/hair/hair23_female_2.pal
-head_pal 23 4001 0 data/palette/hair/hair23_female_2.pal
+head_pal 23 0 0 data/palette/head/head_23_female_2.pal
+head_pal 23 1 0 data/palette/head/head_23_female_2.pal
+head_pal 23 6 0 data/palette/head/head_23_female_2.pal
+head_pal 23 7 0 data/palette/head/head_23_female_2.pal
+head_pal 23 4001 0 data/palette/head/head_23_female_2.pal
 head 24 0 data/sprite/human/head/female/24_female
-head_pal 24 0 0 data/palette/hair/hair24_female_2.pal
-head_pal 24 1 0 data/palette/hair/hair24_female_2.pal
-head_pal 24 6 0 data/palette/hair/hair24_female_2.pal
-head_pal 24 7 0 data/palette/hair/hair24_female_2.pal
-head_pal 24 4001 0 data/palette/hair/hair24_female_2.pal
+head_pal 24 0 0 data/palette/head/head_24_female_2.pal
+head_pal 24 1 0 data/palette/head/head_24_female_2.pal
+head_pal 24 6 0 data/palette/head/head_24_female_2.pal
+head_pal 24 7 0 data/palette/head/head_24_female_2.pal
+head_pal 24 4001 0 data/palette/head/head_24_female_2.pal
 head 25 0 data/sprite/human/head/female/25_female
-head_pal 25 0 0 data/palette/hair/hair25_female_2.pal
-head_pal 25 1 0 data/palette/hair/hair25_female_2.pal
-head_pal 25 6 0 data/palette/hair/hair25_female_2.pal
-head_pal 25 7 0 data/palette/hair/hair25_female_2.pal
-head_pal 25 4001 0 data/palette/hair/hair25_female_2.pal
+head_pal 25 0 0 data/palette/head/head_25_female_2.pal
+head_pal 25 1 0 data/palette/head/head_25_female_2.pal
+head_pal 25 6 0 data/palette/head/head_25_female_2.pal
+head_pal 25 7 0 data/palette/head/head_25_female_2.pal
+head_pal 25 4001 0 data/palette/head/head_25_female_2.pal
 head 26 0 data/sprite/human/head/female/13_female
-head_pal 26 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 26 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 26 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 26 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 26 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 26 0 0 data/palette/head/head_13_female_2.pal
+head_pal 26 1 0 data/palette/head/head_13_female_2.pal
+head_pal 26 6 0 data/palette/head/head_13_female_2.pal
+head_pal 26 7 0 data/palette/head/head_13_female_2.pal
+head_pal 26 4001 0 data/palette/head/head_13_female_2.pal
 head 27 0 data/sprite/human/head/female/13_female
-head_pal 27 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 27 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 27 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 27 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 27 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 27 0 0 data/palette/head/head_13_female_2.pal
+head_pal 27 1 0 data/palette/head/head_13_female_2.pal
+head_pal 27 6 0 data/palette/head/head_13_female_2.pal
+head_pal 27 7 0 data/palette/head/head_13_female_2.pal
+head_pal 27 4001 0 data/palette/head/head_13_female_2.pal
 head 28 0 data/sprite/human/head/female/13_female
-head_pal 28 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 28 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 28 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 28 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 28 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 28 0 0 data/palette/head/head_13_female_2.pal
+head_pal 28 1 0 data/palette/head/head_13_female_2.pal
+head_pal 28 6 0 data/palette/head/head_13_female_2.pal
+head_pal 28 7 0 data/palette/head/head_13_female_2.pal
+head_pal 28 4001 0 data/palette/head/head_13_female_2.pal
 head 29 0 data/sprite/human/head/female/13_female
-head_pal 29 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 29 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 29 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 29 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 29 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 29 0 0 data/palette/head/head_13_female_2.pal
+head_pal 29 1 0 data/palette/head/head_13_female_2.pal
+head_pal 29 6 0 data/palette/head/head_13_female_2.pal
+head_pal 29 7 0 data/palette/head/head_13_female_2.pal
+head_pal 29 4001 0 data/palette/head/head_13_female_2.pal
 head 30 0 data/sprite/human/head/female/13_female
-head_pal 30 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 30 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 30 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 30 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 30 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 30 0 0 data/palette/head/head_13_female_2.pal
+head_pal 30 1 0 data/palette/head/head_13_female_2.pal
+head_pal 30 6 0 data/palette/head/head_13_female_2.pal
+head_pal 30 7 0 data/palette/head/head_13_female_2.pal
+head_pal 30 4001 0 data/palette/head/head_13_female_2.pal
 head 31 0 data/sprite/human/head/female/13_female
-head_pal 31 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 31 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 31 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 31 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 31 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 31 0 0 data/palette/head/head_13_female_2.pal
+head_pal 31 1 0 data/palette/head/head_13_female_2.pal
+head_pal 31 6 0 data/palette/head/head_13_female_2.pal
+head_pal 31 7 0 data/palette/head/head_13_female_2.pal
+head_pal 31 4001 0 data/palette/head/head_13_female_2.pal
 head 32 0 data/sprite/human/head/female/13_female
-head_pal 32 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 32 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 32 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 32 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 32 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 32 0 0 data/palette/head/head_13_female_2.pal
+head_pal 32 1 0 data/palette/head/head_13_female_2.pal
+head_pal 32 6 0 data/palette/head/head_13_female_2.pal
+head_pal 32 7 0 data/palette/head/head_13_female_2.pal
+head_pal 32 4001 0 data/palette/head/head_13_female_2.pal
 head 33 0 data/sprite/human/head/female/13_female
-head_pal 33 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 33 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 33 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 33 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 33 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 33 0 0 data/palette/head/head_13_female_2.pal
+head_pal 33 1 0 data/palette/head/head_13_female_2.pal
+head_pal 33 6 0 data/palette/head/head_13_female_2.pal
+head_pal 33 7 0 data/palette/head/head_13_female_2.pal
+head_pal 33 4001 0 data/palette/head/head_13_female_2.pal
 head 34 0 data/sprite/human/head/female/13_female
-head_pal 34 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 34 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 34 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 34 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 34 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 34 0 0 data/palette/head/head_13_female_2.pal
+head_pal 34 1 0 data/palette/head/head_13_female_2.pal
+head_pal 34 6 0 data/palette/head/head_13_female_2.pal
+head_pal 34 7 0 data/palette/head/head_13_female_2.pal
+head_pal 34 4001 0 data/palette/head/head_13_female_2.pal
 head 35 0 data/sprite/human/head/female/13_female
-head_pal 35 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 35 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 35 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 35 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 35 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 35 0 0 data/palette/head/head_13_female_2.pal
+head_pal 35 1 0 data/palette/head/head_13_female_2.pal
+head_pal 35 6 0 data/palette/head/head_13_female_2.pal
+head_pal 35 7 0 data/palette/head/head_13_female_2.pal
+head_pal 35 4001 0 data/palette/head/head_13_female_2.pal
 head 36 0 data/sprite/human/head/female/13_female
-head_pal 36 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 36 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 36 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 36 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 36 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 36 0 0 data/palette/head/head_13_female_2.pal
+head_pal 36 1 0 data/palette/head/head_13_female_2.pal
+head_pal 36 6 0 data/palette/head/head_13_female_2.pal
+head_pal 36 7 0 data/palette/head/head_13_female_2.pal
+head_pal 36 4001 0 data/palette/head/head_13_female_2.pal
 head 37 0 data/sprite/human/head/female/13_female
-head_pal 37 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 37 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 37 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 37 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 37 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 37 0 0 data/palette/head/head_13_female_2.pal
+head_pal 37 1 0 data/palette/head/head_13_female_2.pal
+head_pal 37 6 0 data/palette/head/head_13_female_2.pal
+head_pal 37 7 0 data/palette/head/head_13_female_2.pal
+head_pal 37 4001 0 data/palette/head/head_13_female_2.pal
 head 38 0 data/sprite/human/head/female/13_female
-head_pal 38 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 38 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 38 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 38 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 38 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 38 0 0 data/palette/head/head_13_female_2.pal
+head_pal 38 1 0 data/palette/head/head_13_female_2.pal
+head_pal 38 6 0 data/palette/head/head_13_female_2.pal
+head_pal 38 7 0 data/palette/head/head_13_female_2.pal
+head_pal 38 4001 0 data/palette/head/head_13_female_2.pal
 head 39 0 data/sprite/human/head/female/13_female
-head_pal 39 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 39 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 39 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 39 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 39 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 39 0 0 data/palette/head/head_13_female_2.pal
+head_pal 39 1 0 data/palette/head/head_13_female_2.pal
+head_pal 39 6 0 data/palette/head/head_13_female_2.pal
+head_pal 39 7 0 data/palette/head/head_13_female_2.pal
+head_pal 39 4001 0 data/palette/head/head_13_female_2.pal
 head 40 0 data/sprite/human/head/female/13_female
-head_pal 40 0 0 data/palette/hair/hair13_female_2.pal
-head_pal 40 1 0 data/palette/hair/hair13_female_2.pal
-head_pal 40 6 0 data/palette/hair/hair13_female_2.pal
-head_pal 40 7 0 data/palette/hair/hair13_female_2.pal
-head_pal 40 4001 0 data/palette/hair/hair13_female_2.pal
+head_pal 40 0 0 data/palette/head/head_13_female_2.pal
+head_pal 40 1 0 data/palette/head/head_13_female_2.pal
+head_pal 40 6 0 data/palette/head/head_13_female_2.pal
+head_pal 40 7 0 data/palette/head/head_13_female_2.pal
+head_pal 40 4001 0 data/palette/head/head_13_female_2.pal
 headgear _goggles 0 data/sprite/accessory/female/female_goggles
 headgear _고글 0 data/sprite/accessory/female/female_goggles
 headgear _RTC3등투구 0 data/sprite/accessory/female/female_rtc3place_helm
@@ -13129,251 +13129,251 @@ headgear  0 data/sprite/accessory/female/female
 gm_body 1 data/sprite/human/body/male/gm_male
 gm_weapon 1 data/sprite/human/gm/gm_male_sword
 head 0 1 data/sprite/human/head/male/2_male
-head_pal 0 0 1 data/palette/hair/hair2_male_2.pal
-head_pal 0 1 1 data/palette/hair/hair1_male_2.pal
-head_pal 0 6 1 data/palette/hair/hair6_male_2.pal
-head_pal 0 7 1 data/palette/hair/hair2_male_2.pal
-head_pal 0 4001 1 data/palette/hair/hair2_male_2.pal
+head_pal 0 0 1 data/palette/head/head_2_male_2.pal
+head_pal 0 1 1 data/palette/head/head_1_male_2.pal
+head_pal 0 6 1 data/palette/head/head_6_male_2.pal
+head_pal 0 7 1 data/palette/head/head_2_male_2.pal
+head_pal 0 4001 1 data/palette/head/head_2_male_2.pal
 head 1 1 data/sprite/human/head/male/2_male
-head_pal 1 0 1 data/palette/hair/hair2_male_2.pal
-head_pal 1 1 1 data/palette/hair/hair2_male_2.pal
-head_pal 1 6 1 data/palette/hair/hair2_male_2.pal
-head_pal 1 7 1 data/palette/hair/hair2_male_2.pal
-head_pal 1 4001 1 data/palette/hair/hair2_male_2.pal
+head_pal 1 0 1 data/palette/head/head_2_male_2.pal
+head_pal 1 1 1 data/palette/head/head_2_male_2.pal
+head_pal 1 6 1 data/palette/head/head_2_male_2.pal
+head_pal 1 7 1 data/palette/head/head_2_male_2.pal
+head_pal 1 4001 1 data/palette/head/head_2_male_2.pal
 head 2 1 data/sprite/human/head/male/1_male
-head_pal 2 0 1 data/palette/hair/hair1_male_2.pal
-head_pal 2 1 1 data/palette/hair/hair1_male_2.pal
-head_pal 2 6 1 data/palette/hair/hair1_male_2.pal
-head_pal 2 7 1 data/palette/hair/hair1_male_2.pal
-head_pal 2 4001 1 data/palette/hair/hair1_male_2.pal
+head_pal 2 0 1 data/palette/head/head_1_male_2.pal
+head_pal 2 1 1 data/palette/head/head_1_male_2.pal
+head_pal 2 6 1 data/palette/head/head_1_male_2.pal
+head_pal 2 7 1 data/palette/head/head_1_male_2.pal
+head_pal 2 4001 1 data/palette/head/head_1_male_2.pal
 head 3 1 data/sprite/human/head/male/7_male
-head_pal 3 0 1 data/palette/hair/hair7_male_2.pal
-head_pal 3 1 1 data/palette/hair/hair7_male_2.pal
-head_pal 3 6 1 data/palette/hair/hair7_male_2.pal
-head_pal 3 7 1 data/palette/hair/hair7_male_2.pal
-head_pal 3 4001 1 data/palette/hair/hair7_male_2.pal
+head_pal 3 0 1 data/palette/head/head_7_male_2.pal
+head_pal 3 1 1 data/palette/head/head_7_male_2.pal
+head_pal 3 6 1 data/palette/head/head_7_male_2.pal
+head_pal 3 7 1 data/palette/head/head_7_male_2.pal
+head_pal 3 4001 1 data/palette/head/head_7_male_2.pal
 head 4 1 data/sprite/human/head/male/5_male
-head_pal 4 0 1 data/palette/hair/hair5_male_2.pal
-head_pal 4 1 1 data/palette/hair/hair5_male_2.pal
-head_pal 4 6 1 data/palette/hair/hair5_male_2.pal
-head_pal 4 7 1 data/palette/hair/hair5_male_2.pal
-head_pal 4 4001 1 data/palette/hair/hair5_male_2.pal
+head_pal 4 0 1 data/palette/head/head_5_male_2.pal
+head_pal 4 1 1 data/palette/head/head_5_male_2.pal
+head_pal 4 6 1 data/palette/head/head_5_male_2.pal
+head_pal 4 7 1 data/palette/head/head_5_male_2.pal
+head_pal 4 4001 1 data/palette/head/head_5_male_2.pal
 head 5 1 data/sprite/human/head/male/4_male
-head_pal 5 0 1 data/palette/hair/hair4_male_2.pal
-head_pal 5 1 1 data/palette/hair/hair4_male_2.pal
-head_pal 5 6 1 data/palette/hair/hair4_male_2.pal
-head_pal 5 7 1 data/palette/hair/hair4_male_2.pal
-head_pal 5 4001 1 data/palette/hair/hair4_male_2.pal
+head_pal 5 0 1 data/palette/head/head_4_male_2.pal
+head_pal 5 1 1 data/palette/head/head_4_male_2.pal
+head_pal 5 6 1 data/palette/head/head_4_male_2.pal
+head_pal 5 7 1 data/palette/head/head_4_male_2.pal
+head_pal 5 4001 1 data/palette/head/head_4_male_2.pal
 head 6 1 data/sprite/human/head/male/3_male
-head_pal 6 0 1 data/palette/hair/hair3_male_2.pal
-head_pal 6 1 1 data/palette/hair/hair3_male_2.pal
-head_pal 6 6 1 data/palette/hair/hair3_male_2.pal
-head_pal 6 7 1 data/palette/hair/hair3_male_2.pal
-head_pal 6 4001 1 data/palette/hair/hair3_male_2.pal
+head_pal 6 0 1 data/palette/head/head_3_male_2.pal
+head_pal 6 1 1 data/palette/head/head_3_male_2.pal
+head_pal 6 6 1 data/palette/head/head_3_male_2.pal
+head_pal 6 7 1 data/palette/head/head_3_male_2.pal
+head_pal 6 4001 1 data/palette/head/head_3_male_2.pal
 head 7 1 data/sprite/human/head/male/6_male
-head_pal 7 0 1 data/palette/hair/hair6_male_2.pal
-head_pal 7 1 1 data/palette/hair/hair6_male_2.pal
-head_pal 7 6 1 data/palette/hair/hair6_male_2.pal
-head_pal 7 7 1 data/palette/hair/hair6_male_2.pal
-head_pal 7 4001 1 data/palette/hair/hair6_male_2.pal
+head_pal 7 0 1 data/palette/head/head_6_male_2.pal
+head_pal 7 1 1 data/palette/head/head_6_male_2.pal
+head_pal 7 6 1 data/palette/head/head_6_male_2.pal
+head_pal 7 7 1 data/palette/head/head_6_male_2.pal
+head_pal 7 4001 1 data/palette/head/head_6_male_2.pal
 head 8 1 data/sprite/human/head/male/8_male
-head_pal 8 0 1 data/palette/hair/hair8_male_2.pal
-head_pal 8 1 1 data/palette/hair/hair8_male_2.pal
-head_pal 8 6 1 data/palette/hair/hair8_male_2.pal
-head_pal 8 7 1 data/palette/hair/hair8_male_2.pal
-head_pal 8 4001 1 data/palette/hair/hair8_male_2.pal
+head_pal 8 0 1 data/palette/head/head_8_male_2.pal
+head_pal 8 1 1 data/palette/head/head_8_male_2.pal
+head_pal 8 6 1 data/palette/head/head_8_male_2.pal
+head_pal 8 7 1 data/palette/head/head_8_male_2.pal
+head_pal 8 4001 1 data/palette/head/head_8_male_2.pal
 head 9 1 data/sprite/human/head/male/9_male
-head_pal 9 0 1 data/palette/hair/hair9_male_2.pal
-head_pal 9 1 1 data/palette/hair/hair9_male_2.pal
-head_pal 9 6 1 data/palette/hair/hair9_male_2.pal
-head_pal 9 7 1 data/palette/hair/hair9_male_2.pal
-head_pal 9 4001 1 data/palette/hair/hair9_male_2.pal
+head_pal 9 0 1 data/palette/head/head_9_male_2.pal
+head_pal 9 1 1 data/palette/head/head_9_male_2.pal
+head_pal 9 6 1 data/palette/head/head_9_male_2.pal
+head_pal 9 7 1 data/palette/head/head_9_male_2.pal
+head_pal 9 4001 1 data/palette/head/head_9_male_2.pal
 head 10 1 data/sprite/human/head/male/10_male
-head_pal 10 0 1 data/palette/hair/hair10_male_2.pal
-head_pal 10 1 1 data/palette/hair/hair10_male_2.pal
-head_pal 10 6 1 data/palette/hair/hair10_male_2.pal
-head_pal 10 7 1 data/palette/hair/hair10_male_2.pal
-head_pal 10 4001 1 data/palette/hair/hair10_male_2.pal
+head_pal 10 0 1 data/palette/head/head_10_male_2.pal
+head_pal 10 1 1 data/palette/head/head_10_male_2.pal
+head_pal 10 6 1 data/palette/head/head_10_male_2.pal
+head_pal 10 7 1 data/palette/head/head_10_male_2.pal
+head_pal 10 4001 1 data/palette/head/head_10_male_2.pal
 head 11 1 data/sprite/human/head/male/12_male
-head_pal 11 0 1 data/palette/hair/hair12_male_2.pal
-head_pal 11 1 1 data/palette/hair/hair12_male_2.pal
-head_pal 11 6 1 data/palette/hair/hair12_male_2.pal
-head_pal 11 7 1 data/palette/hair/hair12_male_2.pal
-head_pal 11 4001 1 data/palette/hair/hair12_male_2.pal
+head_pal 11 0 1 data/palette/head/head_12_male_2.pal
+head_pal 11 1 1 data/palette/head/head_12_male_2.pal
+head_pal 11 6 1 data/palette/head/head_12_male_2.pal
+head_pal 11 7 1 data/palette/head/head_12_male_2.pal
+head_pal 11 4001 1 data/palette/head/head_12_male_2.pal
 head 12 1 data/sprite/human/head/male/11_male
-head_pal 12 0 1 data/palette/hair/hair11_male_2.pal
-head_pal 12 1 1 data/palette/hair/hair11_male_2.pal
-head_pal 12 6 1 data/palette/hair/hair11_male_2.pal
-head_pal 12 7 1 data/palette/hair/hair11_male_2.pal
-head_pal 12 4001 1 data/palette/hair/hair11_male_2.pal
+head_pal 12 0 1 data/palette/head/head_11_male_2.pal
+head_pal 12 1 1 data/palette/head/head_11_male_2.pal
+head_pal 12 6 1 data/palette/head/head_11_male_2.pal
+head_pal 12 7 1 data/palette/head/head_11_male_2.pal
+head_pal 12 4001 1 data/palette/head/head_11_male_2.pal
 head 13 1 data/sprite/human/head/male/13_male
-head_pal 13 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 13 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 13 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 13 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 13 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 13 0 1 data/palette/head/head_13_male_2.pal
+head_pal 13 1 1 data/palette/head/head_13_male_2.pal
+head_pal 13 6 1 data/palette/head/head_13_male_2.pal
+head_pal 13 7 1 data/palette/head/head_13_male_2.pal
+head_pal 13 4001 1 data/palette/head/head_13_male_2.pal
 head 14 1 data/sprite/human/head/male/14_male
-head_pal 14 0 1 data/palette/hair/hair14_male_2.pal
-head_pal 14 1 1 data/palette/hair/hair14_male_2.pal
-head_pal 14 6 1 data/palette/hair/hair14_male_2.pal
-head_pal 14 7 1 data/palette/hair/hair14_male_2.pal
-head_pal 14 4001 1 data/palette/hair/hair14_male_2.pal
+head_pal 14 0 1 data/palette/head/head_14_male_2.pal
+head_pal 14 1 1 data/palette/head/head_14_male_2.pal
+head_pal 14 6 1 data/palette/head/head_14_male_2.pal
+head_pal 14 7 1 data/palette/head/head_14_male_2.pal
+head_pal 14 4001 1 data/palette/head/head_14_male_2.pal
 head 15 1 data/sprite/human/head/male/15_male
-head_pal 15 0 1 data/palette/hair/hair15_male_2.pal
-head_pal 15 1 1 data/palette/hair/hair15_male_2.pal
-head_pal 15 6 1 data/palette/hair/hair15_male_2.pal
-head_pal 15 7 1 data/palette/hair/hair15_male_2.pal
-head_pal 15 4001 1 data/palette/hair/hair15_male_2.pal
+head_pal 15 0 1 data/palette/head/head_15_male_2.pal
+head_pal 15 1 1 data/palette/head/head_15_male_2.pal
+head_pal 15 6 1 data/palette/head/head_15_male_2.pal
+head_pal 15 7 1 data/palette/head/head_15_male_2.pal
+head_pal 15 4001 1 data/palette/head/head_15_male_2.pal
 head 16 1 data/sprite/human/head/male/16_male
-head_pal 16 0 1 data/palette/hair/hair16_male_2.pal
-head_pal 16 1 1 data/palette/hair/hair16_male_2.pal
-head_pal 16 6 1 data/palette/hair/hair16_male_2.pal
-head_pal 16 7 1 data/palette/hair/hair16_male_2.pal
-head_pal 16 4001 1 data/palette/hair/hair16_male_2.pal
+head_pal 16 0 1 data/palette/head/head_16_male_2.pal
+head_pal 16 1 1 data/palette/head/head_16_male_2.pal
+head_pal 16 6 1 data/palette/head/head_16_male_2.pal
+head_pal 16 7 1 data/palette/head/head_16_male_2.pal
+head_pal 16 4001 1 data/palette/head/head_16_male_2.pal
 head 17 1 data/sprite/human/head/male/17_male
-head_pal 17 0 1 data/palette/hair/hair17_male_2.pal
-head_pal 17 1 1 data/palette/hair/hair17_male_2.pal
-head_pal 17 6 1 data/palette/hair/hair17_male_2.pal
-head_pal 17 7 1 data/palette/hair/hair17_male_2.pal
-head_pal 17 4001 1 data/palette/hair/hair17_male_2.pal
+head_pal 17 0 1 data/palette/head/head_17_male_2.pal
+head_pal 17 1 1 data/palette/head/head_17_male_2.pal
+head_pal 17 6 1 data/palette/head/head_17_male_2.pal
+head_pal 17 7 1 data/palette/head/head_17_male_2.pal
+head_pal 17 4001 1 data/palette/head/head_17_male_2.pal
 head 18 1 data/sprite/human/head/male/18_male
-head_pal 18 0 1 data/palette/hair/hair18_male_2.pal
-head_pal 18 1 1 data/palette/hair/hair18_male_2.pal
-head_pal 18 6 1 data/palette/hair/hair18_male_2.pal
-head_pal 18 7 1 data/palette/hair/hair18_male_2.pal
-head_pal 18 4001 1 data/palette/hair/hair18_male_2.pal
+head_pal 18 0 1 data/palette/head/head_18_male_2.pal
+head_pal 18 1 1 data/palette/head/head_18_male_2.pal
+head_pal 18 6 1 data/palette/head/head_18_male_2.pal
+head_pal 18 7 1 data/palette/head/head_18_male_2.pal
+head_pal 18 4001 1 data/palette/head/head_18_male_2.pal
 head 19 1 data/sprite/human/head/male/19_male
-head_pal 19 0 1 data/palette/hair/hair19_male_2.pal
-head_pal 19 1 1 data/palette/hair/hair19_male_2.pal
-head_pal 19 6 1 data/palette/hair/hair19_male_2.pal
-head_pal 19 7 1 data/palette/hair/hair19_male_2.pal
-head_pal 19 4001 1 data/palette/hair/hair19_male_2.pal
+head_pal 19 0 1 data/palette/head/head_19_male_2.pal
+head_pal 19 1 1 data/palette/head/head_19_male_2.pal
+head_pal 19 6 1 data/palette/head/head_19_male_2.pal
+head_pal 19 7 1 data/palette/head/head_19_male_2.pal
+head_pal 19 4001 1 data/palette/head/head_19_male_2.pal
 head 20 1 data/sprite/human/head/male/20_male
-head_pal 20 0 1 data/palette/hair/hair20_male_2.pal
-head_pal 20 1 1 data/palette/hair/hair20_male_2.pal
-head_pal 20 6 1 data/palette/hair/hair20_male_2.pal
-head_pal 20 7 1 data/palette/hair/hair20_male_2.pal
-head_pal 20 4001 1 data/palette/hair/hair20_male_2.pal
+head_pal 20 0 1 data/palette/head/head_20_male_2.pal
+head_pal 20 1 1 data/palette/head/head_20_male_2.pal
+head_pal 20 6 1 data/palette/head/head_20_male_2.pal
+head_pal 20 7 1 data/palette/head/head_20_male_2.pal
+head_pal 20 4001 1 data/palette/head/head_20_male_2.pal
 head 21 1 data/sprite/human/head/male/21_male
-head_pal 21 0 1 data/palette/hair/hair21_male_2.pal
-head_pal 21 1 1 data/palette/hair/hair21_male_2.pal
-head_pal 21 6 1 data/palette/hair/hair21_male_2.pal
-head_pal 21 7 1 data/palette/hair/hair21_male_2.pal
-head_pal 21 4001 1 data/palette/hair/hair21_male_2.pal
+head_pal 21 0 1 data/palette/head/head_21_male_2.pal
+head_pal 21 1 1 data/palette/head/head_21_male_2.pal
+head_pal 21 6 1 data/palette/head/head_21_male_2.pal
+head_pal 21 7 1 data/palette/head/head_21_male_2.pal
+head_pal 21 4001 1 data/palette/head/head_21_male_2.pal
 head 22 1 data/sprite/human/head/male/22_male
-head_pal 22 0 1 data/palette/hair/hair22_male_2.pal
-head_pal 22 1 1 data/palette/hair/hair22_male_2.pal
-head_pal 22 6 1 data/palette/hair/hair22_male_2.pal
-head_pal 22 7 1 data/palette/hair/hair22_male_2.pal
-head_pal 22 4001 1 data/palette/hair/hair22_male_2.pal
+head_pal 22 0 1 data/palette/head/head_22_male_2.pal
+head_pal 22 1 1 data/palette/head/head_22_male_2.pal
+head_pal 22 6 1 data/palette/head/head_22_male_2.pal
+head_pal 22 7 1 data/palette/head/head_22_male_2.pal
+head_pal 22 4001 1 data/palette/head/head_22_male_2.pal
 head 23 1 data/sprite/human/head/male/23_male
-head_pal 23 0 1 data/palette/hair/hair23_male_2.pal
-head_pal 23 1 1 data/palette/hair/hair23_male_2.pal
-head_pal 23 6 1 data/palette/hair/hair23_male_2.pal
-head_pal 23 7 1 data/palette/hair/hair23_male_2.pal
-head_pal 23 4001 1 data/palette/hair/hair23_male_2.pal
+head_pal 23 0 1 data/palette/head/head_23_male_2.pal
+head_pal 23 1 1 data/palette/head/head_23_male_2.pal
+head_pal 23 6 1 data/palette/head/head_23_male_2.pal
+head_pal 23 7 1 data/palette/head/head_23_male_2.pal
+head_pal 23 4001 1 data/palette/head/head_23_male_2.pal
 head 24 1 data/sprite/human/head/male/24_male
-head_pal 24 0 1 data/palette/hair/hair24_male_2.pal
-head_pal 24 1 1 data/palette/hair/hair24_male_2.pal
-head_pal 24 6 1 data/palette/hair/hair24_male_2.pal
-head_pal 24 7 1 data/palette/hair/hair24_male_2.pal
-head_pal 24 4001 1 data/palette/hair/hair24_male_2.pal
+head_pal 24 0 1 data/palette/head/head_24_male_2.pal
+head_pal 24 1 1 data/palette/head/head_24_male_2.pal
+head_pal 24 6 1 data/palette/head/head_24_male_2.pal
+head_pal 24 7 1 data/palette/head/head_24_male_2.pal
+head_pal 24 4001 1 data/palette/head/head_24_male_2.pal
 head 25 1 data/sprite/human/head/male/25_male
-head_pal 25 0 1 data/palette/hair/hair25_male_2.pal
-head_pal 25 1 1 data/palette/hair/hair25_male_2.pal
-head_pal 25 6 1 data/palette/hair/hair25_male_2.pal
-head_pal 25 7 1 data/palette/hair/hair25_male_2.pal
-head_pal 25 4001 1 data/palette/hair/hair25_male_2.pal
+head_pal 25 0 1 data/palette/head/head_25_male_2.pal
+head_pal 25 1 1 data/palette/head/head_25_male_2.pal
+head_pal 25 6 1 data/palette/head/head_25_male_2.pal
+head_pal 25 7 1 data/palette/head/head_25_male_2.pal
+head_pal 25 4001 1 data/palette/head/head_25_male_2.pal
 head 26 1 data/sprite/human/head/male/13_male
-head_pal 26 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 26 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 26 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 26 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 26 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 26 0 1 data/palette/head/head_13_male_2.pal
+head_pal 26 1 1 data/palette/head/head_13_male_2.pal
+head_pal 26 6 1 data/palette/head/head_13_male_2.pal
+head_pal 26 7 1 data/palette/head/head_13_male_2.pal
+head_pal 26 4001 1 data/palette/head/head_13_male_2.pal
 head 27 1 data/sprite/human/head/male/13_male
-head_pal 27 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 27 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 27 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 27 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 27 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 27 0 1 data/palette/head/head_13_male_2.pal
+head_pal 27 1 1 data/palette/head/head_13_male_2.pal
+head_pal 27 6 1 data/palette/head/head_13_male_2.pal
+head_pal 27 7 1 data/palette/head/head_13_male_2.pal
+head_pal 27 4001 1 data/palette/head/head_13_male_2.pal
 head 28 1 data/sprite/human/head/male/13_male
-head_pal 28 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 28 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 28 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 28 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 28 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 28 0 1 data/palette/head/head_13_male_2.pal
+head_pal 28 1 1 data/palette/head/head_13_male_2.pal
+head_pal 28 6 1 data/palette/head/head_13_male_2.pal
+head_pal 28 7 1 data/palette/head/head_13_male_2.pal
+head_pal 28 4001 1 data/palette/head/head_13_male_2.pal
 head 29 1 data/sprite/human/head/male/13_male
-head_pal 29 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 29 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 29 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 29 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 29 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 29 0 1 data/palette/head/head_13_male_2.pal
+head_pal 29 1 1 data/palette/head/head_13_male_2.pal
+head_pal 29 6 1 data/palette/head/head_13_male_2.pal
+head_pal 29 7 1 data/palette/head/head_13_male_2.pal
+head_pal 29 4001 1 data/palette/head/head_13_male_2.pal
 head 30 1 data/sprite/human/head/male/13_male
-head_pal 30 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 30 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 30 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 30 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 30 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 30 0 1 data/palette/head/head_13_male_2.pal
+head_pal 30 1 1 data/palette/head/head_13_male_2.pal
+head_pal 30 6 1 data/palette/head/head_13_male_2.pal
+head_pal 30 7 1 data/palette/head/head_13_male_2.pal
+head_pal 30 4001 1 data/palette/head/head_13_male_2.pal
 head 31 1 data/sprite/human/head/male/13_male
-head_pal 31 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 31 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 31 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 31 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 31 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 31 0 1 data/palette/head/head_13_male_2.pal
+head_pal 31 1 1 data/palette/head/head_13_male_2.pal
+head_pal 31 6 1 data/palette/head/head_13_male_2.pal
+head_pal 31 7 1 data/palette/head/head_13_male_2.pal
+head_pal 31 4001 1 data/palette/head/head_13_male_2.pal
 head 32 1 data/sprite/human/head/male/13_male
-head_pal 32 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 32 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 32 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 32 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 32 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 32 0 1 data/palette/head/head_13_male_2.pal
+head_pal 32 1 1 data/palette/head/head_13_male_2.pal
+head_pal 32 6 1 data/palette/head/head_13_male_2.pal
+head_pal 32 7 1 data/palette/head/head_13_male_2.pal
+head_pal 32 4001 1 data/palette/head/head_13_male_2.pal
 head 33 1 data/sprite/human/head/male/13_male
-head_pal 33 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 33 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 33 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 33 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 33 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 33 0 1 data/palette/head/head_13_male_2.pal
+head_pal 33 1 1 data/palette/head/head_13_male_2.pal
+head_pal 33 6 1 data/palette/head/head_13_male_2.pal
+head_pal 33 7 1 data/palette/head/head_13_male_2.pal
+head_pal 33 4001 1 data/palette/head/head_13_male_2.pal
 head 34 1 data/sprite/human/head/male/13_male
-head_pal 34 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 34 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 34 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 34 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 34 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 34 0 1 data/palette/head/head_13_male_2.pal
+head_pal 34 1 1 data/palette/head/head_13_male_2.pal
+head_pal 34 6 1 data/palette/head/head_13_male_2.pal
+head_pal 34 7 1 data/palette/head/head_13_male_2.pal
+head_pal 34 4001 1 data/palette/head/head_13_male_2.pal
 head 35 1 data/sprite/human/head/male/13_male
-head_pal 35 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 35 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 35 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 35 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 35 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 35 0 1 data/palette/head/head_13_male_2.pal
+head_pal 35 1 1 data/palette/head/head_13_male_2.pal
+head_pal 35 6 1 data/palette/head/head_13_male_2.pal
+head_pal 35 7 1 data/palette/head/head_13_male_2.pal
+head_pal 35 4001 1 data/palette/head/head_13_male_2.pal
 head 36 1 data/sprite/human/head/male/13_male
-head_pal 36 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 36 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 36 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 36 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 36 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 36 0 1 data/palette/head/head_13_male_2.pal
+head_pal 36 1 1 data/palette/head/head_13_male_2.pal
+head_pal 36 6 1 data/palette/head/head_13_male_2.pal
+head_pal 36 7 1 data/palette/head/head_13_male_2.pal
+head_pal 36 4001 1 data/palette/head/head_13_male_2.pal
 head 37 1 data/sprite/human/head/male/13_male
-head_pal 37 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 37 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 37 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 37 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 37 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 37 0 1 data/palette/head/head_13_male_2.pal
+head_pal 37 1 1 data/palette/head/head_13_male_2.pal
+head_pal 37 6 1 data/palette/head/head_13_male_2.pal
+head_pal 37 7 1 data/palette/head/head_13_male_2.pal
+head_pal 37 4001 1 data/palette/head/head_13_male_2.pal
 head 38 1 data/sprite/human/head/male/13_male
-head_pal 38 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 38 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 38 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 38 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 38 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 38 0 1 data/palette/head/head_13_male_2.pal
+head_pal 38 1 1 data/palette/head/head_13_male_2.pal
+head_pal 38 6 1 data/palette/head/head_13_male_2.pal
+head_pal 38 7 1 data/palette/head/head_13_male_2.pal
+head_pal 38 4001 1 data/palette/head/head_13_male_2.pal
 head 39 1 data/sprite/human/head/male/13_male
-head_pal 39 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 39 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 39 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 39 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 39 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 39 0 1 data/palette/head/head_13_male_2.pal
+head_pal 39 1 1 data/palette/head/head_13_male_2.pal
+head_pal 39 6 1 data/palette/head/head_13_male_2.pal
+head_pal 39 7 1 data/palette/head/head_13_male_2.pal
+head_pal 39 4001 1 data/palette/head/head_13_male_2.pal
 head 40 1 data/sprite/human/head/male/13_male
-head_pal 40 0 1 data/palette/hair/hair13_male_2.pal
-head_pal 40 1 1 data/palette/hair/hair13_male_2.pal
-head_pal 40 6 1 data/palette/hair/hair13_male_2.pal
-head_pal 40 7 1 data/palette/hair/hair13_male_2.pal
-head_pal 40 4001 1 data/palette/hair/hair13_male_2.pal
+head_pal 40 0 1 data/palette/head/head_13_male_2.pal
+head_pal 40 1 1 data/palette/head/head_13_male_2.pal
+head_pal 40 6 1 data/palette/head/head_13_male_2.pal
+head_pal 40 7 1 data/palette/head/head_13_male_2.pal
+head_pal 40 4001 1 data/palette/head/head_13_male_2.pal
 headgear _goggles 1 data/sprite/accessory/male/male_goggles
 headgear _고글 1 data/sprite/accessory/male/male_goggles
 headgear _RTC3등투구 1 data/sprite/accessory/male/male_rtc3place_helm

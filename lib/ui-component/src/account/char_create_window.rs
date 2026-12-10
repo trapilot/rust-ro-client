@@ -7,7 +7,7 @@ use ragnarok_ui::frame::{ButtonTextures, TextInputBg, UiFrame, WidgetId};
 use ragnarok_ui::rect::Rect;
 use ragnarok_ui::text_input::TextInput;
 
-// ---- v1 (stat-allocation) layout: login_interface/win_make.bmp, 576x342 ----
+// ---- v1 (stat-allocation) layout: login/win_make.bmp, 576x342 ----
 const WIN_W: f32 = 576.0;
 const WIN_H: f32 = 342.0;
 const TITLE_BAR_H: f32 = 22.0;
@@ -28,7 +28,7 @@ const HEAD_ARROW_Y: f32 = 135.0;
 const HAIR_UP_X: f32 = 87.0;
 const HAIR_UP_Y: f32 = 105.0;
 
-// ---- v2 (no-stat) layout: login_interface/win_make2.bmp, compact 150x286 ----
+// ---- v2 (no-stat) layout: login/win_make2.bmp, compact 150x286 ----
 const V2_W: f32 = 150.0;
 const V2_HEADER_H: f32 = 17.0;
 const V2_CONTENT_H: f32 = 240.0;

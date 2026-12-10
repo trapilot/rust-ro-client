@@ -141,7 +141,7 @@ pub mod model {
 /// Sprite recolour palettes.
 pub mod palette {
     pub fn head(head_name: &str, sex: &str, palette_id: u16) -> String {
-        format!("data/palette/hair/hair{head_name}_{sex}_{palette_id}.pal")
+        format!("data/palette/head/head_{head_name}_{sex}_{palette_id}.pal")
     }
 
     pub fn body(job: &str, sex: &str, palette_id: u16) -> String {
@@ -211,8 +211,8 @@ pub mod sprite {
             FIREWORK_WHITE_DAY = "data/sprite/effect/firework_white_day";
             FVOICE = "data/sprite/effect/fvoice";
             GHOST = "data/sprite/effect/ghost";
-            HANBOK_ANGEL_BODY = "data/sprite/effect/hanbok_angel(main_body)";
-            HANBOK_ANGEL_WINGS = "data/sprite/effect/hanbok_angel(wing)";
+            HANBOK_ANGEL_BODY = "data/sprite/effect/hanbok_angel_main_body";
+            HANBOK_ANGEL_WINGS = "data/sprite/effect/hanbok_angel_wing";
             ICE_BLOCK = "data/sprite/effect/ice_block";
             ISSEN = "data/sprite/effect/final_strike";
             ITEM_CLOUD = "data/sprite/effect/item_cloud";
@@ -234,8 +234,8 @@ pub mod sprite {
             M_EF05 = "data/sprite/effect/m_ef05";
             M_EF06 = "data/sprite/effect/m_ef06";
             M_EF07 = "data/sprite/effect/m_ef07";
-            NUMBER_ACT = "data/sprite/effect/number.act";
-            NUMBER_SPR = "data/sprite/effect/number.spr";
+            NUMBER_ACT = "data/sprite/effect/numbers.act";
+            NUMBER_SPR = "data/sprite/effect/numbers.spr";
             ORCFACE = "data/sprite/effect/orcface";
             PARTICLE1 = "data/sprite/effect/particle1";
             PARTICLE2 = "data/sprite/effect/particle2";
@@ -253,9 +253,9 @@ pub mod sprite {
             SMOKE = "data/sprite/effect/smoke";
             SPEAR = "data/sprite/effect/spear";
             SPREAD_ATTACK = "data/sprite/effect/spread";
-            STATUS_CURSE = "data/sprite/effect/status-curse";
-            STATUS_SLEEP = "data/sprite/effect/status-sleep";
-            STATUS_STUN = "data/sprite/effect/status-stun";
+            STATUS_CURSE = "data/sprite/effect/status/curse";
+            STATUS_SLEEP = "data/sprite/effect/status/sleep";
+            STATUS_STUN = "data/sprite/effect/status/stun";
             STOP = "data/sprite/effect/stop";
             TATAMI_FLIP = "data/sprite/effect/tatami_flip";
             TIMEFONT_ACT = "data/sprite/effect/timefont.act";
@@ -578,9 +578,9 @@ pub mod ui {
         ESC_08C = "data/texture/user_interface/esc_08c.bmp";
         RADIOBTN_OFF = "data/texture/user_interface/radiobtn_off.bmp";
         RADIOBTN_ON = "data/texture/user_interface/radiobtn_on.bmp";
-        BGI_TITLE_01 = "data/texture/user_interface/bgi_title_01.bmp";
-        BGI_TITLE_02 = "data/texture/user_interface/bgi_title_02.bmp";
-        BGI_TITLE_03 = "data/texture/user_interface/bgi_title_03.bmp";
+        BGI_TITLE_01 = "data/texture/user_interface/login/bgi_title_01.bmp";
+        BGI_TITLE_02 = "data/texture/user_interface/login/bgi_title_02.bmp";
+        BGI_TITLE_03 = "data/texture/user_interface/login/bgi_title_03.bmp";
         SCROLL0BAR_DOWN = "data/texture/user_interface/scroll0bar_down.bmp";
         SCROLL0BAR_MID = "data/texture/user_interface/scroll0bar_mid.bmp";
         SCROLL0BAR_UP = "data/texture/user_interface/scroll0bar_up.bmp";
@@ -806,33 +806,33 @@ pub mod ui {
     /// Login, server-select and character-create screens.
     pub mod login {
         crate::paths! {
-            ARW_AGI0 = "data/texture/user_interface/login_interface/arw-agi0.bmp";
-            ARW_AGI1 = "data/texture/user_interface/login_interface/arw-agi1.bmp";
-            ARW_DEX0 = "data/texture/user_interface/login_interface/arw-dex0.bmp";
-            ARW_DEX1 = "data/texture/user_interface/login_interface/arw-dex1.bmp";
-            ARW_INT0 = "data/texture/user_interface/login_interface/arw-int0.bmp";
-            ARW_INT1 = "data/texture/user_interface/login_interface/arw-int1.bmp";
-            ARW_LUK0 = "data/texture/user_interface/login_interface/arw-luk0.bmp";
-            ARW_LUK1 = "data/texture/user_interface/login_interface/arw-luk1.bmp";
-            ARW_STR0 = "data/texture/user_interface/login_interface/arw-str0.bmp";
-            ARW_STR1 = "data/texture/user_interface/login_interface/arw-str1.bmp";
-            ARW_VIT0 = "data/texture/user_interface/login_interface/arw-vit0.bmp";
-            ARW_VIT1 = "data/texture/user_interface/login_interface/arw-vit1.bmp";
-            BOX_SELECT = "data/texture/user_interface/login_interface/box_select.bmp";
-            BTN_CONNECT = "data/texture/user_interface/login_interface/btn_connect.bmp";
-            BTN_CONNECT_A = "data/texture/user_interface/login_interface/btn_connect_a.bmp";
-            BTN_CONNECT_B = "data/texture/user_interface/login_interface/btn_connect_b.bmp";
-            BTN_EXIT = "data/texture/user_interface/login_interface/btn_exit.bmp";
-            BTN_EXIT_A = "data/texture/user_interface/login_interface/btn_exit_a.bmp";
-            BTN_EXIT_B = "data/texture/user_interface/login_interface/btn_exit_b.bmp";
-            CHK_SAVEOFF = "data/texture/user_interface/login_interface/chk_saveoff.bmp";
-            CHK_SAVEON = "data/texture/user_interface/login_interface/chk_saveon.bmp";
-            NAME_EDIT = "data/texture/user_interface/login_interface/name_edit.bmp";
-            WIN_LOGIN = "data/texture/user_interface/login_interface/win_login.bmp";
-            WIN_MAKE = "data/texture/user_interface/login_interface/win_make.bmp";
-            WIN_MAKE2 = "data/texture/user_interface/login_interface/win_make2.bmp";
-            WIN_SELECT = "data/texture/user_interface/login_interface/win_select.bmp";
-            WIN_SERVICE = "data/texture/user_interface/login_interface/win_service.bmp";
+            ARW_AGI0 = "data/texture/user_interface/login/arw-agi0.bmp";
+            ARW_AGI1 = "data/texture/user_interface/login/arw-agi1.bmp";
+            ARW_DEX0 = "data/texture/user_interface/login/arw-dex0.bmp";
+            ARW_DEX1 = "data/texture/user_interface/login/arw-dex1.bmp";
+            ARW_INT0 = "data/texture/user_interface/login/arw-int0.bmp";
+            ARW_INT1 = "data/texture/user_interface/login/arw-int1.bmp";
+            ARW_LUK0 = "data/texture/user_interface/login/arw-luk0.bmp";
+            ARW_LUK1 = "data/texture/user_interface/login/arw-luk1.bmp";
+            ARW_STR0 = "data/texture/user_interface/login/arw-str0.bmp";
+            ARW_STR1 = "data/texture/user_interface/login/arw-str1.bmp";
+            ARW_VIT0 = "data/texture/user_interface/login/arw-vit0.bmp";
+            ARW_VIT1 = "data/texture/user_interface/login/arw-vit1.bmp";
+            BOX_SELECT = "data/texture/user_interface/login/box_select.bmp";
+            BTN_CONNECT = "data/texture/user_interface/login/btn_connect.bmp";
+            BTN_CONNECT_A = "data/texture/user_interface/login/btn_connect_a.bmp";
+            BTN_CONNECT_B = "data/texture/user_interface/login/btn_connect_b.bmp";
+            BTN_EXIT = "data/texture/user_interface/login/btn_exit.bmp";
+            BTN_EXIT_A = "data/texture/user_interface/login/btn_exit_a.bmp";
+            BTN_EXIT_B = "data/texture/user_interface/login/btn_exit_b.bmp";
+            CHK_SAVEOFF = "data/texture/user_interface/login/chk_saveoff.bmp";
+            CHK_SAVEON = "data/texture/user_interface/login/chk_saveon.bmp";
+            NAME_EDIT = "data/texture/user_interface/login/name_edit.bmp";
+            WIN_LOGIN = "data/texture/user_interface/login/win_login.bmp";
+            WIN_MAKE = "data/texture/user_interface/login/win_make.bmp";
+            WIN_MAKE2 = "data/texture/user_interface/login/win_make2.bmp";
+            WIN_SELECT = "data/texture/user_interface/login/win_select.bmp";
+            WIN_SERVICE = "data/texture/user_interface/login/win_service.bmp";
         }
     }
 
