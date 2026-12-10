@@ -683,6 +683,15 @@ mod tests {
     }
 
     #[test]
+    fn data_dir_defaults_to_extracted() {
+        let missing: Config = serde_json::from_str("{}").unwrap();
+        let disabled: Config = serde_json::from_str(r#"{"data_dir": null}"#).unwrap();
+
+        assert_eq!(missing.data_dir.as_deref(), Some("data/extracted"));
+        assert_eq!(disabled.data_dir, None);
+    }
+
+    #[test]
     fn camera_config_missing_in_old_file_defaults() {
         let config: Config = serde_json::from_str("{}").unwrap();
         let default_view = SavedCameraView::default();

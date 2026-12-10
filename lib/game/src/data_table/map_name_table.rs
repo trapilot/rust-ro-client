@@ -71,4 +71,25 @@ mod tests {
         );
         assert_eq!(table.display_name("prt_fild08"), None);
     }
+
+    #[test]
+    fn map_name_table_adds_tanthu_display_name() {
+        let path = std::env::temp_dir().join(format!("ro_map_name_{}.grf", std::process::id()));
+        let load = |table: &str| {
+            let _ = std::fs::remove_file(&path);
+            let mut grf = GrfArchive::create(&path).unwrap();
+            grf.add_file(MAP_NAME_PATH, table.as_bytes()).unwrap();
+            grf.save().unwrap();
+            let loaded = MapNameTable::load(&grf);
+            std::fs::remove_file(&path).unwrap();
+            loaded
+        };
+
+        let without = load("prontera.rsw#Prontera#\n");
+        let with = load("tanthu.rsw#Village#\n");
+
+        assert_eq!(without.display_name("tanthu"), Some("Tân Thủ Thôn"));
+        assert_eq!(without.display_name("prontera"), Some("Prontera"));
+        assert_eq!(with.display_name("tanthu"), Some("Village"));
+    }
 }
