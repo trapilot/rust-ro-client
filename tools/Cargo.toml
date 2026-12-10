@@ -40,6 +40,10 @@ name = "grf-merge"
 path = "src/bin/grf_merge.rs"
 
 [[bin]]
+name = "map-clone"
+path = "src/bin/map_clone.rs"
+
+[[bin]]
 name = "grf-verify"
 path = "src/bin/grf_verify.rs"
 

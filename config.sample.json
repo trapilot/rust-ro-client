@@ -20,7 +20,7 @@
   "grf_paths": [
     "data/data.grf"
   ],
-  "data_dir": null,
+  "data_dir": "data/extracted",
   "bgm_path": "data/BGM",
   "emblem_path": "data/emblem",
   "bgm_volume": 0.2,

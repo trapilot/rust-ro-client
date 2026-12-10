@@ -568,7 +568,7 @@ impl Default for Config {
             free_camera: false,
             dpi_scale: 125.0,
             grf_paths: vec![ragnarok_resources::grf::DEFAULT_ARCHIVE.to_string()],
-            data_dir: None,
+            data_dir: Some("data/extracted".to_string()),
             debug_network_delay_ms: 0,
             debug: DebugConfig::default(),
             window_state: HashMap::new(),
@@ -680,6 +680,15 @@ mod tests {
             pitch_deg,
             distance,
         }
+    }
+
+    #[test]
+    fn data_dir_defaults_to_extracted() {
+        let missing: Config = serde_json::from_str("{}").unwrap();
+        let disabled: Config = serde_json::from_str(r#"{"data_dir": null}"#).unwrap();
+
+        assert_eq!(missing.data_dir.as_deref(), Some("data/extracted"));
+        assert_eq!(disabled.data_dir, None);
     }
 
     #[test]
