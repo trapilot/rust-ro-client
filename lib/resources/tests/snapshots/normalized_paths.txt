@@ -61,8 +61,8 @@ static[59] data/sprite/effect/firework_valentine
 static[60] data/sprite/effect/firework_white_day
 static[61] data/sprite/effect/fvoice
 static[62] data/sprite/effect/ghost
-static[63] data/sprite/effect/hanbok_angel(main_body)
-static[64] data/sprite/effect/hanbok_angel(wing)
+static[63] data/sprite/effect/hanbok_angel_main_body
+static[64] data/sprite/effect/hanbok_angel_wing
 static[65] data/sprite/effect/ice_block
 static[66] data/sprite/effect/final_strike
 static[67] data/sprite/effect/item_cloud
@@ -84,8 +84,8 @@ static[82] data/sprite/effect/m_ef04
 static[83] data/sprite/effect/m_ef05
 static[84] data/sprite/effect/m_ef06
 static[85] data/sprite/effect/m_ef07
-static[86] data/sprite/effect/number.act
-static[87] data/sprite/effect/number.spr
+static[86] data/sprite/effect/numbers.act
+static[87] data/sprite/effect/numbers.spr
 static[88] data/sprite/effect/orcface
 static[89] data/sprite/effect/particle1
 static[90] data/sprite/effect/particle2
@@ -103,9 +103,9 @@ static[101] data/sprite/effect/sight
 static[102] data/sprite/effect/smoke
 static[103] data/sprite/effect/spear
 static[104] data/sprite/effect/spread
-static[105] data/sprite/effect/status-curse
-static[106] data/sprite/effect/status-sleep
-static[107] data/sprite/effect/status-stun
+static[105] data/sprite/effect/status/curse
+static[106] data/sprite/effect/status/sleep
+static[107] data/sprite/effect/status/stun
 static[108] data/sprite/effect/stop
 static[109] data/sprite/effect/tatami_flip
 static[110] data/sprite/effect/timefont.act
@@ -464,8 +464,8 @@ static[462] data/texture/user_interface/illust/pet_wicked_nymph.bmp
 static[463] data/texture/user_interface/illust/pet_yoyo.bmp
 static[464] data/texture/user_interface/illust/pet_zherlthsh.bmp
 static[465] data/texture/user_interface/item/catfoot_hairpin.bmp
-static[466] data/texture/user_interface/login_interface/arw-agi0.bmp
-static[467] data/texture/user_interface/login_interface/arw-agi1.bmp
+static[466] data/texture/user_interface/login/arw-agi0.bmp
+static[467] data/texture/user_interface/login/arw-agi1.bmp
 static[468] data/texture/user_interface/login/arw-dex0.bmp
 static[469] data/texture/user_interface/login/arw-dex1.bmp
 static[470] data/texture/user_interface/login/arw-int0.bmp
@@ -547,7 +547,7 @@ sprite::player::head data/sprite/human/head/male/name_male
 sprite::player::weapon data/sprite/human/name/name_male_sword
 sprite::player::weapon_by_item data/sprite/human/name/name_male_1201
 sprite::shield::of data/sprite/shield/name/name_male_3
-palette::head data/palette/head/headname_male_7.pal
+palette::head data/palette/head/head_name_male_7.pal
 palette::body data/palette/cloth/name_male_7.pal
 imf::of data/imf/swordman.imf
 map::rsw data/swordman.rsw
@@ -630,7 +630,7 @@ sprite::player::head data/sprite/human/head/male/poring_01_male
 sprite::player::weapon data/sprite/human/poring_01/poring_01_male_sword
 sprite::player::weapon_by_item data/sprite/human/poring_01/poring_01_male_1201
 sprite::shield::of data/sprite/shield/poring_01/poring_01_male_3
-palette::head data/palette/head/headporing_01_male_7.pal
+palette::head data/palette/head/head_poring_01_male_7.pal
 palette::body data/palette/cloth/poring_01_male_7.pal
 imf::for_job data/imf/poring_01_female.imf
 sprite::accessory::of data/sprite/accessory/female/femaleporing_01
@@ -639,7 +639,7 @@ sprite::player::head data/sprite/human/head/female/poring_01_female
 sprite::player::weapon data/sprite/human/poring_01/poring_01_female_sword
 sprite::player::weapon_by_item data/sprite/human/poring_01/poring_01_female_1201
 sprite::shield::of data/sprite/shield/poring_01/poring_01_female_3
-palette::head data/palette/head/headporing_01_female_7.pal
+palette::head data/palette/head/head_poring_01_female_7.pal
 palette::body data/palette/cloth/poring_01_female_7.pal
 imf::for_job data/imf/poring_01_male.imf
 sprite::accessory::of data/sprite/accessory/male/maleporing_01
@@ -648,7 +648,7 @@ sprite::player::head data/sprite/human/head/male/poring_01_male
 sprite::player::weapon data/sprite/human/poring_01/poring_01_male_sword
 sprite::player::weapon_by_item data/sprite/human/poring_01/poring_01_male_1201
 sprite::shield::of data/sprite/shield/poring_01/poring_01_male_3
-palette::head data/palette/head/headporing_01_male_7.pal
+palette::head data/palette/head/head_poring_01_male_7.pal
 palette::body data/palette/cloth/poring_01_male_7.pal
 imf::of data/imf/a_b.imf
 map::rsw data/a_b.rsw
@@ -682,7 +682,7 @@ sprite::player::head data/sprite/human/head/male/a_b_male
 sprite::player::weapon data/sprite/human/a_b/a_b_male_sword
 sprite::player::weapon_by_item data/sprite/human/a_b/a_b_male_1201
 sprite::shield::of data/sprite/shield/a_b/a_b_male_3
-palette::head data/palette/head/heada_b_male_7.pal
+palette::head data/palette/head/head_a_b_male_7.pal
 palette::body data/palette/cloth/a_b_male_7.pal
 imf::for_job data/imf/a_b_female.imf
 sprite::accessory::of data/sprite/accessory/female/femalea_b
@@ -691,7 +691,7 @@ sprite::player::head data/sprite/human/head/female/a_b_female
 sprite::player::weapon data/sprite/human/a_b/a_b_female_sword
 sprite::player::weapon_by_item data/sprite/human/a_b/a_b_female_1201
 sprite::shield::of data/sprite/shield/a_b/a_b_female_3
-palette::head data/palette/head/heada_b_female_7.pal
+palette::head data/palette/head/head_a_b_female_7.pal
 palette::body data/palette/cloth/a_b_female_7.pal
 imf::for_job data/imf/a_b_male.imf
 sprite::accessory::of data/sprite/accessory/male/malea_b
@@ -700,7 +700,7 @@ sprite::player::head data/sprite/human/head/male/a_b_male
 sprite::player::weapon data/sprite/human/a_b/a_b_male_sword
 sprite::player::weapon_by_item data/sprite/human/a_b/a_b_male_1201
 sprite::shield::of data/sprite/shield/a_b/a_b_male_3
-palette::head data/palette/head/heada_b_male_7.pal
+palette::head data/palette/head/head_a_b_male_7.pal
 palette::body data/palette/cloth/a_b_male_7.pal
 sprite::player::gm_body data/sprite/human/body/male/gm_male
 sprite::player::gm_weapon data/sprite/human/gm/gm_male_sword
