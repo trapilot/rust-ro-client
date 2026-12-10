@@ -568,7 +568,7 @@ impl Default for Config {
             free_camera: false,
             dpi_scale: 125.0,
             grf_paths: vec![ragnarok_resources::grf::DEFAULT_ARCHIVE.to_string()],
-            data_dir: None,
+            data_dir: Some("data/extracted".to_string()),
             debug_network_delay_ms: 0,
             debug: DebugConfig::default(),
             window_state: HashMap::new(),
