@@ -5,7 +5,7 @@ use ragnarok_ui::frame::{ButtonTextures, UiFrame, WidgetId};
 use ragnarok_ui::rect::Rect;
 
 pub const MAP_MISSING_WINDOW_ID: WidgetId = WidgetId(2700);
-pub(crate) const WARP_BUTTON_LABEL: &str = "Warp to Prontera";
+pub(crate) const WARP_BUTTON_LABEL: &str = "Warp to Tân Thủ Thôn";
 const WARP_BTN_ID: WidgetId = WidgetId(2701);
 const CHARSELECT_BTN_ID: WidgetId = WidgetId(2702);
 

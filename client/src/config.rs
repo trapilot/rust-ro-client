@@ -543,7 +543,7 @@ fn default_account_backgrounds() -> Vec<String> {
 }
 
 fn default_map_recovery_command() -> String {
-    "@go prontera".to_string()
+    "@go tanthu".to_string()
 }
 
 fn default_shortcut_commands() -> Vec<String> {

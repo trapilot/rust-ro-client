@@ -104,7 +104,7 @@ The fields a newcomer sets by hand:
 | `dpi_scale` | number | `125.0` | UI scale in percent. This is the high dpi support: raise it on high resolution screens. |
 | `bgm_volume` / `sfx_volume` | number | `0.8` | Volume, `0.0` to `1.0`. |
 | `bgm_enabled` / `sfx_enabled` | bool | `true` | Sound toggles. |
-| `map_recovery_command` | string | `@go prontera` | Chat command sent by the recovery window when a map cannot load because its data is missing from the GRF. |
+| `map_recovery_command` | string | `@go tanthu` | Chat command sent by the recovery window when a map cannot load because its data is missing from the GRF. |
 | `trace_packets_send` / `trace_packets_recv` | bool | `false` | Log sent / received packets. Useful when investigating network issues. |
 
 The remaining fields (`window_state`, `keybindings`, `shortcut_commands`, `emotion_keys`, `display`, `last_char_slot`, and other in-game toggles) are written by the client as we play and rebind keys.
