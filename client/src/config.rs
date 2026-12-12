@@ -1172,4 +1172,22 @@ mod tests {
         assert!(config.admin_account_ids.is_empty());
         assert!(config.window_state.is_empty());
     }
+
+    #[test]
+    fn map_recovery_command_defaults_to_tanthu() {
+        let missing: Config = serde_json::from_str("{}").unwrap();
+        let explicit: Config =
+            serde_json::from_str(r#"{"map_recovery_command":"@go payon"}"#).unwrap();
+
+        assert_eq!(missing.map_recovery_command, "@go tanthu");
+        assert_eq!(explicit.map_recovery_command, "@go payon");
+    }
+
+    #[test]
+    fn sample_config_recovers_to_tanthu() {
+        let config: Config =
+            serde_json::from_str(include_str!("../../config.sample.json")).unwrap();
+
+        assert_eq!(config.map_recovery_command, "@go tanthu");
+    }
 }

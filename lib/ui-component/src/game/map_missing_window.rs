@@ -5,6 +5,7 @@ use ragnarok_ui::frame::{ButtonTextures, UiFrame, WidgetId};
 use ragnarok_ui::rect::Rect;
 
 pub const MAP_MISSING_WINDOW_ID: WidgetId = WidgetId(2700);
+pub(crate) const WARP_BUTTON_LABEL: &str = "Warp to Prontera";
 const WARP_BTN_ID: WidgetId = WidgetId(2701);
 const CHARSELECT_BTN_ID: WidgetId = WidgetId(2702);
 
@@ -93,7 +94,7 @@ impl MapMissingWindow {
                 WARP_BTN_ID,
                 Rect::new(btn_x, warp_y, BTN_W, BTN_H),
                 &DUMMY_BTN,
-                "Warp to Prontera",
+                WARP_BUTTON_LABEL,
             )
             .clicked()
         {
@@ -163,6 +164,12 @@ mod tests {
     use ragnarok_ui::context::UiContext;
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::test_frame;
+
+    #[test]
+    fn map_missing_warp_button_targets_tanthu() {
+        assert_eq!(WARP_BUTTON_LABEL, "Warp to Tân Thủ Thôn");
+        assert!(!WARP_BUTTON_LABEL.contains("Prontera"));
+    }
 
     #[test]
     fn closed_window_emits_nothing_and_draws_nothing() {
