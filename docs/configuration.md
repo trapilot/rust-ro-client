@@ -42,7 +42,7 @@ are lost on the next save.
 | `hotkey_visible_rows` | Number of hotkey bar rows shown. | `1` | No |
 | `refuse_trade` | Auto-decline incoming trade requests. | `false` | No |
 | `refuse_party_invite` | Auto-decline incoming party invitations. | `false` | No |
-| `map_recovery_command` | Chat command sent by the map-recovery window's warp button when a map cannot be loaded because its data is missing from the GRF. | `"@go prontera"` | No |
+| `map_recovery_command` | Chat command sent by the map-recovery window's warp button when a map cannot be loaded because its data is missing from the GRF. | `"@go tanthu"` | No |
 | `last_char_slot` | Slot of the character selected last, restored to preselect it and its page on the next character-select screen. Client-side only; the server sends no last-used marker. | `null` | No |
 | `account_backgrounds` | GRF texture paths for the account-screen background. One is picked at random per session and cover-fitted behind the login, server and character screens. Cover fit keeps the image aspect ratio and crops the overflow evenly. Empty or all-missing falls back to the solid clear color. | `["data/texture/user_interface/bgi_title_01.bmp", "data/texture/user_interface/bgi_title_02.bmp", "data/texture/user_interface/bgi_title_03.bmp"]` | No |
 | `admin_account_ids` | Account ids treated as GM. Their characters use the Operator body sprite and render their name, guild name and chat in yellow. | `[]` | No |
