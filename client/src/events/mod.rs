@@ -461,17 +461,23 @@ impl App {
                     self.windows.npc_dialog.dialog.wait_for_string_input(npc_id);
                 }
                 GameEvent::NpcDealTypeSelect { npc_id } => {
-                    self.windows.npc_dialog.dialog.show_deal_type(npc_id);
+                    if !self.auto_play_deal_type(npc_id) {
+                        self.windows.npc_dialog.dialog.show_deal_type(npc_id);
+                    }
                 }
 
                 GameEvent::NpcShopBuyList { npc_id, items } => {
-                    self.handle_npc_shop_buy_list(npc_id, items);
+                    if !self.auto_play_buy_list(npc_id, &items) {
+                        self.handle_npc_shop_buy_list(npc_id, items);
+                    }
                 }
                 GameEvent::NpcShopSellList { npc_id, items } => {
                     self.handle_npc_shop_sell_list(npc_id, items);
                 }
                 GameEvent::NpcShopBuyResult { result } => {
-                    self.handle_npc_shop_buy_result(result);
+                    if !self.auto_play_buy_result(result) {
+                        self.handle_npc_shop_buy_result(result);
+                    }
                 }
                 GameEvent::NpcShopSellResult { result } => {
                     self.handle_npc_shop_sell_result(result);
@@ -2241,22 +2247,12 @@ impl App {
                         self.windows.item_info_window.close();
                     }
                 }
-                GameEvent::RequestUseItem { index } => {
-                    if self.player_hidden() {
-                        continue;
-                    }
-                    let account_id = self
-                        .game
-                        .session
-                        .login_session
-                        .as_ref()
-                        .map(|s| s.account_id)
-                        .unwrap_or(0);
-                    self.channel.send_packet(build_use_item_packet(
-                        index,
-                        account_id,
-                        self.active_packetver,
-                    ));
+                GameEvent::RequestUseItem { index } => self.send_use_item(index),
+                GameEvent::AutoPlaySetEnabled { enabled } => self.set_auto_play_enabled(enabled),
+                GameEvent::AutoPlayUpdateSettings { settings } => {
+                    self.game.auto_play.set_settings(settings.clone());
+                    self.config.custom.auto_play = settings;
+                    self.config.save("config.json");
                 }
                 GameEvent::RequestEquipItem { index, location } => {
                     self.channel.send_packet(build_equip_item_packet(

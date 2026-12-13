@@ -336,6 +336,7 @@ impl App {
             Some(c) => c,
             None => return,
         };
+        self.stop_auto_play_by_hand();
         if self.turn_while_sitting(dest_x, dest_y) {
             return;
         }

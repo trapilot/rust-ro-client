@@ -210,6 +210,7 @@ impl App {
         });
         if let Some(map_name) = &map_name {
             tracing::info!("Entering map: {map_name}");
+            self.auto_play_map_changed(map_name);
             self.load_map(map_name);
             self.game.session.current_map = Some(map_name.clone());
             if let Some(party) = &mut self.game.party {
@@ -490,6 +491,7 @@ impl App {
             .strip_suffix(".gat")
             .unwrap_or(&map_name)
             .to_string();
+        self.auto_play_map_changed(&map_name);
         if self.game.session.current_map.as_deref() != Some(&map_name) {
             self.load_map(&map_name);
             self.game.session.current_map = Some(map_name.clone());

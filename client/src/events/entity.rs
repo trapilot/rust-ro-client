@@ -523,6 +523,7 @@ impl App {
                 }
                 if Some(gid) == self.game.world.entities.player_id() {
                     self.send_queued_move();
+                    self.auto_play_note_hit(target_gid);
                 }
                 let is_endure = matches!(
                     action,
