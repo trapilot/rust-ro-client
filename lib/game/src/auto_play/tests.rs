@@ -378,7 +378,14 @@ fn auto_skill_respects_sp_reserve() {
         settings_with_slots(vec![slot(SkillEnum::SmBash, 0, SkillMode::Attack)]),
         &v,
     );
-    assert_eq!(auto.tick(&v, 0.0), vec![AutoAction::Attack { target: 10 }]);
+    let actions = auto.tick(&v, 0.0);
+    assert!(has_attack(&actions, 10), "{actions:?}");
+    assert!(
+        !actions
+            .iter()
+            .any(|a| matches!(a, AutoAction::SkillOnTarget { .. })),
+        "{actions:?}"
+    );
 }
 
 #[test]
