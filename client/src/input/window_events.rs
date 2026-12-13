@@ -662,6 +662,7 @@ impl App {
             }
             HotkeyAction::ToggleEmotion => self.windows.emotion_window.toggle(),
             HotkeyAction::ToggleQuest => self.windows.quest_window.toggle(),
+            HotkeyAction::ToggleAutoPlay => self.windows.auto_play_window.toggle(),
             HotkeyAction::ToggleCart => {
                 let has_cart = self
                     .game

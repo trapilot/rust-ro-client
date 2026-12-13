@@ -77,6 +77,7 @@ pub const ID_BLOCKS: &[IdBlock] = &[
     block("game/party_hud.rs", 6200, 6299),
     block("game/quest_tracker.rs", 6300, 6399),
     block("game/mentorship_window.rs", 6500, 6559),
+    block("game/auto_play.rs", 6600, 6699),
 ];
 
 #[cfg(test)]

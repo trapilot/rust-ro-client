@@ -1,6 +1,7 @@
 use crate::ui::escape::EscapeState;
 use ragnarok_ui::frame::WidgetId;
 use ragnarok_ui_component::InGameWindow;
+use ragnarok_ui_component::game::auto_play::{AUTO_PLAY_WINDOW_ID, AutoPlayWindow};
 use ragnarok_ui_component::game::basic_info_window::BASIC_INFO_WINDOW_ID;
 use ragnarok_ui_component::game::basic_info_window::BasicInfoWindow;
 use ragnarok_ui_component::game::book_window::BOOK_WINDOW_ID;
@@ -128,6 +129,7 @@ pub struct Windows {
     pub emotion_window: EmotionWindow,
     pub shortcut_list_window: ShortcutListWindow,
     pub mentorship_window: MentorshipWindow,
+    pub auto_play_window: AutoPlayWindow,
     pub quest_window: QuestWindow,
     pub quest_detail_window: QuestDetailWindow,
     pub system_menu: SystemMenu,
@@ -203,6 +205,7 @@ impl Windows {
             emotion_window: EmotionWindow::new(),
             shortcut_list_window: ShortcutListWindow::new(),
             mentorship_window: MentorshipWindow::new(),
+            auto_play_window: AutoPlayWindow::new(),
             quest_window: QuestWindow::new(),
             quest_detail_window: QuestDetailWindow::new(),
             system_menu: SystemMenu::new(),
@@ -410,6 +413,10 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
         Dispatch::Trait(|w| &mut w.mentorship_window as &mut dyn InGameWindow),
     ),
     (
+        AUTO_PLAY_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.auto_play_window as &mut dyn InGameWindow),
+    ),
+    (
         QUEST_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.quest_window as &mut dyn InGameWindow),
     ),
@@ -447,5 +454,17 @@ mod tests {
     fn the_party_hud_is_dispatched() {
         let id = ragnarok_ui_component::game::party_hud::PARTY_HUD_WINDOW_ID;
         assert!(REGISTRY.iter().any(|&(registered, _)| registered == id));
+    }
+    #[test]
+    fn the_auto_play_window_is_dispatched() {
+        assert!(
+            REGISTRY
+                .iter()
+                .any(|&(registered, _)| registered == AUTO_PLAY_WINDOW_ID)
+        );
+        let mut windows = Windows::new();
+        assert!(!windows.auto_play_window.is_open());
+        windows.auto_play_window.toggle();
+        assert!(windows.auto_play_window.is_open());
     }
 }

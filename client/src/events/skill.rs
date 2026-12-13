@@ -87,6 +87,9 @@ impl App {
         action: ActionType,
         start_time: u32,
     ) {
+        if Some(src_gid) == self.game.world.entities.player_id() {
+            self.auto_play_note_hit(target_gid);
+        }
         let local_ms = self.start_time.elapsed().as_millis() as u32;
         self.game
             .session

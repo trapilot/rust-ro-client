@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+use ragnarok_game::auto_play::AutoPlaySettings;
 use serde::{Deserialize, Serialize};
 
 const BASE_FONT_PX_HEIGHT: f32 = 15.0;
@@ -150,6 +151,7 @@ pub struct CustomConfig {
     pub sound: CustomSoundConfig,
     pub window: CustomWindowConfig,
     pub skill: CustomSkillConfig,
+    pub auto_play: AutoPlaySettings,
 }
 
 const DEFAULT_TRANSFER_FLOAT_HEIGHT: f32 = 24.0;
@@ -177,6 +179,7 @@ impl Default for CustomConfig {
             sound: CustomSoundConfig::default(),
             window: CustomWindowConfig::default(),
             skill: CustomSkillConfig::default(),
+            auto_play: AutoPlaySettings::default(),
         }
     }
 }
@@ -1189,5 +1192,24 @@ mod tests {
             serde_json::from_str(include_str!("../../config.sample.json")).unwrap();
 
         assert_eq!(config.map_recovery_command, "@go tanthu");
+    }
+
+    #[test]
+    fn auto_play_settings_default_from_empty_config() {
+        let custom: CustomConfig = serde_json::from_str("{}").unwrap();
+        assert_eq!(custom.auto_play, AutoPlaySettings::default());
+        assert_eq!(custom.auto_play.attack_radius, 10);
+        assert_eq!(custom.auto_play.hp_pct, 50);
+        assert_eq!(
+            custom.auto_play.restock.shop_npc_names,
+            vec!["Tool Dealer".to_string()]
+        );
+
+        let saved = serde_json::to_value(&custom.auto_play).unwrap();
+        assert!(saved.get("enabled").is_none(), "{saved}");
+
+        let partial: CustomConfig = serde_json::from_str(r#"{"auto_play":{"hp_pct":70}}"#).unwrap();
+        assert_eq!(partial.auto_play.hp_pct, 70);
+        assert_eq!(partial.auto_play.attack_radius, 10);
     }
 }

@@ -6,6 +6,7 @@ use crate::ui::windows::{Dispatch, REGISTRY, Windows};
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::pet::PetRoulette;
 use ragnarok_ui::frame::{UiFrame, WidgetId};
+use ragnarok_ui_component::game::auto_play::AUTO_PLAY_WINDOW_ID;
 use ragnarok_ui_component::game::book_window::BOOK_WINDOW_ID;
 use ragnarok_ui_component::game::cart_select_window::CART_SELECT_WINDOW_ID;
 use ragnarok_ui_component::game::cart_window::CART_WINDOW_ID;
@@ -72,6 +73,7 @@ pub const ESC_WINDOW_NAMES: &[(&str, WidgetId)] = &[
     ("Emotion", EMOTION_WINDOW_ID),
     ("Shortcuts", SHORTCUT_LIST_WINDOW_ID),
     ("Mentorship", MENTORSHIP_WINDOW_ID),
+    ("Auto Play", AUTO_PLAY_WINDOW_ID),
     ("Chat Room Create", CHAT_ROOM_CREATE_WINDOW_ID),
     ("Chat Room", CHAT_ROOM_MEMBER_WINDOW_ID),
     ("Homunculus", HOMUN_WINDOW_ID),
@@ -305,6 +307,7 @@ fn offer<W: InGameWindow>(window: &mut W, ctx: &mut BuildCtx) -> Option<Vec<Game
 mod tests {
     use super::*;
     use ragnarok_ai::config::CompanionAiConfig;
+    use ragnarok_game::auto_play::AutoPlaySettings;
     use ragnarok_game::character::Character;
     use ragnarok_game::cursor::PendingSkillTarget;
     use ragnarok_game::data_table::DataTable;
@@ -323,6 +326,7 @@ mod tests {
         quest_log: QuestLog,
         pet: PetState,
         companion_ai: CompanionAiConfig,
+        auto_play_settings: AutoPlaySettings,
         pending_casts: PendingCasts,
         capture_targeting: bool,
         pet_roulette: Option<PetRoulette>,
@@ -338,6 +342,7 @@ mod tests {
                 quest_log: QuestLog::default(),
                 pet: PetState::default(),
                 companion_ai: CompanionAiConfig::default(),
+                auto_play_settings: AutoPlaySettings::default(),
                 pending_casts: PendingCasts::default(),
                 capture_targeting: false,
                 pet_roulette: None,
@@ -360,6 +365,8 @@ mod tests {
                 mercenary: None,
                 pet: &self.pet,
                 companion_ai: &mut self.companion_ai,
+                auto_play_settings: &self.auto_play_settings,
+                auto_play_enabled: false,
                 job_class: 0,
                 local_aid: 0,
                 local_gid: 0,
@@ -398,6 +405,8 @@ mod tests {
                 mercenary: None,
                 pet: &self.pet,
                 companion_ai: &mut self.companion_ai,
+                auto_play_settings: &self.auto_play_settings,
+                auto_play_enabled: false,
                 job_class: 0,
                 local_aid: 0,
                 local_gid: 0,
@@ -512,6 +521,8 @@ mod tests {
                     mercenary: None,
                     pet: &harness.pet,
                     companion_ai: &mut harness.companion_ai,
+                    auto_play_settings: &harness.auto_play_settings,
+                    auto_play_enabled: false,
                     job_class: 0,
                     local_aid: 0,
                     local_gid: 0,

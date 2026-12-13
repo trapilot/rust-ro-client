@@ -158,6 +158,7 @@ impl App {
             .map(|(&id, entry)| (id, entry.position))
             .collect();
         let mut game = GameState::new();
+        game.auto_play.set_settings(config.custom.auto_play.clone());
         game.session.restore_saved_camera(
             config.camera.outdoor.to_view(),
             config.camera.indoor.to_view(),

@@ -1,4 +1,5 @@
 mod animation;
+mod auto_play;
 mod combat;
 mod companion;
 mod items;
@@ -67,6 +68,7 @@ impl App {
         self.update_entity_state(delta);
         self.flush_queued_move();
         self.update_companion_ai(delta);
+        self.update_auto_play(delta);
         self.game.combat.damage_numbers.update(delta);
         self.process_scheduled_hits();
         self.process_caster_replays();

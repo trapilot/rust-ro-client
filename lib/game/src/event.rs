@@ -1,3 +1,4 @@
+use crate::auto_play::AutoPlaySettings;
 use crate::banner::BannerKind;
 use crate::boss_info::BossInfoKind;
 use crate::guild::{
@@ -1828,6 +1829,12 @@ pub enum GameEvent {
     },
 
     Acknowledged,
+    AutoPlaySetEnabled {
+        enabled: bool,
+    },
+    AutoPlayUpdateSettings {
+        settings: AutoPlaySettings,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

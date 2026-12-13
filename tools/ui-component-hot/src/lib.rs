@@ -9,6 +9,7 @@ use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
 use models::enums::item::ItemType;
 use ragnarok_ai::config::CompanionAiConfig;
+use ragnarok_game::auto_play::AutoPlaySettings;
 use ragnarok_game::char_name::CharNameCache;
 use ragnarok_game::character::Character;
 use ragnarok_game::companion::{HomunculusState, MercenaryState};
@@ -2744,6 +2745,7 @@ struct HotCtxDefaults {
     quest_log: QuestLog,
     pet: PetState,
     companion_ai: CompanionAiConfig,
+    auto_play_settings: AutoPlaySettings,
 }
 
 impl HotCtxDefaults {
@@ -2753,6 +2755,7 @@ impl HotCtxDefaults {
             quest_log: QuestLog::default(),
             pet: PetState::default(),
             companion_ai: CompanionAiConfig::default(),
+            auto_play_settings: AutoPlaySettings::default(),
         }
     }
 
@@ -2768,6 +2771,8 @@ impl HotCtxDefaults {
             mercenary: None,
             pet: &self.pet,
             companion_ai: &mut self.companion_ai,
+            auto_play_settings: &self.auto_play_settings,
+            auto_play_enabled: false,
             job_class: JobName::Swordsman.value() as u16,
             local_aid: 0,
             local_gid: 0,

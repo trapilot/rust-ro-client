@@ -1,3 +1,4 @@
+pub mod auto_play;
 pub mod basic_info_window;
 pub mod book_window;
 pub mod card_insert_dialog;

@@ -210,6 +210,7 @@ impl App {
         });
         if let Some(map_name) = &map_name {
             tracing::info!("Entering map: {map_name}");
+            self.auto_play_map_changed(map_name);
             self.load_map(map_name);
             self.game.session.current_map = Some(map_name.clone());
             if let Some(party) = &mut self.game.party {
@@ -353,6 +354,7 @@ impl App {
             preload_window(&mut self.windows.emotion_window, renderer, grf);
             preload_window(&mut self.windows.shortcut_list_window, renderer, grf);
             preload_window(&mut self.windows.mentorship_window, renderer, grf);
+            preload_window(&mut self.windows.auto_play_window, renderer, grf);
             preload_window(&mut self.windows.quest_window, renderer, grf);
             preload_window(&mut self.windows.quest_detail_window, renderer, grf);
             preload_window(&mut self.windows.item_info_window, renderer, grf);
@@ -489,6 +491,7 @@ impl App {
             .strip_suffix(".gat")
             .unwrap_or(&map_name)
             .to_string();
+        self.auto_play_map_changed(&map_name);
         if self.game.session.current_map.as_deref() != Some(&map_name) {
             self.load_map(&map_name);
             self.game.session.current_map = Some(map_name.clone());
