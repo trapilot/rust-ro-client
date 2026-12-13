@@ -21,7 +21,13 @@ pub struct AutoSkillSlot {
 
 impl Default for AutoSkillSlot {
     fn default() -> Self {
-        todo!()
+        Self {
+            skill_id: 0,
+            level: 0,
+            mode: SkillMode::Attack,
+            interval_secs: 120.0,
+            hp_pct: 60,
+        }
     }
 }
 
@@ -39,7 +45,15 @@ pub struct RestockSettings {
 
 impl Default for RestockSettings {
     fn default() -> Self {
-        todo!()
+        Self {
+            enabled: true,
+            buy_when_below: 5,
+            hp_buy_target: 100,
+            sp_buy_target: 30,
+            keep_zeny: 0,
+            shop_npc_names: vec!["Tool Dealer".to_string()],
+            return_item_ids: vec![602],
+        }
     }
 }
 
@@ -61,6 +75,18 @@ pub struct AutoPlaySettings {
 
 impl Default for AutoPlaySettings {
     fn default() -> Self {
-        todo!()
+        Self {
+            attack_radius: 10,
+            avoid_others_monsters: true,
+            target_timeout_secs: 8.0,
+            hp_pct: 50,
+            sp_pct: 30,
+            hp_item_ids: vec![501, 502, 503, 504],
+            sp_item_ids: vec![505],
+            potion_delay_secs: 0.6,
+            sp_reserve_pct: 20,
+            skills: Vec::new(),
+            restock: RestockSettings::default(),
+        }
     }
 }
