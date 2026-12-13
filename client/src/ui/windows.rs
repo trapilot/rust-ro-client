@@ -413,6 +413,10 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
         Dispatch::Trait(|w| &mut w.mentorship_window as &mut dyn InGameWindow),
     ),
     (
+        AUTO_PLAY_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.auto_play_window as &mut dyn InGameWindow),
+    ),
+    (
         QUEST_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.quest_window as &mut dyn InGameWindow),
     ),

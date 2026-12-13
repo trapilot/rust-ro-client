@@ -4,7 +4,8 @@ use crate::helper::window_chrome::{
     draw_titlebar, text_color,
 };
 use crate::{BuildCtx, InGameWindow, Window};
-use ragnarok_game::auto_play::{AutoSkillSlot, SkillMode};
+use ragnarok_game::auto_play::{AutoSkillSlot, MAX_SKILL_SLOTS, SkillMode};
+use ragnarok_game::data_table::skill_name_table::format_skill_display_name;
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::skill::{SkillData, SkillTargetType};
 use ragnarok_ui::frame::{UiFrame, WidgetId};
@@ -169,49 +170,224 @@ impl InGameWindow for AutoPlayWindow {
     }
 
     fn build(&mut self, ui: &mut UiFrame, ctx: &mut BuildCtx) -> Vec<GameEvent> {
-        let _ = (ui, ctx);
-        let _ = (
-            WIN_X,
-            WIN_Y,
-            TOGGLE_BTN_ID,
-            HP_MINUS_ID,
-            HP_PLUS_ID,
-            SP_MINUS_ID,
-            SP_PLUS_ID,
-            RADIUS_MINUS_ID,
-            RADIUS_PLUS_ID,
-            RESTOCK_CHECK_ID,
-            AVOID_CHECK_ID,
-            SKILL_CHECK_BASE,
-            CLOSE_BTN_ID,
-            AUTO_PLAY_WINDOW_ID,
-        );
-        let _ = (PCT_STEP, PCT_MIN, PCT_MAX, RADIUS_MIN, RADIUS_MAX, VALUE_X);
-        let _ = (
-            ROW_HP,
-            ROW_SP,
-            ROW_RADIUS,
-            ROW_RESTOCK,
-            ROW_AVOID,
-            ROW_POTIONS,
-            ROW_SKILL_HEADER,
-        );
-        let _ = (
+        if !self.open {
+            return Vec::new();
+        }
+        let mut events = Vec::new();
+        let mut settings = ctx.auto_play_settings.clone();
+        let mut changed = false;
+
+        let prev_grf = ui.has_grf_textures;
+        ui.has_grf_textures = self.has_grf_textures;
+        let grf = self.has_grf_textures;
+        let tc = text_color(grf);
+
+        let win = ui.window_at(AUTO_PLAY_WINDOW_ID, WIN_W, WIN_H, TITLE_H, WIN_X, WIN_Y);
+        let (x, y) = (win.x, win.y);
+        ui.interact(AUTO_PLAY_WINDOW_ID, Rect::new(x, y, WIN_W, WIN_H));
+
+        draw_titlebar(ui, x, y, WIN_W, TITLE_H, grf);
+        ui.text(x + 16.0, y + TITLE_H - 3.0, "Tự động", tc);
+
+        let close_rect = Rect::new(
+            x + WIN_W - CLOSE_BTN_SIZE - 3.0,
+            y + (TITLE_H - CLOSE_BTN_SIZE) / 2.0,
             CLOSE_BTN_SIZE,
-            text_color,
-            draw_container,
-            draw_sys_button,
-            draw_titlebar,
+            CLOSE_BTN_SIZE,
         );
-        let _ = (
-            toggle_rect,
-            minus_rect,
-            plus_rect,
-            check_rect,
-            step,
-            slot_for,
+        let close_resp = ui.interact(CLOSE_BTN_ID, close_rect);
+        if close_resp.hovered() {
+            ui.any_interactive_hovered = true;
+        }
+        draw_sys_button(
+            ui,
+            close_rect,
+            (CLOSE_BTN_SIZE, CLOSE_BTN_SIZE),
+            close_resp.hovered(),
+            grf,
+            CLOSE_ON_TEX,
+            CLOSE_OFF_TEX,
+            Some('x'),
         );
-        Vec::new()
+        if close_resp.clicked() {
+            self.close();
+            ui.has_grf_textures = prev_grf;
+            return events;
+        }
+
+        draw_container(ui, x, y + TITLE_H, WIN_W, WIN_H - TITLE_H, grf);
+
+        let enabled = ctx.auto_play_enabled;
+        let toggle_label = if enabled {
+            "Tắt tự động"
+        } else {
+            "Bật tự động"
+        };
+        if ui
+            .text_button(TOGGLE_BTN_ID, toggle_rect(x, y), toggle_label)
+            .clicked()
+        {
+            events.push(GameEvent::AutoPlaySetEnabled { enabled: !enabled });
+        }
+
+        let stepper = |ui: &mut UiFrame,
+                       row: usize,
+                       label: &str,
+                       value: i32,
+                       suffix: &str,
+                       ids: (WidgetId, WidgetId),
+                       range: (i32, i32),
+                       delta: i32|
+         -> Option<i32> {
+            ui.text(x + PAD, row_y(y, row) + 13.0, label, tc);
+            ui.text(
+                x + VALUE_X,
+                row_y(y, row) + 13.0,
+                &format!("{value}{suffix}"),
+                tc,
+            );
+            let mut next = None;
+            if ui.text_button(ids.0, minus_rect(x, y, row), "-").clicked() {
+                next = Some(step(value, -delta, range.0, range.1));
+            }
+            if ui.text_button(ids.1, plus_rect(x, y, row), "+").clicked() {
+                next = Some(step(value, delta, range.0, range.1));
+            }
+            next
+        };
+        let pct_range = (PCT_MIN, PCT_MAX);
+        if let Some(v) = stepper(
+            ui,
+            ROW_HP,
+            "Dùng thuốc HP khi dưới",
+            i32::from(settings.hp_pct),
+            "%",
+            (HP_MINUS_ID, HP_PLUS_ID),
+            pct_range,
+            PCT_STEP,
+        ) {
+            changed = true;
+            settings.hp_pct = v as u8;
+        }
+        if let Some(v) = stepper(
+            ui,
+            ROW_SP,
+            "Dùng thuốc SP khi dưới",
+            i32::from(settings.sp_pct),
+            "%",
+            (SP_MINUS_ID, SP_PLUS_ID),
+            pct_range,
+            PCT_STEP,
+        ) {
+            changed = true;
+            settings.sp_pct = v as u8;
+        }
+        if let Some(v) = stepper(
+            ui,
+            ROW_RADIUS,
+            "Bán kính đánh",
+            settings.attack_radius,
+            "",
+            (RADIUS_MINUS_ID, RADIUS_PLUS_ID),
+            (RADIUS_MIN, RADIUS_MAX),
+            1,
+        ) {
+            changed = true;
+            settings.attack_radius = v;
+        }
+
+        let mut restock = settings.restock.enabled;
+        ui.checkbox(
+            RESTOCK_CHECK_ID,
+            check_rect(x, y, ROW_RESTOCK),
+            &mut restock,
+            &CHECKBOX,
+        );
+        ui.text(
+            x + PAD + 20.0,
+            row_y(y, ROW_RESTOCK) + 13.0,
+            "Tự mua thuốc",
+            tc,
+        );
+        if restock != settings.restock.enabled {
+            settings.restock.enabled = restock;
+            changed = true;
+        }
+        let mut avoid = settings.avoid_others_monsters;
+        ui.checkbox(
+            AVOID_CHECK_ID,
+            check_rect(x, y, ROW_AVOID),
+            &mut avoid,
+            &CHECKBOX,
+        );
+        ui.text(
+            x + PAD + 20.0,
+            row_y(y, ROW_AVOID) + 13.0,
+            "Không tranh quái người khác",
+            tc,
+        );
+        if avoid != settings.avoid_others_monsters {
+            settings.avoid_others_monsters = avoid;
+            changed = true;
+        }
+
+        let items = ctx.character.inventory.all_items();
+        let count = |ids: &[u16]| -> i32 {
+            items
+                .iter()
+                .filter(|item| ids.contains(&item.item_id))
+                .map(|item| i32::from(item.count))
+                .sum()
+        };
+        ui.text(
+            x + PAD,
+            row_y(y, ROW_POTIONS) + 13.0,
+            &format!(
+                "Thuốc HP: {}   Thuốc SP: {}",
+                count(&settings.hp_item_ids),
+                count(&settings.sp_item_ids)
+            ),
+            tc,
+        );
+
+        ui.text(
+            x + PAD,
+            row_y(y, ROW_SKILL_HEADER) + 13.0,
+            "Kỹ năng dùng khi đánh:",
+            tc,
+        );
+        for (i, skill) in eligible_skills(ctx.character.skills.skills())
+            .into_iter()
+            .enumerate()
+        {
+            let row = ROW_FIRST_SKILL + i;
+            let skill_id = skill.skill.id();
+            let was_checked = settings.skills.iter().any(|slot| slot.skill_id == skill_id);
+            let mut checked = was_checked;
+            ui.checkbox(
+                WidgetId(SKILL_CHECK_BASE + i as u32),
+                check_rect(x, y, row),
+                &mut checked,
+                &CHECKBOX,
+            );
+            let name = format_skill_display_name(&skill.skill, ctx.data.skill_name.as_ref());
+            ui.text(x + PAD + 20.0, row_y(y, row) + 13.0, name, tc);
+            if checked == was_checked {
+                continue;
+            }
+            changed = true;
+            if !checked {
+                settings.skills.retain(|slot| slot.skill_id != skill_id);
+            } else if settings.skills.len() < MAX_SKILL_SLOTS {
+                settings.skills.push(slot_for(skill));
+            }
+        }
+
+        if changed {
+            events.push(GameEvent::AutoPlayUpdateSettings { settings });
+        }
+        ui.has_grf_textures = prev_grf;
+        events
     }
 }
 
@@ -219,7 +395,7 @@ impl InGameWindow for AutoPlayWindow {
 mod tests {
     use super::*;
     use models::enums::skill_enums::SkillEnum;
-    use ragnarok_game::auto_play::{AutoPlaySettings, MAX_SKILL_SLOTS};
+    use ragnarok_game::auto_play::AutoPlaySettings;
     use ragnarok_game::character::Character;
     use ragnarok_game::data_table::DataTable;
     use ragnarok_ui::context::UiContext;

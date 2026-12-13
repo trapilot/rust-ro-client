@@ -245,6 +245,7 @@ impl KeyBindings {
             (HotkeyAction::ToggleShortcutList, alt("KeyM")),
             (HotkeyAction::ToggleEmotion, alt("KeyL")),
             (HotkeyAction::ToggleQuest, alt("KeyU")),
+            (HotkeyAction::ToggleAutoPlay, alt("KeyX")),
             (HotkeyAction::ToggleCart, alt("KeyW")),
             (HotkeyAction::ToggleGuild, alt("KeyG")),
             (HotkeyAction::ToggleChatRoomCreate, alt("KeyC")),
