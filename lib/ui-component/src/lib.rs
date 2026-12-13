@@ -4,6 +4,7 @@ pub mod helper;
 pub mod widget_id;
 
 use ragnarok_ai::config::CompanionAiConfig;
+use ragnarok_game::auto_play::AutoPlaySettings;
 use ragnarok_game::character::Character;
 use ragnarok_game::companion::{HomunculusState, MercenaryState};
 use ragnarok_game::data_table::DataTable;
@@ -31,6 +32,8 @@ pub struct BuildCtx<'a> {
     pub mercenary: Option<&'a MercenaryState>,
     pub pet: &'a PetState,
     pub companion_ai: &'a mut CompanionAiConfig,
+    pub auto_play_settings: &'a AutoPlaySettings,
+    pub auto_play_enabled: bool,
     /// Live job of the player entity — the server only ever announces a job
     /// change as a base-look sprite change, so the entity is the only source.
     pub job_class: u16,
@@ -54,6 +57,8 @@ impl<'a> BuildCtx<'a> {
             mercenary: None,
             pet: Box::leak(Box::new(PetState::default())),
             companion_ai: Box::leak(Box::new(CompanionAiConfig::default())),
+            auto_play_settings: Box::leak(Box::new(AutoPlaySettings::default())),
+            auto_play_enabled: false,
             job_class: 0,
             local_aid: 0,
             local_gid: 0,

@@ -29,10 +29,11 @@ pub enum HotkeyAction {
     ToggleMount,
     ToggleMeditate,
     ToggleMentorship,
+    ToggleAutoPlay,
 }
 
 impl HotkeyAction {
-    pub const ALL: [HotkeyAction; 26] = [
+    pub const ALL: [HotkeyAction; 27] = [
         HotkeyAction::ToggleInventory,
         HotkeyAction::ToggleEquipment,
         HotkeyAction::ToggleSkillTree,
@@ -59,6 +60,7 @@ impl HotkeyAction {
         HotkeyAction::ToggleMount,
         HotkeyAction::ToggleMeditate,
         HotkeyAction::ToggleMentorship,
+        HotkeyAction::ToggleAutoPlay,
     ];
 
     pub fn label(self) -> &'static str {
@@ -89,6 +91,7 @@ impl HotkeyAction {
             HotkeyAction::ToggleMount => "Cưỡi ngựa",
             HotkeyAction::ToggleMeditate => "Ngồi thiền",
             HotkeyAction::ToggleMentorship => "Sư đồ",
+            HotkeyAction::ToggleAutoPlay => "Tự động",
         }
     }
 }
@@ -381,6 +384,23 @@ mod tests {
         assert_eq!(HotkeyAction::ToggleMount.label(), "Cưỡi ngựa");
         assert_eq!(HotkeyAction::ToggleMeditate.label(), "Ngồi thiền");
         assert_eq!(HotkeyAction::ToggleMentorship.label(), "Sư đồ");
-        assert_eq!(HotkeyAction::ALL.len(), 26);
+        assert_eq!(HotkeyAction::ALL.len(), 27);
+    }
+
+    #[test]
+    fn toggle_auto_play_default_alt_x() {
+        let bindings = KeyBindings::defaults();
+        let chord = KeyChord::new("KeyX", true, false, false);
+        assert_eq!(bindings.get(HotkeyAction::ToggleAutoPlay), Some(&chord));
+        assert_eq!(
+            bindings.conflict(&chord, HotkeyAction::ToggleAutoPlay),
+            None
+        );
+        assert_eq!(
+            bindings.action_for(&chord),
+            Some(HotkeyAction::ToggleAutoPlay)
+        );
+        assert_eq!(HotkeyAction::ToggleAutoPlay.label(), "Tự động");
+        assert!(!chord.is_reserved());
     }
 }

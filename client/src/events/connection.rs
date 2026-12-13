@@ -353,6 +353,7 @@ impl App {
             preload_window(&mut self.windows.emotion_window, renderer, grf);
             preload_window(&mut self.windows.shortcut_list_window, renderer, grf);
             preload_window(&mut self.windows.mentorship_window, renderer, grf);
+            preload_window(&mut self.windows.auto_play_window, renderer, grf);
             preload_window(&mut self.windows.quest_window, renderer, grf);
             preload_window(&mut self.windows.quest_detail_window, renderer, grf);
             preload_window(&mut self.windows.item_info_window, renderer, grf);

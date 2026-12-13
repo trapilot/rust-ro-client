@@ -54,6 +54,8 @@ pub fn build_in_game_ui(
         mercenary: game.companions.mercenary.as_ref(),
         pet: &game.companions.pet,
         companion_ai: &mut game.companions.companion_ai,
+        auto_play_settings: game.auto_play.settings(),
+        auto_play_enabled: game.auto_play.is_enabled(),
         job_class,
         local_aid,
         local_gid,

@@ -11,6 +11,7 @@ use ragnarok_formats::map_coordinates::MapCoordinates;
 use ragnarok_game::ailment::AilmentOverlay;
 use ragnarok_game::app_state::AppState;
 use ragnarok_game::arrow::ArrowProjectile;
+use ragnarok_game::auto_play::{AutoPlay, AutoPlaySettings};
 use ragnarok_game::banner::BannerState;
 use ragnarok_game::cast_scope::CastScope;
 use ragnarok_game::character::Character;
@@ -617,6 +618,7 @@ pub struct GameState {
     pub guild_menu_flag: i32,
     pub friends: ragnarok_game::friends::FriendList,
     pub companions: Companions,
+    pub auto_play: AutoPlay,
     pub quest_log: QuestLog,
     /// Over-NPC quest markers keyed by NPC block id (account-id space). Cleared
     /// on map change; the server re-sends on load.
@@ -736,6 +738,7 @@ impl GameState {
             guild: None,
             guild_menu_flag: 0,
             friends: ragnarok_game::friends::FriendList::default(),
+            auto_play: AutoPlay::new(AutoPlaySettings::default()),
             companions: Companions {
                 homunculus: None,
                 mercenary: None,
