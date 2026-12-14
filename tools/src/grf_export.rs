@@ -1,0 +1,118 @@
+//! Bulk extraction of a client GRF: listing, single-file unpack, and export of
+//! selected asset groups with optional SPR to PNG conversion.
+
+use std::path::{Path, PathBuf};
+
+use ragnarok_formats::grf::GrfArchive;
+
+pub const PRESETS: &[(&str, &[&str], &[&str])] = &[
+    ("sprite", &["data/sprite/"], &["spr", "act"]),
+    ("texture", &["data/texture/"], &["bmp", "tga", "jpg", "png"]),
+    ("model", &["data/model/"], &["rsm", "rsm2"]),
+    ("map", &["data/"], &["rsw", "gnd", "gat"]),
+    ("palette", &["data/palette/"], &["pal"]),
+    ("audio", &["data/wav/"], &["wav", "mp3"]),
+    (
+        "ui",
+        &[
+            "data/texture/유저인터페이스/",
+            "data/texture/user_interface/",
+        ],
+        &["bmp", "tga", "png"],
+    ),
+    ("table", &["data/"], &["txt", "lua", "lub", "xml"]),
+];
+
+#[derive(Debug, Clone, Default)]
+pub struct Filter {
+    presets: Vec<usize>,
+    prefixes: Vec<String>,
+    exts: Vec<String>,
+}
+
+impl Filter {
+    pub fn new(presets: &[&str], prefixes: &[&str], exts: &[&str]) -> Result<Filter, String> {
+        let _ = (presets, prefixes, exts);
+        todo!()
+    }
+
+    pub fn matches(&self, path: &str) -> bool {
+        let _ = path;
+        todo!()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Entry {
+    pub path: String,
+    pub size: u32,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct UnsafePath;
+
+pub fn safe_relative_path(name: &str) -> Result<PathBuf, UnsafePath> {
+    let _ = name;
+    todo!()
+}
+
+pub fn entries(grf: &GrfArchive) -> Vec<Entry> {
+    let _ = grf;
+    todo!()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn filter(presets: &[&str], prefixes: &[&str], exts: &[&str]) -> Filter {
+        Filter::new(presets, prefixes, exts).unwrap()
+    }
+
+    #[test]
+    fn filter_preset_sprite_selects_spr_act() {
+        let f = filter(&["sprite"], &[], &[]);
+        assert!(f.matches("data\\sprite\\몬스터\\poring.spr"));
+        assert!(f.matches("data/sprite/a/b.act"));
+        assert!(!f.matches("data/sprite/a/b.pal"));
+        assert!(!f.matches("data/texture/a.spr"));
+        assert!(!f.matches("data/wav/a.wav"));
+    }
+
+    #[test]
+    fn filter_prefix_ext_case_insensitive() {
+        let f = filter(&[], &["DATA\\Sprite"], &["SPR"]);
+        assert!(f.matches("data/sprite/x/y.spr"));
+        assert!(f.matches("Data\\SPRITE\\X\\Y.Spr"));
+        assert!(!f.matches("data/sprite/x/y.act"));
+        assert!(!f.matches("data/texture/y.spr"));
+    }
+
+    #[test]
+    fn filter_presets_union_prefix_ext_and() {
+        let f = filter(&["palette"], &["data/wav/"], &["mp3"]);
+        assert!(f.matches("data/palette/a.pal"));
+        assert!(f.matches("data/wav/a.mp3"));
+        assert!(!f.matches("data/wav/a.wav"));
+        assert!(!f.matches("data/bgm/a.mp3"));
+        let two_ext = filter(&[], &["data/wav/"], &["mp3", ".wav"]);
+        assert!(two_ext.matches("data/wav/a.wav"));
+        assert!(two_ext.matches("data/wav/a.mp3"));
+    }
+
+    #[test]
+    fn filter_unknown_preset_errors() {
+        let err = Filter::new(&["nope"], &[], &[]).unwrap_err();
+        assert!(err.contains("nope"));
+        for (name, _, _) in PRESETS {
+            assert!(err.contains(name), "{err} lacks {name}");
+        }
+    }
+
+    #[test]
+    fn filter_none_selects_all() {
+        let f = filter(&[], &[], &[]);
+        assert!(f.matches("data/anything/at/all.bin"));
+        assert!(f.matches("README"));
+    }
+}
