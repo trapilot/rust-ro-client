@@ -235,7 +235,10 @@ fn export_entry(
         });
     };
 
-    let relative = PathBuf::from(&entry.path);
+    let Ok(relative) = safe_relative_path(&entry.path) else {
+        push(report, "error:unsafe-path".to_string());
+        return;
+    };
     let target = out_dir.join(&relative);
     let wants_png = options.png && extension(&canonical(&entry.path)) == "spr";
     let mut data: Option<Vec<u8>> = None;
@@ -356,7 +359,8 @@ pub fn unpack(grf: &GrfArchive, path: &str, out: Option<&Path>) -> Result<PathBu
         .map_err(|e| UnpackError::Failed(e.to_string()))?;
     let target = match out {
         Some(out) => out.to_path_buf(),
-        None => PathBuf::from(original.unwrap_or_else(|| path.replace('\\', "/"))),
+        None => safe_relative_path(&original.unwrap_or_else(|| path.to_string()))
+            .map_err(|_| UnpackError::UnsafePath)?,
     };
     write_file(&target, &data).map_err(|e| UnpackError::Failed(e.to_string()))?;
     Ok(target)
