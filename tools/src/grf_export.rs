@@ -153,4 +153,39 @@ mod tests {
         assert!(f.matches("data/anything/at/all.bin"));
         assert!(f.matches("README"));
     }
+
+    fn unsafe_path(name: &str) {
+        assert_eq!(safe_relative_path(name), Err(UnsafePath), "{name}");
+    }
+
+    #[test]
+    fn path_normalizes_backslash() {
+        let path = safe_relative_path("data\\sprite\\a.spr").unwrap();
+        assert_eq!(path, PathBuf::from("data/sprite/a.spr"));
+        let out = Path::new("/out");
+        assert_eq!(out.join(path), PathBuf::from("/out/data/sprite/a.spr"));
+    }
+
+    #[test]
+    fn path_rejects_parent_dir() {
+        unsafe_path("..\\..\\evil.txt");
+        unsafe_path("../evil.txt");
+        unsafe_path("..");
+    }
+
+    #[test]
+    fn path_rejects_absolute() {
+        unsafe_path("/etc/x");
+        unsafe_path("C:\\x");
+        unsafe_path("c:/x");
+        unsafe_path("\\\\srv\\x");
+        unsafe_path("\\x");
+    }
+
+    #[test]
+    fn path_rejects_inner_parent() {
+        unsafe_path("data/../../x");
+        unsafe_path("data\\sprite\\..\\..\\..\\x");
+        unsafe_path("data/a/../b");
+    }
 }
