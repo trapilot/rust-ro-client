@@ -356,3 +356,45 @@ fn cli_bad_input_exit_1() {
         assert!(!stderr(&result).contains("panicked"), "{args:?}");
     }
 }
+
+#[test]
+fn export_unsafe_entry_skipped_and_fails() {
+    let dir = Scratch::new();
+    let grf_path = make_grf(
+        &dir,
+        &[
+            ("..\\evil.txt", b"evil"),
+            ("data\\a\\..\\..\\evil2.txt", b"evil"),
+            ("data\\ok.txt", b"fine"),
+        ],
+    );
+    let out = dir.path("nest/out");
+    let result = export(&grf_path, &out, &[]);
+    assert_eq!(result.status.code(), Some(1), "{}", stderr(&result));
+
+    assert_eq!(std::fs::read(out.join("data/ok.txt")).unwrap(), b"fine");
+    assert!(!dir.path("nest/evil.txt").exists());
+    assert!(!dir.path("nest/evil2.txt").exists());
+    assert!(!dir.path("evil.txt").exists());
+    let rows = manifest_rows(&out);
+    assert_eq!(status_of(&rows, "../evil.txt"), ["error:unsafe-path"]);
+    assert_eq!(status_of(&rows, "data/ok.txt"), ["written"]);
+    assert!(stderr(&result).contains("errors 2"));
+}
+
+#[test]
+fn cli_unpack_unsafe_path_exit_1() {
+    let dir = Scratch::new();
+    let grf_path = make_grf(&dir, &[("..\\evil.txt", b"evil")]);
+    let cwd = dir.path("cwd");
+    std::fs::create_dir_all(&cwd).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_grf-export"))
+        .current_dir(&cwd)
+        .args(["unpack"])
+        .arg(&grf_path)
+        .arg("..\\evil.txt")
+        .output()
+        .unwrap();
+    assert_eq!(result.status.code(), Some(1), "{}", stderr(&result));
+    assert!(!dir.path("evil.txt").exists());
+}
