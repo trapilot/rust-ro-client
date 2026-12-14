@@ -90,8 +90,24 @@ pub struct Entry {
 pub struct UnsafePath;
 
 pub fn safe_relative_path(name: &str) -> Result<PathBuf, UnsafePath> {
-    let _ = name;
-    todo!()
+    let unified = name.replace('\\', "/");
+    let bytes = unified.as_bytes();
+    if unified.starts_with('/') || (bytes.len() >= 2 && bytes[1] == b':') || unified.contains('\0')
+    {
+        return Err(UnsafePath);
+    }
+    let mut relative = PathBuf::new();
+    for part in unified.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => return Err(UnsafePath),
+            part => relative.push(part),
+        }
+    }
+    if relative.as_os_str().is_empty() {
+        return Err(UnsafePath);
+    }
+    Ok(relative)
 }
 
 pub fn entries(grf: &GrfArchive) -> Vec<Entry> {
