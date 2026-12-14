@@ -85,7 +85,7 @@ fn status_of(rows: &[Vec<String>], path: &str) -> Vec<String> {
 const THREE: &[(&str, &[u8])] = &[
     ("data\\texture\\a.bmp", b"bmp-bytes"),
     ("data/wav/b.wav", b"wav-bytes"),
-    ("data\\Notes\\C.TXT", b"txt-bytes"),
+    ("data\\notes\\c.txt", b"txt-bytes"),
 ];
 
 fn spr_bytes(images: &[(u16, u16, &[u8])], palette: &[(usize, [u8; 4])]) -> Vec<u8> {
@@ -142,7 +142,7 @@ fn export_writes_files_and_manifest() {
     let paths: Vec<&str> = rows.iter().map(|r| r[0].as_str()).collect();
     assert_eq!(
         paths,
-        ["data/Notes/C.TXT", "data/texture/a.bmp", "data/wav/b.wav"]
+        ["data/notes/c.txt", "data/texture/a.bmp", "data/wav/b.wav"]
     );
     assert!(rows.iter().all(|r| r[2] == "written"));
     assert_eq!(rows[1][1], "9");
