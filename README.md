@@ -522,6 +522,18 @@ cargo run -p ragnarok-tools --bin grf-build --release -- old/data.grf old/data-2
 
 Exit codes: 0 done, 1 failure (unreadable source, `--out` equals a source, existing output), 2 name collisions (nothing is written; the list goes to stderr), 64 usage error. The client does not read the manifest; it is there so you can trace an English name back to the original.
 
+### grf-export
+
+Lists, unpacks and bulk-exports the contents of an archive. `export` writes the selected entries under an output directory, optionally converts every `.spr` to PNG frames, and records each file in a `manifest.tsv`.
+
+```bash
+cargo run -p ragnarok-tools --bin grf-export --release -- list data/data.grf --preset texture
+cargo run -p ragnarok-tools --bin grf-export --release -- unpack data/data.grf data/sprite/foo/bar.spr --out bar.spr
+cargo run -p ragnarok-tools --bin grf-export --release -- export data/data.grf out --preset sprite --png
+```
+
+`--preset` picks an asset group (`sprite`, `texture`, `model`, `map`, `palette`, `audio`, `ui`, `table`); `--prefix` and `--ext` narrow by path (case-insensitive). A preset match, or a match on the prefix and extension conditions together, selects an entry. Existing files are skipped unless `--force`; `--dry-run` writes nothing; `--pal <path>` overrides the palette used for `--png`. Entries whose path is absolute or climbs out of the output directory are never written and make the run exit 1. Exit codes: 0 done, 1 failure, 2 `unpack` path not in the archive.
+
 ## AI
 Instead of using Lua files from the player directory to implement AI, we implement a highly configurable AI in the client directly, inspired by [AzzyAI](https://github.com/SpenceKonde/AzzyAI).
 
