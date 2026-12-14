@@ -32,14 +32,52 @@ pub struct Filter {
 
 impl Filter {
     pub fn new(presets: &[&str], prefixes: &[&str], exts: &[&str]) -> Result<Filter, String> {
-        let _ = (presets, prefixes, exts);
-        todo!()
+        let mut indices = Vec::new();
+        for name in presets {
+            let index = PRESETS
+                .iter()
+                .position(|(preset, _, _)| preset.eq_ignore_ascii_case(name))
+                .ok_or_else(|| {
+                    let valid: Vec<&str> = PRESETS.iter().map(|(n, _, _)| *n).collect();
+                    format!("unknown preset `{name}`; valid presets: {}", valid.join(", "))
+                })?;
+            indices.push(index);
+        }
+        Ok(Filter {
+            presets: indices,
+            prefixes: prefixes.iter().map(|p| canonical(p)).collect(),
+            exts: exts
+                .iter()
+                .map(|e| e.trim_start_matches('.').to_lowercase())
+                .collect(),
+        })
     }
 
     pub fn matches(&self, path: &str) -> bool {
-        let _ = path;
-        todo!()
+        let path = canonical(path);
+        let conditions = !self.prefixes.is_empty() || !self.exts.is_empty();
+        if self.presets.is_empty() && !conditions {
+            return true;
+        }
+        let ext = extension(&path);
+        let preset_hit = self.presets.iter().any(|&i| {
+            let (_, prefixes, exts) = PRESETS[i];
+            prefixes.iter().any(|p| path.starts_with(p)) && exts.contains(&ext)
+        });
+        let condition_hit = conditions
+            && (self.prefixes.is_empty() || self.prefixes.iter().any(|p| path.starts_with(p)))
+            && (self.exts.is_empty() || self.exts.iter().any(|e| e == ext));
+        preset_hit || condition_hit
     }
+}
+
+fn canonical(path: &str) -> String {
+    path.replace('\\', "/").to_lowercase()
+}
+
+fn extension(canonical_path: &str) -> &str {
+    let file = canonical_path.rsplit('/').next().unwrap_or("");
+    file.rsplit_once('.').map_or("", |(_, ext)| ext)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
