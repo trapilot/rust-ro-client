@@ -39,7 +39,10 @@ impl Filter {
                 .position(|(preset, _, _)| preset.eq_ignore_ascii_case(name))
                 .ok_or_else(|| {
                     let valid: Vec<&str> = PRESETS.iter().map(|(n, _, _)| *n).collect();
-                    format!("unknown preset `{name}`; valid presets: {}", valid.join(", "))
+                    format!(
+                        "unknown preset `{name}`; valid presets: {}",
+                        valid.join(", ")
+                    )
                 })?;
             indices.push(index);
         }
@@ -112,6 +115,52 @@ pub fn safe_relative_path(name: &str) -> Result<PathBuf, UnsafePath> {
 
 pub fn entries(grf: &GrfArchive) -> Vec<Entry> {
     let _ = grf;
+    todo!()
+}
+
+pub struct ExportOptions {
+    pub filter: Filter,
+    pub png: bool,
+    pub pal: Option<String>,
+    pub force: bool,
+    pub dry_run: bool,
+    pub manifest: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Row {
+    pub path: String,
+    pub size: u32,
+    pub status: String,
+}
+
+#[derive(Debug, Default)]
+pub struct Report {
+    pub rows: Vec<Row>,
+    pub written: usize,
+    pub skipped: usize,
+    pub png: usize,
+    pub errors: usize,
+}
+
+pub fn export(
+    grf: &GrfArchive,
+    out_dir: &Path,
+    options: &ExportOptions,
+) -> std::io::Result<Report> {
+    let _ = (grf, out_dir, options);
+    todo!()
+}
+
+#[derive(Debug)]
+pub enum UnpackError {
+    Missing,
+    UnsafePath,
+    Failed(String),
+}
+
+pub fn unpack(grf: &GrfArchive, path: &str, out: Option<&Path>) -> Result<PathBuf, UnpackError> {
+    let _ = (grf, path, out);
     todo!()
 }
 

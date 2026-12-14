@@ -36,6 +36,10 @@ name = "grf-build"
 path = "src/bin/grf_build.rs"
 
 [[bin]]
+name = "grf-export"
+path = "src/bin/grf_export.rs"
+
+[[bin]]
 name = "grf-merge"
 path = "src/bin/grf_merge.rs"
 
