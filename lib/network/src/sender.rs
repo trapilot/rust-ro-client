@@ -1,6 +1,7 @@
 use crate::session::Session;
 use models::enums::skill_enums::SkillEnum;
 use packets::packets::*;
+use ragnarok_game::event::WireCameraViews;
 
 pub fn build_login_packet(username: &str, password: &str, packetver: u32) -> Vec<u8> {
     let mut pkt = PacketCaLogin::new(packetver);
@@ -168,6 +169,18 @@ pub fn build_zone_enter_packet(session: &Session) -> Vec<u8> {
 pub fn build_restart_packet(packetver: u32) -> Vec<u8> {
     let mut pkt = PacketCzRestart::new(packetver);
     pkt.set_atype(1);
+    pkt.fill_raw();
+    pkt.raw
+}
+
+pub fn build_camera_view_save_packet(views: &WireCameraViews, packetver: u32) -> Vec<u8> {
+    let mut pkt = PacketCzCameraViewSave::new(packetver);
+    pkt.set_outdoor_yaw(views.outdoor_yaw);
+    pkt.set_outdoor_pitch(views.outdoor_pitch);
+    pkt.set_outdoor_distance(views.outdoor_distance);
+    pkt.set_indoor_yaw(views.indoor_yaw);
+    pkt.set_indoor_pitch(views.indoor_pitch);
+    pkt.set_indoor_distance(views.indoor_distance);
     pkt.fill_raw();
     pkt.raw
 }
@@ -1643,6 +1656,34 @@ mod tests {
         let old = build_purchase_frommc_dispatch(111, 222, &items, 20100104);
         assert_eq!(u16::from_le_bytes([old[0], old[1]]), 0x0134);
         assert_eq!(old.len(), 12); // header2+len2+aid4 + 1*4 (no unique_id)
+    }
+
+    #[test]
+    fn camera_view_save_round_trips_through_parser() {
+        let views = WireCameraViews {
+            outdoor_yaw: -18000,
+            outdoor_pitch: 3500,
+            outdoor_distance: 34567,
+            indoor_yaw: 9000,
+            indoor_pitch: -2750,
+            indoor_distance: 1500,
+        };
+        for packetver in [20120307, 20111102] {
+            let raw = build_camera_view_save_packet(&views, packetver);
+            assert_eq!(raw.len(), 26);
+            assert_eq!(u16::from_le_bytes([raw[0], raw[1]]), 0x0f00);
+            let parsed = packets::packets_parser::parse(&raw, packetver);
+            let pkt = parsed
+                .as_any()
+                .downcast_ref::<PacketCzCameraViewSave>()
+                .expect("expected PacketCzCameraViewSave");
+            assert_eq!(pkt.outdoor_yaw, views.outdoor_yaw);
+            assert_eq!(pkt.outdoor_pitch, views.outdoor_pitch);
+            assert_eq!(pkt.outdoor_distance, views.outdoor_distance);
+            assert_eq!(pkt.indoor_yaw, views.indoor_yaw);
+            assert_eq!(pkt.indoor_pitch, views.indoor_pitch);
+            assert_eq!(pkt.indoor_distance, views.indoor_distance);
+        }
     }
 
     #[test]

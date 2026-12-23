@@ -886,6 +886,7 @@ impl ApplicationHandler for App {
                     };
                 }
                 let delta = raw_delta.min(0.1);
+                self.sync_camera_view();
                 self.run_game_updates(delta, elapsed);
                 self.drain_sound_queue(delta);
 

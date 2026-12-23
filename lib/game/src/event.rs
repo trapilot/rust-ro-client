@@ -15,6 +15,16 @@ use models::enums::skill::SkillTargetType;
 use models::enums::skill_enums::SkillEnum;
 use models::enums::vanish::VanishType;
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct WireCameraViews {
+    pub outdoor_yaw: i32,
+    pub outdoor_pitch: i32,
+    pub outdoor_distance: i32,
+    pub indoor_yaw: i32,
+    pub indoor_pitch: i32,
+    pub indoor_distance: i32,
+}
+
 #[derive(Debug)]
 pub enum GameEvent {
     LoginAccepted {
@@ -917,6 +927,7 @@ pub enum GameEvent {
     HotkeyListReceived {
         slots: Vec<(i8, u32, i16)>,
     },
+    CameraViewReceived(WireCameraViews),
     RequestHotkeyChange {
         index: u16,
         is_skill: bool,

@@ -54,7 +54,7 @@ pub use sender::{
     build_req_join_guild, build_req_join_party_packet, build_req_leave_guild,
     build_req_mail_return_packet, build_req_makingarrow_packet, build_req_makingitem_packet,
     build_req_openstore2_packet, build_req_weaponrefine_packet, build_reqname_packet,
-    build_request_move_packet, build_restart_packet, build_return_savepoint_packet,
+    build_request_move_packet, build_camera_view_save_packet, build_restart_packet, build_return_savepoint_packet,
     build_select_accessible_map_packet, build_select_autospell_packet, build_select_char_packet,
     build_select_petegg_packet, build_select_warppoint_packet, build_sell_item_list_packet,
     build_setting_whisper_pc_packet, build_setting_whisper_state_packet,

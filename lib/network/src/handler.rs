@@ -12,6 +12,7 @@ use ragnarok_game::event::{
     AccessibleMap, CharacterInfo, FameKind, FriendData, GameEvent, GuildMemberAppearance,
     HomunculusProperty, MercenaryInfo, MvpFeedbackKind, PartyMemberData, PetProperty,
     SelfConfigKind, ServerInfo, SkillInfo, StoragePasswordOutcome, StoragePasswordPrompt,
+    WireCameraViews,
 };
 use ragnarok_game::gm::GmStatus;
 use ragnarok_game::guild::{
@@ -2869,6 +2870,16 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::HotkeyListReceived { slots }];
     }
+    if let Some(p) = any.downcast_ref::<PacketZcCameraView>() {
+        return vec![GameEvent::CameraViewReceived(WireCameraViews {
+            outdoor_yaw: p.outdoor_yaw,
+            outdoor_pitch: p.outdoor_pitch,
+            outdoor_distance: p.outdoor_distance,
+            indoor_yaw: p.indoor_yaw,
+            indoor_pitch: p.indoor_pitch,
+            indoor_distance: p.indoor_distance,
+        })];
+    }
     if let Some(p) = any.downcast_ref::<PacketZcActionFailure>() {
         return vec![GameEvent::ActionFailure {
             error_code: p.error_code,
@@ -3463,6 +3474,36 @@ mod tests {
         assert_eq!(
             format_skill_display_name(&discount.skill, Some(&names)),
             "MC_DISCOUNT"
+        );
+    }
+
+    #[test]
+    fn camera_view_decodes_to_event() {
+        let packetver = 20120307;
+        let mut pkt = PacketZcCameraView::new(packetver);
+        pkt.set_outdoor_yaw(-18000);
+        pkt.set_outdoor_pitch(3500);
+        pkt.set_outdoor_distance(34567);
+        pkt.set_indoor_yaw(9000);
+        pkt.set_indoor_pitch(-2750);
+        pkt.set_indoor_distance(1500);
+        pkt.fill_raw();
+
+        let parsed = packets::packets_parser::parse(&pkt.raw, packetver);
+        let events = dispatch_packet(&*parsed, packetver);
+        let [GameEvent::CameraViewReceived(views)] = events.as_slice() else {
+            panic!("expected CameraViewReceived, got {events:?}");
+        };
+        assert_eq!(
+            *views,
+            ragnarok_game::event::WireCameraViews {
+                outdoor_yaw: -18000,
+                outdoor_pitch: 3500,
+                outdoor_distance: 34567,
+                indoor_yaw: 9000,
+                indoor_pitch: -2750,
+                indoor_distance: 1500,
+            }
         );
     }
 

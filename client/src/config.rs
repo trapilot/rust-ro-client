@@ -3,8 +3,6 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-use crate::camera_memory::CharacterCameraViews;
-
 const BASE_FONT_PX_HEIGHT: f32 = 15.0;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -410,8 +408,6 @@ pub struct Config {
     pub custom: CustomConfig,
     #[serde(default)]
     pub accessibility: AccessibilityConfig,
-    #[serde(default)]
-    pub character_cameras: HashMap<String, CharacterCameraViews>,
 }
 
 fn default_account_backgrounds() -> Vec<String> {
@@ -471,7 +467,6 @@ impl Default for Config {
             see_self_as_gm_when_gm: false,
             custom: CustomConfig::default(),
             accessibility: AccessibilityConfig::default(),
-            character_cameras: HashMap::new(),
         }
     }
 }
@@ -536,7 +531,6 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::camera_memory::StoredCameraView;
 
     #[test]
     fn default_config_roundtrips() {
@@ -759,69 +753,12 @@ mod tests {
     }
 
     #[test]
-    fn character_cameras_round_trip() {
-        let mut config = Config::default();
-        config.character_cameras.insert(
-            "127.0.0.1:6900#1".to_string(),
-            CharacterCameraViews {
-                outdoor: StoredCameraView {
-                    yaw: 1.0,
-                    pitch: 0.5,
-                    distance: 20.0,
-                },
-                indoor: StoredCameraView {
-                    yaw: 2.0,
-                    pitch: 0.6,
-                    distance: 15.0,
-                },
-            },
-        );
-        config.character_cameras.insert(
-            "10.0.0.1:6900#2".to_string(),
-            CharacterCameraViews::default(),
-        );
-        let json = serde_json::to_string_pretty(&config).unwrap();
-        let parsed: Config = serde_json::from_str(&json).unwrap();
-        assert_eq!(parsed.character_cameras, config.character_cameras);
-    }
-
-    #[test]
-    fn legacy_config_without_character_cameras_loads() {
-        let json = r#"{"screen_width": 1280, "login_servers":[{"name":"Live","host":"h","port":1,"packetver":20120307}]}"#;
+    fn legacy_character_cameras_field_is_dropped() {
+        let json = r#"{"screen_width": 1280, "character_cameras": {"127.0.0.1:6900#1": {"outdoor": {"yaw": 1.0, "pitch": 0.5, "distance": 20.0}}}, "login_servers":[{"name":"Live","host":"h","port":1,"packetver":20120307}]}"#;
         let config: Config = serde_json::from_str(json).unwrap();
-        assert!(config.character_cameras.is_empty());
         assert_eq!(config.screen_width, 1280);
         assert_eq!(config.login_servers[0].host, "h");
-    }
-
-    #[test]
-    fn character_cameras_survive_save_and_reload() {
-        let path = std::env::temp_dir().join(format!(
-            "ro_client_config_character_cameras_{}.json",
-            std::process::id()
-        ));
-        let path_str = path.to_str().unwrap();
-        let _ = std::fs::remove_file(&path);
-
-        let mut config = Config::default();
-        let views = CharacterCameraViews {
-            outdoor: StoredCameraView {
-                yaw: 1.0,
-                pitch: 0.5,
-                distance: 20.0,
-            },
-            indoor: StoredCameraView::default(),
-        };
-        config
-            .character_cameras
-            .insert("127.0.0.1:6900#150001".to_string(), views);
-        config.save(path_str);
-
-        let reloaded = Config::load_or_default(path_str);
-        let _ = std::fs::remove_file(&path);
-        assert_eq!(
-            reloaded.character_cameras.get("127.0.0.1:6900#150001"),
-            Some(&views)
-        );
+        let saved = serde_json::to_string(&config).unwrap();
+        assert!(!saved.contains("character_cameras"), "{saved}");
     }
 }
