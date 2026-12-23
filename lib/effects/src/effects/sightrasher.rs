@@ -90,7 +90,7 @@ impl SightrasherEffect {
 
     fn collect_ring(&self, out: &mut EffectDrawList, frame: f32) {
         let local = frame - RING_START_FRAME;
-        if !(0.0..=RING_LIFE).contains(&local) {
+        if local < 0.0 || local > RING_LIFE {
             return;
         }
         let alpha = if local < RING_FADE_START {

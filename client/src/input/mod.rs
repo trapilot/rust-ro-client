@@ -1,5 +1,4 @@
 mod window_events;
-pub(crate) use window_events::fit_window_to_monitor;
 
 use ragnarok_formats::gat::GatFile;
 use ragnarok_formats::map_coordinates::MapCoordinates;

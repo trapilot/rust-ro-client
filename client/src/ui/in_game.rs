@@ -16,7 +16,6 @@ use ragnarok_ui_component::game::levelup_notification_window::LevelUpClick;
 use ragnarok_ui_component::game::minimap_window::{MarkerType, MinimapMarker, quest_marker_color};
 use ragnarok_ui_component::{BuildCtx, InGameWindow, Window};
 use std::collections::HashMap;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 pub fn build_in_game_ui(
     game: &mut GameState,
@@ -54,8 +53,6 @@ pub fn build_in_game_ui(
         mercenary: game.companions.mercenary.as_ref(),
         pet: &game.companions.pet,
         companion_ai: &mut game.companions.companion_ai,
-        auto_play_settings: game.auto_play.settings(),
-        auto_play_enabled: game.auto_play.is_enabled(),
         job_class,
         local_aid,
         local_gid,
@@ -161,10 +158,6 @@ pub fn build_in_game_ui(
         windows.minimap_window.map_height = coords.gat_height();
     }
     windows.minimap_window.map_name = game.session.current_map.clone();
-    windows.minimap_window.clock_unix_secs = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .ok()
-        .map(|elapsed| elapsed.as_secs());
     game.minimap_marks.prune(ui.elapsed_secs);
     windows.minimap_window.entity_markers = collect_minimap_markers(
         ctx.party,
@@ -217,7 +210,7 @@ pub fn build_in_game_ui(
     events.extend(windows.map_missing_window.build(ui));
 
     match windows.levelup_notification.build(ui) {
-        LevelUpClick::Base => windows.character_info_window.open(),
+        LevelUpClick::Base => windows.status_window.open(),
         LevelUpClick::Job => ctx.character.skills.open(),
         LevelUpClick::None => {}
     }
@@ -579,8 +572,6 @@ fn dispatch_window(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::App;
-    use crate::config::Config;
     use ragnarok_game::minimap_mark::MarkAction;
     use ragnarok_game::party::PartyMember;
 
@@ -597,49 +588,6 @@ mod tests {
             y: 120,
             has_live_position: live,
         }
-    }
-
-    #[test]
-    fn the_base_level_up_icon_opens_character_info() {
-        use ragnarok_ui::context::UiContext;
-        use ragnarok_ui::state::StateCache;
-        use ragnarok_ui::test_support::test_frame;
-
-        let mut app = App::new(Config::default());
-        app.windows.levelup_notification.notify_base_level_up();
-        let mut state = StateCache::new();
-        let mut ctx = UiContext::new(800.0, 600.0);
-        // Centre of the 52x20 icon in the bottom-right corner, 8 px above the edge.
-        ctx.mouse_x = 774.0;
-        ctx.mouse_y = 582.0;
-        ctx.mouse_clicked = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-
-        build_in_game_ui(&mut app.game, &mut app.windows, &mut ui, &|_| None, &[]);
-
-        assert!(app.windows.character_info_window.is_open());
-    }
-
-    #[test]
-    fn the_job_level_up_icon_opens_the_skill_tree() {
-        use ragnarok_ui::context::UiContext;
-        use ragnarok_ui::state::StateCache;
-        use ragnarok_ui::test_support::test_frame;
-
-        let mut app = App::new(Config::default());
-        app.windows.levelup_notification.notify_job_level_up();
-        let mut state = StateCache::new();
-        let mut ctx = UiContext::new(800.0, 600.0);
-        // Centre of the 52x20 icon in the bottom-left corner, 8 px above the edge.
-        ctx.mouse_x = 26.0;
-        ctx.mouse_y = 582.0;
-        ctx.mouse_clicked = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-
-        build_in_game_ui(&mut app.game, &mut app.windows, &mut ui, &|_| None, &[]);
-
-        assert!(app.game.character.skills.is_open());
-        assert!(!app.windows.character_info_window.is_open());
     }
 
     #[test]

@@ -3,7 +3,7 @@
 use crate::draw::{BlendKind, EffectDrawList, EffectPrimitiveDraw, EffectStatus};
 use crate::effect_trait::{Effect, EffectRenderCtx, EffectUpdateCtx};
 
-pub const SPHERE_TEXTURE: &str = "big_explosion.tga";
+pub const SPHERE_TEXTURE: &str = "대폭발.tga";
 pub const TEXTURES: &[&str] = &[SPHERE_TEXTURE];
 
 const FRAMES_PER_SECOND: f32 = 60.0;
@@ -35,7 +35,7 @@ impl BarrierEffect {
 
     fn alpha(&self) -> f32 {
         let f = self.age_frames;
-        if !(0.0..DURATION_FRAMES).contains(&f) {
+        if f < 0.0 || f >= DURATION_FRAMES {
             return 0.0;
         }
         let in_curve = (f / FADE_IN_FRAMES).clamp(0.0, 1.0);

@@ -439,10 +439,9 @@ impl PartyFriendsWindow {
             }
             bx += NAV_BTN_W;
             if Self::nav_button(ui, NAV_CHAT_ID, bx, nav_y, &MESBTN_CHAT, "Chat", "1:1 Chat")
-                && let Some(name) = self.selected_friend_name(friends)
-            {
-                events.push(GameEvent::RequestWhisper { name });
-            }
+                && let Some(name) = self.selected_friend_name(friends) {
+                    events.push(GameEvent::RequestWhisper { name });
+                }
             bx += NAV_BTN_W;
             if Self::nav_button(
                 ui,
@@ -452,10 +451,10 @@ impl PartyFriendsWindow {
                 &MESBTN_REMOVE,
                 "Del",
                 "Delete",
-            ) && let Some((aid, gid)) = self.selected_friend_ids(friends)
-            {
-                events.push(GameEvent::RequestDeleteFriend { aid, gid });
-            }
+            )
+                && let Some((aid, gid)) = self.selected_friend_ids(friends) {
+                    events.push(GameEvent::RequestDeleteFriend { aid, gid });
+                }
             return events;
         }
 
@@ -504,10 +503,9 @@ impl PartyFriendsWindow {
         }
         bx += NAV_BTN_W;
         if Self::nav_button(ui, NAV_CHAT_ID, bx, nav_y, &MESBTN_CHAT, "Chat", "1:1 Chat")
-            && let Some(name) = self.selected_member_name(party)
-        {
-            events.push(GameEvent::RequestWhisper { name });
-        }
+            && let Some(name) = self.selected_member_name(party) {
+                events.push(GameEvent::RequestWhisper { name });
+            }
         bx += NAV_BTN_W;
         if is_leader
             && Self::nav_button(
@@ -519,10 +517,9 @@ impl PartyFriendsWindow {
                 "Kick",
                 "Expel from party",
             )
-            && let Some((aid, name)) = self.selected_member_kick(party, local_aid)
-        {
-            events.push(GameEvent::RequestExpelMember { aid, name });
-        }
+            && let Some((aid, name)) = self.selected_member_kick(party, local_aid) {
+                events.push(GameEvent::RequestExpelMember { aid, name });
+            }
         bx += NAV_BTN_W;
         if is_leader
             && Self::nav_button(
@@ -534,10 +531,9 @@ impl PartyFriendsWindow {
                 "Lead",
                 "Delegate leader",
             )
-            && let Some((aid, _)) = self.selected_member_kick(party, local_aid)
-        {
-            events.push(GameEvent::RequestChangePartyLeader { aid });
-        }
+            && let Some((aid, _)) = self.selected_member_kick(party, local_aid) {
+                events.push(GameEvent::RequestChangePartyLeader { aid });
+            }
         bx += NAV_BTN_W;
         let leave_label = if is_leader { "End" } else { "Out" };
         let leave_tip = if is_leader {

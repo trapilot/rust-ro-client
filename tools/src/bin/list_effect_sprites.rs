@@ -35,7 +35,7 @@ fn main() {
             "ice",
             "sand1",
             "misc/",
-            "effect",
+            "이팩트",
             "effect/",
         ];
         for probe in probes {

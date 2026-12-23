@@ -6,7 +6,7 @@ use ragnarok_game::ailment;
 use ragnarok_game::autocounter;
 use ragnarok_game::companion::OwnerCommand;
 use ragnarok_game::entity::EntityType;
-use ragnarok_game::path::{CHASE_WALK_RESEND_SECS, ChaseWalk, in_attack_range, plan_chase_walk};
+use ragnarok_game::path::{in_attack_range, try_move_to_range};
 use ragnarok_game::sprite_path::{OPTION_HIDE, hide_blocks_move};
 use ragnarok_game::targeting::can_attack;
 use ragnarok_network::{build_action_request_packet, build_request_move_packet};
@@ -16,17 +16,6 @@ impl App {
         self.game.world.entities.player().is_some_and(|p| {
             ailment::movement_blocked(p.body_state, p.rooted) || p.vending_board.is_some()
         })
-    }
-
-    /// A status root leaves attacks and skills, so it is not an incapacity.
-    pub(crate) fn is_local_player_walk_blocked(&self) -> bool {
-        self.is_local_player_incapacitated()
-            || self
-                .game
-                .world
-                .entities
-                .player()
-                .is_some_and(|p| p.is_rooted())
     }
 
     /// The local player is Hiding (not cloaking) without Tunnel Drive: the
@@ -187,13 +176,12 @@ impl App {
 
     /// Returns whether the target ended up engaged: a swing went out, or a walk
     /// toward it started.
-    pub(crate) fn begin_attack(&mut self, target_id: u32, locked: bool) -> bool {
+    fn begin_attack(&mut self, target_id: u32, locked: bool) -> bool {
         if self.player_hidden() {
             return false;
         }
         self.game.pending_casts.pending_pickup_item_id = None;
         self.game.combat.queued_move = None;
-        self.game.combat.chase_walk_cooldown = 0.0;
         self.game.combat.attack_is_locked = locked;
         self.game.combat.attack_request_sent = false;
 
@@ -265,7 +253,7 @@ impl App {
             self.dispel_autocounter();
             return false;
         }
-        if self.is_local_player_walk_blocked()
+        if self.is_local_player_incapacitated()
             || self.player_hide_move_blocked()
             || self
                 .game
@@ -280,32 +268,38 @@ impl App {
             Some(g) => g,
             None => return false,
         };
-        let moving_dest = self
-            .game
-            .world
-            .entities
-            .player()
-            .filter(|p| p.movement.is_moving())
-            .and_then(|p| p.movement.destination());
-        match plan_chase_walk(
-            gat,
-            (px, py),
-            moving_dest,
-            (target_x, target_y),
-            range,
-            self.game.combat.chase_walk_cooldown,
-        ) {
-            ChaseWalk::Send(move_action) => {
-                self.channel.send_packet(build_request_move_packet(
-                    move_action.dest_x,
-                    move_action.dest_y,
-                    self.active_packetver,
-                ));
-                self.game.combat.chase_walk_cooldown = CHASE_WALK_RESEND_SECS;
-                true
+        if let Some(move_action) = try_move_to_range(gat, px, py, target_x, target_y, range) {
+            let is_moving = self
+                .game
+                .world
+                .entities
+                .player()
+                .is_some_and(|p| p.movement.is_moving());
+            if is_moving {
+                let dest_changed = self
+                    .game
+                    .world
+                    .entities
+                    .player()
+                    .and_then(|p| p.movement.destination())
+                    .is_none_or(|(dx, dy)| dx != move_action.dest_x || dy != move_action.dest_y);
+                if dest_changed {
+                    self.channel.send_packet(build_request_move_packet(
+                        move_action.dest_x,
+                        move_action.dest_y,
+                        self.active_packetver,
+                    ));
+                }
+                return true;
             }
-            ChaseWalk::Hold => true,
-            ChaseWalk::Unreachable => false,
+            self.channel.send_packet(build_request_move_packet(
+                move_action.dest_x,
+                move_action.dest_y,
+                self.active_packetver,
+            ));
+            true
+        } else {
+            false
         }
     }
 }

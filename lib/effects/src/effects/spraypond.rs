@@ -186,7 +186,7 @@ impl Effect for SpraypondEffect {
         // 8 crests per active burst.
         for crest in &self.crests {
             let age = self.age_frames - crest.spawn_frame;
-            if !(0.0..CREST_DURATION_FRAMES).contains(&age) {
+            if age < 0.0 || age >= CREST_DURATION_FRAMES {
                 continue;
             }
             // Linear fade out.
@@ -223,7 +223,7 @@ impl Effect for SpraypondEffect {
         // Expanding ground rings.
         for ring in &self.rings {
             let age = self.age_frames - ring.spawn_frame;
-            if !(0.0..RING_DURATION_FRAMES).contains(&age) {
+            if age < 0.0 || age >= RING_DURATION_FRAMES {
                 continue;
             }
             let grown = RING_RADIUS_SPEED_PER_FRAME * age

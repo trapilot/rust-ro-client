@@ -3,7 +3,7 @@ use crate::effect_trait::{Effect, EffectRenderCtx, EffectUpdateCtx};
 
 pub const STR_FILE: &str = "CartRevolution";
 pub const RING_TEXTURE: &str = "ring_yellow.tga";
-pub const SPHERE_TEXTURE: &str = "big_explosion.tga";
+pub const SPHERE_TEXTURE: &str = "대폭발.tga";
 pub const TEXTURES: &[&str] = &[RING_TEXTURE, SPHERE_TEXTURE];
 
 const FRAMES_PER_SECOND: f32 = 60.0;
@@ -67,7 +67,7 @@ impl CartRevolutionEffect {
     }
 
     fn emit_burst(&self, out: &mut EffectDrawList, local_frame: f32) {
-        if !(0.0..SUB_DURATION_FRAMES).contains(&local_frame) {
+        if local_frame < 0.0 || local_frame >= SUB_DURATION_FRAMES {
             return;
         }
 

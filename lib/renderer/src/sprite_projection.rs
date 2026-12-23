@@ -151,7 +151,6 @@ fn ground_depth_gradient(
     [(e * d - b * f) / det, (a * f - e * c) / det]
 }
 
-#[allow(clippy::type_complexity)]
 pub fn project_entity_screen(
     pos: (f32, f32),
     gat: Option<&GatFile>,
@@ -178,7 +177,6 @@ pub fn project_entity_screen(
     Some(([sx, sy], ndc_z, camera_dir, sprite_scale, grad))
 }
 
-#[allow(clippy::type_complexity)]
 pub fn project_world_screen(
     world: [f32; 3],
     coords: &MapCoordinates,

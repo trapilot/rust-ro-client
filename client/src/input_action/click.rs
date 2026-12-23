@@ -336,7 +336,6 @@ impl App {
             Some(c) => c,
             None => return,
         };
-        self.stop_auto_play_by_hand();
         if self.turn_while_sitting(dest_x, dest_y) {
             return;
         }
@@ -382,7 +381,7 @@ impl App {
         let Some(entity) = self.game.world.entities.player_mut() else {
             return false;
         };
-        if !entity.is_resting() {
+        if entity.state() != EntityState::Sitting {
             return false;
         }
         let (src_x, src_y) = entity.movement.cell_position();

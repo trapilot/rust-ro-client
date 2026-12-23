@@ -25,15 +25,10 @@ pub enum HotkeyAction {
     CycleMinimap,
     MercenaryFollow,
     ToggleWorldMap,
-    TogglePkMode,
-    ToggleMount,
-    ToggleMeditate,
-    ToggleMentorship,
-    ToggleAutoPlay,
 }
 
 impl HotkeyAction {
-    pub const ALL: [HotkeyAction; 27] = [
+    pub const ALL: [HotkeyAction; 22] = [
         HotkeyAction::ToggleInventory,
         HotkeyAction::ToggleEquipment,
         HotkeyAction::ToggleSkillTree,
@@ -56,11 +51,6 @@ impl HotkeyAction {
         HotkeyAction::CycleMinimap,
         HotkeyAction::MercenaryFollow,
         HotkeyAction::ToggleWorldMap,
-        HotkeyAction::TogglePkMode,
-        HotkeyAction::ToggleMount,
-        HotkeyAction::ToggleMeditate,
-        HotkeyAction::ToggleMentorship,
-        HotkeyAction::ToggleAutoPlay,
     ];
 
     pub fn label(self) -> &'static str {
@@ -87,11 +77,6 @@ impl HotkeyAction {
             HotkeyAction::CycleMinimap => "Minimap",
             HotkeyAction::MercenaryFollow => "Merc. Follow",
             HotkeyAction::ToggleWorldMap => "World Map",
-            HotkeyAction::TogglePkMode => "Đồ sát",
-            HotkeyAction::ToggleMount => "Cưỡi ngựa",
-            HotkeyAction::ToggleMeditate => "Ngồi thiền",
-            HotkeyAction::ToggleMentorship => "Sư đồ",
-            HotkeyAction::ToggleAutoPlay => "Tự động",
         }
     }
 }
@@ -245,7 +230,6 @@ impl KeyBindings {
             (HotkeyAction::ToggleShortcutList, alt("KeyM")),
             (HotkeyAction::ToggleEmotion, alt("KeyL")),
             (HotkeyAction::ToggleQuest, alt("KeyU")),
-            (HotkeyAction::ToggleAutoPlay, alt("KeyX")),
             (HotkeyAction::ToggleCart, alt("KeyW")),
             (HotkeyAction::ToggleGuild, alt("KeyG")),
             (HotkeyAction::ToggleChatRoomCreate, alt("KeyC")),
@@ -260,10 +244,6 @@ impl KeyBindings {
             (HotkeyAction::CycleMinimap, ctrl("Tab")),
             (HotkeyAction::MercenaryFollow, ctrl("KeyT")),
             (HotkeyAction::ToggleWorldMap, ctrl("Backquote")),
-            (HotkeyAction::TogglePkMode, ctrl("KeyK")),
-            (HotkeyAction::ToggleMount, ctrl("KeyM")),
-            (HotkeyAction::ToggleMeditate, ctrl("KeyN")),
-            (HotkeyAction::ToggleMentorship, ctrl("KeyB")),
         ]);
         Self { map }
     }
@@ -364,44 +344,5 @@ mod tests {
         assert!(ctrl_p.is_reserved_trigger());
         assert!(bindings.action_for(&ctrl_p).is_none());
         assert!(!KeyChord::new("KeyP", true, false, false).is_reserved_trigger());
-    }
-
-    #[test]
-    fn default_bindings_jx_move_mode_keys() {
-        let bindings = KeyBindings::defaults();
-        for (action, key) in [
-            (HotkeyAction::TogglePkMode, "KeyK"),
-            (HotkeyAction::ToggleMount, "KeyM"),
-            (HotkeyAction::ToggleMeditate, "KeyN"),
-            (HotkeyAction::ToggleMentorship, "KeyB"),
-        ] {
-            let chord = KeyChord::new(key, false, true, false);
-            assert_eq!(bindings.get(action), Some(&chord));
-            assert_eq!(bindings.conflict(&chord, action), None);
-            assert!(!chord.is_reserved());
-            assert!(HotkeyAction::ALL.contains(&action));
-        }
-        assert_eq!(HotkeyAction::TogglePkMode.label(), "Đồ sát");
-        assert_eq!(HotkeyAction::ToggleMount.label(), "Cưỡi ngựa");
-        assert_eq!(HotkeyAction::ToggleMeditate.label(), "Ngồi thiền");
-        assert_eq!(HotkeyAction::ToggleMentorship.label(), "Sư đồ");
-        assert_eq!(HotkeyAction::ALL.len(), 27);
-    }
-
-    #[test]
-    fn toggle_auto_play_default_alt_x() {
-        let bindings = KeyBindings::defaults();
-        let chord = KeyChord::new("KeyX", true, false, false);
-        assert_eq!(bindings.get(HotkeyAction::ToggleAutoPlay), Some(&chord));
-        assert_eq!(
-            bindings.conflict(&chord, HotkeyAction::ToggleAutoPlay),
-            None
-        );
-        assert_eq!(
-            bindings.action_for(&chord),
-            Some(HotkeyAction::ToggleAutoPlay)
-        );
-        assert_eq!(HotkeyAction::ToggleAutoPlay.label(), "Tự động");
-        assert!(!chord.is_reserved());
     }
 }

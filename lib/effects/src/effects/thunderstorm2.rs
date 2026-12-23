@@ -7,14 +7,14 @@
 //! additive and drawn with no depth check. The sprite/act are absent from
 //! the GRF, but its
 //! constituent textures survive: four jagged bolt segments
-//! (`thunderstorm1..4.tga`, 128×128) and one radial impact flash
-//! (`thunderstorm_particle.tga`, 64×64). We replay the sprite by compositing those
+//! (`썬더스톰1..4.tga`, 128×128) and one radial impact flash
+//! (`썬더스톰파티클.tga`, 64×64). We replay the sprite by compositing those
 //! directly.
 //!
 //! The bolt segments tile vertically — each carries the jagged streak across
 //! both its top and bottom edge, so stacking them forms one continuous bolt.
 //! The original sprite chains them: a fixed top segment (`1`), a middle segment
-//! that animates through `2→3→4`, and the radial flash (`particle`) at the base.
+//! that animates through `2→3→4`, and the radial flash (`파티클`) at the base.
 //!
 //! The original-game gif (ground truth) shows the bolt flickering: each strike
 //! snaps on at full brightness, then fades, dark between strikes, a new one
@@ -37,22 +37,18 @@ const DURATION_FRAMES: f32 = 200.0;
 pub const TOTAL_DURATION_MS: u32 = (DURATION_FRAMES / FRAMES_PER_SECOND * 1000.0) as u32;
 
 /// Fixed top bolt segment.
-pub const TOP_TEXTURE: &str = "thunderstorm1.tga";
+pub const TOP_TEXTURE: &str = "썬더스톰1.tga";
 /// Middle bolt segment, animated one frame per strike.
-pub const MIDDLE_TEXTURES: &[&str] = &[
-    "thunderstorm2.tga",
-    "thunderstorm3.tga",
-    "thunderstorm4.tga",
-];
+pub const MIDDLE_TEXTURES: &[&str] = &["썬더스톰2.tga", "썬더스톰3.tga", "썬더스톰4.tga"];
 /// Radial impact flash at the bolt base.
-pub const STAR_TEXTURE: &str = "thunderstorm_particle.tga";
+pub const STAR_TEXTURE: &str = "썬더스톰파티클.tga";
 
 pub const TEXTURES: &[&str] = &[
-    "thunderstorm1.tga",
-    "thunderstorm2.tga",
-    "thunderstorm3.tga",
-    "thunderstorm4.tga",
-    "thunderstorm_particle.tga",
+    "썬더스톰1.tga",
+    "썬더스톰2.tga",
+    "썬더스톰3.tga",
+    "썬더스톰4.tga",
+    "썬더스톰파티클.tga",
 ];
 
 /// Square side of one stacked bolt segment (world units). Two segments chain
@@ -230,10 +226,9 @@ mod tests {
         for _ in 0..MIDDLE_TEXTURES.len() {
             for p in draws(&e) {
                 if let EffectPrimitiveDraw::BillboardFlash { texture, .. } = p
-                    && MIDDLE_TEXTURES.contains(&texture)
-                {
-                    seen.push(texture);
-                }
+                    && MIDDLE_TEXTURES.contains(&texture) {
+                        seen.push(texture);
+                    }
             }
             // Jump to the bright window of the next strike.
             step(&mut e, STRIKE_PERIOD_FRAMES / FRAMES_PER_SECOND);

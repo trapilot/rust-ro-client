@@ -21,8 +21,6 @@ impl App {
     pub(crate) fn check_pending_attack(&mut self, delta: f32) {
         self.game.combat.attack_request_cooldown =
             (self.game.combat.attack_request_cooldown - delta).max(0.0);
-        self.game.combat.chase_walk_cooldown =
-            (self.game.combat.chase_walk_cooldown - delta).max(0.0);
 
         if self.game.pending_casts.pending_skill.is_some() {
             return;
@@ -47,8 +45,10 @@ impl App {
 
         if self.game.casting_blocks_action()
             || self.game.world.entities.player().is_some_and(|player| {
-                player.is_resting()
-                    || matches!(player.state(), EntityState::SkillExec | EntityState::Dead)
+                matches!(
+                    player.state(),
+                    EntityState::SkillExec | EntityState::Dead | EntityState::Sitting
+                )
             })
         {
             self.game.combat.attack_target_id = None;
@@ -107,8 +107,10 @@ impl App {
             }
         } else if !self.game.casting_blocks_action()
             && let Some(player) = self.game.world.entities.player()
-            && !player.is_resting()
-            && !matches!(player.state(), EntityState::SkillExec | EntityState::Dead)
+            && !matches!(
+                player.state(),
+                EntityState::SkillExec | EntityState::Dead | EntityState::Sitting
+            )
         {
             self.try_move_toward(target_pos.0 as i32, target_pos.1 as i32, px, py, range);
         }
@@ -166,11 +168,13 @@ impl App {
         }
 
         if let Some(player) = self.game.world.entities.player()
-            && (player.is_resting()
-                || matches!(
-                    player.state(),
-                    EntityState::Casting | EntityState::SkillExec | EntityState::Dead
-                ))
+            && matches!(
+                player.state(),
+                EntityState::Casting
+                    | EntityState::SkillExec
+                    | EntityState::Dead
+                    | EntityState::Sitting
+            )
         {
             return;
         }
@@ -240,11 +244,13 @@ impl App {
         };
 
         if let Some(player) = self.game.world.entities.player()
-            && (player.is_resting()
-                || matches!(
-                    player.state(),
-                    EntityState::Casting | EntityState::SkillExec | EntityState::Dead
-                ))
+            && matches!(
+                player.state(),
+                EntityState::Casting
+                    | EntityState::SkillExec
+                    | EntityState::Dead
+                    | EntityState::Sitting
+            )
         {
             return;
         }
@@ -298,11 +304,13 @@ impl App {
         };
 
         if let Some(player) = self.game.world.entities.player()
-            && (player.is_resting()
-                || matches!(
-                    player.state(),
-                    EntityState::Casting | EntityState::SkillExec | EntityState::Dead
-                ))
+            && matches!(
+                player.state(),
+                EntityState::Casting
+                    | EntityState::SkillExec
+                    | EntityState::Dead
+                    | EntityState::Sitting
+            )
         {
             return;
         }

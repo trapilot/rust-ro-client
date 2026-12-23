@@ -167,7 +167,6 @@ impl ItemInfoWindow {
 
         let mut card_icon_paths: [Option<String>; 4] = [None, None, None, None];
         if item.is_equipment() && item.producer_char_id().is_none() {
-            #[allow(clippy::needless_range_loop)]
             for i in 0..4usize {
                 let card_id = item.slot[i];
                 if card_id != 0 && card_id != SLOT_EMPTY {
@@ -743,7 +742,6 @@ struct InfoWindowResult {
     closed: bool,
 }
 
-#[allow(clippy::too_many_arguments)]
 fn build_info_window(
     ui: &mut UiFrame,
     item_data: &ItemInfoData,
@@ -1021,7 +1019,7 @@ mod tests {
         win.show(&item, &data, &CharNameCache::default(), false);
         assert_eq!(
             win.item.as_ref().unwrap().collection_path.as_deref(),
-            Some("data/texture/user_interface/collection/test_resource.bmp"),
+            Some("data/texture/유저인터페이스/collection/test_resource.bmp"),
         );
     }
 
@@ -1081,7 +1079,7 @@ mod tests {
             item_resource: Some(ItemResourceTable::from_entries(
                 {
                     let mut m = HashMap::new();
-                    m.insert(4025u16, "goblin_card".to_string());
+                    m.insert(4025u16, "고블린카드".to_string());
                     m
                 },
                 HashMap::new(),
@@ -1091,7 +1089,7 @@ mod tests {
         win.show_card(4025, &data);
         let paths = win.pending_card_texture_paths();
         assert_eq!(paths.len(), 1);
-        assert!(paths[0].contains("collection/goblin_card.bmp"));
+        assert!(paths[0].contains("collection/고블린카드.bmp"));
     }
 
     #[test]

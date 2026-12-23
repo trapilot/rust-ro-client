@@ -180,7 +180,6 @@ pub struct GuildWindow {
     member_head_slots: Vec<(u32, [f32; 2])>,
     head_insert_index: Option<usize>,
     open_member_dropdown: Option<u32>,
-    #[allow(clippy::type_complexity)]
     member_pos_overlay: Option<(u32, u32, Rect, Vec<(i32, String)>)>,
     member_pos_dropdown: Dropdown,
 }
@@ -447,10 +446,9 @@ impl InGameWindow for GuildWindow {
 
         let tab_y = y + TITLE_H;
         if let Some(tab) = self.build_tab_strip(ui, x, tab_y)
-            && let Some(atype) = tab.request_type()
-        {
-            events.push(GameEvent::RequestGuildMenu { atype });
-        }
+            && let Some(atype) = tab.request_type() {
+                events.push(GameEvent::RequestGuildMenu { atype });
+            }
 
         let content_y = tab_y + TAB_H;
         Self::fill(ui, x, content_y, WIN_W, CONTENT_H, TAB_ACTIVE);
@@ -694,7 +692,6 @@ impl GuildWindow {
         ui.text(gx + size + 3.0, gy + size / 2.0 + 3.0, "F", black);
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn build_relation_box(
         &self,
         ui: &mut UiFrame,
@@ -1203,7 +1200,7 @@ impl GuildWindow {
             if apply.clicked() {
                 for (skill, n) in self.skill_pending.drain(..) {
                     for _ in 0..n {
-                        events.push(GameEvent::RequestSkillLevelUp { skill });
+                        events.push(GameEvent::RequestUpgradeGuildSkill { skill });
                     }
                 }
             }
@@ -1380,18 +1377,19 @@ mod tests {
     use ragnarok_ui::test_support::test_frame;
 
     #[test]
-    #[allow(clippy::field_reassign_with_default)]
     fn right_click_alliance_row_requests_delete() {
         let mut win = GuildWindow::new();
         win.open();
-        let mut guild = Guild::default();
-        guild.gdid = 1;
-        guild.master_name = "Me".to_string();
-        guild.relations = vec![GuildRelation {
-            gdid: 42,
-            name: "Allies".to_string(),
-            relation: 0,
-        }];
+        let guild = Guild {
+            gdid: 1,
+            master_name: "Me".to_string(),
+            relations: vec![GuildRelation {
+                gdid: 42,
+                name: "Allies".to_string(),
+                relation: 0,
+            }],
+            ..Default::default()
+        };
         let mut character = Character::new();
         character.name = "Me".to_string();
         let data = DataTable::new();
@@ -1471,74 +1469,11 @@ mod tests {
         assert!(
             events.iter().any(|e| matches!(
                 e,
-                GameEvent::RequestSkillLevelUp {
+                GameEvent::RequestUpgradeGuildSkill {
                     skill: SkillEnum::GdApproval
                 }
             )),
             "expected upgrade event, got {events:?}"
         );
-    }
-
-    // Apply must send exactly one CZ_UPGRADE_SKILLLEVEL per pending point, for every pending
-    // skill: the server spends one guild point per packet.
-    #[test]
-    #[allow(clippy::field_reassign_with_default)]
-    fn applying_several_pending_guild_points_requests_one_upgrade_per_point() {
-        let mut win = GuildWindow::new();
-        win.open();
-        win.tab = GuildTab::Skill;
-        let skill = |skill, passive| ragnarok_game::guild::GuildSkill {
-            skill,
-            level: 0,
-            sp_cost: 0,
-            attack_range: 0,
-            upgradable: true,
-            passive,
-        };
-        let mut guild = Guild::default();
-        guild.gdid = 1;
-        guild.master_name = "Me".to_string();
-        guild.skill_point = 5;
-        guild.skills = vec![
-            skill(SkillEnum::GdApproval, true),
-            skill(SkillEnum::GdExtension, true),
-        ];
-        win.skill_pending = vec![(SkillEnum::GdApproval, 1), (SkillEnum::GdExtension, 3)];
-        let mut character = Character::new();
-        character.name = "Me".to_string();
-        let data = DataTable::new();
-        let mut state = StateCache::new();
-        let win_x = 80.0;
-        let win_y = 50.0;
-        let content_y = win_y + TITLE_H + TAB_H;
-
-        let mut ctx = UiContext::new(800.0, 600.0);
-        ctx.mouse_x = win_x + WIN_W - 100.0 + 21.0;
-        ctx.mouse_y = content_y + CONTENT_H - 27.0 + 4.0 + 10.0;
-        ctx.mouse_clicked = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-        let mut build_ctx = crate::BuildCtx::test(&mut character, &data);
-        build_ctx.guild = Some(&guild);
-        build_ctx.local_gid = 1;
-        let events = win.build(&mut ui, &mut build_ctx);
-
-        let upgrades: Vec<SkillEnum> = events
-            .iter()
-            .filter_map(|e| match e {
-                GameEvent::RequestSkillLevelUp { skill } => Some(*skill),
-                _ => None,
-            })
-            .collect();
-        assert_eq!(
-            upgrades,
-            vec![
-                SkillEnum::GdApproval,
-                SkillEnum::GdExtension,
-                SkillEnum::GdExtension,
-                SkillEnum::GdExtension,
-            ],
-            "got {events:?}"
-        );
-        assert!(win.skill_pending.is_empty());
     }
 }

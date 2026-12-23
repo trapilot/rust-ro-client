@@ -1086,7 +1086,6 @@ impl App {
     ///     dropped immediately; the real spawn happens via the cdylib path.
     ///
     /// Failures are remembered so we don't retry every cycle.
-    ///
     /// Lazy-load the SPR billboard(s) needed by this effect. For
     /// `EffectSpec::Spr` / `SprBurst` it's the spec's `sprite` path;
     /// for `EffectSpec::Custom` it's whatever sprite paths the effect
@@ -1888,8 +1887,7 @@ impl ApplicationHandler for App {
                 let pressed = state == ElementState::Pressed;
                 match button {
                     winit::event::MouseButton::Left => {
-                        if pressed
-                            && self.placing_target
+                        if pressed && self.placing_target
                             && let Some(world_pos) = self.try_pick_world_position()
                         {
                             self.trail_target_override = Some(world_pos);

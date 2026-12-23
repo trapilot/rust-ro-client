@@ -2,6 +2,7 @@
 pub enum AppState {
     LoginServerSelect,
     Login,
+    ServerSelect,
     CharacterSelect,
     CharacterCreate,
     InGame,

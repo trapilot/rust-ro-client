@@ -33,7 +33,7 @@ I also wanted a clear view on what is implemented and what is not.
 
 # Prerequisites
 
-- **Rust toolchain.** The workspace pins Rust `1.97.0` through a `rust-toolchain.toml` file. Install [rustup](https://rustup.rs) and the correct toolchain is selected automatically when we build from the repository root.
+- **Rust toolchain.** The workspace pins Rust `1.100.1` through a `rust-toolchain.toml` file. Install [rustup](https://rustup.rs) and the correct toolchain is selected automatically when we build from the repository root.
 - **`cargo-watch`** (only for the hot-reload development tools). Install it with `cargo install cargo-watch`. The game client and the standalone viewers do not need it.
 - **A running server.** The client is a network client: it connects to a login server.
 - **Game resources.** this repository provides none. See the next section.
@@ -53,7 +53,7 @@ classic-client/
       texture/
 ```
 
-The GRF archive holds everything the renderer reads: maps (GAT/RSW/GND), sprites (SPR/ACT), effects (STR), 3D models (RSM/GR2), and textures. The client and every tool read resources by English ASCII names (`data/sprite/human/body/male/swordman_male.spr`). Every name entering the archive layer, whether an index entry, a `data_dir` file or a lookup, goes through `ragnarok_asset_names::normalize`, so an original archive that still uses Korean names opens fine; `grf-build` rewrites it with the English names. See [asset naming](docs/internal/asset-naming.md).
+The GRF archive holds everything the renderer reads: maps (GAT/RSW/GND), sprites (SPR/ACT), effects (STR), 3D models (RSM/GR2), and textures. The client and every tool read resources by their Korean names, exactly as they are stored in the archive; we do not rename or repack them.
 
 Resources are resolved by priority. `data_dir` (loose extracted files) is checked first, then each archive in `grf_paths` in order, so the first archive wins over the later ones. This lets a second GRF, or a folder of extracted files, override individual resources without touching the base archive. The layout inside `data_dir` mirrors the archive's `data/` folder: to override `data/sprite/foo.spr`, place the file at `<data_dir>/sprite/foo.spr`.
 
@@ -99,12 +99,12 @@ The fields a newcomer sets by hand:
 | `data_dir` | string | *(unset)* | Optional directory of files extracted from a GRF. Its files override every archive in `grf_paths`, so it is the way to swap individual resources without repacking. Contents mirror the inside of the archive's `data/` folder (e.g. `sprite/…`, `texture/…`); matching is case-insensitive. |
 | `bgm_path` | string | `BGM` | Folder holding background music. `config.json` ships with `data/BGM`. |
 | `emblem_path` | string | `emblem` | Folder holding guild emblem `.bmp` files. `config.json` ships with `data/emblem`. |
-| `screen_width` / `screen_height` | number | `1920` / `1080` | Initial window size. |
+| `screen_width` / `screen_height` | number | `1024` / `768` | Initial window size. |
 | `fullscreen` | bool | `false` | Start in fullscreen. |
 | `dpi_scale` | number | `125.0` | UI scale in percent. This is the high dpi support: raise it on high resolution screens. |
 | `bgm_volume` / `sfx_volume` | number | `0.8` | Volume, `0.0` to `1.0`. |
 | `bgm_enabled` / `sfx_enabled` | bool | `true` | Sound toggles. |
-| `map_recovery_command` | string | `@go tanthu` | Chat command sent by the recovery window when a map cannot load because its data is missing from the GRF. |
+| `map_recovery_command` | string | `@go prontera` | Chat command sent by the recovery window when a map cannot load because its data is missing from the GRF. |
 | `trace_packets_send` / `trace_packets_recv` | bool | `false` | Log sent / received packets. Useful when investigating network issues. |
 
 The remaining fields (`window_state`, `keybindings`, `shortcut_commands`, `emotion_keys`, `display`, `last_char_slot`, and other in-game toggles) are written by the client as we play and rebind keys.
@@ -349,9 +349,9 @@ cargo run -p ragnarok-tools --bin gr2-viewer -- --grf data/data.grf data/model/3
 cargo run -p ragnarok-tools --bin gr2-viewer -- --grf data/data.grf data/model/3dmob/empelium90_0.gr2
 ```
 
-## GRF audit: verify, prune, merge and build
+## GRF audit: verify, prune and merge
 
-Three command line tools answer the same question from different sides (a fourth, `grf-build`, is described last): which entries of an archive can the client actually reach? `grf-verify` lists what the client asks for and the archive does not hold. `grf-prune` lists what the archive holds and nothing asks for, and can write a smaller archive without it. `grf-merge` flattens a stack of archives into one, with the same precedence the client applies at runtime.
+Three command line tools answer the same question from different sides: which entries of an archive can the client actually reach? `grf-verify` lists what the client asks for and the archive does not hold. `grf-prune` lists what the archive holds and nothing asks for, and can write a smaller archive without it. `grf-merge` flattens a stack of archives into one, with the same precedence the client applies at runtime.
 
 They share one engine, `tools/src/grf_audit`. It starts from the roots, every path the client names on its own, then follows references from file to file until nothing new appears. The roots are the [`ragnarok-resources`](lib/resources/src/lib.rs) registry (every path the code states outright) plus one path per row of every data table the client reads: item resources, job and NPC identity, accessory, skill sounds, effect tables, quest artwork, status icons, skill icons, `.gr2` actors, and the map list.
 
@@ -500,39 +500,6 @@ merged — 44765 entries, 1335.7MB
 ```
 
 # Divergence from original client
-
-### grf-build
-
-Rebuilds `data.grf` with English resource names. Give it the original archive (Korean names, or an already renamed one) and an output path; every entry is written under its normalized name, so the result is a GRF 0x200 the client reads directly. The resource names written inside `idnum2itemresnametable.txt`, `num2itemresnametable.txt`, `num2cardillustnametable.txt`, `resnametable.txt` and `mp3nametable.txt` are renamed the same way; display text tables and `.lub` files are copied unchanged. Sources are listed highest priority first, like `grf_paths`, and are only read, never modified. The tool refuses to write over a source or over an existing file.
-
-```bash
-cargo run -p ragnarok-tools --bin grf-build --release -- old/data.grf --out data/data.grf
-cargo run -p ragnarok-tools --bin grf-build --release -- old/data.grf old/data-2.grf --out data/data.grf --all
-```
-
-| Flag | Meaning |
-|---|---|
-| `--out <path>` | archive to write (required) |
-| `--all` | copy every entry. Without it, entries are dropped exactly as `grf-prune` drops them with its default categories (textures and models nothing reaches) |
-| `--server <path>` | same as `grf-prune` |
-| `--keep <prefix>` | never drop entries under this prefix (repeatable) |
-| `--manifest <path>` | where to write the TSV `original<TAB>new` sorted by `new` (default `<out>.manifest.tsv`) |
-| `--allow-collisions` | keep the first entry when two different names become the same resource |
-| `--keep-tables` | copy the five resource-name tables as they are instead of renaming the names inside them |
-
-Exit codes: 0 done, 1 failure (unreadable source, `--out` equals a source, existing output), 2 name collisions (nothing is written; the list goes to stderr), 64 usage error. The client does not read the manifest; it is there so you can trace an English name back to the original.
-
-### grf-export
-
-Lists, unpacks and bulk-exports the contents of an archive. `export` writes the selected entries under an output directory, optionally converts every `.spr` to PNG frames, and records each file in a `manifest.tsv`.
-
-```bash
-cargo run -p ragnarok-tools --bin grf-export --release -- list data/data.grf --preset texture
-cargo run -p ragnarok-tools --bin grf-export --release -- unpack data/data.grf data/sprite/foo/bar.spr --out bar.spr
-cargo run -p ragnarok-tools --bin grf-export --release -- export data/data.grf out --preset sprite --png
-```
-
-`--preset` picks an asset group (`sprite`, `texture`, `model`, `map`, `palette`, `audio`, `ui`, `table`); `--prefix` and `--ext` narrow by path (case-insensitive). A preset match, or a match on the prefix and extension conditions together, selects an entry. Existing files are skipped unless `--force`; `--dry-run` writes nothing; `--pal <path>` overrides the palette used for `--png`. Entries whose path is absolute or climbs out of the output directory are never written and make the run exit 1. Exit codes: 0 done, 1 failure, 2 `unpack` path not in the archive.
 
 ## AI
 Instead of using Lua files from the player directory to implement AI, we implement a highly configurable AI in the client directly, inspired by [AzzyAI](https://github.com/SpenceKonde/AzzyAI).

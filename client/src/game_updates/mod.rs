@@ -1,5 +1,4 @@
 mod animation;
-mod auto_play;
 mod combat;
 mod companion;
 mod items;
@@ -61,14 +60,12 @@ impl App {
         self.update_account_sprites(delta, elapsed);
         let now_ms = self.start_time.elapsed().as_millis() as u64;
         self.game.character.prune_expired(now_ms);
-        self.expire_entity_ailments(now_ms);
         self.update_movement(delta, elapsed);
         self.update_camera(delta);
         self.process_continuous_walk(delta);
         self.update_entity_state(delta);
         self.flush_queued_move();
         self.update_companion_ai(delta);
-        self.update_auto_play(delta);
         self.game.combat.damage_numbers.update(delta);
         self.process_scheduled_hits();
         self.process_caster_replays();

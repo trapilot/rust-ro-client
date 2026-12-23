@@ -111,7 +111,6 @@ pub struct SpritePreview {
 }
 
 impl SpritePreview {
-    #[allow(clippy::field_reassign_with_default)]
     pub fn new() -> Option<Self> {
         let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
             backends: wgpu::Backends::all().with_env(),
@@ -211,8 +210,10 @@ impl SpritePreview {
             str_name: None,
             str_time: 0.0,
             camera: {
-                let mut camera = Camera::default();
-                camera.aspect = 1.0;
+                let mut camera = Camera {
+                    aspect: 1.0,
+                    ..Default::default()
+                };
                 camera.set_target(0.0, 0.0, 0.0);
                 camera
             },
@@ -443,11 +444,10 @@ impl SpritePreview {
                 .update_light(&self.queue, &model_light());
         }
         if matches!(self.content, Content::Gr2)
-            && let (Some(gr2), Some(pose)) = (&self.gr2, &self.gr2_pose)
-        {
-            let clip = &self.gr2_clips[self.gr2_action];
-            gr2.set_palette(&self.queue, &gr2_palette(clip, pose, self.gr2_time));
-        }
+            && let (Some(gr2), Some(pose)) = (&self.gr2, &self.gr2_pose) {
+                let clip = &self.gr2_clips[self.gr2_action];
+                gr2.set_palette(&self.queue, &gr2_palette(clip, pose, self.gr2_time));
+            }
 
         let mut encoder = self.device.create_command_encoder(&Default::default());
         match self.content {
@@ -600,7 +600,7 @@ impl SpritePreview {
         }
         self.readback.unmap();
 
-        for px in pixels.chunks_exact_mut(4) {
+        for px in pixels.as_chunks_mut::<4>().0 {
             px[3] = 255;
         }
         pixels

@@ -540,7 +540,6 @@ mod tests {
         st
     }
 
-    #[allow(clippy::type_complexity)]
     fn ribbons(e: &HitLineEffect) -> Vec<(Vec<[f32; 3]>, Vec<[f32; 4]>)> {
         let mut list = EffectDrawList::new();
         e.collect_draws(&mut list, &render_ctx());

@@ -21,12 +21,12 @@ use ragnarok_game::effect::{
     status_reaction, status_reaction_by_efst, trap_idle_effect, trap_model_name,
     trap_trigger_effect,
 };
-use ragnarok_game::entity::{ChatBubbleState, Entity, EntityState, EntityType, Posture};
+use ragnarok_game::entity::{ChatBubbleState, Entity, EntityState, EntityType};
 use ragnarok_game::entity_collection::GROUND_SKILL_EXEC_SECS;
 use ragnarok_game::graffiti::Graffiti;
 use ragnarok_game::level_aura;
 use ragnarok_game::movement::direction_from_positions;
-use ragnarok_game::scheduled_hit::{DamageMessage, ScheduledHit, Swing};
+use ragnarok_game::scheduled_hit::Swing;
 use ragnarok_game::sound::tables::{
     StatusSoundKind, job_hit_sound, skill_hit_sound, status_sound, weapon_hit_sound,
 };
@@ -90,55 +90,6 @@ fn is_weather_effect(id: EffectId) -> bool {
 }
 
 impl App {
-    pub(super) fn handle_move_mode_changed(
-        &mut self,
-        gid: u32,
-        pk_mode: bool,
-        mounted: bool,
-        walking: bool,
-        speed_percent: i32,
-    ) {
-        if self.game.world.entities.player_id() == Some(gid) {
-            let character = &mut self.game.character;
-            character.pk_mode = pk_mode;
-            character.mounted = mounted;
-            character.walking = walking;
-        }
-        if let Some(entity) = self.game.world.entities.get_mut(gid) {
-            entity.move_mode_speed_percent = speed_percent;
-            entity.apply_walk_speed();
-        }
-    }
-
-    pub(super) fn handle_posture_changed(&mut self, gid: u32, posture: Posture) {
-        if let Some(entity) = self.game.world.entities.get_mut(gid) {
-            entity.posture = posture;
-            let state = match posture {
-                Posture::Meditating | Posture::Transferring
-                    if entity.state() != EntityState::Dead =>
-                {
-                    Some(EntityState::Sitting)
-                }
-                Posture::Standing if entity.state() == EntityState::Sitting => {
-                    Some(EntityState::Standing)
-                }
-                _ => None,
-            };
-            if let Some(state) = state {
-                entity.set_state(state);
-                entity.state_timer = 0.0;
-            }
-        }
-        if self.game.world.entities.is_player(gid) {
-            self.game.character.meditating = posture == Posture::Meditating;
-            self.game.character.transferring = posture == Posture::Transferring;
-            if posture == Posture::Standing {
-                self.game.session.doridori.reset();
-                self.end_star_gazing();
-            }
-        }
-    }
-
     #[allow(clippy::too_many_arguments)]
     pub(super) fn handle_entity_spawned(
         &mut self,
@@ -185,9 +136,7 @@ impl App {
             self.game.sprite_caches.sprites.remove(&gid);
             self.remove_gr2_model(gid);
         } else if let Some(existing) = self.game.world.entities.get_mut(gid) {
-            existing.speed = speed;
-            existing.clear_ailment_icons();
-            existing.apply_walk_speed();
+            existing.movement.set_speed(speed);
             // A re-declared entity is back in sight: cancel any out-of-sight fade
             // so it is not removed mid-frame, which would strip its keyed effects
             // (e.g. a warp portal) that the server will not re-send.
@@ -201,10 +150,8 @@ impl App {
                 existing.set_state(EntityState::Standing);
                 existing.state_timer = 0.0;
             }
-            let looks_changed = existing.effect_state != effect_state
-                || existing.body_state != body_state
-                || existing.health_state != health_state;
-            if looks_changed {
+            let effect_changed = existing.effect_state != effect_state;
+            if effect_changed {
                 self.handle_entity_option_changed(gid, body_state, health_state, effect_state);
             }
             self.refresh_level_aura(gid);
@@ -365,20 +312,18 @@ impl App {
             .homunculus
             .as_mut()
             .filter(|h| h.gid == gid)
-            && matches!(vanish_type, VanishType::Die)
-        {
-            h.hp = 0;
-        }
+            && matches!(vanish_type, VanishType::Die) {
+                h.hp = 0;
+            }
         if let Some(m) = self
             .game
             .companions
             .mercenary
             .as_mut()
             .filter(|m| m.gid == gid)
-            && matches!(vanish_type, VanishType::Die)
-        {
-            m.hp = 0;
-        }
+            && matches!(vanish_type, VanishType::Die) {
+                m.hp = 0;
+            }
         match vanish_type {
             VanishType::Die => {
                 if let Some(entity) = self.game.world.entities.get_mut(gid) {
@@ -419,8 +364,8 @@ impl App {
                     self.effect_queue.spawn_at(effect, pos);
                 }
                 self.despawn_entity_effects(gid);
-                let _r1 = self.game.world.entities.remove(gid).is_some();
-                let _r2 = self.game.sprite_caches.sprites.remove(&gid).is_some();
+                self.game.world.entities.remove(gid);
+                self.game.sprite_caches.sprites.remove(&gid);
                 self.remove_gr2_model(gid);
             }
         }
@@ -468,18 +413,6 @@ impl App {
                     self.end_star_gazing();
                 }
             }
-            // A damage-over-time tick names the unit as its own attacker: no swing.
-            ActionType::AttackNomotion if gid == target_gid => {
-                if let Some(entity) = self.game.world.entities.get_mut(gid) {
-                    entity.scheduled_hits.push(ScheduledHit {
-                        message: DamageMessage::AttackedNoMotion,
-                        fire_at: action_start,
-                        attacker_gid: gid,
-                        hit_effect: false,
-                        ..ScheduledHit::single(damage, None, false)
-                    });
-                }
-            }
             ActionType::Attack
             | ActionType::AttackNomotion
             | ActionType::AttackRepeat
@@ -523,7 +456,6 @@ impl App {
                 }
                 if Some(gid) == self.game.world.entities.player_id() {
                     self.send_queued_move();
-                    self.auto_play_note_hit(target_gid);
                 }
                 let is_endure = matches!(
                     action,
@@ -825,7 +757,7 @@ impl App {
         }
         if is_player
             && let Some(player) = self.game.world.entities.player_mut()
-            && ailment::movement_blocked(body_state, player.is_rooted())
+            && ailment::movement_blocked(body_state, player.rooted)
         {
             player.movement.stop();
         }
@@ -926,12 +858,10 @@ impl App {
             }
             let gained_hide =
                 old_effect_state & OPTION_HIDE == 0 && effect_state & OPTION_HIDE != 0;
-            if gained_hide
-                && self.player_hide_move_blocked()
-                && let Some(player) = self.game.world.entities.player_mut()
-            {
-                player.movement.stop();
-            }
+            if gained_hide && self.player_hide_move_blocked()
+                && let Some(player) = self.game.world.entities.player_mut() {
+                    player.movement.stop();
+                }
         }
         self.refresh_level_aura(gid);
         self.refresh_boss_aura(gid);
@@ -1126,10 +1056,6 @@ impl App {
     ) {
         let gid = self.game.world.entities.resolve_key(gid);
         let is_player = self.game.world.entities.player_id() == Some(gid);
-        let now_ms = self.start_time.elapsed().as_millis() as u64;
-        if let Some(entity) = self.game.world.entities.get_mut(gid) {
-            entity.receive_ailment_icon(efst, active, val1, now_ms, remain_ms);
-        }
         let raw_reaction = status_reaction_by_efst(efst);
         let icon = ClientEffectIcon::try_from_value(efst as usize).ok();
 
@@ -1931,7 +1857,6 @@ impl App {
     pub(super) fn handle_skill_unit_entered(
         &mut self,
         aid: u32,
-        _creator_aid: u32,
         x: i16,
         y: i16,
         unit_id: u8,
@@ -2136,9 +2061,6 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::Config;
-    use models::enums::status::StatusTypes;
-    use ragnarok_game::path::PathNode;
 
     #[test]
     fn weather_ids_dedup_but_fireworks_throw_stays_one_shot() {
@@ -2182,298 +2104,5 @@ mod tests {
             level_aura_layers(JobName::SuperNovice, false),
             LEVEL_AURA_MOTES_REBIRTH
         );
-    }
-
-    const UNIT: u32 = 300123;
-    const ATTACKER: u32 = 400000;
-
-    fn monster(gid: u32) -> Entity {
-        Entity::new(
-            gid,
-            EntityType::Monster,
-            1002,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            10,
-            10,
-            0,
-            150,
-        )
-    }
-
-    fn app_with_unit() -> App {
-        let mut app = App::new(Config::default());
-        app.game.world.entities.insert(monster(UNIT));
-        app
-    }
-
-    fn unit(app: &mut App) -> &mut Entity {
-        app.game.world.entities.get_mut(UNIT).unwrap()
-    }
-
-    fn icon(app: &mut App, efst: i16, active: bool, val1: i32) {
-        app.handle_status_effect_changed(UNIT, efst, active, 3000, val1);
-    }
-
-    fn one_cell_east(entity: &mut Entity) {
-        entity.movement.set_position(10.0, 10.0);
-        let step = PathNode {
-            id: 0,
-            parent_id: 0,
-            x: 11,
-            y: 10,
-            g_cost: 0,
-            f_cost: 0,
-            is_open: false,
-            is_diagonal: false,
-        };
-        entity.movement.start_move(vec![step], 0.0);
-    }
-
-    fn assert_cell_walk_takes(entity: &mut Entity, millis: u16) {
-        one_cell_east(entity);
-        entity.movement.update(f32::from(millis - 2) / 1000.0);
-        assert!(entity.movement.is_moving(), "faster than {millis} ms");
-        entity.movement.update(f32::from(millis + 2) / 1000.0);
-        assert!(!entity.movement.is_moving(), "slower than {millis} ms");
-    }
-
-    #[test]
-    fn efst_anklesnare_roots_entity() {
-        let mut app = app_with_unit();
-        one_cell_east(unit(&mut app));
-        icon(&mut app, 45, true, 0);
-        assert!(unit(&mut app).status_rooted);
-        assert!(!unit(&mut app).rooted);
-        assert!(!unit(&mut app).movement.is_moving());
-        icon(&mut app, 45, false, 0);
-        assert!(!unit(&mut app).status_rooted);
-
-        unit(&mut app).rooted = true;
-        icon(&mut app, 45, true, 0);
-        icon(&mut app, 45, false, 0);
-        assert!(unit(&mut app).rooted);
-    }
-
-    #[test]
-    fn efst_root_blocks_walking_not_actions() {
-        let mut app = app_with_unit();
-        app.game.world.entities.set_player_id(UNIT);
-        assert!(!app.is_local_player_walk_blocked());
-        icon(&mut app, 45, true, 0);
-        assert!(app.is_local_player_walk_blocked());
-        assert!(!app.is_local_player_incapacitated());
-    }
-
-    fn state_of(app: &mut App) -> EntityState {
-        unit(app).state()
-    }
-
-    #[test]
-    fn posture_changes_other_entity() {
-        let mut app = app_with_unit();
-        app.game.world.entities.set_player_id(ATTACKER);
-
-        app.handle_posture_changed(UNIT, Posture::Meditating);
-        assert_eq!(state_of(&mut app), EntityState::Sitting);
-        assert_eq!(unit(&mut app).posture, Posture::Meditating);
-        assert!(!app.game.character.meditating);
-
-        app.game.character.meditating = true;
-        app.handle_posture_changed(UNIT, Posture::Standing);
-        assert_eq!(state_of(&mut app), EntityState::Standing);
-        assert_eq!(unit(&mut app).posture, Posture::Standing);
-        assert!(app.game.character.meditating);
-    }
-
-    #[test]
-    fn posture_changes_player() {
-        let mut app = app_with_unit();
-        app.game.world.entities.set_player_id(UNIT);
-
-        app.handle_posture_changed(UNIT, Posture::Meditating);
-        assert_eq!(state_of(&mut app), EntityState::Sitting);
-        assert!(app.game.character.meditating);
-
-        app.handle_posture_changed(UNIT, Posture::Standing);
-        assert_eq!(state_of(&mut app), EntityState::Standing);
-        assert!(!app.game.character.meditating);
-    }
-
-    #[test]
-    fn posture_keeps_dead_and_hurt_states() {
-        let mut app = app_with_unit();
-        unit(&mut app).set_state(EntityState::Dead);
-        app.handle_posture_changed(UNIT, Posture::Meditating);
-        assert_eq!(state_of(&mut app), EntityState::Dead);
-        assert_eq!(unit(&mut app).posture, Posture::Meditating);
-
-        unit(&mut app).set_state(EntityState::Hurt);
-        app.handle_posture_changed(UNIT, Posture::Standing);
-        assert_eq!(state_of(&mut app), EntityState::Hurt);
-        assert_eq!(unit(&mut app).posture, Posture::Standing);
-    }
-
-    #[test]
-    fn posture_transfer_changes_entity() {
-        for own in [true, false] {
-            let mut app = app_with_unit();
-            app.game
-                .world
-                .entities
-                .set_player_id(if own { UNIT } else { ATTACKER });
-
-            app.handle_posture_changed(UNIT, Posture::Transferring);
-            assert_eq!(state_of(&mut app), EntityState::Sitting, "own {own}");
-            assert_eq!(unit(&mut app).posture, Posture::Transferring);
-            assert!(!unit(&mut app).is_resting());
-            assert_eq!(app.game.character.transferring, own);
-            assert!(!app.game.character.meditating);
-
-            app.handle_posture_changed(UNIT, Posture::Standing);
-            assert_eq!(state_of(&mut app), EntityState::Standing, "own {own}");
-            assert!(!app.game.character.transferring);
-        }
-
-        let mut app = app_with_unit();
-        unit(&mut app).set_state(EntityState::Dead);
-        app.handle_posture_changed(UNIT, Posture::Transferring);
-        assert_eq!(state_of(&mut app), EntityState::Dead);
-    }
-
-    #[test]
-    fn move_mode_and_stamina_update_player_state() {
-        let mut app = app_with_unit();
-        app.game.world.entities.set_player_id(UNIT);
-
-        app.handle_move_mode_changed(UNIT, true, true, false, 30);
-        app.handle_stamina_changed(40, 100);
-
-        let character = &app.game.character;
-        assert_eq!(
-            (character.pk_mode, character.mounted, character.walking),
-            (true, true, false)
-        );
-        assert_eq!((character.stamina, character.max_stamina), (40, 100));
-        assert_cell_walk_takes(unit(&mut app), 115);
-
-        app.handle_move_mode_changed(ATTACKER, false, false, true, -50);
-        assert!(
-            app.game.character.pk_mode,
-            "another unit's mode is not ours"
-        );
-        assert!(!app.game.character.walking);
-        assert_cell_walk_takes(unit(&mut app), 115);
-    }
-
-    #[test]
-    fn efst_slow_adjusts_walk_speed() {
-        let mut app = app_with_unit();
-        icon(&mut app, 13, true, -30);
-        assert!(unit(&mut app).jx_ailments.slow);
-        assert_cell_walk_takes(unit(&mut app), 214);
-        icon(&mut app, 13, false, 0);
-        assert!(!unit(&mut app).jx_ailments.slow);
-        assert_cell_walk_takes(unit(&mut app), 150);
-    }
-
-    #[test]
-    fn efst_slow_survives_speed_update() {
-        let mut app = app_with_unit();
-        app.game.world.entities.set_player_id(UNIT);
-        icon(&mut app, 13, true, -30);
-        app.handle_parameter_changed(StatusTypes::Speed.value() as u16, 200);
-        assert_eq!(unit(&mut app).speed, 200);
-        assert_cell_walk_takes(unit(&mut app), 286);
-        icon(&mut app, 13, false, 0);
-        assert_cell_walk_takes(unit(&mut app), 200);
-    }
-
-    #[test]
-    fn efst_redeclared_entity_takes_the_servers_statuses() {
-        let mut app = app_with_unit();
-        icon(&mut app, 45, true, 0);
-        icon(&mut app, 13, true, -30);
-        icon(&mut app, 737, true, 0);
-        unit(&mut app).body_state = 3;
-        app.handle_entity_spawned(
-            UNIT, UNIT, 1002, 180, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 0, 0, 0, 0, 0, false, 0, 0, 0,
-            false,
-        );
-        let entity = unit(&mut app);
-        assert!(!entity.status_rooted);
-        assert_eq!(entity.jx_ailments, ailment::JxAilments::default());
-        assert_eq!((entity.body_state, entity.speed), (0, 180));
-        assert_cell_walk_takes(entity, 180);
-    }
-
-    #[test]
-    fn event_stat_down_on_other_unit() {
-        let mut app = app_with_unit();
-        app.game.world.entities.set_player_id(ATTACKER);
-        icon(&mut app, 354, true, -20);
-        assert_cell_walk_takes(unit(&mut app), 188);
-        icon(&mut app, 354, false, 0);
-        assert_cell_walk_takes(unit(&mut app), 150);
-    }
-
-    #[test]
-    fn efst_expires_on_frame_update_without_off() {
-        let mut app = app_with_unit();
-        app.handle_status_effect_changed(UNIT, 45, true, 60_000, 0);
-        app.expire_entity_ailments(0);
-        assert!(unit(&mut app).status_rooted);
-        app.expire_entity_ailments(u64::MAX);
-        assert!(!unit(&mut app).status_rooted);
-    }
-
-    #[test]
-    fn efst_burning_weaken_flags() {
-        let mut app = app_with_unit();
-        icon(&mut app, 737, true, 0);
-        assert!(unit(&mut app).jx_ailments.burning);
-        assert!(!unit(&mut app).jx_ailments.weaken);
-        icon(&mut app, 418, true, -20);
-        assert!(unit(&mut app).jx_ailments.weaken);
-        icon(&mut app, 737, false, 0);
-        assert!(!unit(&mut app).jx_ailments.burning);
-        assert!(unit(&mut app).jx_ailments.weaken);
-        icon(&mut app, 418, false, 0);
-        assert_eq!(unit(&mut app).jx_ailments, ailment::JxAilments::default());
-    }
-
-    #[test]
-    fn dot_tick_shows_number_without_swing() {
-        let mut app = app_with_unit();
-        app.handle_entity_action(UNIT, UNIT, ActionType::AttackNomotion, 25, 0, 0, 0, 1, 0);
-        let entity = unit(&mut app);
-        assert_eq!(entity.state(), EntityState::Standing);
-        assert_eq!(entity.target_gid, None);
-        let hits = entity.scheduled_hits.drain_ready(f32::MAX);
-        assert_eq!(hits.len(), 1);
-        assert_eq!(hits[0].damage, 25);
-        assert_eq!(hits[0].message, DamageMessage::AttackedNoMotion);
-        assert!(!hits[0].hit_effect);
-
-        app.game.world.entities.insert(monster(ATTACKER));
-        app.handle_entity_action(
-            ATTACKER,
-            UNIT,
-            ActionType::AttackNomotion,
-            25,
-            0,
-            0,
-            0,
-            1,
-            0,
-        );
-        let attacker = app.game.world.entities.get_mut(ATTACKER).unwrap();
-        assert_eq!(attacker.target_gid, Some(UNIT));
     }
 }

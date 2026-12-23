@@ -111,7 +111,6 @@ impl PartyHelperWindow {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn radio_row(
         ui: &mut UiFrame,
         id_off: u32,

@@ -1,7 +1,5 @@
 use std::collections::HashMap;
 
-use ragnarok_asset_names::normalize;
-
 use crate::lua_table::decode_euc_kr;
 
 /// Bases the table's keys are relative to, longest first so `data/texture/`
@@ -71,6 +69,10 @@ impl ResNameTable {
     }
 }
 
+fn normalize(name: &str) -> String {
+    name.to_lowercase().replace('\\', "/")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -81,7 +83,7 @@ mod tests {
             "//pvp\n",
             "pvp_n_2-2.rsw#job_hunter.rsw#\n",
             "pvp_n_2-2.gat#job_hunter.gat#\n",
-            "user_interface\\map\\pvp_n_2-2.bmp#user_interface\\map\\job_hunter.bmp#\n",
+            "유저인터페이스\\map\\pvp_n_2-2.bmp#유저인터페이스\\map\\job_hunter.bmp#\n",
         ));
         let table = ResNameTable::parse(&euc_kr);
 
@@ -95,9 +97,9 @@ mod tests {
         );
         assert_eq!(
             table
-                .resolve("data/texture/user_interface/map/pvp_n_2-2.bmp")
+                .resolve("data/texture/유저인터페이스/map/pvp_n_2-2.bmp")
                 .as_deref(),
-            Some(normalize("data/texture/user_interface/map/job_hunter.bmp").as_str())
+            Some("data/texture/유저인터페이스/map/job_hunter.bmp")
         );
         assert_eq!(table.resolve("data/prontera.rsw"), None);
     }

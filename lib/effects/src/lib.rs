@@ -254,9 +254,8 @@ pub fn effect_spr_paths() -> Vec<&'static str> {
             continue;
         };
         if let Some(
-            spec::EffectSpec::Spr { sprite, .. } | spec::EffectSpec::SprBurst { sprite, .. },
-        ) = effect_spec(id)
-        {
+                spec::EffectSpec::Spr { sprite, .. } | spec::EffectSpec::SprBurst { sprite, .. },
+            ) = effect_spec(id) {
             seen.insert(sprite);
         }
     }
@@ -323,7 +322,7 @@ mod tests {
         assert!(
             paths
                 .iter()
-                .any(|p| p.starts_with("data/texture/user_interface/item/")),
+                .any(|p| p.starts_with("data/texture/유저인터페이스/item/")),
             "thrown item icons resolve under the item dir",
         );
         assert!(
@@ -344,7 +343,7 @@ mod tests {
     fn effect_spr_paths_cover_spr_def_effects() {
         let paths = effect_spr_paths();
         assert!(
-            paths.contains(&"data/sprite/effect/stop"),
+            paths.contains(&"data/sprite/이팩트/스톱"),
             "NpcStop's sprite must be preloaded",
         );
         let mut sorted = paths.clone();

@@ -41,12 +41,6 @@ fn emit_act_events(
 }
 
 impl App {
-    pub(crate) fn expire_entity_ailments(&mut self, now_ms: u64) {
-        for entity in self.game.world.entities.iter_mut() {
-            entity.expire_ailment_icons(now_ms);
-        }
-    }
-
     pub(crate) fn update_entity_state(&mut self, delta: f32) {
         let sprites = &self.game.sprite_caches.sprites;
         let mut refaces = Vec::new();
@@ -117,7 +111,6 @@ impl App {
                             entity.body_state,
                             entity.health_state,
                             entity.rooted,
-                            entity.jx_ailments,
                         )
                         .motion_locked)
                 {

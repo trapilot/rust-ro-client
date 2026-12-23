@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 // Force system allocator to match the host binary's allocator.
 // Both sides must use the same heap for cross-FFI Vec/String operations.
 #[global_allocator]
@@ -9,7 +7,6 @@ use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
 use models::enums::item::ItemType;
 use ragnarok_ai::config::CompanionAiConfig;
-use ragnarok_game::auto_play::AutoPlaySettings;
 use ragnarok_game::char_name::CharNameCache;
 use ragnarok_game::character::Character;
 use ragnarok_game::companion::{HomunculusState, MercenaryState};
@@ -103,6 +100,7 @@ use ragnarok_ui_component::game::shortcut_list_window::{
     SHORTCUT_LIST_WINDOW_ID, ShortcutListWindow,
 };
 use ragnarok_ui_component::game::skill_tree_window::{SKILL_WINDOW_ID, SkillTreeWindow};
+use ragnarok_ui_component::game::status_window::{STATUS_WINDOW_ID, StatusWindow};
 use ragnarok_ui_component::game::storage_password_window::{
     STORAGE_PASSWORD_WINDOW_ID, StoragePasswordMode, StoragePasswordWindow,
 };
@@ -140,6 +138,7 @@ const GAME_COMPONENTS: &[&str] = &[
     "card_insert",
     "hotkey_bar",
     "basic_info",
+    "status",
     "quest",
     "quest_detail",
     "graphic_options",
@@ -352,6 +351,11 @@ enum State {
     },
     BasicInfoDemo {
         win: BasicInfoWindow,
+        character: Character,
+        data: DataTable,
+    },
+    StatusDemo {
+        win: StatusWindow,
         character: Character,
         data: DataTable,
     },
@@ -958,7 +962,6 @@ fn create_single(name: &str) -> State {
                     luk: 10,
                     effect_state: 0,
                     zeny: 0,
-                    delete_date: 0,
                 },
                 CharacterInfo {
                     gid: 2,
@@ -989,7 +992,6 @@ fn create_single(name: &str) -> State {
                     luk: 5,
                     effect_state: 0,
                     zeny: 0,
-                    delete_date: 0,
                 },
                 CharacterInfo {
                     gid: 3,
@@ -1020,11 +1022,10 @@ fn create_single(name: &str) -> State {
                     luk: 30,
                     effect_state: 0,
                     zeny: 0,
-                    delete_date: 0,
                 },
             ];
             State::CharSelect {
-                win: CharSelectWindow::new(characters, 20, 5, 4),
+                win: CharSelectWindow::new(characters),
             }
         }
         "char_create" => {
@@ -1063,7 +1064,7 @@ fn create_single(name: &str) -> State {
             name_identified.insert(1701u16, "Bow".to_string());
             name_identified.insert(4025u16, "Goblin Card".to_string());
             let mut illust_entries = HashMap::new();
-            illust_entries.insert(4025u16, "goblin_card".to_string());
+            illust_entries.insert(4025u16, "고블린카드".to_string());
             let data = DataTable {
                 item_slot_count: Some(ItemSlotCountTable::from_entries(slot_entries)),
                 item_description: Some(ItemDescriptionTable::from_entries(
@@ -1682,7 +1683,8 @@ fn create_single(name: &str) -> State {
                 ..DataTable::new()
             };
 
-            let hotkey_win = HotkeyBarWindow::new();
+            let mut hotkey_win = HotkeyBarWindow::new();
+            hotkey_win.top_margin = 40.0;
             State::HotkeyBarDemo {
                 hotkey_win,
                 character,
@@ -1707,6 +1709,52 @@ fn create_single(name: &str) -> State {
             character.inventory.zeny = 1234567;
             State::BasicInfoDemo {
                 win: BasicInfoWindow::new(),
+                character,
+                data: DataTable::new(),
+            }
+        }
+        "status" => {
+            let mut character = Character::new();
+            character.name = "Swordsman".into();
+            character.base_level = 42;
+            character.job_level = 30;
+            character.status_point = 12;
+            character.skill_point = 3;
+            character.str = 35;
+            character.str_bonus = 5;
+            character.str_cost = 6;
+            character.agi = 22;
+            character.agi_bonus = 0;
+            character.agi_cost = 4;
+            character.vit = 28;
+            character.vit_bonus = 2;
+            character.vit_cost = 5;
+            character.int = 10;
+            character.int_bonus = 0;
+            character.int_cost = 3;
+            character.dex = 18;
+            character.dex_bonus = -1;
+            character.dex_cost = 4;
+            character.luk = 5;
+            character.luk_bonus = 0;
+            character.luk_cost = 2;
+            character.atk1 = 250;
+            character.atk2 = 30;
+            character.matk1 = 35;
+            character.matk2 = 40;
+            character.def1 = 18;
+            character.def2 = 5;
+            character.mdef1 = 4;
+            character.mdef2 = 2;
+            character.hit = 122;
+            character.flee1 = 95;
+            character.flee2 = 10;
+            character.critical = 8;
+            character.aspd = 1500;
+            let mut win = StatusWindow::new();
+            win.toggle();
+            State::StatusDemo {
+                win,
                 character,
                 data: DataTable::new(),
             }
@@ -1996,6 +2044,9 @@ fn create_single(name: &str) -> State {
     }
 }
 
+/// # Safety
+///
+/// `name_ptr` must point to `name_len` readable bytes.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn hot_create(name_ptr: *const u8, name_len: usize) -> *mut () {
     let name =
@@ -2324,6 +2375,10 @@ fn grf_init_single(
             win.has_grf_textures = true;
             win.set_texture_sizes(size_fn);
         }
+        State::StatusDemo { win, .. } => {
+            win.has_grf_textures = true;
+            win.set_texture_sizes(size_fn);
+        }
         State::PartyDemo { win, .. } => {
             win.has_grf_textures = true;
             win.set_texture_sizes(size_fn);
@@ -2361,6 +2416,11 @@ fn grf_init_single(
 }
 
 /// Called once after GRF textures are loaded, and again after each reload.
+///
+/// # Safety
+///
+/// `state_ptr` must be a live pointer returned by `hot_create` and not yet passed to `hot_destroy`.
+/// `item_resource_table` must be valid, aligned and non-null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn hot_grf_init(
     state_ptr: *mut (),
@@ -2411,6 +2471,7 @@ fn z_order_id(state: &State) -> Option<WidgetId> {
         State::WorldMap { .. } => Some(WORLD_MAP_WINDOW_ID),
         State::Minimap { .. } => Some(MINIMAP_WINDOW_ID),
         State::ChatRoomMember { .. } => Some(CHAT_ROOM_MEMBER_WINDOW_ID),
+        State::StatusDemo { .. } => Some(STATUS_WINDOW_ID),
         State::PartyDemo { .. } => Some(PARTY_FRIENDS_WINDOW_ID),
         State::GuildDemo { .. } => Some(GUILD_WINDOW_ID),
         State::Mercenary { .. } => Some(MERCENARY_WINDOW_ID),
@@ -2435,6 +2496,7 @@ fn gallery_windows(state: &State) -> Vec<(WidgetId, (f32, f32))> {
         State::CharCreate { win, .. } => Some((CHAR_CREATE_WINDOW_ID, win)),
         State::Inventory { inv, .. } => Some((INV_WINDOW_ID, inv)),
         State::Equipment { equip, .. } => Some((EQ_WINDOW_ID, equip)),
+        State::StatusDemo { win, .. } => Some((STATUS_WINDOW_ID, win)),
         State::BasicInfoDemo { win, .. } => Some((BASIC_INFO_WINDOW_ID, win)),
         State::SkillTree { win, .. } => Some((SKILL_WINDOW_ID, win)),
         State::PartyDemo { win, .. } => Some((PARTY_FRIENDS_WINDOW_ID, win)),
@@ -2745,7 +2807,6 @@ struct HotCtxDefaults {
     quest_log: QuestLog,
     pet: PetState,
     companion_ai: CompanionAiConfig,
-    auto_play_settings: AutoPlaySettings,
 }
 
 impl HotCtxDefaults {
@@ -2755,7 +2816,6 @@ impl HotCtxDefaults {
             quest_log: QuestLog::default(),
             pet: PetState::default(),
             companion_ai: CompanionAiConfig::default(),
-            auto_play_settings: AutoPlaySettings::default(),
         }
     }
 
@@ -2771,8 +2831,6 @@ impl HotCtxDefaults {
             mercenary: None,
             pet: &self.pet,
             companion_ai: &mut self.companion_ai,
-            auto_play_settings: &self.auto_play_settings,
-            auto_play_enabled: false,
             job_class: JobName::Swordsman.value() as u16,
             local_aid: 0,
             local_gid: 0,
@@ -3180,6 +3238,13 @@ fn build_single(state: &mut State, ui: &mut UiFrame) {
         } => {
             win.build(ui, &mut d.ctx(character, data));
         }
+        State::StatusDemo {
+            win,
+            character,
+            data,
+        } => {
+            win.build(ui, &mut d.ctx(character, data));
+        }
         State::PartyDemo {
             win,
             party,
@@ -3408,6 +3473,10 @@ fn add_button<F>(
     }
 }
 
+/// # Safety
+///
+/// `state_ptr` must be a live pointer returned by `hot_create` and not yet passed to `hot_destroy`.
+/// `ui_ptr` must be valid, aligned and non-null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn hot_build(state_ptr: *mut (), ui_ptr: *mut UiFrame) {
     let state = unsafe { &mut *(state_ptr as *mut State) };
@@ -3419,6 +3488,10 @@ pub unsafe extern "C" fn hot_build(state_ptr: *mut (), ui_ptr: *mut UiFrame) {
     let _ = ui.draw_drag_icon();
 }
 
+/// # Safety
+///
+/// `state_ptr` must be a live pointer returned by `hot_create` and not yet passed to `hot_destroy`.
+/// The pointer must not be used after this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn hot_destroy(state_ptr: *mut ()) {
     if !state_ptr.is_null() {
@@ -3669,7 +3742,7 @@ mod tests {
         let sizes = [
             LoginWindow::new().window_size(),
             ServerListWindow::new(Vec::new()).window_size(),
-            CharSelectWindow::new(Vec::new(), 20, 5, 4).window_size(),
+            CharSelectWindow::new(Vec::new()).window_size(),
             CharCreateWindow::new(0, true).window_size(),
         ];
         for (w, h) in sizes {
@@ -3700,9 +3773,8 @@ mod tests {
             let (ax, ay, aw, ah) = rect(sizes[i].0);
             assert!(ax >= 0.0 && ay >= 0.0);
             assert!(ax + aw <= screen_w && ay + ah <= screen_h);
-            #[allow(clippy::needless_range_loop)]
-            for j in (i + 1)..sizes.len() {
-                let (bx, by, bw, bh) = rect(sizes[j].0);
+            for (j, size) in sizes.iter().enumerate().skip(i + 1) {
+                let (bx, by, bw, bh) = rect(size.0);
                 let disjoint = ax + aw <= bx || bx + bw <= ax || ay + ah <= by || by + bh <= ay;
                 assert!(disjoint, "windows {i} and {j} overlap");
             }

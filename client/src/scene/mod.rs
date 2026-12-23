@@ -19,7 +19,7 @@ use ragnarok_renderer::{
     scale_clip_vertices,
 };
 
-/// Action index of the ice-shatter in `ice_block.act` (action 0 is the block).
+/// Action index of the ice-shatter in `얼음땡.act` (action 0 is the block).
 const FREEZE_SHATTER_ACTION: usize = 1;
 
 /// Negative Y is up, so this lifts the graffiti decal clear of the terrain.
@@ -69,7 +69,6 @@ impl App {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn compose_and_render(
         &mut self,
         render_list: &[RenderEntry],
@@ -178,7 +177,16 @@ impl App {
                         // Tunnel Drive) but no body.
                         let visible_body = !is_fading
                             && matches!(render, HiddenRender::Visible | HiddenRender::ShadowOnly);
-                        if visible_body && !entity.hides_shadow() {
+                        // A hovering Star Gladiator Union keeps its shadow while
+                        // seated, since it is seated in the air.
+                        let sits_or_lies = match entity.state() {
+                            EntityState::Sitting => {
+                                entity.job != ragnarok_game::entity::JOB_STAR_GLADIATOR_UNION
+                            }
+                            EntityState::Dead => true,
+                            _ => false,
+                        };
+                        if visible_body && !sits_or_lies {
                             let shadow_scale =
                                 entry.sprite_scale * SHADOW_SCALE * shadow_size(entity.job);
                             let mut shadow = sprite.build_shadow_batches(
@@ -222,8 +230,7 @@ impl App {
                         if let Some(rgb) = ailment::ailment_visual(
                             entity.body_state,
                             entity.health_state,
-                            entity.is_rooted(),
-                            entity.jx_ailments,
+                            entity.rooted,
                         )
                         .tint
                         {
@@ -348,37 +355,38 @@ impl App {
                             &entity.emotion,
                             &self.game.assets.emotion_act,
                             &self.game.assets.emotion_textures,
-                        ) && let Some((action_idx, delay_ms, frames)) =
-                            ragnarok_game::emotion::emote_timing(emo_act, emo.emotion_type)
-                        {
-                            let motion_idx =
-                                (((emo.elapsed * 1000.0) / delay_ms) as usize).min(frames - 1);
-                            let motion = &emo_act.actions[action_idx].motions[motion_idx];
-                            let emo_center = [
-                                entry.screen_anchor[0],
-                                entry.screen_anchor[1]
-                                    - entry.head_offset
-                                    - 6.0 * entry.sprite_scale,
-                            ];
-                            for clip in &motion.clips {
-                                if let Some((vertices, indices, tex_idx)) = build_clip_quad(
-                                    clip,
-                                    emo_tex,
-                                    emo_center,
-                                    entry.depth,
-                                    [0.0, 0.0],
-                                ) && tex_idx < emo_tex.bind_groups.len()
-                                {
-                                    sprite_batches.push(SpriteBatch {
-                                        vertices,
-                                        indices,
-                                        texture: &emo_tex.bind_groups[tex_idx],
-                                        additive: false,
-                                        no_depth: false,
-                                    });
+                        )
+                            && let Some((action_idx, delay_ms, frames)) =
+                                ragnarok_game::emotion::emote_timing(emo_act, emo.emotion_type)
+                            {
+                                let motion_idx =
+                                    (((emo.elapsed * 1000.0) / delay_ms) as usize).min(frames - 1);
+                                let motion = &emo_act.actions[action_idx].motions[motion_idx];
+                                let emo_center = [
+                                    entry.screen_anchor[0],
+                                    entry.screen_anchor[1]
+                                        - entry.head_offset
+                                        - 6.0 * entry.sprite_scale,
+                                ];
+                                for clip in &motion.clips {
+                                    if let Some((vertices, indices, tex_idx)) = build_clip_quad(
+                                        clip,
+                                        emo_tex,
+                                        emo_center,
+                                        entry.depth,
+                                        [0.0, 0.0],
+                                    ) && tex_idx < emo_tex.bind_groups.len()
+                                    {
+                                        sprite_batches.push(SpriteBatch {
+                                            vertices,
+                                            indices,
+                                            texture: &emo_tex.bind_groups[tex_idx],
+                                            additive: false,
+                                            no_depth: false,
+                                        });
+                                    }
                                 }
                             }
-                        }
 
                         if let (Some(marker), Some(emo_act), Some(emo_tex)) = (
                             self.game.quest_markers.get(&entry.id),
@@ -837,11 +845,7 @@ impl App {
                                     .map(|sv| UiVertex {
                                         position: [sv.position[0], sv.position[1]],
                                         tex_coord: sv.tex_coord,
-                                        color: if view.locked {
-                                            locked_sprite_tint(sv.color)
-                                        } else {
-                                            sv.color
-                                        },
+                                        color: sv.color,
                                     })
                                     .collect(),
                                 indices: batch.indices,
@@ -980,7 +984,15 @@ impl App {
                             (cell.0 as f32, cell.1 as f32)
                         }
                     };
-                    project_cell_offset((cx, cy), offset, gat, coords?, camera, screen_w, screen_h)
+                    project_cell_offset(
+                        (cx, cy),
+                        offset,
+                        gat,
+                        coords?,
+                        camera,
+                        screen_w,
+                        screen_h,
+                    )
                 },
             );
             if let (Some(num_tex), Some(num_act)) = (
@@ -1308,14 +1320,4 @@ impl App {
             });
         }
     }
-}
-
-/// Greys out the sprite of a character waiting for deletion.
-fn locked_sprite_tint(color: [f32; 4]) -> [f32; 4] {
-    [
-        color[0] * 0.5,
-        color[1] * 0.5,
-        color[2] * 0.5,
-        color[3] * 0.8,
-    ]
 }

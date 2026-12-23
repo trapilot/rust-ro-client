@@ -464,10 +464,9 @@ mod tests {
             };
             seen.insert(*texture);
             if let Some(p) = prev_y
-                && (corners[0][1] - p).abs() > 1e-4
-            {
-                moved = true;
-            }
+                && (corners[0][1] - p).abs() > 1e-4 {
+                    moved = true;
+                }
             prev_y = Some(corners[0][1]);
         }
         assert_eq!(seen.len(), 3, "cycles through all three textures");

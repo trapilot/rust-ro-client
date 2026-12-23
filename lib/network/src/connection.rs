@@ -26,7 +26,7 @@ impl From<io::Error> for ConnectionError {
 fn is_muted_packet(name: &str) -> bool {
     matches!(
         name,
-        "PacketCzRequestTime" | "PacketBiPing" | "PacketZcNotifyTime"
+        "PacketCzRequestTime" | "PacketCzPing" | "PacketZcNotifyTime"
     )
 }
 
@@ -250,13 +250,13 @@ enum FrameLen {
 mod tests {
     use super::*;
     use packets::packets::{
-        PacketHcDeleteCharCancel, PacketHcNotifyZoneSvr, PacketZcAcceptEnter, PacketZcAid,
-        PacketZcNotifyPlayerChat, PacketZcNotifyTime, PacketZcReqWearEquipAckLegacy,
+        PacketHcNotifyZonesvr, PacketZcAcceptEnter2, PacketZcAid, PacketZcNotifyPlayerchat,
+        PacketZcNotifyTime, PacketZcReqWearEquipAck,
     };
     use std::net::Ipv4Addr;
 
     fn greeting_stream(packetver: u32, aid_bytes: &[u8]) -> Vec<u8> {
-        let mut enter = PacketZcAcceptEnter::new(packetver);
+        let mut enter = PacketZcAcceptEnter2::new(packetver);
         enter.set_x_size(5);
         enter.set_y_size(5);
         enter.fill_raw_with_packetver(Some(packetver));
@@ -284,7 +284,7 @@ mod tests {
                 .aid,
             2000000
         );
-        assert!(framed[1].as_any().is::<PacketZcAcceptEnter>());
+        assert!(framed[1].as_any().is::<PacketZcAcceptEnter2>());
         assert!(buffer.is_empty());
 
         let mut buffer = greeting_stream(packetver, &2000000u32.to_le_bytes());
@@ -294,7 +294,7 @@ mod tests {
         );
         let framed = Connection::drain_packets(&mut buffer, packetver, PacketTrace::None);
         assert_eq!(framed.len(), 1);
-        assert!(framed[0].as_any().is::<PacketZcAcceptEnter>());
+        assert!(framed[0].as_any().is::<PacketZcAcceptEnter2>());
         assert!(buffer.is_empty());
     }
 
@@ -308,9 +308,9 @@ mod tests {
         fixed.set_time(1234);
         fixed.fill_raw_with_packetver(Some(packetver));
 
-        let mut variable = PacketZcNotifyPlayerChat::new(packetver);
+        let mut variable = PacketZcNotifyPlayerchat::new(packetver);
         variable.set_msg("hello\0".to_string());
-        variable.set_packet_length((PacketZcNotifyPlayerChat::base_len(packetver) + 6) as i16);
+        variable.set_packet_length((PacketZcNotifyPlayerchat::base_len(packetver) + 6) as i16);
         variable.fill_raw_with_packetver(Some(packetver));
 
         for stream in [fixed.raw.clone(), variable.raw.clone()] {
@@ -338,7 +338,7 @@ mod tests {
     #[test]
     fn frame_len_matches_what_parsing_consumes() {
         for packetver in [20101122, 20101123, 20120307] {
-            let mut ack = PacketZcReqWearEquipAckLegacy::new(packetver);
+            let mut ack = PacketZcReqWearEquipAck::new(packetver);
             ack.set_index(3);
             ack.fill_raw_with_packetver(Some(packetver));
 
@@ -347,169 +347,8 @@ mod tests {
                 _ => panic!("no framing length at {packetver}"),
             };
             assert_eq!(expected, ack.raw.len());
-            assert_eq!(expected, PacketZcReqWearEquipAckLegacy::base_len(packetver));
+            assert_eq!(expected, PacketZcReqWearEquipAck::base_len(packetver));
         }
-    }
-
-    #[test]
-    fn mentorship_truncated_payload_does_not_panic() {
-        use ragnarok_game::event::GameEvent;
-        let mut invite = vec![0x08, 0x7a, 1, 0xf0, 0x49, 2, 0];
-        invite.extend_from_slice(&[b'A'; 24]);
-        let mut result = vec![0x09, 0x7a, 0];
-        result.extend_from_slice(&[b'A'; 24]);
-        let mut list = vec![0x0a, 0x7a, 68, 0];
-        list.extend_from_slice(&[0; 64]);
-        for packetver in [20111102, 20120307] {
-            for wire in [&invite, &result, &list] {
-                for length in 0..wire.len() {
-                    let mut truncated = wire[..length].to_vec();
-                    let framed =
-                        Connection::drain_packets(&mut truncated, packetver, PacketTrace::None);
-                    assert!(
-                        framed.is_empty(),
-                        "{packetver}: decoded from {length} bytes"
-                    );
-                    assert_eq!(truncated, wire[..length]);
-                }
-                let mut whole = wire.clone();
-                let framed = Connection::drain_packets(&mut whole, packetver, PacketTrace::None);
-                assert_eq!(framed.len(), 1, "{packetver}");
-                let events = crate::handler::dispatch_packet(framed[0].as_ref(), packetver);
-                assert_eq!(events.len(), 1, "{packetver}: {:02x?}", &wire[..2]);
-            }
-            for declared in 0..68u8 {
-                let mut wire = list.clone();
-                wire.truncate(usize::from(declared).max(4));
-                wire[2] = declared;
-                wire.extend_from_slice(&result);
-                let framed = Connection::drain_packets(&mut wire, packetver, PacketTrace::None);
-                let members: Vec<usize> = framed
-                    .iter()
-                    .flat_map(|p| crate::handler::dispatch_packet(p.as_ref(), packetver))
-                    .filter_map(|event| match event {
-                        GameEvent::MentorshipListReceived { members } => Some(members.len()),
-                        _ => None,
-                    })
-                    .collect();
-                assert!(
-                    members
-                        .iter()
-                        .all(|count| *count <= usize::from(declared.saturating_sub(4)) / 32),
-                    "{packetver}: declared {declared} gave {members:?}"
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn posture_truncated_payload_does_not_panic() {
-        for packetver in [20111102, 20120307] {
-            let wire = vec![0x05, 0x7a, 0xf0, 0x49, 2, 0, 1];
-            for length in 0..wire.len() {
-                let mut truncated = wire[..length].to_vec();
-                let framed =
-                    Connection::drain_packets(&mut truncated, packetver, PacketTrace::None);
-                assert!(
-                    framed.is_empty(),
-                    "{packetver}: decoded from {length} bytes"
-                );
-                assert_eq!(
-                    truncated,
-                    wire[..length],
-                    "{packetver}: lost bytes at {length}"
-                );
-            }
-            let mut whole = wire.clone();
-            let framed = Connection::drain_packets(&mut whole, packetver, PacketTrace::None);
-            assert_eq!(framed.len(), 1, "{packetver}");
-            assert!(whole.is_empty(), "{packetver}");
-        }
-    }
-
-    #[test]
-    fn jx_move_mode_truncated_payload_does_not_panic() {
-        for packetver in [20111102, 20120307] {
-            let stamina = vec![0x02, 0x7a, 40, 0, 100, 0];
-            let move_mode = vec![0x03, 0x7a, 0xf0, 0x49, 2, 0, 1, 1, 0, 30, 0];
-            for mut wire in [stamina, move_mode] {
-                for length in 0..wire.len() {
-                    let mut truncated = wire[..length].to_vec();
-                    let framed =
-                        Connection::drain_packets(&mut truncated, packetver, PacketTrace::None);
-                    assert!(
-                        framed.is_empty(),
-                        "{packetver}: decoded from {length} bytes"
-                    );
-                    assert_eq!(
-                        truncated,
-                        wire[..length],
-                        "{packetver}: lost bytes at {length}"
-                    );
-                }
-                let framed = Connection::drain_packets(&mut wire, packetver, PacketTrace::None);
-                assert_eq!(framed.len(), 1, "{packetver}");
-                assert!(wire.is_empty());
-                let events = crate::handler::dispatch_packet(framed[0].as_ref(), packetver);
-                assert_eq!(events.len(), 1, "{packetver}");
-            }
-        }
-    }
-
-    #[test]
-    fn msg_state_change_truncated_no_panic() {
-        for packetver in [20111102, 20120307] {
-            let mut wire = vec![0x3f, 0x04, 13, 0];
-            wire.extend_from_slice(&150000u32.to_le_bytes());
-            wire.push(1);
-            wire.extend_from_slice(&3000u32.to_le_bytes());
-            for val in [-30i32, -10, 0] {
-                wire.extend_from_slice(&val.to_le_bytes());
-            }
-            for length in 0..wire.len() {
-                let mut truncated = wire[..length].to_vec();
-                let framed =
-                    Connection::drain_packets(&mut truncated, packetver, PacketTrace::None);
-                assert!(
-                    framed.is_empty(),
-                    "{packetver}: decoded from {length} bytes"
-                );
-                assert_eq!(
-                    truncated,
-                    wire[..length],
-                    "{packetver}: lost bytes at {length}"
-                );
-            }
-            let framed = Connection::drain_packets(&mut wire, packetver, PacketTrace::None);
-            assert_eq!(framed.len(), 1, "{packetver}");
-            assert!(wire.is_empty());
-        }
-    }
-
-    #[test]
-    fn hc_delete_char_cancel_truncated_does_not_panic() {
-        let packetver = 20120307;
-        let mut wire = vec![0x2c, 0x08];
-        wire.extend_from_slice(&150000u32.to_le_bytes());
-        wire.extend_from_slice(&1i32.to_le_bytes());
-
-        let mut truncated = wire[..4].to_vec();
-        assert!(Connection::drain_packets(&mut truncated, packetver, PacketTrace::None).is_empty());
-        assert_eq!(
-            truncated.len(),
-            4,
-            "partial bytes are kept for the next read"
-        );
-
-        truncated.extend_from_slice(&wire[4..]);
-        let framed = Connection::drain_packets(&mut truncated, packetver, PacketTrace::None);
-        assert_eq!(framed.len(), 1);
-        assert!(
-            framed[0]
-                .as_any()
-                .downcast_ref::<PacketHcDeleteCharCancel>()
-                .is_some()
-        );
     }
 
     /// A packet ending in a nested struct is longer than the fields before it, and
@@ -537,7 +376,7 @@ mod tests {
         assert_eq!(framed.len(), 1);
         let zonesvr = framed[0]
             .as_any()
-            .downcast_ref::<PacketHcNotifyZoneSvr>()
+            .downcast_ref::<PacketHcNotifyZonesvr>()
             .unwrap();
         assert_eq!(zonesvr.gid, 150000);
         assert_eq!(zonesvr.addr.port, 6121);

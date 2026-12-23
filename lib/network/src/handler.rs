@@ -8,7 +8,6 @@ use packets::packets::*;
 use ragnarok_game::banner::BannerKind;
 use ragnarok_game::boss_info::BossInfoKind;
 use ragnarok_game::chat_room::ChatRoomMember;
-use ragnarok_game::entity::Posture;
 use ragnarok_game::event::{
     AccessibleMap, CharacterInfo, FameKind, FriendData, GameEvent, GuildMemberAppearance,
     HomunculusProperty, MercenaryInfo, MvpFeedbackKind, PartyMemberData, PetProperty,
@@ -20,7 +19,6 @@ use ragnarok_game::guild::{
 };
 use ragnarok_game::inventory::{EquipmentItemData, NormalItemData};
 use ragnarok_game::mail::{MailEntry, MailItem, OpenedMail};
-use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
 use ragnarok_game::minimap_mark::MarkAction;
 use ragnarok_game::monster_info::MonsterInfo;
 use ragnarok_game::quest::{QuestHuntEntry, QuestListEntry, QuestMissionData, QuestObjective};
@@ -82,7 +80,6 @@ fn character_info_from_neo_union(info: &CharacterInfoNeoUnion, packetver: u32) -
         luk: info.luk,
         effect_state: info.effectstate,
         zeny: info.money as i32,
-        delete_date: info.delete_date,
     }
 }
 
@@ -116,7 +113,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             error_code: p.error_code,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketAcRefuseLoginIntCode>() {
+    if let Some(p) = any.downcast_ref::<PacketAcRefuseLoginR2>() {
         return vec![GameEvent::LoginRefused {
             error_code: p.error_code as u8,
         }];
@@ -132,10 +129,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .iter()
             .map(|c| character_info_from_neo_union(c, packetver))
             .collect();
-        return vec![GameEvent::CharacterListReceived {
-            characters,
-            total_slots: p.total_slot_num,
-        }];
+        return vec![GameEvent::CharacterListReceived { characters }];
     }
     if let Some(p) = any.downcast_ref::<PacketHcAcceptEnterNeoUnionHeader>() {
         let characters = p
@@ -144,12 +138,9 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .iter()
             .map(|c| character_info_from_neo_union(c, packetver))
             .collect();
-        return vec![GameEvent::CharacterListReceived {
-            characters,
-            total_slots: p.char_slot.max(0) as u8,
-        }];
+        return vec![GameEvent::CharacterListReceived { characters }];
     }
-    if let Some(p) = any.downcast_ref::<PacketHcNotifyZoneSvr>() {
+    if let Some(p) = any.downcast_ref::<PacketHcNotifyZonesvr>() {
         let map_name: String = p.map_name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::ZoneServerConnectInfo {
             char_id: p.gid,
@@ -158,7 +149,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             port: p.addr.port,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketHcNotifyAccessibleMapName>() {
+    if let Some(p) = any.downcast_ref::<PacketHcNotifyAccessibleMapname>() {
         let maps = p
             .maps
             .iter()
@@ -169,43 +160,35 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::AccessibleMapsReceived { maps }];
     }
-    if let Some(p) = any.downcast_ref::<PacketHcAcceptMakeCharNeoUnion>() {
+    if let Some(p) = any.downcast_ref::<PacketHcAcceptMakecharNeoUnion>() {
         let character = character_info_from_neo_union(&p.charinfo, packetver);
         return vec![GameEvent::CharacterCreated { character }];
     }
-    if let Some(p) = any.downcast_ref::<PacketHcRefuseMakeChar>() {
+    if let Some(p) = any.downcast_ref::<PacketHcRefuseMakechar>() {
         return vec![GameEvent::CharacterCreateFailed {
             error_code: p.error_code,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketHcDeleteCharReserved>() {
+    if let Some(p) = any.downcast_ref::<PacketHcDeleteChar3Reserved>() {
         return vec![GameEvent::CharacterDeleteReserved {
             gid: p.gid,
             result: p.result as u32,
             delete_reserved_date: p.delete_reserved_date,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketHcDeleteCharAccept>() {
+    if let Some(p) = any.downcast_ref::<PacketHcDeleteChar3>() {
         return vec![GameEvent::CharacterDeleted {
             gid: p.gid,
             result: p.result as u32,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketHcDeleteCharCancel>() {
+    if let Some(p) = any.downcast_ref::<PacketHcDeleteChar3Cancel>() {
         return vec![GameEvent::CharacterDeleteCancelled {
             gid: p.gid,
             result: p.result as u32,
         }];
     }
-    if any.downcast_ref::<PacketHcAcceptDeleteChar>().is_some() {
-        return vec![GameEvent::CharacterDeleteAccepted];
-    }
-    if let Some(p) = any.downcast_ref::<PacketHcRefuseDeleteChar>() {
-        return vec![GameEvent::CharacterDeleteRefused {
-            error_code: p.error_code,
-        }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcAcceptEnterNoFont>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAcceptEnter>() {
         let (x, y, dir) = decode_pos(&p.pos_dir);
         return vec![GameEvent::MapEntered {
             x,
@@ -214,7 +197,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             tick: p.start_time,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAcceptEnter>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAcceptEnter2>() {
         let (x, y, dir) = decode_pos(&p.pos_dir);
         return vec![GameEvent::MapEntered {
             x,
@@ -231,7 +214,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             allowed: p.result == 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNpcAckMapMove>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNpcackMapmove>() {
         let map_name: String = p.map_name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::MapChanged {
             map_name,
@@ -239,7 +222,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             y: p.y_pos,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNpcAckServerMove>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNpcackServermove>() {
         let map_name: String = p.map_name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::ZoneServerChanged {
             map_name,
@@ -247,7 +230,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             port: p.addr.port,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyPlayerMove>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyPlayermove>() {
         let (x1, y1, x2, y2) = decode_pos2(&p.move_data);
         return vec![GameEvent::PlayerMoved {
             start_x: x1,
@@ -263,7 +246,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             local_send_time_ms: 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcHighJump>() {
+    if let Some(p) = any.downcast_ref::<PacketZcHighjump>() {
         return vec![GameEvent::EntityHighJumped {
             gid: p.aid,
             x: p.x_pos as u16,
@@ -271,7 +254,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyStandEntry>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyStandentry7>() {
         let (x, y, dir) = decode_pos(&p.pos_dir);
         let mut events = vec![GameEvent::EntitySpawned {
             gid: p.gid,
@@ -308,7 +291,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         );
         return events;
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyNewEntry>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyNewentry7>() {
         let (x, y, dir) = decode_pos(&p.pos_dir);
         let mut events = vec![GameEvent::EntitySpawned {
             gid: p.gid,
@@ -345,7 +328,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         );
         return events;
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyStandEntrySplitWeapon>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyStandentry>() {
         let (x, y, dir) = decode_pos(&p.pos_dir);
         let mut events = vec![GameEvent::EntitySpawned {
             gid: p.gid,
@@ -382,7 +365,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         );
         return events;
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyNewEntrySplitWeapon>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyNewentry>() {
         let (x, y, dir) = decode_pos(&p.pos_dir);
         let mut events = vec![GameEvent::EntitySpawned {
             gid: p.gid,
@@ -419,7 +402,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         );
         return events;
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyMoveEntryWithName>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyMoveentry8>() {
         let (x, y, dir) = decode_pos(&p.pos_dir);
         let mut events = vec![GameEvent::EntitySpawned {
             gid: p.gid,
@@ -456,7 +439,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         );
         return events;
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyMoveEntry>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyMoveentry9>() {
         let (x1, y1, x2, y2) = decode_pos2(&p.move_data);
         let direction =
             ragnarok_game::movement::direction_from_positions(x1, y1, x2, y2).unwrap_or(0);
@@ -547,10 +530,10 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             }
         };
     }
-    standentry_spawn!(PacketZcNotifyStandEntryShortEffect);
-    standentry_spawn!(PacketZcNotifyStandEntryNoFont);
-    standentry_spawn!(PacketZcNotifyStandEntryFixedLength);
-    standentry_spawn!(PacketZcNotifyStandEntryNoHp);
+    standentry_spawn!(PacketZcNotifyStandentry2);
+    standentry_spawn!(PacketZcNotifyStandentry3);
+    standentry_spawn!(PacketZcNotifyStandentry4);
+    standentry_spawn!(PacketZcNotifyStandentry5);
 
     macro_rules! newentry_spawn {
         ($t:ty) => {
@@ -593,12 +576,12 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             }
         };
     }
-    newentry_spawn!(PacketZcNotifyNewEntryShortEffect);
-    newentry_spawn!(PacketZcNotifyNewEntryNoFont);
-    newentry_spawn!(PacketZcNotifyNewEntryFixedLength);
-    newentry_spawn!(PacketZcNotifyNewEntryNoHp);
+    newentry_spawn!(PacketZcNotifyNewentry2);
+    newentry_spawn!(PacketZcNotifyNewentry3);
+    newentry_spawn!(PacketZcNotifyNewentry4);
+    newentry_spawn!(PacketZcNotifyNewentry5);
 
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyStandEntryWithName>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyStandentry6>() {
         let (x, y, dir) = decode_pos(&p.pos_dir);
         let mut events = vec![GameEvent::EntitySpawned {
             gid: p.gid,
@@ -689,11 +672,11 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             }
         };
     }
-    moveentry_spawn!(PacketZcNotifyMoveEntrySplitWeapon);
-    moveentry_spawn!(PacketZcNotifyMoveEntryShortEffect);
-    moveentry_spawn!(PacketZcNotifyMoveEntryNoFont);
-    moveentry_spawn!(PacketZcNotifyMoveEntryFixedLength);
-    moveentry_spawn!(PacketZcNotifyMoveEntryNoHp);
+    moveentry_spawn!(PacketZcNotifyMoveentry);
+    moveentry_spawn!(PacketZcNotifyMoveentry2);
+    moveentry_spawn!(PacketZcNotifyMoveentry3);
+    moveentry_spawn!(PacketZcNotifyMoveentry4);
+    moveentry_spawn!(PacketZcNotifyMoveentry7);
 
     if let Some(p) = any.downcast_ref::<PacketZcNotifyMove>() {
         let (x1, y1, x2, y2) = decode_pos2(&p.move_data);
@@ -706,14 +689,14 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             start_time: p.move_start_time,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcStopMove>() {
+    if let Some(p) = any.downcast_ref::<PacketZcStopmove>() {
         return vec![GameEvent::EntityStopMove {
             gid: p.aid,
             x: p.x_pos as u16,
             y: p.y_pos as u16,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcFastMove>() {
+    if let Some(p) = any.downcast_ref::<PacketZcFastmove>() {
         return vec![GameEvent::EntityStopMove {
             gid: p.aid,
             x: p.x_pos as u16,
@@ -721,7 +704,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyActShortDamage>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyAct>() {
         return vec![GameEvent::EntityAction {
             gid: p.gid,
             target_gid: p.target_gid,
@@ -734,7 +717,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             count: p.count,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyAct>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyAct2>() {
         return vec![GameEvent::EntityAction {
             gid: p.gid,
             target_gid: p.target_gid,
@@ -747,7 +730,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             count: p.count,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyActSpDamage>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyAct3>() {
         return vec![GameEvent::EntityAction {
             gid: p.gid,
             target_gid: p.target_gid,
@@ -776,7 +759,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             message,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyPlayerChat>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyPlayerchat>() {
         let message: String = p.msg.chars().take_while(|c| *c != '\0').collect();
         return vec![GameEvent::OwnChatMessage { message }];
     }
@@ -808,7 +791,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             banner,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcBroadcastStyled>() {
+    if let Some(p) = any.downcast_ref::<PacketZcBroadcast2>() {
         let message: String = p.msg.chars().take_while(|c| *c != '\0').collect();
         return vec![GameEvent::BroadcastMessage {
             message,
@@ -817,7 +800,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcStarSkill>() {
+    if let Some(p) = any.downcast_ref::<PacketZcStarskill>() {
         return vec![GameEvent::StarSkillNotice {
             map_name: p.map_name.iter().take_while(|c| **c != '\0').collect(),
             monster_id: p.monster_id,
@@ -826,16 +809,16 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcStarPlace>() {
+    if let Some(p) = any.downcast_ref::<PacketZcStarplace>() {
         return vec![GameEvent::StarPlaceRequest { which: p.which }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcAckReqName>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckReqname>() {
         let name: String = p.cname.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::EntityNameReceived { gid: p.aid, name }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcAckReqNameByGid>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckReqnameBygid>() {
         let name: String = p.cname.iter().take_while(|c| **c != '\0').collect();
         return vec![
             GameEvent::CharNameReceived {
@@ -846,7 +829,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         ];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcAckReqNameAll>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckReqnameall>() {
         let name: String = p.cname.iter().take_while(|c| **c != '\0').collect();
         let party_name: String = p.pname.iter().take_while(|c| **c != '\0').collect();
         let guild_name: String = p.gname.iter().take_while(|c| **c != '\0').collect();
@@ -867,14 +850,14 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyEffectSpecial>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyEffect2>() {
         return vec![GameEvent::PlayEffectOnEntity {
             gid: p.aid,
             effect_id: p.effect_id,
             value: None,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyEffectWithNum>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyEffect3>() {
         return vec![GameEvent::PlayEffectOnEntity {
             gid: p.aid,
             effect_id: p.effect_id,
@@ -900,7 +883,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             count: p.num.max(0) as u8,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSpiritsSingle>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSpirits2>() {
         return vec![GameEvent::SpiritsChanged {
             gid: p.aid,
             count: p.num.max(0) as u8,
@@ -944,7 +927,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             kind: MvpFeedbackKind::Exp { exp: p.exp },
         }];
     }
-    if any.downcast_ref::<PacketZcThrowMvpItem>().is_some() {
+    if any.downcast_ref::<PacketZcThrowMvpitem>().is_some() {
         return vec![GameEvent::MvpFeedback {
             kind: MvpFeedbackKind::ItemDropped,
         }];
@@ -970,7 +953,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             total: p.total_point,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckPvpPoint>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckPvppoint>() {
         return vec![GameEvent::PvpPointsReceived {
             win: p.pvp.win_point,
             lose: p.pvp.lose_point,
@@ -978,7 +961,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcCoupleName>() {
+    if let Some(p) = any.downcast_ref::<PacketZcCouplename>() {
         let name: String = p.couple_name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::CoupleNameReceived { name }];
     }
@@ -1000,7 +983,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         let name: String = p.name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::Divorced { name }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcShowImage>() {
+    if let Some(p) = any.downcast_ref::<PacketZcShowImage2>() {
         let image: String = p.image_name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::NpcCutin {
             image,
@@ -1016,7 +999,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             name,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcBabyMsg>() {
+    if let Some(p) = any.downcast_ref::<PacketZcBabymsg>() {
         return vec![GameEvent::AdoptionMessage { msg_no: p.msg_no }];
     }
 
@@ -1026,7 +1009,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             value: p.count,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcLongParChange>() {
+    if let Some(p) = any.downcast_ref::<PacketZcLongparChange>() {
         return vec![GameEvent::ParameterChanged {
             var_id: p.var_id,
             value: p.amount,
@@ -1096,7 +1079,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             range: p.current_att_range,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSpriteChange>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSpriteChange2>() {
         return vec![GameEvent::EntitySpriteChanged {
             gid: p.gid,
             sprite_type: p.atype,
@@ -1104,7 +1087,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             value2: p.value2,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSpriteChangeByteValue>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSpriteChange>() {
         return vec![GameEvent::EntitySpriteChanged {
             gid: p.gid,
             sprite_type: p.atype,
@@ -1112,7 +1095,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             value2: 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNpcSpriteChange>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNpcspriteChange>() {
         return vec![GameEvent::EntitySpriteChanged {
             gid: p.gid,
             sprite_type: 0,
@@ -1121,7 +1104,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcUseSkillAck>() {
+    if let Some(p) = any.downcast_ref::<PacketZcUseskillAck2>() {
         return vec![GameEvent::SkillCasting {
             gid: p.aid,
             target_gid: p.target_id,
@@ -1132,7 +1115,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             y: p.y_pos,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcUseSkillAckNoDisposable>() {
+    if let Some(p) = any.downcast_ref::<PacketZcUseskillAck>() {
         return vec![GameEvent::SkillCasting {
             gid: p.aid,
             target_gid: p.target_id,
@@ -1143,7 +1126,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             y: p.y_pos,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckToUseSkill>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckTouseskill>() {
         if !p.result {
             return vec![GameEvent::SkillFailed {
                 skill: (p.skid != 0).then(|| SkillEnum::from_id(p.skid as u32)),
@@ -1153,13 +1136,13 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }
         return vec![GameEvent::Acknowledged];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSkillPostDelay>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSkillPostdelay>() {
         return vec![GameEvent::SkillPostDelay {
             skill: SkillEnum::from_id(p.skid as u32),
             delay_ms: p.delay_tm,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcMsgStateChange>() {
+    if let Some(p) = any.downcast_ref::<PacketZcMsgStateChange2>() {
         if p.index == 46 && p.state {
             return vec![GameEvent::AfterCastDelay {
                 delay_ms: p.remain_ms,
@@ -1174,7 +1157,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
     // 0x196: always the status-OFF packet (flag=0); without this arm buffs never clear on early removal.
-    if let Some(p) = any.downcast_ref::<PacketZcMsgStateChangeNoTimer>() {
+    if let Some(p) = any.downcast_ref::<PacketZcMsgStateChange>() {
         return vec![GameEvent::StatusEffectChanged {
             gid: p.aid,
             efst: p.index,
@@ -1183,7 +1166,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             val1: 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNpcShowEfstUpdate>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNpcShowefstUpdate>() {
         return vec![GameEvent::EntityOpt3Changed {
             gid: p.aid,
             effect_state: p.effect_state,
@@ -1191,65 +1174,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             opt3: p.show_efst,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcJxStamina>() {
-        return vec![GameEvent::StaminaChanged {
-            stamina: p.stamina,
-            max_stamina: p.max_stamina,
-        }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcJxMoveMode>() {
-        return vec![GameEvent::MoveModeChanged {
-            gid: p.aid,
-            pk_mode: p.pk_mode != 0,
-            mounted: p.mounted != 0,
-            walking: p.walking != 0,
-            speed_percent: p.speed_percent.into(),
-        }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcMentorshipInvite>() {
-        let Some(action) = MentorshipAction::from_u8(p.action) else {
-            return Vec::new();
-        };
-        return vec![GameEvent::MentorshipInvited {
-            action,
-            inviter_id: p.inviter_id,
-            name: p.name.iter().take_while(|c| **c != '\0').collect(),
-        }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcMentorshipResult>() {
-        return vec![GameEvent::MentorshipResult {
-            result: p.result,
-            name: p.name.iter().take_while(|c| **c != '\0').collect(),
-        }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcMentorshipList>() {
-        let members = p
-            .members
-            .iter()
-            .filter_map(|m| {
-                let role = match m.role {
-                    0 => MentorshipRole::Mentor,
-                    1 => MentorshipRole::Disciple,
-                    _ => return None,
-                };
-                Some(MentorshipMember {
-                    char_id: m.char_id,
-                    role,
-                    level: m.level,
-                    online: m.online != 0,
-                    name: m.name.iter().take_while(|c| **c != '\0').collect(),
-                })
-            })
-            .collect();
-        return vec![GameEvent::MentorshipListReceived { members }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcPosture>() {
-        return vec![GameEvent::PostureChanged {
-            gid: p.aid,
-            posture: Posture::from_u8(p.posture),
-        }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcStateChange>() {
+    if let Some(p) = any.downcast_ref::<PacketZcStateChange3>() {
         return vec![GameEvent::EntityOptionChanged {
             gid: p.aid,
             body_state: p.body_state,
@@ -1257,7 +1182,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             effect_state: p.effect_state,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcStateChangeShortEffect>() {
+    if let Some(p) = any.downcast_ref::<PacketZcStateChange>() {
         return vec![GameEvent::EntityOptionChanged {
             gid: p.aid,
             body_state: p.body_state,
@@ -1265,7 +1190,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             effect_state: p.effect_state as i32,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifySkillShortDamage>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifySkill>() {
         return vec![GameEvent::SkillDamage {
             skill: SkillEnum::from_id(p.skid as u32),
             src_gid: p.aid,
@@ -1279,7 +1204,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             start_time: p.start_time,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifySkill>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifySkill2>() {
         return vec![GameEvent::SkillDamage {
             skill: SkillEnum::from_id(p.skid as u32),
             src_gid: p.aid,
@@ -1340,25 +1265,25 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             }),
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckAccountName>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckAccountname>() {
         return vec![GameEvent::AccountNameReceived {
             aid: p.aid,
             name: raw_euc_kr(&p.name_raw),
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSkillMsg>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSkillmsg>() {
         return vec![GameEvent::SkillMsg { msg_no: p.msg_no }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcNotifyBindOnEquip>() {
         return vec![GameEvent::BindOnEquipNotice { index: p.index }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcTalkBoxChatContents>() {
+    if let Some(p) = any.downcast_ref::<PacketZcTalkboxChatcontents>() {
         return vec![GameEvent::TalkboxContents {
             aid: p.aid,
             message: raw_euc_kr(&p.contents_raw),
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcShowDigit>() {
+    if let Some(p) = any.downcast_ref::<PacketZcShowdigit>() {
         let Some(mode) = ShowDigitMode::from_packet(p.atype) else {
             return vec![];
         };
@@ -1402,12 +1327,12 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             all: true,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckRememberWarpPoint>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckRememberWarppoint>() {
         return vec![GameEvent::MemoResult {
             result: p.error_code,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyMapInfo>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyMapinfo>() {
         return vec![GameEvent::MapInfoNotice { atype: p.atype }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcNpcChat>() {
@@ -1431,7 +1356,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }
         return vec![GameEvent::Acknowledged];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyGroundSkill>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyGroundskill>() {
         return vec![GameEvent::GroundSkill {
             skill: SkillEnum::from_id(p.skid as u32),
             src_gid: p.aid,
@@ -1469,7 +1394,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             is_visible: p.is_visible,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSkillEntryWithMsg>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSkillEntry2>() {
         if p.is_contens {
             return vec![GameEvent::GraffitiEntered {
                 aid: p.aid,
@@ -1488,7 +1413,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             is_visible: p.is_visible,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcUpdateMapInfo>() {
+    if let Some(p) = any.downcast_ref::<PacketZcUpdateMapinfo>() {
         return vec![GameEvent::MapCellChanged {
             x: p.x_pos,
             y: p.y_pos,
@@ -1508,7 +1433,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyHpToGroupMemberShortHp>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyHpToGroupm>() {
         return vec![
             GameEvent::EntityHpChanged {
                 gid: p.aid,
@@ -1522,7 +1447,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             },
         ];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyHpToGroupMember>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyHpToGroupmR2>() {
         return vec![
             GameEvent::EntityHpChanged {
                 gid: p.aid,
@@ -1536,14 +1461,14 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             },
         ];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyPositionToGroupMember>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyPositionToGroupm>() {
         return vec![GameEvent::PartyMemberPosition {
             aid: p.aid,
             x: p.x_pos,
             y: p.y_pos,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyPositionToGuildMember>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyPositionToGuildm>() {
         return vec![GameEvent::GuildMemberPosition {
             aid: p.aid,
             x: p.x_pos,
@@ -1584,7 +1509,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::PartyMemberList { name, members }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAddMemberToGroup>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAddMemberToGroup2>() {
         let name: String = p
             .character_name
             .iter()
@@ -1601,7 +1526,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             y: p.y_pos as u16,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAddMemberToGroupNoRules>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAddMemberToGroup>() {
         let name: String = p
             .character_name
             .iter()
@@ -1694,19 +1619,19 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             answer: p.answer,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcGroupInfoChange>() {
+    if let Some(p) = any.downcast_ref::<PacketZcGroupinfoChange>() {
         return vec![GameEvent::PartyExpOptionChanged {
             exp_option: p.exp_option,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcReqGroupInfoChange>() {
+    if let Some(p) = any.downcast_ref::<PacketZcReqGroupinfoChangeV2>() {
         return vec![GameEvent::PartyConfigChanged {
             exp_option: p.exp_option,
             item_pickup_rule: p.item_pickup_rule,
             item_division_rule: p.item_division_rule,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyBan>() {
+    if let Some(p) = any.downcast_ref::<PacketScNotifyBan>() {
         let reason = match p.error_code {
             1 => "Server closed the connection.",
             2 => "Someone else has logged in with your account.",
@@ -1740,9 +1665,27 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         return vec![GameEvent::WhisperAck { result: p.result }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcAckGuildMenuInterface>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckGuildMenuinterface>() {
         return vec![GameEvent::GuildMenuFlag {
             flag: p.guild_memu_flag,
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcGuildInfo2>() {
+        return vec![GameEvent::GuildInfo {
+            gdid: p.gdid as u32,
+            name: cstr(&p.guildname),
+            level: p.level,
+            exp: p.exp,
+            max_exp: p.max_exp,
+            member_num: p.user_num,
+            max_member_num: p.max_user_num,
+            avg_level: p.user_average_level,
+            point: p.point,
+            honor: p.honor,
+            virtue: p.virtue,
+            master_name: cstr(&p.master_name),
+            manage_land: cstr(&p.manage_land),
+            emblem_version: p.emblem_version,
         }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcGuildInfo>() {
@@ -1763,25 +1706,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             emblem_version: p.emblem_version,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcGuildInfoNoZeny>() {
-        return vec![GameEvent::GuildInfo {
-            gdid: p.gdid as u32,
-            name: cstr(&p.guildname),
-            level: p.level,
-            exp: p.exp,
-            max_exp: p.max_exp,
-            member_num: p.user_num,
-            max_member_num: p.max_user_num,
-            avg_level: p.user_average_level,
-            point: p.point,
-            honor: p.honor,
-            virtue: p.virtue,
-            master_name: cstr(&p.master_name),
-            manage_land: cstr(&p.manage_land),
-            emblem_version: p.emblem_version,
-        }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcMemberMgrInfo>() {
+    if let Some(p) = any.downcast_ref::<PacketZcMembermgrInfo>() {
         let members = p
             .member_info
             .iter()
@@ -1808,7 +1733,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::GuildMembers { members }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcUpdateCharStatStatusOnly>() {
+    if let Some(p) = any.downcast_ref::<PacketZcUpdateCharstat>() {
         return vec![GameEvent::GuildMemberOnline {
             aid: p.aid,
             gid: p.gid,
@@ -1816,7 +1741,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             appearance: None,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcUpdateCharStat>() {
+    if let Some(p) = any.downcast_ref::<PacketZcUpdateCharstat2>() {
         return vec![GameEvent::GuildMemberOnline {
             aid: p.aid,
             gid: p.gid,
@@ -1842,7 +1767,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::GuildPositions { positions }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckChangeGuildPositionInfo>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckChangeGuildPositioninfo>() {
         let positions = p
             .member_list
             .iter()
@@ -1880,7 +1805,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::GuildPositionNames { names }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcGuildSkillInfo>() {
+    if let Some(p) = any.downcast_ref::<PacketZcGuildSkillinfo>() {
         let skills = parse_skill_info_list(&p.skill_list)
             .into_iter()
             .map(|s| GuildSkill {
@@ -1928,7 +1853,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::GuildOtherList { guilds }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcMyGuildBasicInfo>() {
+    if let Some(p) = any.downcast_ref::<PacketZcMyguildBasicInfo>() {
         let relations = p
             .related_guild_list
             .iter()
@@ -2048,7 +1973,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             items,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcRoomNewEntry>() {
+    if let Some(p) = any.downcast_ref::<PacketZcRoomNewentry>() {
         let title: String = p.title.chars().take_while(|c| *c != '\0').collect();
         return vec![GameEvent::ChatRoomUpsert {
             owner_aid: p.aid,
@@ -2059,7 +1984,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             title,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcChangeChatRoom>() {
+    if let Some(p) = any.downcast_ref::<PacketZcChangeChatroom>() {
         let title: String = p.title.chars().take_while(|c| *c != '\0').collect();
         return vec![GameEvent::ChatRoomUpsert {
             owner_aid: p.aid,
@@ -2090,10 +2015,10 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
     if let Some(p) = any.downcast_ref::<PacketZcRefuseEnterRoom>() {
         return vec![GameEvent::ChatRoomJoinRefused { result: p.result }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckCreateChatRoom>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckCreateChatroom>() {
         return vec![GameEvent::ChatRoomCreateResult { flag: p.result }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcMemberNewEntry>() {
+    if let Some(p) = any.downcast_ref::<PacketZcMemberNewentry>() {
         let name: String = p.name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::ChatRoomMemberJoined {
             name,
@@ -2112,7 +2037,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         let name: String = p.name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::ChatRoomOwnerChanged { name }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcWarpList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcWarplist>() {
         // Parse raw to stay independent of the generated array field shape: id(2)+SKID(2)+4×16 bytes.
         let raw = p.raw();
         let mut destinations = Vec::new();
@@ -2138,17 +2063,17 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             destinations,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcOpenEditDlg>() {
+    if let Some(p) = any.downcast_ref::<PacketZcOpenEditdlg>() {
         return vec![GameEvent::NpcInputNumber { npc_id: p.naid }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcOpenEditDlgStr>() {
+    if let Some(p) = any.downcast_ref::<PacketZcOpenEditdlgstr>() {
         return vec![GameEvent::NpcInputString { npc_id: p.naid }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSelectDealType>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSelectDealtype>() {
         return vec![GameEvent::NpcDealTypeSelect { npc_id: p.naid }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcPcPurchaseItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcPcPurchaseItemlist>() {
         let items = p
             .item_list
             .iter()
@@ -2156,7 +2081,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::NpcShopBuyList { npc_id: 0, items }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcPcSellItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcPcSellItemlist>() {
         let items = p
             .item_list
             .iter()
@@ -2171,7 +2096,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         return vec![GameEvent::NpcShopSellResult { result: p.result }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcNormalItemListNoCards>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNormalItemlist>() {
         let items = p
             .item_info
             .iter()
@@ -2187,7 +2112,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::InventoryNormalItems { items }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcEquipmentItemListNoExpire>() {
+    if let Some(p) = any.downcast_ref::<PacketZcEquipmentItemlist>() {
         let items = p
             .item_info
             .iter()
@@ -2204,34 +2129,6 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             })
             .collect();
         return vec![GameEvent::InventoryEquipmentItems { items }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcItemPickupAckNoExpire>() {
-        return vec![GameEvent::InventoryItemPickup {
-            index: p.index,
-            item_id: p.itid,
-            count: p.count,
-            item_type: p.atype,
-            is_identified: p.is_identified,
-            is_damaged: p.is_damaged,
-            refining_level: p.refining_level,
-            slot: [p.slot.card1, p.slot.card2, p.slot.card3, p.slot.card4],
-            location: p.location,
-            result: p.result,
-        }];
-    }
-    if let Some(p) = any.downcast_ref::<PacketZcItemPickupAckNoBind>() {
-        return vec![GameEvent::InventoryItemPickup {
-            index: p.index,
-            item_id: p.itid,
-            count: p.count,
-            item_type: p.atype,
-            is_identified: p.is_identified,
-            is_damaged: p.is_damaged,
-            refining_level: p.refining_level,
-            slot: [p.slot.card1, p.slot.card2, p.slot.card3, p.slot.card4],
-            location: p.location,
-            result: p.result,
-        }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcItemPickupAck>() {
         return vec![GameEvent::InventoryItemPickup {
@@ -2247,7 +2144,35 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             result: p.result,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNormalItemListNoExpire>() {
+    if let Some(p) = any.downcast_ref::<PacketZcItemPickupAck2>() {
+        return vec![GameEvent::InventoryItemPickup {
+            index: p.index,
+            item_id: p.itid,
+            count: p.count,
+            item_type: p.atype,
+            is_identified: p.is_identified,
+            is_damaged: p.is_damaged,
+            refining_level: p.refining_level,
+            slot: [p.slot.card1, p.slot.card2, p.slot.card3, p.slot.card4],
+            location: p.location,
+            result: p.result,
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcItemPickupAck3>() {
+        return vec![GameEvent::InventoryItemPickup {
+            index: p.index,
+            item_id: p.itid,
+            count: p.count,
+            item_type: p.atype,
+            is_identified: p.is_identified,
+            is_damaged: p.is_damaged,
+            refining_level: p.refining_level,
+            slot: [p.slot.card1, p.slot.card2, p.slot.card3, p.slot.card4],
+            location: p.location,
+            result: p.result,
+        }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcNormalItemlist2>() {
         let items = p
             .item_info
             .iter()
@@ -2263,7 +2188,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::InventoryNormalItems { items }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNormalItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNormalItemlist3>() {
         let items = p
             .item_info
             .iter()
@@ -2279,7 +2204,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::InventoryNormalItems { items }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcEquipmentItemListNoBind>() {
+    if let Some(p) = any.downcast_ref::<PacketZcEquipmentItemlist2>() {
         let items = p
             .item_info
             .iter()
@@ -2297,7 +2222,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::InventoryEquipmentItems { items }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcEquipmentItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcEquipmentItemlist3>() {
         let items = p
             .item_info
             .iter()
@@ -2315,14 +2240,14 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::InventoryEquipmentItems { items }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcUseItemAckNoAid>() {
+    if let Some(p) = any.downcast_ref::<PacketZcUseItemAck>() {
         return vec![GameEvent::InventoryUseItemResult {
             index: p.index,
             count: p.count,
             success: p.result,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcUseItemAck>() {
+    if let Some(p) = any.downcast_ref::<PacketZcUseItemAck2>() {
         return vec![GameEvent::InventoryUseItemResult {
             index: p.index,
             count: p.count,
@@ -2334,7 +2259,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             index: p.index as u16,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcReqWearEquipAckLegacy>() {
+    if let Some(p) = any.downcast_ref::<PacketZcReqWearEquipAck>() {
         // This id reports success as 1 while its successor reports it as 0, and
         // servers do mix the two up. The position is unambiguous: it is only
         // filled in when the item went on.
@@ -2345,7 +2270,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             success: p.wear_location != 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcReqWearEquipAck>() {
+    if let Some(p) = any.downcast_ref::<PacketZcReqWearEquipAck2>() {
         return vec![GameEvent::InventoryEquipResult {
             index: p.index,
             wear_location: p.wear_location,
@@ -2353,14 +2278,14 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             success: p.result == 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcReqTakeoffEquipAckLegacy>() {
+    if let Some(p) = any.downcast_ref::<PacketZcReqTakeoffEquipAck>() {
         return vec![GameEvent::InventoryUnequipResult {
             index: p.index,
             wear_location: p.wear_location,
             success: p.result == 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcReqTakeoffEquipAck>() {
+    if let Some(p) = any.downcast_ref::<PacketZcReqTakeoffEquipAck2>() {
         return vec![GameEvent::InventoryUnequipResult {
             index: p.index,
             wear_location: p.wear_location,
@@ -2436,25 +2361,25 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             return vec![GameEvent::CartEquipmentItems { items }];
         }};
     }
-    if let Some(p) = any.downcast_ref::<PacketZcCartNormalItemListNoCards>() {
+    if let Some(p) = any.downcast_ref::<PacketZcCartNormalItemlist>() {
         cart_normal_items!(p);
     }
-    if let Some(p) = any.downcast_ref::<PacketZcCartNormalItemListNoExpire>() {
+    if let Some(p) = any.downcast_ref::<PacketZcCartNormalItemlist2>() {
         cart_normal_items_slotted!(p);
     }
-    if let Some(p) = any.downcast_ref::<PacketZcCartNormalItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcCartNormalItemlist3>() {
         cart_normal_items_slotted!(p);
     }
-    if let Some(p) = any.downcast_ref::<PacketZcCartEquipmentItemListNoExpire>() {
+    if let Some(p) = any.downcast_ref::<PacketZcCartEquipmentItemlist>() {
         cart_equip_items!(p);
     }
-    if let Some(p) = any.downcast_ref::<PacketZcCartEquipmentItemListNoBind>() {
+    if let Some(p) = any.downcast_ref::<PacketZcCartEquipmentItemlist2>() {
         cart_equip_items!(p);
     }
-    if let Some(p) = any.downcast_ref::<PacketZcCartEquipmentItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcCartEquipmentItemlist3>() {
         cart_equip_items!(p);
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAddItemToCart>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAddItemToCart2>() {
         return vec![GameEvent::CartItemAdded {
             index: p.index as u16,
             item_id: p.itid,
@@ -2466,7 +2391,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             slot: [p.slot.card1, p.slot.card2, p.slot.card3, p.slot.card4],
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAddItemToCartNoType>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAddItemToCart>() {
         return vec![GameEvent::CartItemAdded {
             index: p.index as u16,
             item_id: p.itid,
@@ -2484,7 +2409,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             count: p.count as i16,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyCartItemCountInfo>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyCartitemCountinfo>() {
         return vec![GameEvent::CartCountInfo {
             cur_weight: p.cur_weight,
             max_weight: p.max_weight,
@@ -2492,11 +2417,11 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             max_count: p.max_count,
         }];
     }
-    if any.downcast_ref::<PacketZcCartOff>().is_some() {
+    if any.downcast_ref::<PacketZcCartoff>().is_some() {
         return vec![GameEvent::CartOff];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcStoreNormalItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcStoreNormalItemlist3>() {
         let items = p
             .item_info
             .iter()
@@ -2552,9 +2477,9 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             }
         };
     }
-    store_normal_items!(PacketZcStoreNormalItemListNoCards);
-    store_normal_items_slotted!(PacketZcStoreNormalItemListNoExpire);
-    if let Some(p) = any.downcast_ref::<PacketZcStoreEquipmentItemList>() {
+    store_normal_items!(PacketZcStoreNormalItemlist);
+    store_normal_items_slotted!(PacketZcStoreNormalItemlist2);
+    if let Some(p) = any.downcast_ref::<PacketZcStoreEquipmentItemlist3>() {
         let items = p
             .item_info
             .iter()
@@ -2594,15 +2519,15 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             }
         };
     }
-    store_equip_items!(PacketZcStoreEquipmentItemListNoExpire);
-    store_equip_items!(PacketZcStoreEquipmentItemListNoBind);
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyStoreItemCountInfo>() {
+    store_equip_items!(PacketZcStoreEquipmentItemlist);
+    store_equip_items!(PacketZcStoreEquipmentItemlist2);
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyStoreitemCountinfo>() {
         return vec![GameEvent::StorageOpened {
             cur: p.cur_count,
             max: p.max_count,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAddItemToStore>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAddItemToStore2>() {
         return vec![GameEvent::StorageItemAdded {
             index: p.index as u16,
             item_id: p.itid,
@@ -2614,7 +2539,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             slot: [p.slot.card1, p.slot.card2, p.slot.card3, p.slot.card4],
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAddItemToStoreNoType>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAddItemToStore>() {
         return vec![GameEvent::StorageItemAdded {
             index: p.index as u16,
             item_id: p.itid,
@@ -2651,7 +2576,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcReqExchangeItem>() {
+    if let Some(p) = any.downcast_ref::<PacketZcReqExchangeItem2>() {
         let name: String = p.name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::ExchangeRequested {
             name,
@@ -2659,7 +2584,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             level: p.level,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcReqExchangeItemNoLevel>() {
+    if let Some(p) = any.downcast_ref::<PacketZcReqExchangeItem>() {
         let name: String = p.name.iter().take_while(|c| **c != '\0').collect();
         return vec![GameEvent::ExchangeRequested {
             name,
@@ -2667,19 +2592,19 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             level: 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckExchangeItem>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckExchangeItem2>() {
         return vec![GameEvent::ExchangeAckResult {
             result: p.result,
             level: p.level,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckExchangeItemNoLevel>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckExchangeItem>() {
         return vec![GameEvent::ExchangeAckResult {
             result: p.result,
             level: 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAddExchangeItem>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAddExchangeItem2>() {
         return vec![GameEvent::ExchangeItemAdded {
             item_id: p.itid,
             item_type: p.atype,
@@ -2690,7 +2615,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             slot: [p.slot.card1, p.slot.card2, p.slot.card3, p.slot.card4],
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAddExchangeItemNoType>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAddExchangeItem>() {
         return vec![GameEvent::ExchangeItemAdded {
             item_id: p.itid,
             item_type: 0,
@@ -2716,7 +2641,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
     if let Some(p) = any.downcast_ref::<PacketZcExecExchangeItem>() {
         return vec![GameEvent::ExchangeCompleted { result: p.result }];
     }
-    if any.downcast_ref::<PacketZcExchangeItemUndo>().is_some() {
+    if any.downcast_ref::<PacketZcExchangeitemUndo>().is_some() {
         return vec![GameEvent::ExchangeUndo];
     }
 
@@ -2796,13 +2721,13 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcItemCompositionList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcItemcompositionList>() {
         return vec![GameEvent::CardInsertItemList {
             card_index: 0,
             equip_indices: p.itidlist.clone(),
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckItemComposition>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckItemcomposition>() {
         return vec![GameEvent::CardInsertResult {
             equip_index: p.equip_index as u16,
             card_index: p.card_index as u16,
@@ -2847,7 +2772,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
     if any.downcast_ref::<PacketHcBlockCharacter>().is_some() {
         return vec![GameEvent::Acknowledged];
     }
-    if any.downcast_ref::<PacketHcPincodeLoginState>().is_some() {
+    if any.downcast_ref::<PacketPincodeLoginstate>().is_some() {
         return vec![GameEvent::Acknowledged];
     }
     if let Some(p) = any.downcast_ref::<PacketZcFriendsList>() {
@@ -2893,12 +2818,12 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             gid: p.gid,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSkillInfoList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSkillinfoList>() {
         return vec![GameEvent::SkillListReceived {
             skills: parse_skill_info_list(&p.skill_list),
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSkillInfoUpdate>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSkillinfoUpdate>() {
         return vec![GameEvent::SkillUpdated {
             skill: SkillEnum::from_id(p.skid as u32),
             level: p.level,
@@ -2907,7 +2832,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             upgradable: p.upgradable,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcSkillInfoUpdateWithType>() {
+    if let Some(p) = any.downcast_ref::<PacketZcSkillinfoUpdate2>() {
         return vec![GameEvent::SkillUpdated {
             skill: SkillEnum::from_id(p.skid as u32),
             level: p.level,
@@ -2928,7 +2853,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             },
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcShortcutKeyList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcShortcutKeyListV2>() {
         let slots: Vec<(i8, u32, i16)> = p
             .short_cut_key
             .iter()
@@ -2936,7 +2861,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::HotkeyListReceived { slots }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcShortcutKeyListFewerSlots>() {
+    if let Some(p) = any.downcast_ref::<PacketZcShortcutKeyList>() {
         let slots: Vec<(i8, u32, i16)> = p
             .short_cut_key
             .iter()
@@ -2949,13 +2874,13 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             error_code: p.error_code,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyMapProperty>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyMapproperty>() {
         let kind = MapKind::from_property(p.atype);
         return vec![GameEvent::MapPropertyChanged(MapProperties::from_kind(
             kind,
         ))];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyMapPropertyWithFlags>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyMapproperty2>() {
         let kind = MapKind::from_property(p.atype);
         return vec![GameEvent::MapPropertyChanged(MapProperties::with_flags(
             kind,
@@ -2963,7 +2888,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         ))];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcAutoRunSkill>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAutorunSkill>() {
         return vec![GameEvent::AutoCastSkill {
             skill: SkillEnum::from_id(p.data.skid as u32),
             level: p.data.level,
@@ -2972,56 +2897,56 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             skill_target_type: SkillTargetType::from_value(p.data.atype as usize),
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcItemIdentifyList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcItemidentifyList>() {
         return vec![GameEvent::ItemIdentifyList {
             indices: p.itidlist.clone(),
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckItemIdentify>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckItemidentify>() {
         return vec![GameEvent::ItemIdentifyResult {
             index: p.index,
             ok: p.result == 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcMakingArrowList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcMakingarrowList>() {
         let item_ids = p.arrow_list.iter().map(|a| a.index as u16).collect();
         return vec![GameEvent::MakingArrowList { item_ids }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcMakableItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcMakableitemlist>() {
         let item_ids = p.info.iter().map(|e| e.itid).collect();
         return vec![GameEvent::MakableItemList { item_ids }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckReqMakingItem>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckReqmakingitem>() {
         return vec![GameEvent::MakingItemResult { result: p.result }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcNotifyWeaponItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcNotifyWeaponitemlist>() {
         let items = p.item_list.iter().map(refine_row_from).collect();
         return vec![GameEvent::WeaponRefineList { items }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckWeaponRefine>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckWeaponrefine>() {
         return vec![GameEvent::WeaponRefineResult {
             result: p.msg,
             item_id: p.itid,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckItemRefining>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckItemrefining>() {
         return vec![GameEvent::ItemRefiningResult {
             index: p.item_index as u16,
             refine: p.refining_level as u8,
             result: p.result,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcRepairItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcRepairitemlist>() {
         let items = p.item_list.iter().map(refine_row_from).collect();
         return vec![GameEvent::RepairItemList { items }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckItemRepair>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckItemrepair>() {
         return vec![GameEvent::RepairItemResult {
             index: p.index,
             ok: p.result == 0,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAutoSpellList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAutospelllist>() {
         let skills = p
             .skid
             .iter()
@@ -3031,12 +2956,12 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         return vec![GameEvent::AutoSpellList { skills }];
     }
 
-    if let Some(p) = any.downcast_ref::<PacketZcOpenStore>() {
+    if let Some(p) = any.downcast_ref::<PacketZcOpenstore>() {
         return vec![GameEvent::OpenVendingSetup {
             max_items: p.itemcount,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcAckOpenStore>() {
+    if let Some(p) = any.downcast_ref::<PacketZcAckOpenstore2>() {
         return vec![GameEvent::VendingOpenResult { result: p.result }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcStoreEntry>() {
@@ -3049,7 +2974,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
     if let Some(p) = any.downcast_ref::<PacketZcDisappearEntry>() {
         return vec![GameEvent::VendingBoardHidden { aid: p.maker_aid }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcPcPurchaseItemListFromMc>() {
+    if let Some(p) = any.downcast_ref::<PacketZcPcPurchaseItemlistFrommc2>() {
         let items = p
             .item_list
             .iter()
@@ -3070,7 +2995,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             items,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcPcPurchaseMyItemList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcPcPurchaseMyitemlist>() {
         let items = p
             .item_list
             .iter()
@@ -3087,14 +3012,14 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .collect();
         return vec![GameEvent::VendingOwnStock { items }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcPcPurchaseResultFromMc>() {
+    if let Some(p) = any.downcast_ref::<PacketZcPcPurchaseResultFrommc>() {
         return vec![GameEvent::VendingPurchaseResult {
             index: p.index,
             curcount: p.curcount,
             result: p.result,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcDeleteItemFromMcStore>() {
+    if let Some(p) = any.downcast_ref::<PacketZcDeleteitemFromMcstore>() {
         return vec![GameEvent::VendingStockDecrement {
             index: p.index,
             count: p.count,
@@ -3131,7 +3056,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             },
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcChangeStateMer>() {
+    if let Some(p) = any.downcast_ref::<PacketZcChangestateMer>() {
         return vec![GameEvent::CompanionStateChanged {
             state: p.state,
             gid: p.gid as u32,
@@ -3212,12 +3137,12 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             value: p.value,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcHoSkillInfoList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcHoskillinfoList>() {
         return vec![GameEvent::HomunSkillList {
             skills: parse_skill_info_list(&p.skill_list),
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcHoSkillInfoUpdate>() {
+    if let Some(p) = any.downcast_ref::<PacketZcHoskillinfoUpdate>() {
         return vec![GameEvent::HomunSkillUpdate {
             skill: SkillEnum::from_id(p.skid as u32),
             level: p.level,
@@ -3226,12 +3151,12 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             upgradable: p.upgradable,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcMerSkillInfoList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcMerSkillinfoList>() {
         return vec![GameEvent::MercenarySkillList {
             skills: parse_skill_info_list(&p.skill_list),
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcMerSkillInfoUpdate>() {
+    if let Some(p) = any.downcast_ref::<PacketZcMerSkillinfoUpdate>() {
         return vec![GameEvent::MercenarySkillUpdate {
             skill: SkillEnum::from_id(p.skid as u32),
             level: p.level,
@@ -3244,7 +3169,7 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
     if any.downcast_ref::<PacketZcStartCapture>().is_some() {
         return vec![GameEvent::PetCaptureStart];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcTryCaptureMonster>() {
+    if let Some(p) = any.downcast_ref::<PacketZcTrycaptureMonster>() {
         return vec![GameEvent::PetCaptureResult { ok: p.result != 0 }];
     }
     if let Some(p) = any.downcast_ref::<PacketZcPropertyPet>() {
@@ -3267,14 +3192,14 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             food_item_id: p.itid,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcChangeStatePet>() {
+    if let Some(p) = any.downcast_ref::<PacketZcChangestatePet>() {
         return vec![GameEvent::PetStateChanged {
             ty: p.atype,
             gid: p.gid as u32,
             data: p.data,
         }];
     }
-    if let Some(p) = any.downcast_ref::<PacketZcPetEggList>() {
+    if let Some(p) = any.downcast_ref::<PacketZcPeteggList>() {
         let indices = p.egg_list.iter().map(|e| e.index as u16).collect();
         return vec![GameEvent::PetEggList { indices }];
     }
@@ -3512,7 +3437,7 @@ mod tests {
         let len = wire.len() as i16;
         wire[2..4].copy_from_slice(&len.to_le_bytes());
 
-        let pkt = PacketZcSkillInfoList::from(&wire, packetver);
+        let pkt = PacketZcSkillinfoList::from(&wire, packetver);
         let events = dispatch_packet(&pkt, packetver);
         let GameEvent::SkillListReceived { skills } = &events[0] else {
             panic!("expected SkillListReceived, got {events:?}");
@@ -3598,7 +3523,7 @@ mod tests {
     fn dispatch_broadcast_packets_carry_message_and_color() {
         let packetver = 20120307;
 
-        let mut styled = PacketZcBroadcastStyled::new(packetver);
+        let mut styled = PacketZcBroadcast2::new(packetver);
         styled.set_font_color(0x00ff00);
         styled.set_msg("Server restart soon".to_string());
         styled.fill_raw();
@@ -3704,7 +3629,7 @@ mod tests {
     #[test]
     fn dispatch_map_property_agitzone_is_siege() {
         let packetver = 20120307;
-        let mut agit = PacketZcNotifyMapProperty::new(packetver);
+        let mut agit = PacketZcNotifyMapproperty::new(packetver);
         agit.set_atype(3);
         let agit_events = dispatch_packet(&agit, packetver);
         let [GameEvent::MapPropertyChanged(props)] = agit_events.as_slice() else {
@@ -3712,7 +3637,7 @@ mod tests {
         };
         assert!(props.is_siege());
 
-        let mut normal = PacketZcNotifyMapProperty::new(packetver);
+        let mut normal = PacketZcNotifyMapproperty::new(packetver);
         normal.set_atype(0);
         let normal_events = dispatch_packet(&normal, packetver);
         let [GameEvent::MapPropertyChanged(props)] = normal_events.as_slice() else {
@@ -3725,7 +3650,7 @@ mod tests {
     fn dispatch_pvp_ranking_on_a_free_pvp_map() {
         let packetver = 20120307;
 
-        let mut map = PacketZcNotifyMapProperty::new(packetver);
+        let mut map = PacketZcNotifyMapproperty::new(packetver);
         map.set_atype(1);
         let map_events = dispatch_packet(&map, packetver);
         let [GameEvent::MapPropertyChanged(props)] = map_events.as_slice() else {
@@ -3780,7 +3705,7 @@ mod tests {
     #[test]
     fn dispatch_cart_normal_itemlist3_yields_cart_items() {
         let packetver = 20120307;
-        let mut pkt = PacketZcCartNormalItemList::new(packetver);
+        let mut pkt = PacketZcCartNormalItemlist3::new(packetver);
         pkt.fill_raw();
         let result = dispatch_packet(&pkt, packetver);
         assert!(matches!(
@@ -3793,7 +3718,7 @@ mod tests {
     fn dispatch_storage_open_add_remove_close() {
         let packetver = 20120307;
 
-        let mut count_info = PacketZcNotifyStoreItemCountInfo::new(packetver);
+        let mut count_info = PacketZcNotifyStoreitemCountinfo::new(packetver);
         count_info.set_cur_count(42);
         count_info.set_max_count(600);
         count_info.fill_raw();
@@ -3802,7 +3727,7 @@ mod tests {
             [GameEvent::StorageOpened { cur: 42, max: 600 }]
         ));
 
-        let mut add = PacketZcAddItemToStore::new(packetver);
+        let mut add = PacketZcAddItemToStore2::new(packetver);
         add.set_index(5);
         add.set_count(3);
         add.set_itid(501);
@@ -3957,7 +3882,7 @@ mod tests {
         let parsed = packets::packets_parser::parse(&raw, packetver);
         let p = parsed
             .as_any()
-            .downcast_ref::<PacketCzReqChangeCart>()
+            .downcast_ref::<PacketCzReqChangecart>()
             .expect("parsed as change-cart request");
         assert_eq!(p.num, 3);
     }
@@ -4110,7 +4035,7 @@ mod tests {
         assert_eq!(
             parsed
                 .as_any()
-                .downcast_ref::<PacketCzReqItemIdentify>()
+                .downcast_ref::<PacketCzReqItemidentify>()
                 .unwrap()
                 .index,
             7
@@ -4121,7 +4046,7 @@ mod tests {
         assert_eq!(
             parsed
                 .as_any()
-                .downcast_ref::<PacketCzReqMakingArrow>()
+                .downcast_ref::<PacketCzReqMakingarrow>()
                 .unwrap()
                 .id,
             1750
@@ -4132,7 +4057,7 @@ mod tests {
         assert_eq!(
             parsed
                 .as_any()
-                .downcast_ref::<PacketCzReqWeaponRefine>()
+                .downcast_ref::<PacketCzReqWeaponrefine>()
                 .unwrap()
                 .index,
             42
@@ -4142,7 +4067,7 @@ mod tests {
         let parsed = packets::packets_parser::parse(&raw, packetver);
         let p = parsed
             .as_any()
-            .downcast_ref::<PacketCzReqItemRepair>()
+            .downcast_ref::<PacketCzReqItemrepair>()
             .unwrap();
         assert_eq!(p.target_item_info.index, 3);
         assert_eq!(p.target_item_info.itid, 1201);
@@ -4150,7 +4075,7 @@ mod tests {
         assert_eq!(p.target_item_info.slot.card1, 10);
     }
 
-    // CZ_REQ_MAKING_ITEM (0x018e): the generated `MakableitemInfo` parser is
+    // CZ_REQMAKINGITEM (0x018e): the generated `MakableitemInfo` parser is
     // internally inconsistent (base_len 5 vs an 8-byte body), so re-parsing panics.
     // Assert the outgoing wire bytes directly: id.W, itid.W, mat[3].W = 10 bytes.
     #[test]
@@ -4179,7 +4104,7 @@ mod tests {
         let parsed = packets::packets_parser::parse(&raw, packetver);
         let p = parsed
             .as_any()
-            .downcast_ref::<PacketCzReqOpenStore>()
+            .downcast_ref::<PacketCzReqOpenstore2>()
             .unwrap();
         assert_eq!(p.store_list.len(), 2);
         assert_eq!(p.store_list[0].price, 1000);
@@ -4194,7 +4119,7 @@ mod tests {
         let parsed = packets::packets_parser::parse(&raw, packetver);
         let p = parsed
             .as_any()
-            .downcast_ref::<PacketCzReqOpenStore>()
+            .downcast_ref::<PacketCzReqOpenstore2>()
             .unwrap();
         assert!(!p.result);
         assert!(p.store_list.is_empty());
@@ -4255,65 +4180,6 @@ mod tests {
         }
     }
 
-    fn char_list_roundtrip(packetver: u32, delete_date: u32, total_slots: u8) -> Vec<GameEvent> {
-        let mut info = CharacterInfoNeoUnion::new(packetver);
-        info.set_gid(150_000);
-        info.set_delete_date(delete_date);
-        info.fill_raw_with_packetver(Some(packetver));
-        let mut pkt = PacketHcAcceptEnterNeoUnion::new(packetver);
-        pkt.set_total_slot_num(total_slots);
-        pkt.set_char_info(vec![info]);
-        pkt.set_packet_length((27 + CharacterInfoNeoUnion::base_len(packetver)) as i16);
-        pkt.fill_raw_with_packetver(Some(packetver));
-        let received = PacketHcAcceptEnterNeoUnion::from(&pkt.raw, packetver);
-        dispatch_packet(&received, packetver)
-    }
-
-    fn assert_char_list(events: &[GameEvent], delete_date: u32, total_slots: u8) {
-        assert_eq!(events.len(), 1);
-        match &events[0] {
-            GameEvent::CharacterListReceived {
-                characters,
-                total_slots: slots,
-            } => {
-                assert_eq!(characters.len(), 1);
-                assert_eq!(characters[0].gid, 150_000);
-                assert_eq!(characters[0].delete_date, delete_date);
-                assert_eq!(*slots, total_slots);
-            }
-            other => panic!("expected CharacterListReceived, got {other:?}"),
-        }
-    }
-
-    #[test]
-    fn char_list_decodes_delete_date_and_total_slots_20120307() {
-        let events = char_list_roundtrip(20120307, 1_700_000_000, 20);
-        assert_char_list(&events, 1_700_000_000, 20);
-    }
-
-    #[test]
-    fn char_list_decodes_delete_date_and_total_slots_20111102() {
-        let events = char_list_roundtrip(20111102, 1_700_000_000, 20);
-        assert_char_list(&events, 1_700_000_000, 20);
-    }
-
-    #[test]
-    fn char_list_header_variant_reports_total_slots() {
-        let packetver = 20120307;
-        let mut info = CharacterInfoNeoUnion::new(packetver);
-        info.set_gid(150_000);
-        info.set_delete_date(1_700_000_000);
-        let mut list = PacketHcAcceptEnterNeoUnion::new(packetver);
-        list.set_char_info(vec![info]);
-        let mut header = PacketHcAcceptEnterNeoUnionHeader::new(packetver);
-        header.set_char_slot(20);
-        header.set_char_info(list);
-
-        let events = dispatch_packet(&header, packetver);
-
-        assert_char_list(&events, 1_700_000_000, 20);
-    }
-
     #[test]
     fn dispatch_char_server_refuse_enter_returns_error_code() {
         let packetver = 20120307;
@@ -4331,7 +4197,7 @@ mod tests {
     #[test]
     fn dispatch_refuse_login_r2_returns_error_code() {
         let packetver = 20120307;
-        let mut pkt = PacketAcRefuseLoginIntCode::new(packetver);
+        let mut pkt = PacketAcRefuseLoginR2::new(packetver);
         pkt.set_error_code(6);
         pkt.fill_raw();
         let result = dispatch_packet(&pkt, packetver);
@@ -4345,7 +4211,7 @@ mod tests {
     #[test]
     fn dispatch_mapmove_returns_map_changed() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNpcAckMapMove::new(packetver);
+        let mut pkt = PacketZcNpcackMapmove::new(packetver);
         let mut map_name = [0 as char; 16];
         for (i, c) in "prt_fild08.gat".chars().enumerate() {
             map_name[i] = c;
@@ -4369,7 +4235,7 @@ mod tests {
     #[test]
     fn dispatch_notify_playermove_decodes_positions() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNotifyPlayerMove::new(packetver);
+        let mut pkt = PacketZcNotifyPlayermove::new(packetver);
         pkt.set_move_start_time(5000);
         let x1: u16 = 100;
         let y1: u16 = 200;
@@ -4404,7 +4270,7 @@ mod tests {
     #[test]
     fn dispatch_accept_enter_decodes_position() {
         let packetver = 20120307;
-        let mut pkt = PacketZcAcceptEnterNoFont::new(packetver);
+        let mut pkt = PacketZcAcceptEnter::new(packetver);
         pkt.set_start_time(1000);
         let encoded = crate::helpers::encode_pos(100, 200, 3);
         pkt.set_pos_dir(encoded);
@@ -4422,7 +4288,7 @@ mod tests {
     #[test]
     fn dispatch_spawn_unit_returns_standing_entity_spawn() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNotifyNewEntry::new(packetver);
+        let mut pkt = PacketZcNotifyNewentry7::new(packetver);
         pkt.set_gid(123456);
         pkt.set_job(1002);
         pkt.set_pos_dir(crate::helpers::encode_pos(100, 200, 3));
@@ -4453,7 +4319,7 @@ mod tests {
     #[test]
     fn dispatch_standentry_is_not_a_new_entry() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNotifyStandEntry::new(packetver);
+        let mut pkt = PacketZcNotifyStandentry7::new(packetver);
         pkt.set_gid(123456);
         pkt.set_job(1002);
         pkt.set_pos_dir(crate::helpers::encode_pos(100, 200, 3));
@@ -4535,7 +4401,7 @@ mod tests {
         for skill_id in [11i32, 14, 19, 20, 0, 0, 0] {
             wire.extend_from_slice(&skill_id.to_le_bytes());
         }
-        let pkt = PacketZcAutoSpellList::from(&wire, packetver);
+        let pkt = PacketZcAutospelllist::from(&wire, packetver);
         let events = dispatch_packet(&pkt, packetver);
         match &events[0] {
             GameEvent::AutoSpellList { skills } => assert_eq!(
@@ -4554,7 +4420,7 @@ mod tests {
     #[test]
     fn dispatch_stopmove_returns_entity_stop_move() {
         let packetver = 20120307;
-        let mut pkt = PacketZcStopMove::new(packetver);
+        let mut pkt = PacketZcStopmove::new(packetver);
         pkt.set_aid(77);
         pkt.set_x_pos(120);
         pkt.set_y_pos(130);
@@ -4573,7 +4439,7 @@ mod tests {
     #[test]
     fn dispatch_notify_act_returns_entity_action() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNotifyActShortDamage::new(packetver);
+        let mut pkt = PacketZcNotifyAct::new(packetver);
         pkt.set_gid(50);
         pkt.set_target_gid(99);
         pkt.set_action(8);
@@ -4646,7 +4512,7 @@ mod tests {
     #[test]
     fn dispatch_notify_playerchat_returns_own_chat() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNotifyPlayerChat::new(packetver);
+        let mut pkt = PacketZcNotifyPlayerchat::new(packetver);
         pkt.set_msg("Me : Hi there".to_string());
         pkt.set_msg_raw("Me : Hi there".as_bytes().to_vec());
         pkt.fill_raw();
@@ -4658,223 +4524,6 @@ mod tests {
             }
             other => panic!("expected OwnChatMessage, got {other:?}"),
         }
-    }
-
-    #[test]
-    fn decode_jx_stamina() {
-        for packetver in [20111102, 20120307] {
-            let wire = [0x02, 0x7a, 40, 0, 100, 0];
-            let packet = packets::packets_parser::parse(&wire, packetver);
-            let events = dispatch_packet(packet.as_ref(), packetver);
-            assert!(
-                matches!(
-                    events.as_slice(),
-                    [GameEvent::StaminaChanged {
-                        stamina: 40,
-                        max_stamina: 100
-                    }]
-                ),
-                "{packetver}: {events:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn decode_jx_move_mode() {
-        for packetver in [20111102, 20120307] {
-            let mut wire = vec![0x03, 0x7a];
-            wire.extend_from_slice(&150000u32.to_le_bytes());
-            wire.extend_from_slice(&[1, 0, 1]);
-            wire.extend_from_slice(&(-50i16).to_le_bytes());
-            let packet = packets::packets_parser::parse(&wire, packetver);
-            let events = dispatch_packet(packet.as_ref(), packetver);
-            assert!(
-                matches!(
-                    events.as_slice(),
-                    [GameEvent::MoveModeChanged {
-                        gid: 150000,
-                        pk_mode: true,
-                        mounted: false,
-                        walking: true,
-                        speed_percent: -50
-                    }]
-                ),
-                "{packetver}: {events:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn decode_posture() {
-        for packetver in [20111102, 20120307] {
-            for (value, expected) in [
-                (0u8, Posture::Standing),
-                (1, Posture::Meditating),
-                (2, Posture::Transferring),
-                (9, Posture::Standing),
-            ] {
-                let mut wire = vec![0x05, 0x7a];
-                wire.extend_from_slice(&150000u32.to_le_bytes());
-                wire.push(value);
-                let packet = packets::packets_parser::parse(&wire, packetver);
-                let events = dispatch_packet(packet.as_ref(), packetver);
-                assert!(
-                    matches!(
-                        events.as_slice(),
-                        [GameEvent::PostureChanged { gid: 150000, posture }] if *posture == expected
-                    ),
-                    "{packetver} {value}: {events:?}"
-                );
-            }
-        }
-    }
-
-    fn wire_name(name: &str) -> [u8; 24] {
-        let mut bytes = [0u8; 24];
-        bytes[..name.len()].copy_from_slice(name.as_bytes());
-        bytes
-    }
-
-    #[test]
-    fn decode_mentorship() {
-        use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
-        for packetver in [20111102, 20120307] {
-            let decode = |wire: &[u8]| {
-                let packet = packets::packets_parser::parse(wire, packetver);
-                dispatch_packet(packet.as_ref(), packetver)
-            };
-
-            for (value, expected) in [
-                (1u8, MentorshipAction::TakeDisciple),
-                (2, MentorshipAction::AskForMentor),
-                (4, MentorshipAction::Transfer),
-            ] {
-                let mut invite = vec![0x08, 0x7a, value];
-                invite.extend_from_slice(&150000u32.to_le_bytes());
-                invite.extend_from_slice(&wire_name("Master"));
-                let events = decode(&invite);
-                assert!(
-                    matches!(
-                        events.as_slice(),
-                        [GameEvent::MentorshipInvited { action, inviter_id: 150000, name }]
-                            if *action == expected && name == "Master"
-                    ),
-                    "{packetver} {value}: {events:?}"
-                );
-            }
-
-            let mut result = vec![0x09, 0x7a, 13];
-            result.extend_from_slice(&wire_name("Pupil"));
-            let events = decode(&result);
-            assert!(
-                matches!(
-                    events.as_slice(),
-                    [GameEvent::MentorshipResult { result: 13, name }] if name == "Pupil"
-                ),
-                "{packetver}: {events:?}"
-            );
-
-            let mut list = vec![0x0a, 0x7a, 68, 0];
-            for (char_id, role, level, online, name) in [
-                (150000u32, 0u8, 99u16, 1u8, "Master"),
-                (150002, 1, 0, 0, "Pupil"),
-            ] {
-                list.extend_from_slice(&char_id.to_le_bytes());
-                list.push(role);
-                list.extend_from_slice(&level.to_le_bytes());
-                list.push(online);
-                list.extend_from_slice(&wire_name(name));
-            }
-            let events = decode(&list);
-            let [GameEvent::MentorshipListReceived { members }] = events.as_slice() else {
-                panic!("{packetver}: {events:?}");
-            };
-            assert_eq!(
-                members,
-                &[
-                    MentorshipMember {
-                        char_id: 150000,
-                        role: MentorshipRole::Mentor,
-                        level: 99,
-                        online: true,
-                        name: "Master".to_string(),
-                    },
-                    MentorshipMember {
-                        char_id: 150002,
-                        role: MentorshipRole::Disciple,
-                        level: 0,
-                        online: false,
-                        name: "Pupil".to_string(),
-                    },
-                ]
-            );
-
-            let events = decode(&[0x0a, 0x7a, 4, 0]);
-            assert!(
-                matches!(
-                    events.as_slice(),
-                    [GameEvent::MentorshipListReceived { members }] if members.is_empty()
-                ),
-                "{packetver}: {events:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn build_mentorship_packets() {
-        use ragnarok_game::mentorship::MentorshipAction;
-        assert_eq!(
-            crate::sender::build_mentorship_packet(MentorshipAction::Transfer.to_u8(), 150001),
-            [0x06, 0x7a, 4, 0xf1, 0x49, 0x02, 0x00]
-        );
-        assert_eq!(
-            crate::sender::build_mentorship_packet(MentorshipAction::List.to_u8(), 0),
-            [0x06, 0x7a, 0, 0, 0, 0, 0]
-        );
-        assert_eq!(
-            crate::sender::build_mentorship_reply_packet(
-                MentorshipAction::AskForMentor.to_u8(),
-                150000,
-                true
-            ),
-            [0x07, 0x7a, 2, 0xf0, 0x49, 0x02, 0x00, 1]
-        );
-        assert_eq!(
-            crate::sender::build_mentorship_reply_packet(
-                MentorshipAction::TakeDisciple.to_u8(),
-                150000,
-                false
-            ),
-            [0x07, 0x7a, 1, 0xf0, 0x49, 0x02, 0x00, 0]
-        );
-    }
-
-    #[test]
-    fn build_posture_request_packet() {
-        use ragnarok_game::entity::Posture;
-        assert_eq!(crate::sender::build_posture_packet(1), [0x04, 0x7a, 1]);
-        assert_eq!(
-            crate::sender::build_posture_packet(Posture::Meditating.to_u8()),
-            [0x04, 0x7a, 1]
-        );
-        assert_eq!(
-            crate::sender::build_posture_packet(Posture::Standing.to_u8()),
-            [0x04, 0x7a, 0]
-        );
-    }
-
-    #[test]
-    fn build_jx_request_packets() {
-        assert_eq!(
-            crate::sender::build_jx_pk_mode_packet(true),
-            [0x00, 0x7a, 1]
-        );
-        assert_eq!(
-            crate::sender::build_jx_pk_mode_packet(false),
-            [0x00, 0x7a, 0]
-        );
-        assert_eq!(crate::sender::build_jx_mount_packet(true), [0x01, 0x7a, 1]);
-        assert_eq!(crate::sender::build_jx_mount_packet(false), [0x01, 0x7a, 0]);
     }
 
     #[test]
@@ -4947,7 +4596,7 @@ mod tests {
     #[test]
     fn dispatch_ack_reqname_returns_entity_name_received() {
         let packetver = 20120307;
-        let mut pkt = PacketZcAckReqName::new(packetver);
+        let mut pkt = PacketZcAckReqname::new(packetver);
         pkt.set_aid(42);
         let mut name = ['\0'; 24];
         for (i, c) in "Poring".chars().enumerate() {
@@ -4969,7 +4618,7 @@ mod tests {
     #[test]
     fn dispatch_ack_reqname_bygid_returns_char_and_entity_name() {
         let packetver = 20120307;
-        let mut pkt = PacketZcAckReqNameByGid::new(packetver);
+        let mut pkt = PacketZcAckReqnameBygid::new(packetver);
         pkt.set_gid(77);
         let mut name = ['\0'; 24];
         for (i, c) in "Lidia".chars().enumerate() {
@@ -4995,7 +4644,7 @@ mod tests {
     #[test]
     fn dispatch_ack_reqnameall_returns_entity_names_received() {
         let packetver = 20120307;
-        let mut pkt = PacketZcAckReqNameAll::new(packetver);
+        let mut pkt = PacketZcAckReqnameall::new(packetver);
         pkt.set_aid(42);
         let fill = |s: &str| {
             let mut buf = ['\0'; 24];
@@ -5109,7 +4758,7 @@ mod tests {
     #[test]
     fn dispatch_sprite_change2_returns_entity_sprite_changed() {
         let packetver = 20120307;
-        let mut pkt = PacketZcSpriteChange::new(packetver);
+        let mut pkt = PacketZcSpriteChange2::new(packetver);
         pkt.set_gid(150000);
         pkt.set_atype(2);
         pkt.set_value(1);
@@ -5164,7 +4813,7 @@ mod tests {
     #[test]
     fn dispatch_npcsprite_change_returns_class_sprite_change() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNpcSpriteChange::new(packetver);
+        let mut pkt = PacketZcNpcspriteChange::new(packetver);
         pkt.set_gid(150000);
         pkt.set_atype(0);
         pkt.set_value(1160);
@@ -5190,7 +4839,7 @@ mod tests {
     #[test]
     fn dispatch_ack_itemrefining_returns_item_refining_result() {
         let packetver = 20120307;
-        let mut pkt = PacketZcAckItemRefining::new(packetver);
+        let mut pkt = PacketZcAckItemrefining::new(packetver);
         pkt.set_result(1);
         pkt.set_item_index(7);
         pkt.set_refining_level(4);
@@ -5211,7 +4860,7 @@ mod tests {
     #[test]
     fn dispatch_notify_effect2_returns_play_effect_on_entity() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNotifyEffectSpecial::new(packetver);
+        let mut pkt = PacketZcNotifyEffect2::new(packetver);
         pkt.set_aid(150000);
         pkt.set_effect_id(28);
         let result = dispatch_packet(&pkt, packetver);
@@ -5345,7 +4994,7 @@ mod tests {
             other => panic!("expected MvpFeedback exp, got {other:?}"),
         }
 
-        let thrown = PacketZcThrowMvpItem::new(packetver);
+        let thrown = PacketZcThrowMvpitem::new(packetver);
         match &dispatch_packet(&thrown, packetver)[0] {
             GameEvent::MvpFeedback {
                 kind: MvpFeedbackKind::ItemDropped,
@@ -5353,7 +5002,7 @@ mod tests {
             other => panic!("expected MvpFeedback dropped, got {other:?}"),
         }
 
-        let mut pvp = PacketZcAckPvpPoint::new(packetver);
+        let mut pvp = PacketZcAckPvppoint::new(packetver);
         let mut info = PVPINFO::new(packetver);
         info.set_win_point(7);
         info.set_lose_point(2);
@@ -5370,7 +5019,7 @@ mod tests {
     #[test]
     fn skillmsg_resolves_known_ids_and_stays_silent_otherwise() {
         let packetver = 20120307;
-        let mut pkt = PacketZcSkillMsg::new(packetver);
+        let mut pkt = PacketZcSkillmsg::new(packetver);
         pkt.set_msg_no(0x17);
         match &dispatch_packet(&pkt, packetver)[0] {
             GameEvent::SkillMsg { msg_no } => assert_eq!(
@@ -5392,7 +5041,7 @@ mod tests {
     #[test]
     fn talkbox_contents_trim_at_the_first_nul_and_decode_euc_kr() {
         let packetver = 20120307;
-        let mut pkt = PacketZcTalkBoxChatContents::new(packetver);
+        let mut pkt = PacketZcTalkboxChatcontents::new(packetver);
         pkt.set_aid(4000);
         let mut contents = [0xffu8; 80];
         // "프론테라" followed by a NUL and trailing junk.
@@ -5414,7 +5063,7 @@ mod tests {
     #[test]
     fn showdigit_and_boss_info_reject_unknown_types() {
         let packetver = 20120307;
-        let mut digit = PacketZcShowDigit::new(packetver);
+        let mut digit = PacketZcShowdigit::new(packetver);
         digit.set_atype(3);
         digit.set_value(60);
         match &dispatch_packet(&digit, packetver)[0] {
@@ -5641,7 +5290,7 @@ mod tests {
     #[test]
     fn dispatch_useskill_ack2_returns_skill_casting() {
         let packetver = 20120307;
-        let mut pkt = PacketZcUseSkillAck::new(packetver);
+        let mut pkt = PacketZcUseskillAck2::new(packetver);
         pkt.set_aid(150000);
         pkt.set_target_id(200000);
         pkt.set_skid(10);
@@ -5674,7 +5323,7 @@ mod tests {
     #[test]
     fn dispatch_notify_hp_to_groupm_returns_entity_hp_changed() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNotifyHpToGroupMemberShortHp::new(packetver);
+        let mut pkt = PacketZcNotifyHpToGroupm::new(packetver);
         pkt.set_aid(42);
         pkt.set_hp(350);
         pkt.set_maxhp(500);
@@ -5699,7 +5348,7 @@ mod tests {
     #[test]
     fn dispatch_autorun_skill_returns_auto_cast() {
         let packetver = 20120307;
-        let mut pkt = PacketZcAutoRunSkill::new(packetver);
+        let mut pkt = PacketZcAutorunSkill::new(packetver);
         pkt.data.skid = SkillEnum::AllResurrection.id() as i16;
         pkt.data.level = 1;
         pkt.data.atype = SkillTargetType::Friend.value() as i32;
@@ -5819,8 +5468,8 @@ mod tests {
         raw.push(2);
         let parsed = packets::packets_parser::parse(&raw, packetver);
         assert!(
-            parsed.as_any().is::<PacketZcShowImage>(),
-            "0x01b3 must parse as ZC_SHOW_IMAGE, got {}",
+            parsed.as_any().is::<PacketZcShowImage2>(),
+            "0x01b3 must parse as ZC_SHOW_IMAGE2, got {}",
             parsed.name()
         );
         match dispatch_packet(parsed.as_ref(), packetver).as_slice() {
@@ -5839,8 +5488,8 @@ mod tests {
         raw.extend_from_slice(&110002361u32.to_le_bytes());
         let parsed = packets::packets_parser::parse(&raw, packetver);
         assert!(
-            parsed.as_any().is::<PacketZcOpenEditDlgStr>(),
-            "0x01d4 must parse as ZC_OPEN_EDIT_DLG_STR, got {}",
+            parsed.as_any().is::<PacketZcOpenEditdlgstr>(),
+            "0x01d4 must parse as ZC_OPEN_EDITDLGSTR, got {}",
             parsed.name()
         );
         match dispatch_packet(parsed.as_ref(), packetver).as_slice() {
@@ -5852,7 +5501,7 @@ mod tests {
     #[test]
     fn dispatch_state_change3_returns_entity_option_changed() {
         let packetver = 20120307;
-        let mut pkt = PacketZcStateChange::new(packetver);
+        let mut pkt = PacketZcStateChange3::new(packetver);
         pkt.set_aid(150000);
         pkt.set_body_state(3);
         pkt.set_health_state(0x1);
@@ -5880,7 +5529,7 @@ mod tests {
     #[test]
     fn a_walking_actor_entering_sight_carries_its_opt3_buffs() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNotifyMoveEntry::new(packetver);
+        let mut pkt = PacketZcNotifyMoveentry9::new(packetver);
         pkt.set_gid(150000);
         pkt.set_clevel(88);
         pkt.set_virtue(ragnarok_game::effect::opt3::OPT3_BERSERK);
@@ -5909,7 +5558,7 @@ mod tests {
     fn skill_entry2_splits_graffiti_from_ordinary_ground_units() {
         let packetver = 20120307;
 
-        let mut graffiti = PacketZcSkillEntryWithMsg::new(packetver);
+        let mut graffiti = PacketZcSkillEntry2::new(packetver);
         graffiti.set_aid(4000);
         graffiti.set_creator_aid(150000);
         graffiti.set_x_pos(120);
@@ -5940,7 +5589,7 @@ mod tests {
             other => panic!("expected GraffitiEntered, got {other:?}"),
         }
 
-        let mut unit = PacketZcSkillEntryWithMsg::new(packetver);
+        let mut unit = PacketZcSkillEntry2::new(packetver);
         unit.set_aid(4001);
         unit.set_job(0x7f);
         unit.set_is_visible(true);
@@ -5978,7 +5627,7 @@ mod tests {
             other => panic!("expected WhisperSettingResult, got {other:?}"),
         }
 
-        let mut memo = PacketZcAckRememberWarpPoint::new(packetver);
+        let mut memo = PacketZcAckRememberWarppoint::new(packetver);
         memo.set_error_code(1);
         memo.fill_raw();
         match dispatch_packet(&memo, packetver).as_slice() {
@@ -6000,7 +5649,7 @@ mod tests {
     fn refusal_replies_carry_their_reason_to_the_game() {
         let packetver = 20120307;
 
-        let mut mapinfo = PacketZcNotifyMapInfo::new(packetver);
+        let mut mapinfo = PacketZcNotifyMapinfo::new(packetver);
         mapinfo.set_atype(2);
         mapinfo.fill_raw();
         match dispatch_packet(&mapinfo, packetver).as_slice() {
@@ -6016,7 +5665,7 @@ mod tests {
             other => panic!("expected ActionFailure, got {other:?}"),
         }
 
-        let mut fail = PacketZcAckToUseSkill::new(packetver);
+        let mut fail = PacketZcAckTouseskill::new(packetver);
         fail.set_skid(SkillEnum::AcDouble.id() as u16);
         fail.set_num(0x0499_0002);
         fail.set_result(false);
@@ -6032,7 +5681,7 @@ mod tests {
             other => panic!("expected SkillFailed, got {other:?}"),
         }
 
-        let mut no_bullet = PacketZcAckToUseSkill::new(packetver);
+        let mut no_bullet = PacketZcAckTouseskill::new(packetver);
         no_bullet.set_skid(0);
         no_bullet.set_num(0);
         no_bullet.set_result(false);
@@ -6068,7 +5717,7 @@ mod tests {
     #[test]
     fn update_mapinfo_reports_the_new_cell_type() {
         let packetver = 20120307;
-        let mut pkt = PacketZcUpdateMapInfo::new(packetver);
+        let mut pkt = PacketZcUpdateMapinfo::new(packetver);
         pkt.set_x_pos(55);
         pkt.set_y_pos(66);
         pkt.set_atype(5);
@@ -6085,7 +5734,7 @@ mod tests {
     fn guild_member_status_packets_both_report_online() {
         let packetver = 20120307;
 
-        let mut bulk = PacketZcUpdateCharStatStatusOnly::new(packetver);
+        let mut bulk = PacketZcUpdateCharstat::new(packetver);
         bulk.set_aid(2000000);
         bulk.set_gid(150000);
         bulk.set_status(1);
@@ -6106,7 +5755,7 @@ mod tests {
             other => panic!("expected GuildMemberOnline, got {other:?}"),
         }
 
-        let mut notify = PacketZcUpdateCharStat::new(packetver);
+        let mut notify = PacketZcUpdateCharstat2::new(packetver);
         notify.set_aid(2000000);
         notify.set_gid(150000);
         notify.set_status(0);
@@ -6153,7 +5802,7 @@ mod tests {
     #[test]
     fn dispatch_npc_showefst_update_returns_opt3() {
         let packetver = 20120307;
-        let mut pkt = PacketZcNpcShowEfstUpdate::new(packetver);
+        let mut pkt = PacketZcNpcShowefstUpdate::new(packetver);
         pkt.set_aid(150000);
         pkt.set_effect_state(0x20);
         pkt.set_clevel(88);
@@ -6181,7 +5830,7 @@ mod tests {
     fn dispatch_msg_state_change_routes_buff_and_keeps_postdelay() {
         let packetver = 20120307;
 
-        let mut pkt = PacketZcMsgStateChange::new(packetver);
+        let mut pkt = PacketZcMsgStateChange2::new(packetver);
         pkt.set_index(192);
         pkt.set_aid(150000);
         pkt.set_state(true);
@@ -6205,7 +5854,7 @@ mod tests {
             other => panic!("expected StatusEffectChanged, got {other:?}"),
         }
 
-        let mut pkt = PacketZcMsgStateChange::new(packetver);
+        let mut pkt = PacketZcMsgStateChange2::new(packetver);
         pkt.set_index(46);
         pkt.set_aid(150000);
         pkt.set_state(true);
@@ -6217,7 +5866,7 @@ mod tests {
             GameEvent::AfterCastDelay { delay_ms: 500 }
         ));
 
-        let mut pkt = PacketZcMsgStateChangeNoTimer::new(packetver);
+        let mut pkt = PacketZcMsgStateChange::new(packetver);
         pkt.set_index(192);
         pkt.set_aid(150000);
         pkt.set_state(false);
@@ -6294,7 +5943,7 @@ mod tests {
     #[test]
     fn dispatch_room_newentry_returns_chat_room_upsert() {
         let packetver = 20120307;
-        let mut pkt = PacketZcRoomNewEntry::new(packetver);
+        let mut pkt = PacketZcRoomNewentry::new(packetver);
         pkt.set_aid(150000);
         pkt.set_room_id(7);
         pkt.set_maxcount(20);
@@ -6342,7 +5991,7 @@ mod tests {
         assert_eq!(&raw[7..13], b"secret");
         assert_eq!(&raw[15..], b"Trade"); // title, not null-terminated
 
-        let mut ack = PacketZcAckCreateChatRoom::new(packetver);
+        let mut ack = PacketZcAckCreateChatroom::new(packetver);
         ack.set_result(0);
         ack.fill_raw();
         assert!(matches!(
@@ -6524,20 +6173,20 @@ mod tests {
             other => panic!("unexpected pet event: {other:?}"),
         };
 
-        let mut init = PacketZcChangeStatePet::new(packetver);
+        let mut init = PacketZcChangestatePet::new(packetver);
         init.set_atype(0);
         init.set_gid(pet_gid as i32);
         init.fill_raw();
         apply(&mut pet, &init);
 
-        let mut marker = PacketZcChangeStatePet::new(packetver);
+        let mut marker = PacketZcChangestatePet::new(packetver);
         marker.set_atype(5);
         marker.set_gid(pet_gid as i32);
         marker.set_data(100);
         marker.fill_raw();
         apply(&mut pet, &marker);
 
-        let mut accessory = PacketZcChangeStatePet::new(packetver);
+        let mut accessory = PacketZcChangestatePet::new(packetver);
         accessory.set_atype(3);
         accessory.set_gid(pet_gid as i32);
         accessory.set_data(accessory_view);
@@ -6585,7 +6234,7 @@ mod tests {
         let mut e1 = PeteggitemInfo::new(packetver);
         e1.set_index(9);
         e1.fill_raw();
-        let mut pkt = PacketZcPetEggList::new(packetver);
+        let mut pkt = PacketZcPeteggList::new(packetver);
         pkt.set_packet_length(4 + 4);
         pkt.set_egg_list(vec![e0, e1]);
         pkt.fill_raw();
@@ -6762,7 +6411,7 @@ mod tests {
             b.map(|c| c as char)
         };
 
-        let mut couple = PacketZcCoupleName::new(packetver);
+        let mut couple = PacketZcCouplename::new(packetver);
         couple.set_couple_name(name24("Juliet"));
         couple.fill_raw();
         assert!(matches!(
@@ -6898,114 +6547,5 @@ mod tests {
         }
         assert!(!friends.friends[0].online);
         assert!(friends.friends[1].online);
-    }
-
-    #[test]
-    fn hc_delete_char_cancel_yields_event() {
-        let packetver = 20120307;
-        for result in [1, 2] {
-            let mut pkt = PacketHcDeleteCharCancel::new(packetver);
-            pkt.set_gid(150000);
-            pkt.set_result(result);
-            pkt.fill_raw();
-
-            let events = dispatch_packet(&pkt, packetver);
-
-            assert!(
-                matches!(
-                    events.as_slice(),
-                    [GameEvent::CharacterDeleteCancelled { gid: 150000, result: r }] if *r == result as u32
-                ),
-                "result {result}: {events:?}"
-            );
-        }
-    }
-
-    const JX_PACKETVERS: [u32; 2] = [20111102, 20120307];
-
-    fn slow_on_wire(packetver: u32) -> Vec<u8> {
-        let mut pkt = PacketZcMsgStateChange::new(packetver);
-        pkt.set_index(13);
-        pkt.set_aid(150000);
-        pkt.set_state(true);
-        pkt.set_remain_ms(3000);
-        pkt.set_val([-30, -10, 0]);
-        pkt.fill_raw();
-        assert_eq!(pkt.raw[..2], [0x3f, 0x04]);
-        pkt.raw
-    }
-
-    #[test]
-    fn msg_state_change_negative_val1() {
-        for packetver in JX_PACKETVERS {
-            let parsed = packets::packets_parser::parse(&slow_on_wire(packetver), packetver);
-            assert!(
-                matches!(
-                    dispatch_packet(&*parsed, packetver).as_slice(),
-                    [GameEvent::StatusEffectChanged {
-                        gid: 150000,
-                        efst: 13,
-                        active: true,
-                        remain_ms: 3000,
-                        val1: -30,
-                    }]
-                ),
-                "{packetver}"
-            );
-        }
-    }
-
-    #[test]
-    fn msg_state_change_stat_down_vals() {
-        for packetver in JX_PACKETVERS {
-            let mut pkt = PacketZcMsgStateChange::new(packetver);
-            pkt.set_index(354);
-            pkt.set_aid(150000);
-            pkt.set_state(true);
-            pkt.set_remain_ms(8000);
-            pkt.set_val([-20, -10, 0]);
-            pkt.fill_raw();
-            let parsed = packets::packets_parser::parse(&pkt.raw, packetver);
-            assert!(
-                matches!(
-                    dispatch_packet(&*parsed, packetver).as_slice(),
-                    [GameEvent::StatusEffectChanged {
-                        gid: 150000,
-                        efst: 354,
-                        active: true,
-                        remain_ms: 8000,
-                        val1: -20,
-                    }]
-                ),
-                "{packetver}"
-            );
-        }
-    }
-
-    #[test]
-    fn notify_act_nomotion_decodes_damage() {
-        for packetver in JX_PACKETVERS {
-            let mut pkt = PacketZcNotifyAct::new(packetver);
-            pkt.set_gid(300123);
-            pkt.set_target_gid(300123);
-            pkt.set_action(4);
-            pkt.set_damage(25);
-            pkt.set_count(1);
-            pkt.fill_raw();
-            let parsed = packets::packets_parser::parse(&pkt.raw, packetver);
-            assert!(
-                matches!(
-                    dispatch_packet(&*parsed, packetver).as_slice(),
-                    [GameEvent::EntityAction {
-                        gid: 300123,
-                        target_gid: 300123,
-                        action: ActionType::AttackNomotion,
-                        damage: 25,
-                        ..
-                    }]
-                ),
-                "{packetver}"
-            );
-        }
     }
 }

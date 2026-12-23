@@ -20,11 +20,6 @@ impl App {
         self.effect_queue.spawn_on(effect, gid);
     }
 
-    pub(super) fn handle_stamina_changed(&mut self, stamina: u16, max_stamina: u16) {
-        self.game.character.stamina = stamina;
-        self.game.character.max_stamina = max_stamina;
-    }
-
     pub(super) fn handle_parameter_changed(&mut self, var_id: u16, value: i32) {
         if let Some(speed) = self.game.character.apply_parameter_changed(var_id, value)
             && let Some(entity) = self.game.world.entities.player_mut()
@@ -35,7 +30,7 @@ impl App {
                 "player movement speed from server"
             );
             entity.speed = speed;
-            entity.apply_walk_speed();
+            entity.movement.set_speed(speed);
         }
         if let Ok(StatusTypes::Baselevel) = StatusTypes::try_from_value(var_id as usize)
             && let Some(gid) = self.game.world.entities.player_id()

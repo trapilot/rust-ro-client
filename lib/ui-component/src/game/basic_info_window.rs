@@ -1,144 +1,118 @@
-use crate::helper::format::format_thousands;
-use crate::helper::hud::{
-    self, EXP_BG, EXP_FILL, HP_BG, HP_FILL, SP_BG, SP_FILL, TEXT, TEXT_DIM, TEXT_GOLD, bar_fraction,
-};
+use crate::helper::window_chrome::{draw_sys_button, text_color};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::{Character, job_class_name};
 use ragnarok_game::event::GameEvent;
-use ragnarok_ui::frame::{UiFrame, WidgetId};
+use ragnarok_ui::draw::{self, DrawCall, TextureRef};
+use ragnarok_ui::frame::{ButtonTextures, UiFrame, WidgetId};
 use ragnarok_ui::rect::Rect;
 
 pub const BASIC_INFO_WINDOW_ID: WidgetId = WidgetId(1400);
-const PORTRAIT_ID: WidgetId = WidgetId(1401);
-const EXP_BAR_ID: WidgetId = WidgetId(1402);
+const MINI_BTN_ID: WidgetId = WidgetId(1401);
+const CLOSE_BTN_ID: WidgetId = WidgetId(1402);
+const BTN_OPTION_ID: WidgetId = WidgetId(1410);
+const BTN_STATUS_ID: WidgetId = WidgetId(1411);
+const BTN_EQUIP_ID: WidgetId = WidgetId(1412);
+const BTN_INVENTORY_ID: WidgetId = WidgetId(1413);
+const BTN_MAP_ID: WidgetId = WidgetId(1414);
+const BTN_SKILL_ID: WidgetId = WidgetId(1415);
+const BTN_PARTY_ID: WidgetId = WidgetId(1416);
+const BTN_CHAT_ID: WidgetId = WidgetId(1417);
 
-const FRAME: Rect = Rect {
-    x: 8.0,
-    y: 8.0,
-    w: 216.0,
-    h: 76.0,
+const BG_TEX: &str = ragnarok_resources::ui::basic::BASEWIN_BG;
+const BG_MINI_TEX: &str = ragnarok_resources::ui::basic::BASEWIN_MINI;
+
+const BAR_RED_LEFT: &str = ragnarok_resources::ui::basic::GZERED_LEFT;
+const BAR_RED_MID: &str = ragnarok_resources::ui::basic::GZERED_MID;
+const BAR_RED_RIGHT: &str = ragnarok_resources::ui::basic::GZERED_RIGHT;
+const BAR_BLUE_LEFT: &str = ragnarok_resources::ui::basic::GZEBLUE_LEFT;
+const BAR_BLUE_MID: &str = ragnarok_resources::ui::basic::GZEBLUE_MID;
+const BAR_BLUE_RIGHT: &str = ragnarok_resources::ui::basic::GZEBLUE_RIGHT;
+
+const SYS_BASE_OFF: &str = ragnarok_resources::ui::basic::SYS_BASE_OFF;
+const SYS_BASE_ON: &str = ragnarok_resources::ui::basic::SYS_BASE_ON;
+const SYS_MINI_OFF: &str = ragnarok_resources::ui::basic::SYS_MINI_OFF;
+const SYS_MINI_ON: &str = ragnarok_resources::ui::basic::SYS_MINI_ON;
+
+const BTN_OPTION: ButtonTextures = ButtonTextures {
+    normal: ragnarok_resources::ui::basic::BTN_OPTION_OFF,
+    hover: ragnarok_resources::ui::basic::BTN_OPTION_ON,
+    pressed: ragnarok_resources::ui::basic::BTN_OPTION_ON,
 };
-const PORTRAIT: Rect = Rect {
-    x: 14.0,
-    y: 14.0,
-    w: 46.0,
-    h: 46.0,
+const BTN_STATUS: ButtonTextures = ButtonTextures {
+    normal: ragnarok_resources::ui::basic::BTN_STATUS_OFF,
+    hover: ragnarok_resources::ui::basic::BTN_STATUS_ON,
+    pressed: ragnarok_resources::ui::basic::BTN_STATUS_ON,
 };
-const BADGE_CX: f32 = 18.0;
-const BADGE_CY: f32 = 56.0;
-const BADGE_RADIUS: f32 = 9.0;
+const BTN_EQUIP: ButtonTextures = ButtonTextures {
+    normal: ragnarok_resources::ui::basic::BTN_EQUIP_OFF,
+    hover: ragnarok_resources::ui::basic::BTN_EQUIP_ON,
+    pressed: ragnarok_resources::ui::basic::BTN_EQUIP_ON,
+};
+const BTN_ITEM: ButtonTextures = ButtonTextures {
+    normal: ragnarok_resources::ui::basic::BTN_ITEMS_OFF,
+    hover: ragnarok_resources::ui::basic::BTN_ITEMS_ON,
+    pressed: ragnarok_resources::ui::basic::BTN_ITEMS_ON,
+};
+const BTN_MAP: ButtonTextures = ButtonTextures {
+    normal: ragnarok_resources::ui::basic::BTN_MAP_OFF,
+    hover: ragnarok_resources::ui::basic::BTN_MAP_ON,
+    pressed: ragnarok_resources::ui::basic::BTN_MAP_ON,
+};
+const BTN_SKILL: ButtonTextures = ButtonTextures {
+    normal: ragnarok_resources::ui::basic::BTN_SKILL_OFF,
+    hover: ragnarok_resources::ui::basic::BTN_SKILL_ON,
+    pressed: ragnarok_resources::ui::basic::BTN_SKILL_ON,
+};
+const BTN_PARTY: ButtonTextures = ButtonTextures {
+    normal: ragnarok_resources::ui::basic::BTN_FRIEND_OFF,
+    hover: ragnarok_resources::ui::basic::BTN_FRIEND_ON,
+    pressed: ragnarok_resources::ui::basic::BTN_FRIEND_ON,
+};
+const BTN_CHAT: ButtonTextures = ButtonTextures {
+    normal: ragnarok_resources::ui::basic::BTN_DIALOG_OFF,
+    hover: ragnarok_resources::ui::basic::BTN_DIALOG_ON,
+    pressed: ragnarok_resources::ui::basic::BTN_DIALOG_ON,
+};
 
-const COLUMN_X: f32 = 66.0;
-const COLUMN_RIGHT: f32 = 218.0;
-const NAME_TOP: f32 = 12.0;
-const HP_TOP: f32 = 27.0;
-const SP_TOP: f32 = 39.0;
-const STAMINA_TOP: f32 = 51.0;
-const BAR_H: f32 = 11.0;
-const EXP_TOP: f32 = 67.0;
-const EXP_LEFT: f32 = PORTRAIT.x;
-const EXP_RIGHT: f32 = COLUMN_RIGHT;
-const EXP_H: f32 = BAR_H;
+const WIN_W: f32 = 280.0;
+const WIN_H_LARGE: f32 = 120.0;
+const WIN_H_SMALL: f32 = 33.0;
+const TITLE_H: f32 = 17.0;
 
-const STAMINA_FILL: [f32; 4] = [0.82, 0.60, 0.12, 1.0];
-const STAMINA_BG: [f32; 4] = [0.22, 0.15, 0.03, 0.90];
-const PK_LABEL: [f32; 4] = [1.0, 0.25, 0.20, 1.0];
-const MODE_LABEL_X: f32 = FRAME.x + FRAME.w + 6.0;
-const MODE_LABEL_LINE_H: f32 = 16.0;
+const HP_BAR_X: f32 = 110.0;
+const HP_BAR_Y: f32 = 22.0;
+const SP_BAR_Y: f32 = 43.0;
+const BAR_W: f32 = 85.0;
+const BAR_H: f32 = 8.0;
+const BAR_CAP_W: f32 = 4.0;
+const BAR_MID_MAX: f32 = 77.0; // 85 - 4 - 4
+
+const EXP_BAR_X: f32 = 84.0;
+const EXP_BAR_Y: f32 = 77.0;
+const JEXP_BAR_Y: f32 = 88.0;
+const EXP_BAR_W: f32 = 100.0;
+const EXP_BAR_H: f32 = 4.0;
+
+const BUTTONS_RIGHT: f32 = 8.0;
+const BUTTONS_TOP: f32 = 18.0;
+const MENU_BTN_W: f32 = 30.0;
+const MENU_BTN_H: f32 = 20.0;
+const MENU_BTN_SPACING_X: f32 = 4.0;
+const MENU_BTN_SPACING_Y: f32 = 4.0;
 
 const SHADOW_DRAIN_SPEED: f32 = 3.0;
-const SHADOW_ALPHA: f32 = 0.45;
-const NO_BG: [f32; 4] = [0.0; 4];
 
-pub const BASIC_INFO_FRAME_BOTTOM: f32 = FRAME.y + FRAME.h;
-const NAME_CLASS_GAP: f32 = 8.0;
-const ELLIPSIS: &str = "...";
-
-#[derive(Debug, Clone, PartialEq)]
-struct TextRow {
-    text: String,
-    x: f32,
-    color: [f32; 4],
-}
-
-fn elide(name: &str, max_width: f32, measure: &impl Fn(&str) -> f32) -> String {
-    if measure(name) <= max_width {
-        return name.to_string();
-    }
-    let mut kept: Vec<char> = name.chars().collect();
-    while !kept.is_empty() {
-        kept.pop();
-        let candidate: String = kept.iter().collect::<String>() + ELLIPSIS;
-        if measure(&candidate) <= max_width {
-            return candidate;
-        }
-    }
-    ELLIPSIS.to_string()
-}
-
-fn text_rows(name: &str, class: &str, measure: impl Fn(&str) -> f32) -> Vec<TextRow> {
-    let name = if name.is_empty() { "Unknown" } else { name };
-    let class_width = measure(class);
-    let class_fits = class_width <= (COLUMN_RIGHT - COLUMN_X) / 2.0;
-    let class_x = COLUMN_RIGHT - class_width;
-    let name_max_width = if class_fits {
-        class_x - NAME_CLASS_GAP - COLUMN_X
-    } else {
-        COLUMN_RIGHT - COLUMN_X
-    };
-    let mut rows = vec![TextRow {
-        text: elide(name, name_max_width, &measure),
-        x: COLUMN_X,
-        color: TEXT_GOLD,
-    }];
-    if class_fits {
-        rows.push(TextRow {
-            text: class.to_string(),
-            x: class_x,
-            color: TEXT_DIM,
-        });
-    }
-    rows
-}
-
-fn mode_labels(character: &Character) -> impl Iterator<Item = (&'static str, [f32; 4])> {
-    [
-        (character.pk_mode, "Đồ sát", PK_LABEL),
-        (character.walking, "Đi bộ", TEXT),
-        (character.meditating, "Ngồi thiền", TEXT),
-        (character.transferring, "Truyền công", TEXT),
-    ]
-    .into_iter()
-    .filter_map(|(shown, label, color)| shown.then_some((label, color)))
-}
-
-/// A zero `next_base_exp` means there is no further level.
-fn exp_label(base_exp: u32, next_base_exp: u32) -> (f32, String) {
-    if next_base_exp == 0 {
-        return (1.0, "MAX".to_string());
-    }
-    let fraction = bar_fraction(base_exp.into(), next_base_exp.into());
-    (fraction, format!("{:.2}%", fraction * 100.0))
-}
-
-fn exp_tooltip(base_exp: u32, next_base_exp: u32) -> String {
-    if next_base_exp == 0 {
-        return "Kinh nghiệm: MAX".to_string();
-    }
-    format!(
-        "Kinh nghiệm: {}/{}",
-        format_thousands(base_exp.into()),
-        format_thousands(next_base_exp.into())
-    )
-}
-
-/// The player frame anchored to the top-left corner, base EXP bar included.
 pub struct BasicInfoWindow {
     pub has_grf_textures: bool,
     hidden: bool,
+    minimized: bool,
     hp_shadow: f32,
     sp_shadow: f32,
-    stamina_shadow: f32,
+    bg_size: (f32, f32),
+    bg_mini_size: (f32, f32),
+    bar_cap_size: (f32, f32),
+    menu_btn_size: (f32, f32),
+    sys_btn_size: (f32, f32),
 }
 
 impl Default for BasicInfoWindow {
@@ -152,9 +126,14 @@ impl BasicInfoWindow {
         Self {
             has_grf_textures: false,
             hidden: false,
+            minimized: false,
             hp_shadow: 1.0,
             sp_shadow: 1.0,
-            stamina_shadow: 1.0,
+            bg_size: (0.0, 0.0),
+            bg_mini_size: (0.0, 0.0),
+            bar_cap_size: (BAR_CAP_W, BAR_H),
+            menu_btn_size: (MENU_BTN_W, MENU_BTN_H),
+            sys_btn_size: (11.0, 11.0),
         }
     }
 
@@ -173,48 +152,447 @@ impl BasicInfoWindow {
         }
     }
 
-    /// A bar with the recently lost amount still showing, dimmed, behind the fill.
-    fn draw_gauge(
+    fn draw_bar_grf(
         ui: &mut UiFrame,
-        top: f32,
-        (current, max): (u64, u64),
-        shadow: &mut f32,
-        fill: [f32; 4],
-        bg: [f32; 4],
-        name: Option<&str>,
+        x: f32,
+        y: f32,
+        fill_pct: f32,
+        is_red: bool,
+        bar_cap_size: (f32, f32),
     ) {
-        let fraction = bar_fraction(current, max);
-        Self::update_shadow(shadow, fraction, ui.elapsed_secs);
+        if fill_pct <= 0.0 {
+            return;
+        }
+        let pct = fill_pct.clamp(0.0, 1.0);
+        let mid_w = (pct * BAR_MID_MAX).floor();
+        let cap_w = bar_cap_size.0;
+        let cap_h = bar_cap_size.1;
 
-        let r = Rect::new(COLUMN_X, top, COLUMN_RIGHT - COLUMN_X, BAR_H);
-        let shadow_color = [fill[0], fill[1], fill[2], SHADOW_ALPHA];
-        hud::draw_bar(ui, r, *shadow, shadow_color, bg, None);
-        let label = match name {
-            Some(name) => format!("{name} {current}/{max}"),
-            None => format!("{current}/{max}"),
+        let (left_tex, mid_tex, right_tex) = if is_red {
+            (BAR_RED_LEFT, BAR_RED_MID, BAR_RED_RIGHT)
+        } else {
+            (BAR_BLUE_LEFT, BAR_BLUE_MID, BAR_BLUE_RIGHT)
         };
-        hud::draw_bar(ui, r, fraction, fill, NO_BG, Some(&label));
-    }
 
-    fn draw_exp_bar(ui: &mut UiFrame, base_exp: u32, next_base_exp: u32) {
-        let rect = Rect::new(EXP_LEFT, EXP_TOP, EXP_RIGHT - EXP_LEFT, EXP_H);
-        let hovered = ui.interact(EXP_BAR_ID, rect).hovered();
-        let (fraction, label) = exp_label(base_exp, next_base_exp);
-        hud::draw_bar(ui, rect, fraction, EXP_FILL, EXP_BG, Some(&label));
-        if hovered {
-            let text = exp_tooltip(base_exp, next_base_exp);
-            ui.tooltip(ui.ctx.mouse_x, ui.ctx.mouse_y, &text);
-        }
-    }
+        let white = [1.0, 1.0, 1.0, 1.0];
 
-    fn draw_text_rows(ui: &mut UiFrame, character: &Character, job_class: u16) {
-        let baseline = NAME_TOP + ui.atlas.ascent;
-        let rows = text_rows(&character.name, job_class_name(job_class), |text| {
-            ui.atlas.measure_text(text)
+        let (v, i) = draw::quad_vertices(x, y, cap_w, cap_h, white);
+        ui.draw_calls.push(DrawCall {
+            vertices: v.to_vec(),
+            indices: i.to_vec(),
+            texture: TextureRef::Named(left_tex.to_string()),
         });
-        for row in rows {
-            ui.text(row.x, baseline, &row.text, row.color);
+
+        if mid_w > 0.0 {
+            let (v, i) = draw::quad_vertices(x + cap_w, y, mid_w, cap_h, white);
+            ui.draw_calls.push(DrawCall {
+                vertices: v.to_vec(),
+                indices: i.to_vec(),
+                texture: TextureRef::Named(mid_tex.to_string()),
+            });
         }
+
+        let (v, i) = draw::quad_vertices(x + cap_w + mid_w, y, cap_w, cap_h, white);
+        ui.draw_calls.push(DrawCall {
+            vertices: v.to_vec(),
+            indices: i.to_vec(),
+            texture: TextureRef::Named(right_tex.to_string()),
+        });
+    }
+
+    fn draw_bar_fallback(
+        ui: &mut UiFrame,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        fill_pct: f32,
+        shadow_pct: f32,
+        fill_color: [f32; 4],
+        shadow_color: [f32; 4],
+    ) {
+        let bg_color = [0.15, 0.15, 0.15, 0.9];
+        let (v, i) = draw::quad_vertices(x, y, w, h, bg_color);
+        ui.draw_calls.push(DrawCall {
+            vertices: v.to_vec(),
+            indices: i.to_vec(),
+            texture: TextureRef::White,
+        });
+
+        if shadow_pct > 0.0 {
+            let sw = (w * shadow_pct.clamp(0.0, 1.0)).max(0.0);
+            let (v, i) = draw::quad_vertices(x, y, sw, h, shadow_color);
+            ui.draw_calls.push(DrawCall {
+                vertices: v.to_vec(),
+                indices: i.to_vec(),
+                texture: TextureRef::White,
+            });
+        }
+
+        if fill_pct > 0.0 {
+            let fw = (w * fill_pct.clamp(0.0, 1.0)).max(0.0);
+            let (v, i) = draw::quad_vertices(x, y, fw, h, fill_color);
+            ui.draw_calls.push(DrawCall {
+                vertices: v.to_vec(),
+                indices: i.to_vec(),
+                texture: TextureRef::White,
+            });
+        }
+    }
+
+    fn draw_exp_bar(ui: &mut UiFrame, x: f32, y: f32, fill_pct: f32, grf: bool) {
+        crate::helper::window_chrome::draw_exp_bar(ui, x, y, EXP_BAR_W, EXP_BAR_H, fill_pct, grf);
+    }
+
+    fn build_large(
+        &mut self,
+        ui: &mut UiFrame,
+        character: &mut Character,
+        job_class: u16,
+        win: Rect,
+    ) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        let grf = self.has_grf_textures;
+        let tc = text_color(grf);
+        let x = win.x;
+        let y = win.y;
+        let delta = ui.elapsed_secs;
+
+        if grf && self.bg_size.0 > 0.0 {
+            let (v, i) = draw::quad_vertices(x, y, self.bg_size.0, self.bg_size.1, [1.0; 4]);
+            ui.draw_calls.push(DrawCall {
+                vertices: v.to_vec(),
+                indices: i.to_vec(),
+                texture: TextureRef::Named(BG_TEX.to_string()),
+            });
+        } else {
+            crate::helper::fallback::panel(ui, x, y, WIN_W, WIN_H_LARGE);
+        }
+
+        let close_rect = Rect::new(x + 4.0, y + 3.0, self.sys_btn_size.0, self.sys_btn_size.1);
+        let close_resp = ui.interact(CLOSE_BTN_ID, close_rect);
+        if close_resp.hovered() {
+            ui.any_interactive_hovered = true;
+        }
+        draw_sys_button(
+            ui,
+            close_rect,
+            (self.sys_btn_size.0, self.sys_btn_size.1),
+            close_resp.hovered(),
+            grf,
+            SYS_BASE_ON,
+            SYS_BASE_OFF,
+            None,
+        );
+
+        ui.text(x + 18.0, y + 13.0, "Basic Info", tc);
+
+        let mini_rect = Rect::new(
+            x + WIN_W - 2.0 - self.sys_btn_size.0,
+            y + 3.0,
+            self.sys_btn_size.0,
+            self.sys_btn_size.1,
+        );
+        let mini_resp = ui.interact(MINI_BTN_ID, mini_rect);
+        if mini_resp.hovered() {
+            ui.any_interactive_hovered = true;
+        }
+        if mini_resp.clicked() {
+            self.minimized = true;
+        }
+        draw_sys_button(
+            ui,
+            mini_rect,
+            (self.sys_btn_size.0, self.sys_btn_size.1),
+            mini_resp.hovered(),
+            grf,
+            SYS_MINI_ON,
+            SYS_MINI_OFF,
+            Some('_'),
+        );
+
+        let name = if character.name.is_empty() {
+            "Unknown"
+        } else {
+            &character.name
+        };
+        ui.text(x + 10.0, y + 30.0, name, tc);
+
+        let job_name = job_class_name(job_class);
+        ui.text(x + 10.0, y + 43.0, job_name, tc);
+
+        let hp_pct = character.hp_percentage();
+        Self::update_shadow(&mut self.hp_shadow, hp_pct, delta);
+        let is_red = hp_pct < 0.25;
+
+        ui.text(x + 90.0, y + 39.0, "HP", tc);
+        if grf {
+            Self::draw_bar_grf(
+                ui,
+                x + HP_BAR_X,
+                y + HP_BAR_Y,
+                hp_pct,
+                is_red,
+                self.bar_cap_size,
+            );
+        } else {
+            let hp_fill = if is_red {
+                [0.8, 0.2, 0.2, 1.0]
+            } else {
+                [0.2, 0.4, 0.8, 1.0]
+            };
+            Self::draw_bar_fallback(
+                ui,
+                x + HP_BAR_X,
+                y + HP_BAR_Y,
+                BAR_W,
+                BAR_H,
+                hp_pct,
+                self.hp_shadow,
+                hp_fill,
+                [0.4, 0.4, 0.6, 0.7],
+            );
+        }
+        let hp_text = format!("{} / {}", character.hp, character.max_hp);
+        ui.text_centered(
+            x + HP_BAR_X,
+            y + HP_BAR_Y + BAR_H * 2.0 + 1.0,
+            BAR_W,
+            &hp_text,
+            tc,
+        );
+
+        let hp_bar_rect = Rect::new(x + HP_BAR_X, y + HP_BAR_Y, BAR_W, BAR_H + 10.0);
+        if hp_bar_rect.contains(ui.ctx.mouse_x, ui.ctx.mouse_y) {
+            ui.tooltip(
+                ui.ctx.mouse_x + 10.0,
+                ui.ctx.mouse_y,
+                &format!("{:.1}%", hp_pct * 100.0),
+            );
+        }
+
+        let sp_pct = character.sp_percentage();
+        Self::update_shadow(&mut self.sp_shadow, sp_pct, delta);
+
+        ui.text(x + 90.0, y + 59.0, "SP", tc);
+        if grf {
+            Self::draw_bar_grf(
+                ui,
+                x + HP_BAR_X,
+                y + SP_BAR_Y,
+                sp_pct,
+                false,
+                self.bar_cap_size,
+            );
+        } else {
+            let sp_fill = [0.2, 0.7, 0.3, 1.0];
+            Self::draw_bar_fallback(
+                ui,
+                x + HP_BAR_X,
+                y + SP_BAR_Y,
+                BAR_W,
+                BAR_H,
+                sp_pct,
+                self.sp_shadow,
+                sp_fill,
+                [0.3, 0.5, 0.3, 0.7],
+            );
+        }
+        let sp_text = format!("{} / {}", character.sp, character.max_sp);
+        ui.text_centered(
+            x + HP_BAR_X,
+            y + SP_BAR_Y + BAR_H * 2.0 + 1.0,
+            BAR_W,
+            &sp_text,
+            tc,
+        );
+
+        let sp_bar_rect = Rect::new(x + HP_BAR_X, y + SP_BAR_Y, BAR_W, BAR_H + 10.0);
+        if sp_bar_rect.contains(ui.ctx.mouse_x, ui.ctx.mouse_y) {
+            ui.tooltip(
+                ui.ctx.mouse_x + 10.0,
+                ui.ctx.mouse_y,
+                &format!("{:.1}%", sp_pct * 100.0),
+            );
+        }
+
+        let blvl_text = format!("Base Lv. {}", character.base_level);
+        ui.text(x + 15.0, y + 80.0, &blvl_text, tc);
+        let base_exp_pct = character.base_exp_percentage();
+        Self::draw_exp_bar(ui, x + EXP_BAR_X, y + EXP_BAR_Y, base_exp_pct, grf);
+        let exp_text = format!("{:.1}%", (base_exp_pct * 1000.0).floor() * 0.1);
+
+        let exp_bar_rect = Rect::new(
+            x + EXP_BAR_X,
+            y + EXP_BAR_Y,
+            EXP_BAR_W + 2.0,
+            EXP_BAR_H + 2.0,
+        );
+        if exp_bar_rect.contains(ui.ctx.mouse_x, ui.ctx.mouse_y) {
+            ui.tooltip(ui.ctx.mouse_x + 10.0, ui.ctx.mouse_y, &exp_text);
+        }
+
+        let jlvl_text = format!("Job Lv. {}", character.job_level);
+        ui.text(x + 15.0, y + 93.0, &jlvl_text, tc);
+        let job_exp_pct = character.job_exp_percentage();
+        Self::draw_exp_bar(ui, x + EXP_BAR_X, y + JEXP_BAR_Y, job_exp_pct, grf);
+        let jexp_text = format!("{:.1}%", (job_exp_pct * 1000.0).floor() * 0.1);
+
+        let jexp_bar_rect = Rect::new(
+            x + EXP_BAR_X,
+            y + JEXP_BAR_Y,
+            EXP_BAR_W + 2.0,
+            EXP_BAR_H + 2.0,
+        );
+        if jexp_bar_rect.contains(ui.ctx.mouse_x, ui.ctx.mouse_y) {
+            ui.tooltip(ui.ctx.mouse_x + 10.0, ui.ctx.mouse_y, &jexp_text);
+        }
+
+        let weight = character.inventory.weight;
+        let max_weight = character.inventory.max_weight;
+        let weight_over = max_weight > 0 && weight as f32 / max_weight as f32 >= 0.5;
+        let weight_color = if weight_over {
+            crate::helper::colors::RED
+        } else {
+            tc
+        };
+        let weight_text = format!("Weight : {} / {}", weight / 10, max_weight / 10);
+        let weight_width = ui.atlas.measure_text(&weight_text);
+        ui.text(x + 5.0, y + 115.0, &weight_text, weight_color);
+
+        let zeny_text = format!("Zeny : {}", format_zeny(character.inventory.zeny));
+        ui.text(x + 5.0 + weight_width + 8.0, y + 115.0, &zeny_text, tc);
+
+        let btn_w = self.menu_btn_size.0;
+        let btn_h = self.menu_btn_size.1;
+        let col2_x = x + WIN_W - BUTTONS_RIGHT - btn_w;
+        let col1_x = col2_x - MENU_BTN_SPACING_X - btn_w;
+
+        let row_y = |row: usize| y + BUTTONS_TOP + row as f32 * (btn_h + MENU_BTN_SPACING_Y);
+
+        let menu_buttons: &[(WidgetId, f32, f32, &ButtonTextures, &str)] = &[
+            (BTN_OPTION_ID, col1_x, row_y(0), &BTN_OPTION, "Option"),
+            (BTN_STATUS_ID, col2_x, row_y(0), &BTN_STATUS, "Status"),
+            (
+                BTN_EQUIP_ID,
+                col1_x,
+                row_y(1),
+                &BTN_EQUIP,
+                "Equipment (Alt+Q)",
+            ),
+            (
+                BTN_INVENTORY_ID,
+                col2_x,
+                row_y(1),
+                &BTN_ITEM,
+                "Inventory (Alt+E)",
+            ),
+            (BTN_MAP_ID, col1_x, row_y(2), &BTN_MAP, "Map"),
+            (BTN_SKILL_ID, col2_x, row_y(2), &BTN_SKILL, "Skills (Alt+S)"),
+            (BTN_PARTY_ID, col1_x, row_y(3), &BTN_PARTY, "Party"),
+            (
+                BTN_CHAT_ID,
+                col2_x,
+                row_y(3),
+                &BTN_CHAT,
+                "Chat Room (Alt+C)",
+            ),
+        ];
+
+        for &(id, bx, by, textures, tooltip_text) in menu_buttons {
+            let rect = Rect::new(bx, by, btn_w, btn_h);
+            let resp = ui.button(id, rect, textures, "");
+            if resp.clicked() {
+                match id {
+                    BTN_OPTION_ID => events.push(GameEvent::ToggleSystemMenu),
+                    BTN_EQUIP_ID => events.push(GameEvent::ToggleEquipment),
+                    BTN_INVENTORY_ID => events.push(GameEvent::ToggleInventory),
+                    BTN_MAP_ID => events.push(GameEvent::ToggleMinimap),
+                    BTN_SKILL_ID => events.push(GameEvent::ToggleSkills),
+                    BTN_STATUS_ID => events.push(GameEvent::ToggleStatusWindow),
+                    BTN_PARTY_ID => events.push(GameEvent::TogglePartyWindow),
+                    BTN_CHAT_ID => events.push(GameEvent::ToggleChatRoomCreate),
+                    _ => {}
+                }
+            }
+            if resp.hovered() {
+                ui.tooltip(ui.ctx.mouse_x, ui.ctx.mouse_y, tooltip_text);
+            }
+        }
+
+        events
+    }
+
+    fn build_small(
+        &mut self,
+        ui: &mut UiFrame,
+        character: &mut Character,
+        job_class: u16,
+        win: Rect,
+    ) -> Vec<GameEvent> {
+        let grf = self.has_grf_textures;
+        let tc = text_color(grf);
+        let x = win.x;
+        let y = win.y;
+
+        if grf && self.bg_mini_size.0 > 0.0 {
+            let (v, i) =
+                draw::quad_vertices(x, y, self.bg_mini_size.0, self.bg_mini_size.1, [1.0; 4]);
+            ui.draw_calls.push(DrawCall {
+                vertices: v.to_vec(),
+                indices: i.to_vec(),
+                texture: TextureRef::Named(BG_MINI_TEX.to_string()),
+            });
+        } else {
+            crate::helper::fallback::panel(ui, x, y, WIN_W, WIN_H_SMALL);
+        }
+
+        let name = if character.name.is_empty() {
+            "Unknown"
+        } else {
+            &character.name
+        };
+        ui.text(x + 18.0, y + 12.0, name, tc);
+
+        let mini_rect = Rect::new(
+            x + WIN_W - 2.0 - self.sys_btn_size.0,
+            y + 3.0,
+            self.sys_btn_size.0,
+            self.sys_btn_size.1,
+        );
+        let mini_resp = ui.interact(MINI_BTN_ID, mini_rect);
+        if mini_resp.hovered() {
+            ui.any_interactive_hovered = true;
+        }
+        if mini_resp.clicked() {
+            self.minimized = false;
+        }
+        draw_sys_button(
+            ui,
+            mini_rect,
+            (self.sys_btn_size.0, self.sys_btn_size.1),
+            mini_resp.hovered(),
+            grf,
+            SYS_MINI_ON,
+            SYS_MINI_OFF,
+            Some('+'),
+        );
+
+        let job_name = job_class_name(job_class);
+        let exp_pct = character.base_exp_percentage() * 100.0;
+        let info_text = format!(
+            "Lv.{} / {} / Lv.{} / Exp. {:.1}%",
+            character.base_level, job_name, character.job_level, exp_pct
+        );
+        ui.text_right(x + WIN_W - 18.0, y + 12.0, &info_text, tc);
+
+        let hp_sp_text = format!(
+            "HP. {} / {} | SP. {} / {}",
+            character.hp, character.max_hp, character.sp, character.max_sp
+        );
+        ui.text_right(x + WIN_W - 5.0, y + 28.0, &hp_sp_text, tc);
+
+        Vec::new()
     }
 }
 
@@ -225,515 +603,106 @@ impl Window for BasicInfoWindow {
     fn set_has_grf_textures(&mut self, value: bool) {
         self.has_grf_textures = value;
     }
+
+    fn set_texture_sizes(&mut self, size_fn: &dyn Fn(&str) -> Option<(u32, u32)>) {
+        if let Some((w, h)) = size_fn(BG_TEX) {
+            self.bg_size = (w as f32, h as f32);
+        }
+        if let Some((w, h)) = size_fn(BG_MINI_TEX) {
+            self.bg_mini_size = (w as f32, h as f32);
+        }
+        if let Some((w, h)) = size_fn(BAR_BLUE_LEFT) {
+            self.bar_cap_size = (w as f32, h as f32);
+        }
+        if let Some((w, h)) = size_fn(BTN_EQUIP.normal) {
+            self.menu_btn_size = (w as f32, h as f32);
+        }
+        if let Some((w, h)) = size_fn(SYS_MINI_OFF) {
+            self.sys_btn_size = (w as f32, h as f32);
+        }
+    }
+
+    fn window_size(&self) -> (f32, f32) {
+        (WIN_W, WIN_H_LARGE)
+    }
+
     fn grf_texture_paths() -> Vec<&'static str> {
-        Vec::new()
+        vec![
+            BG_TEX,
+            BG_MINI_TEX,
+            BAR_RED_LEFT,
+            BAR_RED_MID,
+            BAR_RED_RIGHT,
+            BAR_BLUE_LEFT,
+            BAR_BLUE_MID,
+            BAR_BLUE_RIGHT,
+            SYS_BASE_OFF,
+            SYS_BASE_ON,
+            SYS_MINI_OFF,
+            SYS_MINI_ON,
+            BTN_OPTION.normal,
+            BTN_OPTION.hover,
+            BTN_STATUS.normal,
+            BTN_STATUS.hover,
+            BTN_EQUIP.normal,
+            BTN_EQUIP.hover,
+            BTN_ITEM.normal,
+            BTN_ITEM.hover,
+            BTN_MAP.normal,
+            BTN_MAP.hover,
+            BTN_SKILL.normal,
+            BTN_SKILL.hover,
+            BTN_PARTY.normal,
+            BTN_PARTY.hover,
+            BTN_CHAT.normal,
+            BTN_CHAT.hover,
+        ]
     }
 }
 
 impl InGameWindow for BasicInfoWindow {
     fn build(&mut self, ui: &mut UiFrame, ctx: &mut BuildCtx) -> Vec<GameEvent> {
+        let job_class = ctx.job_class;
+        let character = &mut *ctx.character;
+        let _data = ctx.data;
         if self.hidden {
             return Vec::new();
         }
-        let character = &*ctx.character;
+        let prev_grf = ui.has_grf_textures;
+        ui.has_grf_textures = self.has_grf_textures;
 
-        // Joins the z-order without being draggable, so a window moved over the
-        // frame takes the pointer from it.
-        ui.window_fixed(BASIC_INFO_WINDOW_ID, FRAME.w, FRAME.h, FRAME.x, FRAME.y);
-        ui.interact(BASIC_INFO_WINDOW_ID, FRAME);
-        let portrait = ui.interact(PORTRAIT_ID, PORTRAIT);
-        if portrait.hovered() {
-            ui.any_interactive_hovered = true;
-        }
-
-        hud::draw_panel(ui, FRAME);
-        hud::draw_portrait(ui, PORTRAIT, &character.name);
-        let base_level = character.base_level.to_string();
-        hud::draw_badge(ui, BADGE_CX, BADGE_CY, BADGE_RADIUS, &base_level);
-
-        Self::draw_text_rows(ui, character, ctx.job_class);
-        Self::draw_gauge(
-            ui,
-            HP_TOP,
-            (character.hp.into(), character.max_hp.into()),
-            &mut self.hp_shadow,
-            HP_FILL,
-            HP_BG,
-            None,
-        );
-        Self::draw_gauge(
-            ui,
-            SP_TOP,
-            (character.sp.into(), character.max_sp.into()),
-            &mut self.sp_shadow,
-            SP_FILL,
-            SP_BG,
-            None,
-        );
-        // A server without stamina never reports a maximum.
-        if character.max_stamina > 0 {
-            Self::draw_gauge(
-                ui,
-                STAMINA_TOP,
-                (character.stamina.into(), character.max_stamina.into()),
-                &mut self.stamina_shadow,
-                STAMINA_FILL,
-                STAMINA_BG,
-                Some("Thể lực"),
-            );
-        }
-        Self::draw_exp_bar(ui, character.base_exp, character.next_base_exp);
-        for (row, (label, color)) in mode_labels(character).enumerate() {
-            let y = NAME_TOP + ui.atlas.ascent + row as f32 * MODE_LABEL_LINE_H;
-            ui.text(MODE_LABEL_X, y, label, color);
-        }
-
-        if portrait.clicked() {
-            vec![GameEvent::ToggleCharacterInfo]
+        let win_h = if self.minimized {
+            WIN_H_SMALL
         } else {
-            Vec::new()
-        }
+            WIN_H_LARGE
+        };
+        let win = ui.window_at(BASIC_INFO_WINDOW_ID, WIN_W, win_h, TITLE_H, 0.0, 0.0);
+
+        let win_rect = Rect::new(win.x, win.y, WIN_W, win_h);
+        ui.interact(BASIC_INFO_WINDOW_ID, win_rect);
+
+        let events = if self.minimized {
+            self.build_small(ui, character, job_class, win)
+        } else {
+            self.build_large(ui, character, job_class, win)
+        };
+
+        ui.has_grf_textures = prev_grf;
+        events
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use ragnarok_game::data_table::DataTable;
-    use ragnarok_ui::context::UiContext;
-    use ragnarok_ui::draw::{DrawCall, TextureRef};
-    use ragnarok_ui::state::StateCache;
-    use ragnarok_ui::test_support::{TestFrame, test_frame};
-
-    const IN_PORTRAIT: (f32, f32) = (44.0, 44.0);
-    const IN_FRAME_ONLY: (f32, f32) = (200.0, 60.0);
-    const OUTSIDE: (f32, f32) = (400.0, 300.0);
-
-    struct Built {
-        events: Vec<GameEvent>,
-        pointer_taken: bool,
-        interactive: bool,
-        draws: Vec<DrawCall>,
-        tooltip: Vec<DrawCall>,
+fn format_zeny(value: i32) -> String {
+    if value < 0 {
+        return format!("-{}", format_zeny(-value));
     }
-
-    fn build_on(
-        win: &mut BasicInfoWindow,
-        character: &mut Character,
-        (screen_w, screen_h): (f32, f32),
-        (x, y): (f32, f32),
-    ) -> Built {
-        let data = DataTable::new();
-        let mut state = StateCache::new();
-        let mut ctx = UiContext::new(screen_w, screen_h);
-        ctx.mouse_x = x;
-        ctx.mouse_y = y;
-        ctx.mouse_clicked = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-        let mut build_ctx = BuildCtx::test(character, &data);
-        let events = win.build(&mut ui, &mut build_ctx);
-        Built {
-            events,
-            pointer_taken: ui.any_hovered,
-            interactive: ui.any_interactive_hovered,
-            draws: std::mem::take(&mut ui.draw_calls),
-            tooltip: std::mem::take(&mut ui.tooltip_draw_calls),
+    let s = value.to_string();
+    let mut result = String::with_capacity(s.len() + s.len() / 3);
+    for (i, ch) in s.chars().rev().enumerate() {
+        if i > 0 && i % 3 == 0 {
+            result.push(',');
         }
+        result.push(ch);
     }
-
-    fn click(win: &mut BasicInfoWindow, at: (f32, f32)) -> Built {
-        let mut character = leveling_character();
-        build_on(win, &mut character, (800.0, 600.0), at)
-    }
-
-    fn leveling_character() -> Character {
-        let mut character = Character::new();
-        character.name = "demo_v1".into();
-        character.base_exp = 185_000;
-        character.next_base_exp = 300_000;
-        character
-    }
-
-    fn on_exp_bar() -> (f32, f32) {
-        ((EXP_LEFT + EXP_RIGHT) / 2.0, EXP_TOP + EXP_H / 2.0)
-    }
-
-    fn exp_fill_width(draws: &[DrawCall]) -> Option<f32> {
-        let xs: Vec<f32> = draws
-            .iter()
-            .flat_map(|call| &call.vertices)
-            .filter(|v| v.color == EXP_FILL)
-            .map(|v| v.position[0])
-            .collect();
-        let left = xs.iter().copied().reduce(f32::min)?;
-        let right = xs.iter().copied().reduce(f32::max)?;
-        Some(right - left)
-    }
-
-    fn glyphs(calls: &[DrawCall]) -> Vec<([f32; 2], [f32; 2])> {
-        calls
-            .iter()
-            .flat_map(|call| &call.vertices)
-            .map(|v| (v.position, v.tex_coord))
-            .collect()
-    }
-
-    fn tooltip_for((x, y): (f32, f32), text: &str) -> Vec<DrawCall> {
-        let mut state = StateCache::new();
-        let mut ctx = UiContext::new(800.0, 600.0);
-        let mut ui = test_frame(&mut ctx, &mut state);
-        ui.tooltip(x, y, text);
-        std::mem::take(&mut ui.tooltip_draw_calls)
-    }
-
-    #[test]
-    fn exp_label_is_the_fraction_and_a_two_decimal_percent() {
-        assert_eq!(exp_label(4651, 10000), (0.4651, "46.51%".to_string()));
-        assert_eq!(exp_label(0, 100), (0.0, "0.00%".to_string()));
-    }
-
-    #[test]
-    fn exp_label_without_a_next_level_is_a_full_max_bar() {
-        assert_eq!(exp_label(5, 0), (1.0, "MAX".to_string()));
-        assert_eq!(exp_label(0, 0), (1.0, "MAX".to_string()));
-    }
-
-    #[test]
-    fn exp_label_clamps_exp_beyond_the_next_level() {
-        assert_eq!(exp_label(150, 100), (1.0, "100.00%".to_string()));
-    }
-
-    #[test]
-    fn exp_tooltip_shows_grouped_numbers_or_max() {
-        assert_eq!(
-            exp_tooltip(185_000, 300_000),
-            "Kinh nghiệm: 185,000/300,000"
-        );
-        assert_eq!(exp_tooltip(5, 0), "Kinh nghiệm: MAX");
-        assert_eq!(
-            exp_tooltip(u32::MAX, u32::MAX),
-            "Kinh nghiệm: 4,294,967,295/4,294,967,295"
-        );
-    }
-
-    #[test]
-    #[allow(clippy::assertions_on_constants)]
-    fn exp_bar_sits_inside_the_frame_below_every_gauge() {
-        assert!(EXP_TOP >= BADGE_CY + BADGE_RADIUS);
-        assert!(EXP_TOP >= STAMINA_TOP + BAR_H);
-        assert!(EXP_TOP + EXP_H <= BASIC_INFO_FRAME_BOTTOM);
-        assert!(EXP_LEFT >= FRAME.x);
-        assert!(EXP_RIGHT <= FRAME.x + FRAME.w);
-    }
-
-    #[test]
-    fn exp_bar_is_drawn_in_the_frame_not_at_the_screen_bottom() {
-        for screen in [(1024.0, 768.0), (1920.0, 1080.0)] {
-            let built = build_on(
-                &mut BasicInfoWindow::new(),
-                &mut leveling_character(),
-                screen,
-                OUTSIDE,
-            );
-            let lowest = built
-                .draws
-                .iter()
-                .flat_map(|call| &call.vertices)
-                .map(|v| v.position[1])
-                .fold(0.0f32, f32::max);
-            assert!(
-                lowest <= BASIC_INFO_FRAME_BOTTOM,
-                "{screen:?}: drawn down to {lowest}"
-            );
-            assert!(exp_fill_width(&built.draws).is_some(), "{screen:?}");
-        }
-    }
-
-    #[test]
-    fn exp_bar_fill_follows_the_character_exp() {
-        let mut character = leveling_character();
-        character.base_exp = 75_000;
-        let built = build_on(
-            &mut BasicInfoWindow::new(),
-            &mut character,
-            (800.0, 600.0),
-            OUTSIDE,
-        );
-        let width = exp_fill_width(&built.draws).expect("an EXP fill quad");
-        assert!(
-            (width - (EXP_RIGHT - EXP_LEFT) * 0.25).abs() < 0.001,
-            "fill width {width}"
-        );
-    }
-
-    #[test]
-    fn hovering_the_exp_bar_shows_the_exp_tooltip_and_click_does_nothing() {
-        let built = click(&mut BasicInfoWindow::new(), on_exp_bar());
-        assert!(built.events.is_empty());
-        assert!(built.pointer_taken);
-        assert!(!built.interactive);
-        assert!(!built.tooltip.is_empty(), "no tooltip over the EXP bar");
-        let expected = tooltip_for(on_exp_bar(), "Kinh nghiệm: 185,000/300,000");
-        assert_eq!(glyphs(&built.tooltip), glyphs(&expected));
-    }
-
-    #[test]
-    fn no_exp_tooltip_away_from_the_bar() {
-        let on_bar = click(&mut BasicInfoWindow::new(), on_exp_bar());
-        assert!(!on_bar.tooltip.is_empty(), "no tooltip over the EXP bar");
-        let beside = click(&mut BasicInfoWindow::new(), IN_FRAME_ONLY);
-        assert!(beside.tooltip.is_empty());
-    }
-
-    #[test]
-    fn exp_bar_shows_without_stamina() {
-        let mut character = leveling_character();
-        character.max_stamina = 0;
-        let built = build_on(
-            &mut BasicInfoWindow::new(),
-            &mut character,
-            (800.0, 600.0),
-            OUTSIDE,
-        );
-        assert!(exp_fill_width(&built.draws).is_some());
-    }
-
-    #[test]
-    fn clicking_the_portrait_toggles_character_info_once() {
-        let built = click(&mut BasicInfoWindow::new(), IN_PORTRAIT);
-        assert!(
-            matches!(built.events.as_slice(), [GameEvent::ToggleCharacterInfo]),
-            "{} events",
-            built.events.len()
-        );
-    }
-
-    #[test]
-    fn clicking_the_frame_beside_the_portrait_emits_nothing_and_blocks_the_world() {
-        let built = click(&mut BasicInfoWindow::new(), IN_FRAME_ONLY);
-        assert!(built.events.is_empty());
-        assert!(built.pointer_taken);
-    }
-
-    #[test]
-    fn clicking_outside_the_frame_leaves_the_pointer_to_the_world() {
-        let built = click(&mut BasicInfoWindow::new(), OUTSIDE);
-        assert!(built.events.is_empty());
-        assert!(!built.pointer_taken);
-    }
-
-    #[test]
-    fn a_hidden_frame_emits_nothing_and_takes_no_pointer() {
-        let mut win = BasicInfoWindow::new();
-        win.toggle();
-        let built = click(&mut win, IN_PORTRAIT);
-        assert!(built.events.is_empty());
-        assert!(!built.pointer_taken);
-
-        let over_exp = click(&mut win, on_exp_bar());
-        assert!(over_exp.events.is_empty());
-        assert!(!over_exp.pointer_taken);
-        assert!(over_exp.draws.is_empty());
-        assert!(over_exp.tooltip.is_empty());
-    }
-
-    #[test]
-    fn toggling_twice_brings_the_frame_back() {
-        let mut win = BasicInfoWindow::new();
-        win.toggle();
-        win.toggle();
-        assert_eq!(click(&mut win, IN_PORTRAIT).events.len(), 1);
-    }
-
-    #[test]
-    fn a_window_covering_the_portrait_takes_the_click() {
-        const COVER: WidgetId = WidgetId(9000);
-        let mut win = BasicInfoWindow::new();
-        let mut character = Character::new();
-        let data = DataTable::new();
-        let mut state = StateCache::new();
-        let mut ctx = UiContext::new(800.0, 600.0);
-        ctx.mouse_x = IN_PORTRAIT.0;
-        ctx.mouse_y = IN_PORTRAIT.1;
-
-        {
-            let mut ui = test_frame(&mut ctx, &mut state);
-            let z_order = ui.get_z_order();
-            ui.compute_hovered_window(&z_order);
-            let mut build_ctx = BuildCtx::test(&mut character, &data);
-            win.build(&mut ui, &mut build_ctx);
-            ui.window_fixed(COVER, 100.0, 100.0, 0.0, 0.0);
-        }
-
-        ctx.mouse_clicked = true;
-        let mut ui = test_frame(&mut ctx, &mut state);
-        let z_order = ui.get_z_order();
-        ui.compute_hovered_window(&z_order);
-        ui.window_fixed(COVER, 100.0, 100.0, 0.0, 0.0);
-        let mut build_ctx = BuildCtx::test(&mut character, &data);
-        assert!(win.build(&mut ui, &mut build_ctx).is_empty());
-    }
-
-    #[test]
-    fn hp_shadow_drains_toward_a_lower_hp_instead_of_jumping() {
-        let mut win = BasicInfoWindow::new();
-        let mut character = Character::new();
-        character.hp = 50;
-        character.max_hp = 100;
-        let data = DataTable::new();
-        let mut state = StateCache::new();
-        let mut ctx = UiContext::new(800.0, 600.0);
-        let mut ui = TestFrame::new().elapsed(0.1).build(&mut ctx, &mut state);
-        let mut build_ctx = BuildCtx::test(&mut character, &data);
-
-        win.build(&mut ui, &mut build_ctx);
-
-        assert!(
-            win.hp_shadow > 0.5 && win.hp_shadow < 1.0,
-            "shadow {}",
-            win.hp_shadow
-        );
-    }
-
-    struct Hud {
-        stamina_shadow: f32,
-        text_calls: usize,
-        has_pk_color: bool,
-    }
-
-    fn hud(setup: impl FnOnce(&mut Character)) -> Hud {
-        let mut win = BasicInfoWindow::new();
-        let mut character = Character::new();
-        character.stamina = 40;
-        character.max_stamina = 100;
-        setup(&mut character);
-        let data = DataTable::new();
-        let mut state = StateCache::new();
-        let mut ctx = UiContext::new(800.0, 600.0);
-        // A third of a second drains the shadow exactly onto the fill; longer overshoots.
-        let mut ui = TestFrame::new()
-            .elapsed(1.0 / 3.0)
-            .build(&mut ctx, &mut state);
-        let mut build_ctx = BuildCtx::test(&mut character, &data);
-
-        win.build(&mut ui, &mut build_ctx);
-
-        Hud {
-            stamina_shadow: win.stamina_shadow,
-            text_calls: ui
-                .draw_calls
-                .iter()
-                .filter(|call| matches!(call.texture, TextureRef::FontAtlas))
-                .count(),
-            has_pk_color: ui
-                .draw_calls
-                .iter()
-                .any(|call| call.vertices.iter().any(|v| v.color == PK_LABEL)),
-        }
-    }
-
-    #[test]
-    fn basic_info_shows_stamina_and_mode_labels() {
-        let plain = hud(|_| {});
-        assert!(
-            (plain.stamina_shadow - 0.4).abs() < 0.001,
-            "stamina fraction {}",
-            plain.stamina_shadow
-        );
-        assert!(!plain.has_pk_color);
-
-        let pk = hud(|c| c.pk_mode = true);
-        assert_eq!(pk.text_calls, plain.text_calls + 1);
-        assert!(pk.has_pk_color);
-
-        let walking = hud(|c| c.walking = true);
-        assert_eq!(walking.text_calls, plain.text_calls + 1);
-        assert!(!walking.has_pk_color);
-
-        let both = hud(|c| {
-            c.pk_mode = true;
-            c.walking = true;
-        });
-        assert_eq!(both.text_calls, plain.text_calls + 2);
-
-        let without_stamina = hud(|c| c.max_stamina = 0);
-        assert_eq!(without_stamina.text_calls, plain.text_calls - 1);
-
-        let mut character = Character::new();
-        character.pk_mode = true;
-        character.walking = true;
-        let labels: Vec<&str> = mode_labels(&character).map(|label| label.0).collect();
-        assert_eq!(labels, ["Đồ sát", "Đi bộ"]);
-        assert_eq!(mode_labels(&Character::new()).count(), 0);
-
-        let meditating = hud(|c| c.meditating = true);
-        assert_eq!(meditating.text_calls, plain.text_calls + 1);
-        assert!(!meditating.has_pk_color);
-        character.meditating = true;
-        let labels: Vec<&str> = mode_labels(&character).map(|label| label.0).collect();
-        assert_eq!(labels, ["Đồ sát", "Đi bộ", "Ngồi thiền"]);
-        character.meditating = false;
-        character.transferring = true;
-        let labels: Vec<&str> = mode_labels(&character).map(|label| label.0).collect();
-        assert_eq!(labels, ["Đồ sát", "Đi bộ", "Truyền công"]);
-        const {
-            assert!(STAMINA_TOP >= SP_TOP + BAR_H);
-            assert!(STAMINA_TOP + BAR_H <= BASIC_INFO_FRAME_BOTTOM);
-        }
-    }
-
-    fn measure(text: &str) -> f32 {
-        text.chars().count() as f32 * 6.0
-    }
-
-    fn texts(rows: &[TextRow]) -> Vec<&str> {
-        rows.iter().map(|row| row.text.as_str()).collect()
-    }
-
-    #[test]
-    fn text_rows_hold_only_name_and_class() {
-        let rows = text_rows("admin1", "Clown", measure);
-        assert_eq!(texts(&rows), ["admin1", "Clown"]);
-        for row in &rows {
-            assert!(
-                !["Zeny", "W ", "Job Lv"]
-                    .iter()
-                    .any(|banned| row.text.contains(banned)),
-                "{}",
-                row.text
-            );
-        }
-    }
-
-    #[test]
-    fn long_name_is_elided_so_it_never_overlaps_the_class() {
-        let rows = text_rows("AVeryLongCharacterName_WithGuild", "Lord Knight", measure);
-        assert_eq!(rows.len(), 2);
-        let (name, class) = (&rows[0], &rows[1]);
-        assert!(name.text.ends_with("..."), "{}", name.text);
-        assert!(name.text.len() > 3);
-        assert!(name.x + measure(&name.text) + NAME_CLASS_GAP <= class.x);
-        assert_eq!(class.text, "Lord Knight");
-        assert_eq!(class.x + measure(&class.text), COLUMN_RIGHT);
-    }
-
-    #[test]
-    fn class_wider_than_half_the_column_is_dropped() {
-        let rows = text_rows("admin1", "Lord Knight Of The Long Title", measure);
-        assert_eq!(texts(&rows), ["admin1"]);
-        let long = text_rows(
-            "AVeryLongCharacterName_WithGuild_AndMore",
-            "Lord Knight Of The Long Title",
-            measure,
-        );
-        assert_eq!(long.len(), 1);
-        assert!(long[0].text.ends_with("..."));
-        assert!(long[0].x + measure(&long[0].text) <= COLUMN_RIGHT);
-    }
-
-    #[test]
-    fn empty_name_shows_unknown() {
-        let rows = text_rows("", "Clown", measure);
-        assert_eq!(texts(&rows), ["Unknown", "Clown"]);
-    }
+    result.chars().rev().collect()
 }

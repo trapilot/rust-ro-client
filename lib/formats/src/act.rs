@@ -435,18 +435,15 @@ impl SpriteAnimationState {
             self.prev_motion.min(motion_count - 1)
         };
         if cur >= old {
-            for motion in &motions[(old + 1)..=cur] {
-                if motion.event_id != -1 {
-                    out.push(motion.event_id);
+            for m in &motions[(old + 1)..=cur] {
+                if m.event_id != -1 {
+                    out.push(m.event_id);
                 }
             }
         } else {
-            for motion in motions[(old + 1)..motion_count]
-                .iter()
-                .chain(&motions[..=cur])
-            {
-                if motion.event_id != -1 {
-                    out.push(motion.event_id);
+            for m in motions[(old + 1)..motion_count].iter().chain(&motions[..=cur]) {
+                if m.event_id != -1 {
+                    out.push(m.event_id);
                 }
             }
         }
@@ -756,7 +753,7 @@ mod tests {
         assert_eq!(attachment_offset(&body, &head), (7, -15));
     }
 
-    // Real idle attach points from data.grf: knight_male body, 1_male head, male_santa_hat
+    // Real idle attach points from data.grf: 기사_남 body, 1_남 head, 남_산타모자
     // headgear, which draws at zoom 0.93.
     #[test]
     fn headgear_offset_follows_the_head_through_its_own_zoom() {

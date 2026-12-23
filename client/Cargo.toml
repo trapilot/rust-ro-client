@@ -1,7 +1,8 @@
 [package]
 name = "ragnarok-client"
 version = "0.1.0"
-edition = "2024"
+edition.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 ragnarok-formats = { workspace = true }
@@ -28,3 +29,6 @@ ragnarok-ui = { workspace = true, features = ["test-support"] }
 
 [features]
 profiling = ["ragnarok-profiling/profiling", "ragnarok-profiling/puffin"]
+
+[lints]
+workspace = true

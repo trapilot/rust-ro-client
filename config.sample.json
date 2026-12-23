@@ -4,30 +4,23 @@
       "name": "Local",
       "host": "127.0.0.1",
       "port": 6900,
-      "packetver": 20111102,
-      "char_server": null
+      "packetver": 20111102
     }
   ],
-  "char_select_grid": {
-    "cols": 5,
-    "rows": 4
-  },
   "keep_login_id": true,
-  "screen_width": 1920,
-  "screen_height": 1080,
   "fullscreen": false,
   "dpi_scale": 125.0,
   "grf_paths": [
     "data/data.grf"
   ],
-  "data_dir": "data/extracted",
+  "data_dir": null,
   "bgm_path": "data/BGM",
   "emblem_path": "data/emblem",
   "bgm_volume": 0.2,
   "sfx_volume": 0.2,
   "bgm_enabled": true,
   "sfx_enabled": true,
-  "map_recovery_command": "@go tanthu",
+  "map_recovery_command": "@go prontera",
   "admin_account_ids": [],
   "debug": {
     "trace_packet": "unhandled",

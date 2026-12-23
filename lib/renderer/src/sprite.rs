@@ -590,7 +590,6 @@ impl SpriteRenderer {
         self.update_uniforms(queue, &self.uniforms);
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub fn render(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,
@@ -1144,43 +1143,43 @@ pub fn build_composite_clips(
         let mut clips = Vec::new();
         if let (Some(act), Some(tex)) = (act, tex)
             && let Some(hg_base) = act.actions.get(action_idx)
-            && let Some((hg_action_idx, hg_motion_idx)) = headgear_pose(
-                action_idx,
-                head_layer,
-                head_override,
-                is_idle_or_sit,
-                head_dir,
-                motion_idx,
-                hg_base.motions.len(),
-            )
-            && let Some(hg_motion) = act
-                .actions
-                .get(hg_action_idx)
-                .and_then(|a| a.motions.get(hg_motion_idx))
-        {
-            let body_offset = attachment_offset(body_motion, hg_motion);
-            for clip in &hg_motion.clips {
-                let offset = match head_anchor {
-                    Some((head_motion, head_zoom)) => {
-                        let (x, y) = head_chained_attachment_offset(
-                            body_motion,
-                            head_motion,
-                            head_zoom,
-                            hg_motion,
-                            [clip.zoom_x, clip.zoom_y],
-                        );
-                        [x, y]
+                && let Some((hg_action_idx, hg_motion_idx)) = headgear_pose(
+                    action_idx,
+                    head_layer,
+                    head_override,
+                    is_idle_or_sit,
+                    head_dir,
+                    motion_idx,
+                    hg_base.motions.len(),
+                )
+                && let Some(hg_motion) = act
+                    .actions
+                    .get(hg_action_idx)
+                    .and_then(|a| a.motions.get(hg_motion_idx))
+            {
+                let body_offset = attachment_offset(body_motion, hg_motion);
+                for clip in &hg_motion.clips {
+                    let offset = match head_anchor {
+                        Some((head_motion, head_zoom)) => {
+                            let (x, y) = head_chained_attachment_offset(
+                                body_motion,
+                                head_motion,
+                                head_zoom,
+                                hg_motion,
+                                [clip.zoom_x, clip.zoom_y],
+                            );
+                            [x, y]
+                        }
+                        None => [body_offset.0 as f32, body_offset.1 as f32],
+                    };
+                    if let Some((vertices, indices, tex_idx)) =
+                        build_clip_quad(clip, tex, screen_anchor, depth, offset)
+                        && tex_idx < tex.bind_groups.len()
+                    {
+                        clips.push((vertices, indices, tex_idx));
                     }
-                    None => [body_offset.0 as f32, body_offset.1 as f32],
-                };
-                if let Some((vertices, indices, tex_idx)) =
-                    build_clip_quad(clip, tex, screen_anchor, depth, offset)
-                    && tex_idx < tex.bind_groups.len()
-                {
-                    clips.push((vertices, indices, tex_idx));
                 }
             }
-        }
         clips
     }
 
@@ -1230,66 +1229,66 @@ pub fn build_composite_clips(
     let mut weapon = Vec::new();
     if let (Some(weapon_act), Some(weapon_tex)) = (&entity.weapon_act, &entity.weapon_textures)
         && let Some(weapon_action) = weapon_act.actions.get(action_idx)
-        && let Some(weapon_motion_idx) = part_motion_idx(weapon_action.motions.len())
-    {
-        let weapon_motion = &weapon_action.motions[weapon_motion_idx];
-        let (off_x, off_y) = attachment_offset(body_motion, weapon_motion);
-        for clip in &weapon_motion.clips {
-            if let Some((vertices, indices, tex_idx)) = build_clip_quad(
-                clip,
-                weapon_tex,
-                screen_anchor,
-                depth,
-                [off_x as f32, off_y as f32],
-            ) && tex_idx < weapon_tex.bind_groups.len()
-            {
-                weapon.push((vertices, indices, tex_idx));
+            && let Some(weapon_motion_idx) = part_motion_idx(weapon_action.motions.len())
+        {
+            let weapon_motion = &weapon_action.motions[weapon_motion_idx];
+            let (off_x, off_y) = attachment_offset(body_motion, weapon_motion);
+            for clip in &weapon_motion.clips {
+                if let Some((vertices, indices, tex_idx)) = build_clip_quad(
+                    clip,
+                    weapon_tex,
+                    screen_anchor,
+                    depth,
+                    [off_x as f32, off_y as f32],
+                ) && tex_idx < weapon_tex.bind_groups.len()
+                {
+                    weapon.push((vertices, indices, tex_idx));
+                }
             }
         }
-    }
 
     let mut weapon_trail = Vec::new();
     if let (Some(trail_act), Some(trail_tex)) =
         (&entity.weapon_trail_act, &entity.weapon_trail_textures)
         && let Some(trail_action) = trail_act.actions.get(action_idx)
-        && let Some(trail_motion_idx) = part_motion_idx(trail_action.motions.len())
-    {
-        let trail_motion = &trail_action.motions[trail_motion_idx];
-        let (off_x, off_y) = attachment_offset(body_motion, trail_motion);
-        for clip in &trail_motion.clips {
-            if let Some((vertices, indices, tex_idx)) = build_clip_quad(
-                clip,
-                trail_tex,
-                screen_anchor,
-                depth,
-                [off_x as f32, off_y as f32],
-            ) && tex_idx < trail_tex.bind_groups.len()
-            {
-                weapon_trail.push((vertices, indices, tex_idx));
+            && let Some(trail_motion_idx) = part_motion_idx(trail_action.motions.len())
+        {
+            let trail_motion = &trail_action.motions[trail_motion_idx];
+            let (off_x, off_y) = attachment_offset(body_motion, trail_motion);
+            for clip in &trail_motion.clips {
+                if let Some((vertices, indices, tex_idx)) = build_clip_quad(
+                    clip,
+                    trail_tex,
+                    screen_anchor,
+                    depth,
+                    [off_x as f32, off_y as f32],
+                ) && tex_idx < trail_tex.bind_groups.len()
+                {
+                    weapon_trail.push((vertices, indices, tex_idx));
+                }
             }
         }
-    }
 
     let mut shield = Vec::new();
     if let (Some(shield_act), Some(shield_tex)) = (&entity.shield_act, &entity.shield_textures)
         && let Some(shield_action) = shield_act.actions.get(action_idx)
-        && let Some(shield_motion_idx) = part_motion_idx(shield_action.motions.len())
-    {
-        let shield_motion = &shield_action.motions[shield_motion_idx];
-        let (off_x, off_y) = attachment_offset(body_motion, shield_motion);
-        for clip in &shield_motion.clips {
-            if let Some((vertices, indices, tex_idx)) = build_clip_quad(
-                clip,
-                shield_tex,
-                screen_anchor,
-                depth,
-                [off_x as f32, off_y as f32],
-            ) && tex_idx < shield_tex.bind_groups.len()
-            {
-                shield.push((vertices, indices, tex_idx));
+            && let Some(shield_motion_idx) = part_motion_idx(shield_action.motions.len())
+        {
+            let shield_motion = &shield_action.motions[shield_motion_idx];
+            let (off_x, off_y) = attachment_offset(body_motion, shield_motion);
+            for clip in &shield_motion.clips {
+                if let Some((vertices, indices, tex_idx)) = build_clip_quad(
+                    clip,
+                    shield_tex,
+                    screen_anchor,
+                    depth,
+                    [off_x as f32, off_y as f32],
+                ) && tex_idx < shield_tex.bind_groups.len()
+                {
+                    shield.push((vertices, indices, tex_idx));
+                }
             }
         }
-    }
 
     Some(CompositeClips {
         body,
@@ -1392,7 +1391,6 @@ fn upload_optional(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn build_entity_sprite(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -1449,7 +1447,6 @@ pub fn build_entity_sprite(
 }
 
 impl EntitySprite {
-    #[allow(clippy::too_many_arguments)]
     pub fn compute_pick_bounds(
         &self,
         animation: &ragnarok_formats::act::SpriteAnimationState,
@@ -2293,7 +2290,7 @@ mod tests {
         assert_eq!(taekwon_head_action(88, 0, MALE), None);
     }
 
-    // Real dir=2 idle attach points from data.grf (novice_male / 1_male): each idle
+    // Real dir=2 idle attach points from data.grf (초보자_남 / 1_남): each idle
     // action has 3 doridori-pose motions whose neck anchor differs by ~17px.
     #[test]
     fn doridori_keeps_head_attached_to_body() {

@@ -141,7 +141,7 @@ pub const MAGICCRASHER: Params = Params {
     light_body: false,
     double_body: None,
     quake_at: Some(30.0),
-    sfx: Some((25.0, "effect/magic_2_crash.wav")),
+    sfx: Some((25.0, "effect\\매직 크래쉬.wav")),
     yaw_per_frame: None,
 };
 
@@ -378,17 +378,13 @@ impl Effect for BodyTintEffect {
         let before = self.process;
         self.process += ctx.delta * FPS;
         if let Some(at) = self.params.quake_at
-            && before < at
-            && self.process >= at
-        {
-            self.quake_pending = true;
-        }
+            && before < at && self.process >= at {
+                self.quake_pending = true;
+            }
         if let Some((at, _)) = self.params.sfx
-            && before < at
-            && self.process >= at
-        {
-            self.sfx_pending = true;
-        }
+            && before < at && self.process >= at {
+                self.sfx_pending = true;
+            }
         if self.process >= self.life_frames.unwrap_or(self.params.total_frames) {
             EffectStatus::Dead
         } else {
@@ -495,22 +491,20 @@ impl Effect for BodyTintEffect {
             Some((period, on)) => self.process.rem_euclid(period) < on,
             None => true,
         };
-        if self.params.glow > 0.0
-            && blink_on
-            && let Some(tint) = self.current_color()
-        {
-            copies.push(BodyCopy {
-                offset_px: [0.0, 0.0],
-                margin_px: 0.0,
-                scale: [1.0, 1.0],
-                tint,
-                alpha: self.params.glow,
-                additive: true,
-                behind: false,
-                body_layers_only: false,
-                glow: None,
-            });
-        }
+        if self.params.glow > 0.0 && blink_on
+            && let Some(tint) = self.current_color() {
+                copies.push(BodyCopy {
+                    offset_px: [0.0, 0.0],
+                    margin_px: 0.0,
+                    scale: [1.0, 1.0],
+                    tint,
+                    alpha: self.params.glow,
+                    additive: true,
+                    behind: false,
+                    body_layers_only: false,
+                    glow: None,
+                });
+            }
         if let (Some(halo), true) = (self.params.double_body, self.in_window()) {
             let tint = self.current_color().unwrap_or([255, 255, 255]);
             copies.push(BodyCopy {
@@ -593,7 +587,7 @@ mod tests {
     fn flicker_glows_during_window_with_one_shot_quake_and_sfx() {
         let mut e = BodyTintEffect::new(MAGICCRASHER);
         step(&mut e, 26.0);
-        assert_eq!(e.take_sfx_request(), Some("effect/magic_2_crash.wav"));
+        assert_eq!(e.take_sfx_request(), Some("effect\\매직 크래쉬.wav"));
         assert_eq!(e.take_sfx_request(), None);
         step(&mut e, 9.0);
         assert!(e.body_copies().is_some());

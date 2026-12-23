@@ -20,10 +20,8 @@ impl App {
     pub(super) fn handle_character_list_received(
         &mut self,
         mut characters: Vec<ragnarok_game::event::CharacterInfo>,
-        total_slots: u8,
     ) {
         tracing::info!("Received {} character(s)", characters.len());
-        self.account_dialog.dismiss();
         // Per-character sex is only sent from packetver 20141016; before that every
         // character on the account shares the account sex.
         let account_sex = self
@@ -41,8 +39,7 @@ impl App {
         for ch in &characters {
             self.load_char_select_sprite(ch);
         }
-        let (cols, rows) = self.config.char_select_grid.clamped();
-        let mut char_win = CharSelectWindow::new(characters, total_slots as usize, cols, rows);
+        let mut char_win = CharSelectWindow::new(characters);
         char_win.preselect_slot(self.config.last_char_slot);
         if let (Some(grf), Some(renderer)) = (&self.grf, &mut self.renderer) {
             preload_window(&mut char_win, renderer, grf);
@@ -150,24 +147,6 @@ impl App {
         &mut self,
         maps: Vec<ragnarok_game::event::AccessibleMap>,
     ) {
-        // While the character list / creation screen is shown, the maps describe the
-        // starting points offered during character creation. Store them for the create
-        // window and keep the default (first) selection instead of redirecting.
-        if matches!(
-            self.game.session.app_state,
-            AppState::CharacterSelect | AppState::CharacterCreate
-        ) {
-            self.starting_maps = maps.into_iter().map(|m| m.name).collect();
-            tracing::info!(
-                "Received {} starting map(s) for character creation",
-                self.starting_maps.len()
-            );
-            if let Some(win) = &mut self.char_create_window {
-                win.set_map_list(self.starting_maps.clone());
-            }
-            return;
-        }
-
         let Some(index) = maps.iter().position(|m| m.status == 0) else {
             tracing::warn!("No accessible map-server available for character");
             return;
@@ -210,12 +189,8 @@ impl App {
         });
         if let Some(map_name) = &map_name {
             tracing::info!("Entering map: {map_name}");
-            self.auto_play_map_changed(map_name);
             self.load_map(map_name);
             self.game.session.current_map = Some(map_name.clone());
-            if let Some(party) = &mut self.game.party {
-                party.drop_hp_off_map(Some(map_name));
-            }
         }
 
         let session_sex = self
@@ -353,8 +328,6 @@ impl App {
             preload_window(&mut self.windows.chat_room_member_window, renderer, grf);
             preload_window(&mut self.windows.emotion_window, renderer, grf);
             preload_window(&mut self.windows.shortcut_list_window, renderer, grf);
-            preload_window(&mut self.windows.mentorship_window, renderer, grf);
-            preload_window(&mut self.windows.auto_play_window, renderer, grf);
             preload_window(&mut self.windows.quest_window, renderer, grf);
             preload_window(&mut self.windows.quest_detail_window, renderer, grf);
             preload_window(&mut self.windows.item_info_window, renderer, grf);
@@ -369,6 +342,7 @@ impl App {
             preload_window(&mut self.windows.basic_info_window, renderer, grf);
             preload_window(&mut self.windows.minimap_window, renderer, grf);
             preload_window(&mut self.windows.world_map_window, renderer, grf);
+            preload_window(&mut self.windows.status_window, renderer, grf);
             preload_window(&mut self.windows.levelup_notification, renderer, grf);
             preload_window(&mut self.windows.party_friends_window, renderer, grf);
             preload_window(&mut self.windows.party_helper_window, renderer, grf);
@@ -491,13 +465,9 @@ impl App {
             .strip_suffix(".gat")
             .unwrap_or(&map_name)
             .to_string();
-        self.auto_play_map_changed(&map_name);
         if self.game.session.current_map.as_deref() != Some(&map_name) {
             self.load_map(&map_name);
             self.game.session.current_map = Some(map_name.clone());
-            if let Some(party) = &mut self.game.party {
-                party.drop_hp_off_map(Some(&map_name));
-            }
             // Renderer-side gr2 models were already dropped by load_map.
             self.clear_map_actors();
             self.game.sprite_caches.sprite_cache.clear();
