@@ -50,6 +50,7 @@ use ragnarok_ui_component::game::confirm_dialog::ConfirmResult;
 use ragnarok_ui_component::game::equipment_window::EQ_WINDOW_ID;
 use ragnarok_ui_component::game::inventory_window::INV_WINDOW_ID;
 use ragnarok_ui_component::game::skill_tree_window::SKILL_WINDOW_ID;
+use ragnarok_ui_component::game::target_frame::TargetFrameView;
 
 /// One-shot ice-shatter animation played when a freeze ends, following the
 /// entity by gid. `started_at` is lazily set to the render clock on first draw.
@@ -95,6 +96,7 @@ impl PendingConfirms {
 
 pub struct CombatState {
     pub attack_target_id: Option<u32>,
+    pub target_frame_gid: Option<u32>,
     pub last_attacked_enemy: Option<u32>,
     pub attack_request_cooldown: f32,
     pub chase_repath_cooldown: f32,
@@ -123,6 +125,7 @@ impl CombatState {
     pub fn new() -> Self {
         Self {
             attack_target_id: None,
+            target_frame_gid: None,
             last_attacked_enemy: None,
             attack_request_cooldown: 0.0,
             chase_repath_cooldown: 0.0,
@@ -603,6 +606,10 @@ pub(crate) const TOKEN_OF_SIEGFRIED: u16 = 7621;
 const GUILD_SKILL_ID_BASE: u32 = 10000;
 
 impl GameState {
+    pub fn target_frame_view(&self) -> Option<TargetFrameView> {
+        None
+    }
+
     /// Resolves a skill's cast metadata `(target type, attack range)` from the
     /// player's skills first, then the mercenary's, then the homunculus'.
     /// Companion skill IDs live in their own ranges, so the lookup order is

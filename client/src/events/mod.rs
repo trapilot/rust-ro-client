@@ -9,7 +9,7 @@ mod friends;
 mod gm;
 mod guild;
 mod inventory;
-mod lifecycle;
+pub(crate) mod lifecycle;
 mod login;
 mod mail;
 pub(crate) mod marriage;

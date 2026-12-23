@@ -1,6 +1,6 @@
 use crate::data_table::skill_name_table::{SkillNameTable, format_skill_display_name};
 use crate::entity::{EmotionState, Entity, EntityState, EntityType, ForcedAnimation};
-use crate::mob_info::MobInfo;
+use crate::mob_info::{MobInfo, MobStatus};
 use crate::movement::direction_from_positions;
 use crate::skill_action::skill_pose;
 use models::enums::skill_enums::SkillEnum;
@@ -224,6 +224,10 @@ impl EntityCollection {
                 entity.mob_info = MobInfo::parse(&party_name);
             }
         }
+    }
+
+    pub fn apply_mob_status(&mut self, gid: u32, status: MobStatus) {
+        let _ = (gid, status);
     }
 
     pub fn apply_entity_emotion(&mut self, gid: u32, emotion_type: u8, duration: f32) {
@@ -552,6 +556,62 @@ mod tests {
         let player = col.get(200).unwrap();
         assert!(player.mob_info.is_none());
         assert_eq!(player.name.as_deref(), Some("Poring"));
+    }
+
+    fn mob_status(hp: u32) -> MobStatus {
+        MobStatus {
+            level: 12,
+            hp,
+            max_hp: 5000,
+        }
+    }
+
+    #[test]
+    fn mob_status_event_updates_monster_only_status() {
+        let mut col = EntityCollection::new();
+        let mut monster = make_entity(100);
+        monster.entity_type = EntityType::Monster;
+        monster.mob_info = MobInfo::parse("Lv. 5");
+        let info_before = monster.mob_info.clone();
+        col.insert(monster);
+
+        col.apply_mob_status(100, mob_status(1234));
+        col.apply_mob_status(100, mob_status(700));
+
+        let monster = col.get(100).unwrap();
+        assert_eq!(monster.mob_status, Some(mob_status(700)));
+        assert_eq!(monster.mob_info, info_before);
+    }
+
+    #[test]
+    fn mob_status_event_ignores_non_monster() {
+        let mut col = EntityCollection::new();
+        col.insert(make_entity(200));
+
+        col.apply_mob_status(200, mob_status(1234));
+        col.apply_mob_status(999, mob_status(1234));
+
+        assert_eq!(col.get(200).unwrap().mob_status, None);
+        assert!(col.get(999).is_none());
+    }
+
+    #[test]
+    fn name_ack_keeps_mob_status() {
+        let mut col = EntityCollection::new();
+        let mut monster = make_entity(100);
+        monster.entity_type = EntityType::Monster;
+        col.insert(monster);
+        col.apply_mob_status(100, mob_status(1234));
+
+        col.apply_entity_names_received(
+            100,
+            "Poring".to_string(),
+            "HP: 100/200".to_string(),
+            String::new(),
+            String::new(),
+        );
+
+        assert_eq!(col.get(100).unwrap().mob_status, Some(mob_status(1234)));
     }
 
     #[test]

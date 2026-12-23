@@ -3507,6 +3507,44 @@ mod tests {
         );
     }
 
+    fn mob_status_packet(level: i16) -> PacketZcMobStatus {
+        let mut pkt = PacketZcMobStatus::new(20120307);
+        pkt.set_gid(110_000_005);
+        pkt.set_level(level);
+        pkt.set_hp(1234);
+        pkt.set_max_hp(5000);
+        pkt.fill_raw();
+        pkt
+    }
+
+    fn mob_status_event(level: i16) -> (u32, u16, u32, u32) {
+        let pkt = mob_status_packet(level);
+        let parsed = packets::packets_parser::parse(&pkt.raw, 20120307);
+        let events = dispatch_packet(&*parsed, 20120307);
+        let [
+            GameEvent::MobStatusReceived {
+                gid,
+                level,
+                hp,
+                max_hp,
+            },
+        ] = events.as_slice()
+        else {
+            panic!("expected MobStatusReceived, got {events:?}");
+        };
+        (*gid, *level, *hp, *max_hp)
+    }
+
+    #[test]
+    fn zc_mob_status_yields_event() {
+        assert_eq!(mob_status_event(12), (110_000_005, 12, 1234, 5000));
+    }
+
+    #[test]
+    fn zc_mob_status_negative_level_is_zero() {
+        assert_eq!(mob_status_event(-5), (110_000_005, 0, 1234, 5000));
+    }
+
     #[test]
     fn dispatch_unknown_packet_returns_empty() {
         let packetver = 20120307;

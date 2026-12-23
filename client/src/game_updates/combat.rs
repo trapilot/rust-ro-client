@@ -18,6 +18,12 @@ const EFST_KYRIE: i16 = 19;
 const EFST_PARRYING: i16 = 104;
 
 impl App {
+    pub(crate) fn retarget(&mut self, gid: u32) {
+        let _ = gid;
+    }
+
+    pub(crate) fn update_target_frame(&mut self) {}
+
     pub(crate) fn check_pending_attack(&mut self, delta: f32) {
         self.game.combat.attack_request_cooldown =
             (self.game.combat.attack_request_cooldown - delta).max(0.0);

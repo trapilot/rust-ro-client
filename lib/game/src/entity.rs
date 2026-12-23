@@ -6,7 +6,7 @@ use models::enums::skill_enums::SkillEnum;
 use models::enums::weapon::WeaponType;
 use ragnarok_formats::act::{ActFile, SpriteActionType, SpriteAnimationState};
 
-use crate::mob_info::MobInfo;
+use crate::mob_info::{MobInfo, MobStatus};
 use crate::movement::MovementState;
 use crate::scheduled_hit::ScheduledHitQueue;
 use crate::sprite_path::weapon_view_id_to_type;
@@ -311,6 +311,7 @@ pub struct Entity {
     pub hp: Option<u32>,
     pub max_hp: Option<u32>,
     pub mob_info: Option<MobInfo>,
+    pub mob_status: Option<MobStatus>,
     pub direction: u8,
     /// Facing in degrees. A quarter-turn spin accumulates here rather than in
     /// `direction`, because the value is read by consumers whose thresholds do
@@ -470,6 +471,7 @@ impl Entity {
             hp: None,
             max_hp: None,
             mob_info: None,
+            mob_status: None,
             direction,
             facing_degrees: facing_degrees_for(direction),
             head_dir: 0,
