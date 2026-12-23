@@ -939,6 +939,45 @@ mod tests {
     }
 
     #[test]
+    fn test_emotion_addressed_by_char_id_reaches_the_player_entity() {
+        let mut col = EntityCollection::new();
+        col.insert(make_entity(2_000_000));
+        col.set_player_id(2_000_000);
+        col.set_player_wire_id(150_000);
+
+        col.apply_entity_emotion(150_000, 5, 1.4);
+
+        let emotion = col.get(2_000_000).unwrap().emotion.as_ref().unwrap();
+        assert_eq!(emotion.emotion_type, 5);
+    }
+
+    #[test]
+    fn test_emotion_addressed_by_account_id_still_reaches_the_player_entity() {
+        let mut col = EntityCollection::new();
+        col.insert(make_entity(2_000_000));
+        col.set_player_id(2_000_000);
+        col.set_player_wire_id(150_000);
+
+        col.apply_entity_emotion(2_000_000, 7, 1.4);
+
+        assert_eq!(col.get(2_000_000).unwrap().emotion.as_ref().unwrap().emotion_type, 7);
+    }
+
+    #[test]
+    fn test_emotion_for_another_player_keeps_its_own_key() {
+        let mut col = EntityCollection::new();
+        col.insert(make_entity(2_000_000));
+        col.insert(make_entity(150_001));
+        col.set_player_id(2_000_000);
+        col.set_player_wire_id(150_000);
+
+        col.apply_entity_emotion(150_001, 2, 1.4);
+
+        assert_eq!(col.get(150_001).unwrap().emotion.as_ref().unwrap().emotion_type, 2);
+        assert!(col.get(2_000_000).unwrap().emotion.is_none());
+    }
+
+    #[test]
     fn actor_key_maps_local_char_id_to_player_key() {
         let mut col = EntityCollection::new();
         col.set_player_id(2_000_000);
