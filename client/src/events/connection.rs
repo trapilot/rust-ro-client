@@ -102,6 +102,7 @@ impl App {
         if let Some(session) = &mut self.game.session.login_session {
             session.store_zone_info(char_id, map_name);
         }
+        self.load_character_camera(char_id);
         let addr = format!("{}:{}", ip_u32_to_string(ip), port);
         self.channel.send_cmd(NetworkCommand::Disconnect);
         self.channel.send_cmd(NetworkCommand::Connect {
@@ -175,6 +176,7 @@ impl App {
 
     pub(crate) fn handle_restart_ack(&mut self) {
         self.capture_window_state();
+        self.store_character_camera();
         self.config.save(ragnarok_resources::local::CONFIG);
         self.on_session_change(SessionChange::Logout);
         self.reconnect_to_char_server();
@@ -580,6 +582,7 @@ impl App {
     pub(super) fn handle_disconnect_ack(&mut self, allowed: bool, event_loop: &ActiveEventLoop) {
         if allowed {
             self.capture_window_state();
+            self.store_character_camera();
             self.config.save(ragnarok_resources::local::CONFIG);
             self.channel.send_cmd(NetworkCommand::Disconnect);
             event_loop.exit();
@@ -594,6 +597,8 @@ impl App {
         if reason == "User exit" {
             event_loop.exit();
         } else if self.game.session.app_state == AppState::InGame {
+            self.store_character_camera();
+            self.config.save(ragnarok_resources::local::CONFIG);
             let reason_clone = reason.clone();
             self.game.session.disconnect_dialog_shown = true;
             self.windows.confirm_dialog.show(

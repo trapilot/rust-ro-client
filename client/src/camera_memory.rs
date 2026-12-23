@@ -1,7 +1,9 @@
 use serde::{Deserialize, Serialize};
 
+use crate::App;
 use crate::config::Config;
 use crate::game_state::SessionState;
+use ragnarok_game::app_state::AppState;
 use ragnarok_renderer::camera::SavedCameraView;
 
 fn finite_or(value: f32, fallback: f32) -> f32 {
@@ -100,6 +102,56 @@ pub fn camera_for_map_enter(
         session.saved_camera_indoor
     } else {
         session.saved_camera_outdoor
+    }
+}
+
+impl App {
+    fn character_camera_key(&self, char_id: u32) -> Option<String> {
+        let server = self.config.login_servers.get(self.selected_login_server)?;
+        Some(character_key(&server.host, server.port, char_id))
+    }
+
+    pub(crate) fn store_character_camera(&mut self) {
+        if self.game.session.app_state != AppState::InGame {
+            return;
+        }
+        let Some(char_id) = self
+            .game
+            .session
+            .login_session
+            .as_ref()
+            .map(|session| session.char_id)
+            .filter(|&char_id| char_id != 0)
+        else {
+            return;
+        };
+        let Some(key) = self.character_camera_key(char_id) else {
+            return;
+        };
+        let session = &self.game.session;
+        let current = session
+            .current_map
+            .as_ref()
+            .and(self.renderer.as_ref())
+            .map(|renderer| renderer.camera.saved_view());
+        let views = views_on_leave(
+            session.saved_camera_outdoor,
+            session.saved_camera_indoor,
+            current,
+            session.camera_locked,
+        );
+        self.config.character_cameras.insert(key, views);
+    }
+
+    pub(crate) fn load_character_camera(&mut self, char_id: u32) {
+        let views = self
+            .character_camera_key(char_id)
+            .map(|key| views_for(&self.config, &key))
+            .unwrap_or_default();
+        let session = &mut self.game.session;
+        session.saved_camera_outdoor = views.outdoor.to_saved();
+        session.saved_camera_indoor = views.indoor.to_saved();
+        session.camera_restore_pending = true;
     }
 }
 
