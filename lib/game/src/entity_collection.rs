@@ -10,6 +10,8 @@ use std::collections::HashMap;
 pub const GROUND_SKILL_EXEC_SECS: f32 = 0.6;
 const NO_DAMAGE_SKILL_EXEC_SECS: f32 = 0.6;
 
+const STOP_MOVE_BLEND_MAX_CELLS: f32 = 2.0;
+
 pub struct EntityCollection {
     entities: HashMap<u32, Entity>,
     player_id: Option<u32>,
@@ -156,8 +158,22 @@ impl EntityCollection {
         }
     }
 
-    pub fn apply_entity_stop_move_smoothed(&mut self, _gid: u32, _x: u16, _y: u16) {
-        todo!()
+    pub fn apply_entity_stop_move_smoothed(&mut self, gid: u32, x: u16, y: u16) {
+        let Some(entity) = self.entities.get_mut(&gid) else {
+            return;
+        };
+        let (rendered_x, rendered_y) = entity.movement.position();
+        let drift = (rendered_x - x as f32)
+            .abs()
+            .max((rendered_y - y as f32).abs());
+        if drift <= STOP_MOVE_BLEND_MAX_CELLS {
+            entity.movement.correct_to_cell(x as f32, y as f32);
+        } else {
+            entity.movement.set_position(x as f32, y as f32);
+        }
+        if entity.state() == EntityState::Moving {
+            entity.set_state(EntityState::Standing);
+        }
     }
 
     pub fn apply_entity_direction_changed(&mut self, gid: u32, head_dir: u8, dir: u8) {
@@ -564,7 +580,12 @@ mod tests {
         assert_eq!(e.state(), EntityState::Attacking);
     }
 
-    fn moving_entity_rendered_at(id: u32, cell: (u16, u16), next: (u16, u16), elapsed: f32) -> Entity {
+    fn moving_entity_rendered_at(
+        id: u32,
+        cell: (u16, u16),
+        next: (u16, u16),
+        elapsed: f32,
+    ) -> Entity {
         let mut entity = make_entity_at(id, cell.0, cell.1);
         let node = |x: u16, y: u16| movement::path::PathNode {
             id: 0,

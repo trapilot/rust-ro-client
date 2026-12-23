@@ -34,26 +34,13 @@ fn flat_gat() -> GatFile {
 }
 
 fn entity(id: u32, entity_type: EntityType, (x, y): (u16, u16)) -> Entity {
-    Entity::new(
-        id,
-        entity_type,
-        0,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        x,
-        y,
-        0,
-        150,
-    )
+    Entity::new(id, entity_type, 0, 1, 1, 0, 0, 0, 0, 0, 0, x, y, 0, 150)
 }
 
-fn chasing_app(mob: (u16, u16), walking_to: (u16, u16)) -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
+fn chasing_app(
+    mob: (u16, u16),
+    walking_to: (u16, u16),
+) -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
     let mut app = App::new(Config::default());
     let (tx, mut rx) = mpsc::unbounded_channel();
     app.channel.cmd_tx = Some(tx);
@@ -66,8 +53,14 @@ fn chasing_app(mob: (u16, u16), walking_to: (u16, u16)) -> (App, mpsc::Unbounded
     app.game.session.login_session = Some(session);
     app.game.session.gat = Some(flat_gat());
     app.game.world.entities.set_player_id(PLAYER_ID);
-    app.game.world.entities.insert(entity(PLAYER_ID, EntityType::Player, SPAWN));
-    app.game.world.entities.insert(entity(MOB_ID, EntityType::Monster, mob));
+    app.game
+        .world
+        .entities
+        .insert(entity(PLAYER_ID, EntityType::Player, SPAWN));
+    app.game
+        .world
+        .entities
+        .insert(entity(MOB_ID, EntityType::Monster, mob));
 
     let path = path_search(
         app.game.session.gat.as_ref().unwrap(),
