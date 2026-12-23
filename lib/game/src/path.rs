@@ -19,6 +19,15 @@ pub fn in_attack_range(px: i32, py: i32, target_x: i32, target_y: i32, range: i3
     reach_cell_distance(px - target_x, py - target_y) <= range.max(0)
 }
 
+pub fn chase_needs_repath(
+    _current_dest: Option<(u16, u16)>,
+    _target: (i32, i32),
+    _range: i32,
+    _cooldown: f32,
+) -> bool {
+    todo!()
+}
+
 pub fn compute_destination_within_range(
     px: i32,
     py: i32,
@@ -236,4 +245,13 @@ mod tests {
         assert_eq!(action.dest_x, 3);
         assert_eq!(action.dest_y, 3);
     }
+
+    #[test]
+    fn chase_needs_repath_cases() {
+        assert!(!chase_needs_repath(Some((7, 0)), (10, 1), 3, 0.0));
+        assert!(chase_needs_repath(Some((8, 0)), (10, 1), 1, 0.0));
+        assert!(!chase_needs_repath(Some((8, 0)), (10, 1), 1, 0.1));
+        assert!(chase_needs_repath(None, (10, 1), 3, 0.0));
+    }
+
 }

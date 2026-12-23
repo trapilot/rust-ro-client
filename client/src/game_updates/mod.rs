@@ -1,4 +1,6 @@
 mod animation;
+#[cfg(test)]
+mod chase_tests;
 mod combat;
 mod companion;
 mod items;
