@@ -58,8 +58,17 @@ const LEVEL_AURA_LAYERS_REBIRTH: &[EffectId] = &[
 ];
 const BOSS_AURA_LAYERS: &[EffectId] = &[EffectId::Green995, EffectId::Green996, EffectId::Green993];
 
-fn is_basic_attack(_action: ActionType) -> bool {
-    false
+fn is_basic_attack(action: ActionType) -> bool {
+    matches!(
+        action,
+        ActionType::Attack
+            | ActionType::AttackNomotion
+            | ActionType::AttackRepeat
+            | ActionType::AttackMultiple
+            | ActionType::AttackMultipleNomotion
+            | ActionType::AttackCritical
+            | ActionType::AttackMultipleCritical
+    )
 }
 
 fn level_aura_layers(job: JobName, show_aura: bool) -> &'static [EffectId] {
@@ -417,12 +426,7 @@ impl App {
                     self.end_star_gazing();
                 }
             }
-            ActionType::Attack
-            | ActionType::AttackNomotion
-            | ActionType::AttackRepeat
-            | ActionType::AttackMultiple
-            | ActionType::AttackMultipleNomotion
-            | ActionType::AttackCritical => {
+            action if is_basic_attack(action) => {
                 let target_pos = self.attack_target_cell(target_gid);
                 let mut shooter_cell = None;
                 let roll = self.next_sfx_rand();
