@@ -844,6 +844,16 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
+    if let Some(p) = any.downcast_ref::<PacketZcAckReqnameall2>() {
+        return vec![GameEvent::EntityNamesReceived {
+            gid: p.gid,
+            name: cstr(&p.name),
+            party_name: cstr(&p.party_name),
+            guild_name: cstr(&p.guild_name),
+            position_name: cstr(&p.position_name),
+        }];
+    }
+
     if let Some(p) = any.downcast_ref::<PacketZcNotifyVanish>() {
         return vec![GameEvent::EntityVanished {
             gid: p.gid,
@@ -3287,6 +3297,10 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
         }];
     }
 
+    if is_ignored_packet(packet) {
+        return vec![];
+    }
+
     if matches!(
         ragnarok_profiling::debug::packet_trace(),
         ragnarok_profiling::debug::PacketTrace::All
@@ -3297,8 +3311,12 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
     vec![]
 }
 
-pub fn is_ignored_packet(_packet: &dyn Packet) -> bool {
-    todo!()
+/// Packets the server sends that the client deliberately does not use.
+pub fn is_ignored_packet(packet: &dyn Packet) -> bool {
+    packet
+        .as_any()
+        .downcast_ref::<PacketZcHatEffect>()
+        .is_some()
 }
 
 fn cstr(chars: &[char]) -> String {
@@ -4731,7 +4749,12 @@ mod tests {
         buf
     }
 
-    fn reqnameall2(name: [char; 24], party: &str, guild: &str, position: &str) -> PacketZcAckReqnameall2 {
+    fn reqnameall2(
+        name: [char; 24],
+        party: &str,
+        guild: &str,
+        position: &str,
+    ) -> PacketZcAckReqnameall2 {
         let packetver = 20120307;
         let mut pkt = PacketZcAckReqnameall2::new(packetver);
         pkt.set_gid(42);
@@ -4744,7 +4767,14 @@ mod tests {
         pkt
     }
 
-    fn assert_names(result: &[GameEvent], gid: u32, name: &str, party: &str, guild: &str, position: &str) {
+    fn assert_names(
+        result: &[GameEvent],
+        gid: u32,
+        name: &str,
+        party: &str,
+        guild: &str,
+        position: &str,
+    ) {
         assert_eq!(result.len(), 1);
         match &result[0] {
             GameEvent::EntityNamesReceived {
