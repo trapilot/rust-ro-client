@@ -186,8 +186,10 @@ pub fn build_camera_view_save_packet(views: &WireCameraViews, packetver: u32) ->
 }
 
 pub fn build_req_mob_status_packet(gid: u32, packetver: u32) -> Vec<u8> {
-    let _ = (gid, packetver);
-    todo!()
+    let mut pkt = PacketCzReqMobStatus::new(packetver);
+    pkt.set_gid(gid);
+    pkt.fill_raw();
+    pkt.raw
 }
 
 pub fn build_return_savepoint_packet(packetver: u32) -> Vec<u8> {

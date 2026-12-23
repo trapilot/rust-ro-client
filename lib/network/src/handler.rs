@@ -2880,6 +2880,14 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             indoor_distance: p.indoor_distance,
         })];
     }
+    if let Some(p) = any.downcast_ref::<PacketZcMobStatus>() {
+        return vec![GameEvent::MobStatusReceived {
+            gid: p.gid,
+            level: p.level.max(0) as u16,
+            hp: p.hp,
+            max_hp: p.max_hp,
+        }];
+    }
     if let Some(p) = any.downcast_ref::<PacketZcActionFailure>() {
         return vec![GameEvent::ActionFailure {
             error_code: p.error_code,
