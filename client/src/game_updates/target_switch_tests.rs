@@ -7,7 +7,10 @@ use ragnarok_formats::gat::{GatCell, GatFile};
 use ragnarok_game::app_state::AppState;
 use ragnarok_game::entity::{Entity, EntityState, EntityType};
 use ragnarok_network::session::Session;
-use ragnarok_network::{NetworkCommand, build_action_request_packet, build_request_move_packet};
+use ragnarok_network::{
+    NetworkCommand, build_action_request_packet, build_req_mob_status_packet,
+    build_request_move_packet,
+};
 use tokio::sync::mpsc;
 
 const PACKETVER: u32 = 20111102;
@@ -93,6 +96,10 @@ fn drain(rx: &mut mpsc::UnboundedReceiver<NetworkCommand>) -> Vec<Vec<u8>> {
     out
 }
 
+fn status_request(target_id: u32) -> Vec<u8> {
+    build_req_mob_status_packet(target_id, PACKETVER)
+}
+
 fn attack_packet(target_id: u32) -> Vec<u8> {
     build_action_request_packet(target_id, ActionType::AttackRepeat.value() as u8, PACKETVER)
 }
@@ -103,7 +110,10 @@ fn click_other_mob_mid_swing_switches_target() {
 
     app.initiate_attack(NEW_MOB_ID);
 
-    assert_eq!(drain(&mut rx), vec![attack_packet(NEW_MOB_ID)]);
+    assert_eq!(
+        drain(&mut rx),
+        vec![attack_packet(NEW_MOB_ID), status_request(NEW_MOB_ID)]
+    );
     assert_eq!(app.game.combat.attack_target_id, Some(NEW_MOB_ID));
 }
 
@@ -113,7 +123,10 @@ fn click_other_mob_in_range_switches_target() {
 
     app.initiate_attack(NEW_MOB_ID);
 
-    assert_eq!(drain(&mut rx), vec![attack_packet(NEW_MOB_ID)]);
+    assert_eq!(
+        drain(&mut rx),
+        vec![attack_packet(NEW_MOB_ID), status_request(NEW_MOB_ID)]
+    );
     assert_eq!(app.game.combat.attack_target_id, Some(NEW_MOB_ID));
 }
 
@@ -125,7 +138,10 @@ fn click_far_mob_when_free_walks_toward_it() {
 
     assert_eq!(
         drain(&mut rx),
-        vec![build_request_move_packet(67, 50, PACKETVER)]
+        vec![
+            build_request_move_packet(67, 50, PACKETVER),
+            status_request(NEW_MOB_ID)
+        ]
     );
     assert_eq!(app.game.combat.attack_target_id, Some(NEW_MOB_ID));
 }

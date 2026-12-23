@@ -52,9 +52,45 @@ impl MobInfo {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MobStatus {
+    pub level: u16,
+    pub hp: u32,
+    pub max_hp: u32,
+}
+
+impl MobStatus {
+    pub fn percent(&self) -> Option<u8> {
+        if self.max_hp == 0 {
+            return None;
+        }
+        let floored = (u64::from(self.hp) * 100 / u64::from(self.max_hp)).min(100) as u8;
+        Some(if self.hp > 0 { floored.max(1) } else { floored })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn status(hp: u32, max_hp: u32) -> MobStatus {
+        MobStatus {
+            level: 12,
+            hp,
+            max_hp,
+        }
+    }
+
+    #[test]
+    fn mob_status_percent_rules() {
+        assert_eq!(status(5000, 5000).percent(), Some(100));
+        assert_eq!(status(2500, 5000).percent(), Some(50));
+        assert_eq!(status(1, 5000).percent(), Some(1));
+        assert_eq!(status(0, 5000).percent(), Some(0));
+        assert_eq!(status(6000, 5000).percent(), Some(100));
+        assert_eq!(status(100, 0).percent(), None);
+        assert_eq!(status(u32::MAX, u32::MAX).percent(), Some(100));
+    }
 
     #[test]
     fn parses_the_shapes_the_server_sends() {

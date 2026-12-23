@@ -250,7 +250,7 @@ enum FrameLen {
 mod tests {
     use super::*;
     use packets::packets::{
-        PacketHcNotifyZonesvr, PacketZcAcceptEnter2, PacketZcCameraView, PacketZcAid, PacketZcNotifyPlayerchat,
+        PacketHcNotifyZonesvr, PacketZcAcceptEnter2, PacketZcCameraView, PacketZcAid, PacketZcMobStatus, PacketZcNotifyPlayerchat,
         PacketZcNotifyTime, PacketZcReqWearEquipAck,
     };
     use std::net::Ipv4Addr;
@@ -348,6 +348,25 @@ mod tests {
             assert_eq!(buffer.len(), split);
         }
         let mut buffer = view.raw.clone();
+        let framed = Connection::drain_packets(&mut buffer, packetver, PacketTrace::None);
+        assert_eq!(framed.len(), 1);
+    }
+
+    #[test]
+    fn zc_mob_status_truncated_does_not_panic() {
+        let packetver = 20120307;
+        let mut status = PacketZcMobStatus::new(packetver);
+        status.set_gid(110_000_005);
+        status.fill_raw_with_packetver(Some(packetver));
+        assert_eq!(status.raw.len(), 16);
+
+        for split in 1..status.raw.len() {
+            let mut buffer = status.raw[..split].to_vec();
+            let framed = Connection::drain_packets(&mut buffer, packetver, PacketTrace::None);
+            assert!(framed.is_empty(), "parsed a mob status from {split} bytes");
+            assert_eq!(buffer.len(), split);
+        }
+        let mut buffer = status.raw.clone();
         let framed = Connection::drain_packets(&mut buffer, packetver, PacketTrace::None);
         assert_eq!(framed.len(), 1);
     }

@@ -928,6 +928,12 @@ pub enum GameEvent {
         slots: Vec<(i8, u32, i16)>,
     },
     CameraViewReceived(WireCameraViews),
+    MobStatusReceived {
+        gid: u32,
+        level: u16,
+        hp: u32,
+        max_hp: u32,
+    },
     RequestHotkeyChange {
         index: u16,
         is_skill: bool,

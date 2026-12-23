@@ -185,6 +185,13 @@ pub fn build_camera_view_save_packet(views: &WireCameraViews, packetver: u32) ->
     pkt.raw
 }
 
+pub fn build_req_mob_status_packet(gid: u32, packetver: u32) -> Vec<u8> {
+    let mut pkt = PacketCzReqMobStatus::new(packetver);
+    pkt.set_gid(gid);
+    pkt.fill_raw();
+    pkt.raw
+}
+
 pub fn build_return_savepoint_packet(packetver: u32) -> Vec<u8> {
     let mut pkt = PacketCzRestart::new(packetver);
     pkt.set_atype(0);
@@ -1683,6 +1690,20 @@ mod tests {
             assert_eq!(pkt.indoor_yaw, views.indoor_yaw);
             assert_eq!(pkt.indoor_pitch, views.indoor_pitch);
             assert_eq!(pkt.indoor_distance, views.indoor_distance);
+        }
+    }
+
+    #[test]
+    fn build_req_mob_status_packet_bytes() {
+        for packetver in [20120307, 20111102] {
+            let raw = build_req_mob_status_packet(110_000_005, packetver);
+            assert_eq!(raw, [0x02, 0x0f, 0x85, 0x77, 0x8e, 0x06]);
+            let parsed = packets::packets_parser::parse(&raw, packetver);
+            let pkt = parsed
+                .as_any()
+                .downcast_ref::<PacketCzReqMobStatus>()
+                .expect("expected PacketCzReqMobStatus");
+            assert_eq!(pkt.gid, 110_000_005);
         }
     }
 
