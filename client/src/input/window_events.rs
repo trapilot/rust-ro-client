@@ -493,8 +493,7 @@ impl App {
     }
 
     fn trigger_shortcut(&mut self, slot: usize) {
-        if let Some(cmd) = self.config.shortcut_commands.get(slot).cloned()
-            && !cmd.is_empty()
+        if let Some(cmd) = shortcut_command(&self.config.shortcut_commands, slot).map(str::to_owned)
         {
             self.run_chat_command(&cmd);
         }
@@ -541,10 +540,17 @@ impl App {
 
         // A focused chat box only swallows unmodified keys; Alt/Ctrl chords stay
         // live while typing.
-        let typing = self.windows.chat_window.is_active()
-            && !self.input.alt_pressed
-            && !self.input.ctrl_pressed;
+        let typing = chat_swallows_key(
+            self.windows.chat_window.is_active(),
+            self.input.alt_pressed,
+            self.input.ctrl_pressed,
+        );
         if typing || self.windows.system_menu.open {
+            return;
+        }
+
+        if let Some(slot) = alt_shortcut_slot(code, self.input.alt_pressed) {
+            self.trigger_shortcut(slot);
             return;
         }
 
@@ -560,16 +566,6 @@ impl App {
             KeyCode::KeyP if self.input.ctrl_pressed => {
                 self.profiler.start();
             }
-            KeyCode::Digit1 if self.input.alt_pressed => self.trigger_shortcut(0),
-            KeyCode::Digit2 if self.input.alt_pressed => self.trigger_shortcut(1),
-            KeyCode::Digit3 if self.input.alt_pressed => self.trigger_shortcut(2),
-            KeyCode::Digit4 if self.input.alt_pressed => self.trigger_shortcut(3),
-            KeyCode::Digit5 if self.input.alt_pressed => self.trigger_shortcut(4),
-            KeyCode::Digit6 if self.input.alt_pressed => self.trigger_shortcut(5),
-            KeyCode::Digit7 if self.input.alt_pressed => self.trigger_shortcut(6),
-            KeyCode::Digit8 if self.input.alt_pressed => self.trigger_shortcut(7),
-            KeyCode::Digit9 if self.input.alt_pressed => self.trigger_shortcut(8),
-            KeyCode::Digit0 if self.input.alt_pressed => self.trigger_shortcut(9),
             _ => {
                 if let Some(action) = action {
                     self.dispatch_action(action);
@@ -688,10 +684,38 @@ impl App {
     }
 
     pub(crate) fn handle_modifiers_changed(&mut self, modifiers: Modifiers) {
-        self.input.alt_pressed = modifiers.state().alt_key();
-        self.input.shift_pressed = modifiers.state().shift_key();
-        self.input.ctrl_pressed = modifiers.state().control_key();
+        self.input.apply_modifiers(modifiers.state());
     }
+}
+
+fn alt_shortcut_slot(code: KeyCode, alt: bool) -> Option<usize> {
+    if !alt {
+        return None;
+    }
+    match code {
+        KeyCode::Digit1 => Some(0),
+        KeyCode::Digit2 => Some(1),
+        KeyCode::Digit3 => Some(2),
+        KeyCode::Digit4 => Some(3),
+        KeyCode::Digit5 => Some(4),
+        KeyCode::Digit6 => Some(5),
+        KeyCode::Digit7 => Some(6),
+        KeyCode::Digit8 => Some(7),
+        KeyCode::Digit9 => Some(8),
+        KeyCode::Digit0 => Some(9),
+        _ => None,
+    }
+}
+
+fn chat_swallows_key(chat_active: bool, alt: bool, ctrl: bool) -> bool {
+    chat_active && !alt && !ctrl
+}
+
+fn shortcut_command(commands: &[String], slot: usize) -> Option<&str> {
+    commands
+        .get(slot)
+        .map(String::as_str)
+        .filter(|cmd| !cmd.is_empty())
 }
 
 #[cfg(test)]
@@ -756,5 +780,95 @@ mod tests {
             logical_window_size(PhysicalSize::new(1024, 768), 0.0),
             (1024, 768)
         );
+    }
+
+    mod alt_digit_emotion {
+        use super::*;
+        use ragnarok_game::chat_command::{ChatCommand, parse_chat_command};
+        use ragnarok_network::build_emotion_packet;
+        use winit::keyboard::ModifiersState;
+
+        const PACKETVER: u32 = 20120307;
+
+        fn emote_packet_for(config: &Config, code: KeyCode, alt: bool) -> Option<Vec<u8>> {
+            let slot = alt_shortcut_slot(code, alt)?;
+            let cmd = shortcut_command(&config.shortcut_commands, slot)?;
+            match parse_chat_command(cmd) {
+                ChatCommand::Emote(emote_type) => Some(build_emotion_packet(emote_type, PACKETVER)),
+                _ => None,
+            }
+        }
+
+        fn emote_type_of(packet: &[u8]) -> u8 {
+            assert_eq!(&packet[..2], &[0xBF, 0x00]);
+            packet[2]
+        }
+
+        #[test]
+        fn k1_alt_digit1_with_default_config_sends_emotion_type_0() {
+            let packet = emote_packet_for(&Config::default(), KeyCode::Digit1, true).unwrap();
+            assert_eq!(emote_type_of(&packet), 0);
+        }
+
+        #[test]
+        fn k2_alt_digit0_with_default_config_sends_emotion_type_9() {
+            let packet = emote_packet_for(&Config::default(), KeyCode::Digit0, true).unwrap();
+            assert_eq!(emote_type_of(&packet), 9);
+        }
+
+        #[test]
+        fn k3_alt_digit1_still_sends_emotion_type_0_while_chat_is_open() {
+            assert!(!chat_swallows_key(true, true, false));
+            assert!(chat_swallows_key(true, false, false));
+            let packet = emote_packet_for(&Config::default(), KeyCode::Digit1, true).unwrap();
+            assert_eq!(emote_type_of(&packet), 0);
+        }
+
+        #[test]
+        fn k4_digit1_without_alt_sends_no_emotion() {
+            assert_eq!(alt_shortcut_slot(KeyCode::Digit1, false), None);
+            assert!(emote_packet_for(&Config::default(), KeyCode::Digit1, false).is_none());
+        }
+
+        #[test]
+        fn k5_config_without_shortcut_commands_falls_back_to_the_ten_default_emotes() {
+            let config: Config = serde_json::from_str("{}").unwrap();
+            assert_eq!(config.shortcut_commands.len(), 10);
+            for (slot, code) in [
+                KeyCode::Digit1,
+                KeyCode::Digit2,
+                KeyCode::Digit3,
+                KeyCode::Digit4,
+                KeyCode::Digit5,
+                KeyCode::Digit6,
+                KeyCode::Digit7,
+                KeyCode::Digit8,
+                KeyCode::Digit9,
+                KeyCode::Digit0,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let packet = emote_packet_for(&config, code, true)
+                    .unwrap_or_else(|| panic!("slot {slot} has no emote"));
+                assert_eq!(emote_type_of(&packet), slot as u8);
+            }
+        }
+
+        #[test]
+        fn k6_alt_reported_by_modifiers_changed_enables_the_shortcut() {
+            let mut input = crate::input::InputState::new();
+            assert!(!input.alt_pressed);
+
+            input.apply_modifiers(ModifiersState::ALT);
+            assert!(input.alt_pressed && !input.ctrl_pressed && !input.shift_pressed);
+
+            let packet =
+                emote_packet_for(&Config::default(), KeyCode::Digit1, input.alt_pressed).unwrap();
+            assert_eq!(emote_type_of(&packet), 0);
+
+            input.apply_modifiers(ModifiersState::empty());
+            assert!(!input.alt_pressed);
+        }
     }
 }
