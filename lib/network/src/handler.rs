@@ -3297,6 +3297,10 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
     vec![]
 }
 
+pub fn is_ignored_packet(_packet: &dyn Packet) -> bool {
+    todo!()
+}
+
 fn cstr(chars: &[char]) -> String {
     chars.iter().take_while(|c| **c != '\0').collect()
 }
@@ -4717,6 +4721,100 @@ mod tests {
             }
             other => panic!("expected EntityNamesReceived, got {other:?}"),
         }
+    }
+
+    fn fill24(s: &str) -> [char; 24] {
+        let mut buf = ['\0'; 24];
+        for (i, c) in s.chars().enumerate() {
+            buf[i] = c;
+        }
+        buf
+    }
+
+    fn reqnameall2(name: [char; 24], party: &str, guild: &str, position: &str) -> PacketZcAckReqnameall2 {
+        let packetver = 20120307;
+        let mut pkt = PacketZcAckReqnameall2::new(packetver);
+        pkt.set_gid(42);
+        pkt.set_name(name);
+        pkt.set_party_name(fill24(party));
+        pkt.set_guild_name(fill24(guild));
+        pkt.set_position_name(fill24(position));
+        pkt.set_title_id(7);
+        pkt.fill_raw();
+        pkt
+    }
+
+    fn assert_names(result: &[GameEvent], gid: u32, name: &str, party: &str, guild: &str, position: &str) {
+        assert_eq!(result.len(), 1);
+        match &result[0] {
+            GameEvent::EntityNamesReceived {
+                gid: g,
+                name: n,
+                party_name,
+                guild_name,
+                position_name,
+            } => {
+                assert_eq!(*g, gid);
+                assert_eq!(n, name);
+                assert_eq!(party_name, party);
+                assert_eq!(guild_name, guild);
+                assert_eq!(position_name, position);
+            }
+            other => panic!("expected EntityNamesReceived, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn dispatch_ack_reqnameall2_returns_entity_names_received() {
+        let pkt = reqnameall2(fill24("Poring"), "HP: 10/50", "Knights", "Leader");
+        let result = dispatch_packet(&pkt, 20120307);
+        assert_names(&result, 42, "Poring", "HP: 10/50", "Knights", "Leader");
+    }
+
+    #[test]
+    fn dispatch_ack_reqnameall2_empty_optional_fields() {
+        let pkt = reqnameall2(fill24("Poring"), "", "", "");
+        let result = dispatch_packet(&pkt, 20120307);
+        assert_names(&result, 42, "Poring", "", "", "");
+    }
+
+    #[test]
+    fn dispatch_ack_reqnameall2_full_length_name() {
+        let full: String = "A".repeat(24);
+        let pkt = reqnameall2(fill24(&full), "Party", "Guild", "Pos");
+        let result = dispatch_packet(&pkt, 20120307);
+        assert_names(&result, 42, &full, "Party", "Guild", "Pos");
+    }
+
+    #[test]
+    fn dispatch_ack_reqnameall2_roundtrip_from_raw() {
+        let packetver = 20120307;
+        let pkt = reqnameall2(fill24("Poring"), "HP: 10/50", "Knights", "Leader");
+        let parsed = PacketZcAckReqnameall2::from(&pkt.raw, packetver);
+        let result = dispatch_packet(&parsed, packetver);
+        assert_names(&result, 42, "Poring", "HP: 10/50", "Knights", "Leader");
+    }
+
+    #[test]
+    fn hat_effect_is_ignored_and_yields_no_event() {
+        let packetver = 20120307;
+        let mut pkt = PacketZcHatEffect::new(packetver);
+        pkt.set_aid(42);
+        pkt.set_status(1);
+        pkt.fill_raw();
+        assert!(is_ignored_packet(&pkt));
+        assert!(dispatch_packet(&pkt, packetver).is_empty());
+    }
+
+    #[test]
+    fn handled_packets_are_not_ignored() {
+        let packetver = 20120307;
+        let mut all2 = PacketZcAckReqnameall2::new(packetver);
+        all2.fill_raw();
+        let mut all = PacketZcAckReqnameall::new(packetver);
+        all.fill_raw();
+        assert!(!is_ignored_packet(&all2));
+        assert!(!is_ignored_packet(&all));
     }
 
     #[test]
