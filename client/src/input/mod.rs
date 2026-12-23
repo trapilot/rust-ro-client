@@ -46,12 +46,6 @@ impl InputState {
             ui_dragging: false,
         }
     }
-
-    pub fn apply_modifiers(&mut self, state: winit::keyboard::ModifiersState) {
-        self.alt_pressed = state.alt_key();
-        self.shift_pressed = state.shift_key();
-        self.ctrl_pressed = state.control_key();
-    }
 }
 
 pub fn position_camera_at(
