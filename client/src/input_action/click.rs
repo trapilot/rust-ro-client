@@ -17,6 +17,10 @@ use ragnarok_network::{
 
 impl App {
     pub(crate) fn handle_left_click(&mut self) {
+        self.handle_left_click_at(self.hovered_cell());
+    }
+
+    pub(crate) fn handle_left_click_at(&mut self, hovered: Option<(i32, i32)>) {
         if self.try_pet_modal_click() {
             return;
         }
@@ -65,7 +69,7 @@ impl App {
             return;
         }
         if let Some(is_mercenary) = self.game.pending_casts.pending_companion_patrol.take() {
-            if let Some((cx, cy)) = self.hovered_cell() {
+            if let Some((cx, cy)) = hovered {
                 self.push_owner_command_to(
                     is_mercenary,
                     OwnerCommand::patrol(cx, cy),
@@ -80,7 +84,7 @@ impl App {
                 CompanionSkillTarget::Entity => self.game.hover.hovered_entity_id,
                 CompanionSkillTarget::SkillUnit => self.game.hover.hovered_skill_unit_id,
                 CompanionSkillTarget::Ground => {
-                    if let Some((cx, cy)) = self.hovered_cell() {
+                    if let Some((cx, cy)) = hovered {
                         self.push_owner_command_to(
                             pending.is_mercenary,
                             OwnerCommand::skill_area(
@@ -220,7 +224,7 @@ impl App {
                     }
                 }
                 PendingSkillTarget::Ground { skill, level } => {
-                    if let Some((cx, cy)) = self.hovered_cell() {
+                    if let Some((cx, cy)) = hovered {
                         let (px, py) = self
                             .game
                             .world
@@ -332,7 +336,7 @@ impl App {
         if self.player_hide_move_blocked() {
             return;
         }
-        let (dest_x, dest_y) = match self.hovered_cell() {
+        let (dest_x, dest_y) = match hovered {
             Some(c) => c,
             None => return,
         };

@@ -11,6 +11,8 @@ mod guild;
 mod inventory;
 mod lifecycle;
 mod login;
+#[cfg(test)]
+mod login_move_tests;
 mod mail;
 pub(crate) mod marriage;
 mod npc;
