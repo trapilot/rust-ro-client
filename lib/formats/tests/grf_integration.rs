@@ -389,3 +389,17 @@ fn add_file_overwrites_existing() {
     assert_eq!(grf.file_count(), 1);
     assert_eq!(grf.read_file("data/test.txt").unwrap(), b"version B");
 }
+
+#[test]
+fn model_path_from_registry_finds_backslash_entry() {
+    let path = temp_grf_path("rsm_registry");
+    let _c = CleanupFile(path.clone());
+    write_grf(&path, &[("data\\model\\a.rsm", b"rsm")]);
+
+    let grf = GrfArchive::open(&path).unwrap();
+
+    assert_eq!(
+        grf.read_file(&ragnarok_resources::model::rsm("a.rsm")).unwrap(),
+        b"rsm"
+    );
+}
