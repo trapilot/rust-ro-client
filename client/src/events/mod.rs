@@ -228,7 +228,10 @@ impl App {
                     self.handle_entity_vanished(gid, vanish_type);
                 }
                 GameEvent::EntityStopMove { gid, x, y } => {
-                    self.game.world.entities.apply_entity_stop_move(gid, x, y);
+                    self.game
+                        .world
+                        .entities
+                        .apply_entity_stop_move_smoothed(gid, x, y);
                 }
                 GameEvent::EntityHighJumped { gid, x, y } => {
                     // By the time this relocate arrives the leap has carried the

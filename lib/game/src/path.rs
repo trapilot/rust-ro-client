@@ -8,15 +8,21 @@ pub struct MoveAction {
     pub path: Vec<PathNode>,
 }
 
-/// Cell reach as the server measures it: circular, minus a bonus that makes a
-/// straight line read one cell shorter than it is.
-pub fn reach_cell_distance(dx: i32, dy: i32) -> i32 {
-    let squared = (dx * dx + dy * dy) as f64;
-    (squared.sqrt() - 0.1).max(0.0) as i32
-}
+pub use movement::path::{in_attack_range, reach_cell_distance};
 
-pub fn in_attack_range(px: i32, py: i32, target_x: i32, target_y: i32, range: i32) -> bool {
-    reach_cell_distance(px - target_x, py - target_y) <= range.max(0)
+pub fn chase_needs_repath(
+    current_dest: Option<(u16, u16)>,
+    target: (i32, i32),
+    range: i32,
+    cooldown: f32,
+) -> bool {
+    if cooldown > 0.0 {
+        return false;
+    }
+    match current_dest {
+        None => true,
+        Some((x, y)) => !in_attack_range(x as i32, y as i32, target.0, target.1, range),
+    }
 }
 
 pub fn compute_destination_within_range(
@@ -235,5 +241,13 @@ mod tests {
         let action = action.unwrap();
         assert_eq!(action.dest_x, 3);
         assert_eq!(action.dest_y, 3);
+    }
+
+    #[test]
+    fn chase_needs_repath_cases() {
+        assert!(!chase_needs_repath(Some((7, 0)), (10, 1), 3, 0.0));
+        assert!(chase_needs_repath(Some((8, 0)), (10, 1), 1, 0.0));
+        assert!(!chase_needs_repath(Some((8, 0)), (10, 1), 1, 0.1));
+        assert!(chase_needs_repath(None, (10, 1), 3, 0.0));
     }
 }
