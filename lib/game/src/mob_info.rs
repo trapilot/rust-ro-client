@@ -61,7 +61,11 @@ pub struct MobStatus {
 
 impl MobStatus {
     pub fn percent(&self) -> Option<u8> {
-        todo!()
+        if self.max_hp == 0 {
+            return None;
+        }
+        let floored = (u64::from(self.hp) * 100 / u64::from(self.max_hp)).min(100) as u8;
+        Some(if self.hp > 0 { floored.max(1) } else { floored })
     }
 }
 

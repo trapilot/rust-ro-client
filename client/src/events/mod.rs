@@ -33,6 +33,7 @@ use ragnarok_game::chat_room::ChatRoom;
 use ragnarok_game::entity::{EntityType, ForcedAnimation};
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::gm::MANNER_POINT_STEP;
+use ragnarok_game::mob_info::MobStatus;
 use ragnarok_game::show_digit::ShowDigitClock;
 use ragnarok_game::skill::teleport_lvl1_destination;
 use ragnarok_network::*;
@@ -1247,6 +1248,17 @@ impl App {
                 }
                 GameEvent::CameraViewReceived(views) => {
                     self.receive_camera_view(views);
+                }
+                GameEvent::MobStatusReceived {
+                    gid,
+                    level,
+                    hp,
+                    max_hp,
+                } => {
+                    self.game
+                        .world
+                        .entities
+                        .apply_mob_status(gid, MobStatus { level, hp, max_hp });
                 }
                 GameEvent::Disconnected(reason) => {
                     self.handle_disconnected(reason, event_loop);

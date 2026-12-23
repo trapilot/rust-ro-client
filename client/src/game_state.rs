@@ -607,7 +607,15 @@ const GUILD_SKILL_ID_BASE: u32 = 10000;
 
 impl GameState {
     pub fn target_frame_view(&self) -> Option<TargetFrameView> {
-        None
+        let entity = self.world.entities.get(self.combat.target_frame_gid?)?;
+        let status = entity.mob_status?;
+        Some(TargetFrameView {
+            name: entity.name.clone(),
+            level: status.level,
+            hp: status.hp,
+            max_hp: status.max_hp,
+            percent: status.percent()?,
+        })
     }
 
     /// Resolves a skill's cast metadata `(target type, attack range)` from the

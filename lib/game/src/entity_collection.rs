@@ -227,7 +227,11 @@ impl EntityCollection {
     }
 
     pub fn apply_mob_status(&mut self, gid: u32, status: MobStatus) {
-        let _ = (gid, status);
+        if let Some(entity) = self.entities.get_mut(&gid)
+            && entity.entity_type == EntityType::Monster
+        {
+            entity.mob_status = Some(status);
+        }
     }
 
     pub fn apply_entity_emotion(&mut self, gid: u32, emotion_type: u8, duration: f32) {

@@ -209,6 +209,7 @@ impl App {
         ) {
             self.send_attack_packet(target_id);
             self.game.combat.attack_target_id = Some(target_id);
+            self.retarget(target_id);
             self.game.combat.attack_request_cooldown = 0.3;
             true
         } else if self
@@ -220,10 +221,12 @@ impl App {
         {
             self.send_attack_packet(target_id);
             self.game.combat.attack_target_id = Some(target_id);
+            self.retarget(target_id);
             self.game.combat.attack_request_cooldown = 0.3;
             true
         } else if self.try_move_toward(target_pos.0 as i32, target_pos.1 as i32, px, py, range) {
             self.game.combat.attack_target_id = Some(target_id);
+            self.retarget(target_id);
             true
         } else {
             false
