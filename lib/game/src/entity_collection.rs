@@ -227,7 +227,8 @@ impl EntityCollection {
     }
 
     pub fn apply_entity_emotion(&mut self, gid: u32, emotion_type: u8, duration: f32) {
-        if let Some(entity) = self.entities.get_mut(&gid) {
+        let key = self.actor_key(gid);
+        if let Some(entity) = self.entities.get_mut(&key) {
             entity.emotion = Some(EmotionState::new(emotion_type, duration));
         }
     }
