@@ -869,7 +869,7 @@ impl ApplicationHandler for App {
                 if let Some(dirty) = self.windows.hotkey_config_window.take_dirty_bindings() {
                     self.config.keybindings = dirty.interface;
                     self.config.emotion_keys = dirty.emotion;
-                    self.config.save("config.json");
+                    self.config.save(ragnarok_resources::local::CONFIG);
                 }
                 let mut queued = std::mem::take(&mut self.pending_events);
                 queued.extend(ui_events);
@@ -1038,7 +1038,7 @@ fn main() {
         )
         .init();
 
-    let config = Config::load_or_default("config.json");
+    let config = Config::load_or_default(ragnarok_resources::local::CONFIG);
     ragnarok_profiling::debug::init(
         config.debug.trace_packet,
         config.debug.trace_effects,

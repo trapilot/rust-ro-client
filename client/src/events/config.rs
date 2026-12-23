@@ -165,7 +165,7 @@ impl App {
             }
         }
         if persist {
-            self.config.save("config.json");
+            self.config.save(ragnarok_resources::local::CONFIG);
         }
     }
 }

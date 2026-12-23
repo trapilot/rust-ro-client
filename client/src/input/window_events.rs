@@ -81,7 +81,7 @@ impl App {
 
     pub(crate) fn handle_close_requested(&mut self, event_loop: &ActiveEventLoop) {
         self.capture_window_state();
-        self.config.save("config.json");
+        self.config.save(ragnarok_resources::local::CONFIG);
         event_loop.exit();
     }
 

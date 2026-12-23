@@ -86,7 +86,7 @@ pub fn collect(
         }
         if res::lua::ALL.contains(&path)
             || alternates.contains(&path)
-            || path.starts_with("data/texture/유저인터페이스/illust/")
+            || path.starts_with(res::dir::UI_ILLUST)
         {
             probe!(path, Origin::Registry);
         } else {
@@ -127,7 +127,7 @@ pub fn collect(
             .filter(|f| f.name.to_lowercase().ends_with(".rsw"))
             .filter_map(|f| {
                 let n = normalize(&f.name);
-                let stem = n.strip_prefix("data/")?.strip_suffix(".rsw")?;
+                let stem = n.strip_prefix(res::dir::DATA)?.strip_suffix(".rsw")?;
                 (!stem.contains('/')).then(|| stem.to_string())
             })
             .collect(),

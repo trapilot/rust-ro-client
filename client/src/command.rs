@@ -391,7 +391,7 @@ impl App {
                     self.config.effective_bgm_volume(),
                     self.config.effective_sfx_volume(),
                 );
-                self.config.save("config.json");
+                self.config.save(ragnarok_resources::local::CONFIG);
                 let status = if self.config.bgm_enabled { "ON" } else { "OFF" };
                 self.windows
                     .chat_window
@@ -403,7 +403,7 @@ impl App {
                     self.config.effective_bgm_volume(),
                     self.config.effective_sfx_volume(),
                 );
-                self.config.save("config.json");
+                self.config.save(ragnarok_resources::local::CONFIG);
                 let status = if self.config.sfx_enabled { "ON" } else { "OFF" };
                 self.windows
                     .chat_window
@@ -415,7 +415,7 @@ impl App {
                     self.config.effective_bgm_volume(),
                     self.config.effective_sfx_volume(),
                 );
-                self.config.save("config.json");
+                self.config.save(ragnarok_resources::local::CONFIG);
                 self.windows
                     .chat_window
                     .add_system(format!("BGM volume: {vol}"));
@@ -426,7 +426,7 @@ impl App {
                     self.config.effective_bgm_volume(),
                     self.config.effective_sfx_volume(),
                 );
-                self.config.save("config.json");
+                self.config.save(ragnarok_resources::local::CONFIG);
                 self.windows
                     .chat_window
                     .add_system(format!("Sound volume: {vol}"));
@@ -491,7 +491,7 @@ impl App {
                 } else {
                     "OFF"
                 };
-                self.config.save("config.json");
+                self.config.save(ragnarok_resources::local::CONFIG);
                 self.windows
                     .chat_window
                     .add_system(format!("Monster cursor snap: {status}"));
@@ -503,7 +503,7 @@ impl App {
                 } else {
                     "OFF"
                 };
-                self.config.save("config.json");
+                self.config.save(ragnarok_resources::local::CONFIG);
                 self.windows
                     .chat_window
                     .add_system(format!("Skill cursor snap: {status}"));
@@ -511,7 +511,7 @@ impl App {
             ChatCommand::ToggleItemSnap => {
                 self.config.snap.item = !self.config.snap.item;
                 let status = if self.config.snap.item { "ON" } else { "OFF" };
-                self.config.save("config.json");
+                self.config.save(ragnarok_resources::local::CONFIG);
                 self.windows
                     .chat_window
                     .add_system(format!("Item cursor snap: {status}"));

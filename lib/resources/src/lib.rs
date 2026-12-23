@@ -56,10 +56,10 @@ pub mod dir {
         STR_EFFECT = "data/texture/effect/";
         TEXTURE = "data/texture/";
         UI_TEXTURE = "data/texture/유저인터페이스/";
+        UI_ILLUST = "data/texture/유저인터페이스/illust/";
         UI_TEXTURE_EN = "data/texture/userinterface/";
     }
 
-    pub const UI_ILLUST: &str = "data/texture/유저인터페이스/illust/";
 }
 
 /// TrueType fonts shipped in the archive.
@@ -140,14 +140,14 @@ pub mod model {
     }
 
     pub fn rsm(file_name: &str) -> String {
-        todo!()
+        format!("data/model/{file_name}")
     }
 }
 
 /// Files on disk next to the binary. Not GRF entries, so never in `all_static_paths`.
 pub mod local {
-    pub const CONFIG: &str = "";
-    pub const COMPANION_AI_CONFIG: &str = "";
+    pub const CONFIG: &str = "config.json";
+    pub const COMPANION_AI_CONFIG: &str = "companion_ai.json";
 }
 
 /// Sprite recolour palettes.

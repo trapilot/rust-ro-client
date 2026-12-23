@@ -587,7 +587,7 @@ pub struct GameState {
     pub effect_keys: EffectKeys,
 }
 
-pub const COMPANION_AI_CONFIG_PATH: &str = "companion_ai.json";
+pub const COMPANION_AI_CONFIG_PATH: &str = ragnarok_resources::local::COMPANION_AI_CONFIG;
 
 /// Item id of the Token of Siegfried, which enables standing resurrection.
 pub(crate) const TOKEN_OF_SIEGFRIED: u16 = 7621;

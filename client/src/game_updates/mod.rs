@@ -215,7 +215,7 @@ impl App {
                 continue;
             };
             let world = trap.world;
-            let path = format!("data\\model\\{name}");
+            let path = ragnarok_resources::model::rsm(&name);
             match grf.read_file(&path) {
                 Ok(bytes) => match ragnarok_formats::rsm::RsmFile::parse(&bytes) {
                     Ok(rsm) => renderer.add_skill_unit_model(aid, &rsm, grf, world, scale_factor),
