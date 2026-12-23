@@ -1,3 +1,4 @@
+mod camera_memory;
 mod command;
 mod config;
 mod events;
@@ -294,17 +295,12 @@ impl App {
                 b: b as f64,
                 a: 1.0,
             };
-            let leaving = renderer.camera.saved_view();
-            if was_indoor {
-                self.game.session.saved_camera_indoor = leaving;
-            } else {
-                self.game.session.saved_camera_outdoor = leaving;
-            }
-            let restore = if map_data.indoor {
-                self.game.session.saved_camera_indoor
-            } else {
-                self.game.session.saved_camera_outdoor
-            };
+            let restore = camera_memory::camera_for_map_enter(
+                &mut self.game.session,
+                renderer.camera.saved_view(),
+                was_indoor,
+                map_data.indoor,
+            );
             renderer.camera.on_map_enter(map_data.indoor, restore);
         }
         self.game
