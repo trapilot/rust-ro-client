@@ -5,7 +5,7 @@ pub mod sender;
 pub mod session;
 
 use connection::{Connection, ConnectionError};
-use handler::{dispatch_packet, is_ignored_packet};
+use handler::dispatch_packet;
 pub use helpers::{encode_pos, ip_u32_to_string};
 use ragnarok_game::event::GameEvent;
 pub use sender::{
@@ -70,7 +70,7 @@ use std::collections::VecDeque;
 use std::time::Instant;
 use tokio::sync::mpsc;
 use tokio::time::{self, Duration};
-use tracing::{debug, error, info};
+use tracing::{error, info};
 
 #[derive(Debug, Clone)]
 pub enum KeepaliveMode {
@@ -154,11 +154,7 @@ pub async fn network_loop(
                             for packet in &packets {
                                 let events = dispatch_packet(packet.as_ref(), session.packetver);
                                 if events.is_empty() {
-                                    if is_ignored_packet(packet.as_ref()) {
-                                        debug!("ignored packet: {}", packet.name());
-                                    } else {
-                                        info!("unhandled packet: {} (id={})", packet.name(), packet.id(session.packetver));
-                                    }
+                                    info!("unhandled packet: {} (id={})", packet.name(), packet.id(session.packetver));
                                 }
                                 for event in events {
                                     let event = match event {
