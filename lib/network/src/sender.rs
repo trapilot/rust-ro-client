@@ -1695,7 +1695,7 @@ mod tests {
     fn build_req_mob_status_packet_bytes() {
         for packetver in [20120307, 20111102] {
             let raw = build_req_mob_status_packet(110_000_005, packetver);
-            assert_eq!(raw, [0x02, 0x0f, 0x45, 0x2c, 0xa6, 0x06]);
+            assert_eq!(raw, [0x02, 0x0f, 0x85, 0x77, 0x8e, 0x06]);
             let parsed = packets::packets_parser::parse(&raw, packetver);
             let pkt = parsed
                 .as_any()
