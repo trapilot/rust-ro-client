@@ -97,7 +97,6 @@ impl FalconMotion {
                         self.pos = target;
                     } else {
                         let k = 1.0 - (-FALCON_FOLLOW_RATE * delta).exp();
-                        #[allow(clippy::needless_range_loop)]
                         for i in 0..3 {
                             self.pos[i] += (target[i] - self.pos[i]) * k;
                         }

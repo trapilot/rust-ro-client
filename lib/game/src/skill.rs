@@ -70,7 +70,10 @@ pub const TALKBOX_MESSAGE_MAX_LEN: usize = 79;
 /// The destination to answer a Teleport warp list with, when the list is the
 /// single `Random` entry a level 1 cast produces. A level 2 cast adds the save
 /// point, and any longer list has a real choice in it, so both return `None`.
-pub fn teleport_lvl1_destination(skill: SkillEnum, destinations: &[String]) -> Option<&str> {
+pub fn teleport_lvl1_destination(
+    skill: SkillEnum,
+    destinations: &[String],
+) -> Option<&str> {
     if skill != SkillEnum::AlTeleport {
         return None;
     }
@@ -118,7 +121,7 @@ impl SkillData {
 }
 
 /// Cast metadata for a skill granted by a consumable, learned from
-/// ZC_AUTO_RUN_SKILL rather than from the character's skill list. Kept apart from
+/// ZC_AUTORUN_SKILL rather than from the character's skill list. Kept apart from
 /// [`SkillList`] so it never shows up in the skill window.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ItemSkill {

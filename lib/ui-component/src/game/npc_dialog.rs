@@ -266,17 +266,18 @@ impl InGameWindow for NpcDialog {
                 }
             }
             NpcDialogState::WaitingForNumberInput => {}
-            NpcDialogState::WaitingForStringInput if ui.ctx.key_enter => {
-                let text = self.string_input.text.clone();
-                events.push(GameEvent::RequestNpcInputString {
-                    npc_id: self.dialog.npc_id,
-                    text,
-                });
-                self.string_input.text.clear();
-                self.string_input.cursor_pos = 0;
-                self.dialog.close();
-                return events;
-            }
+            NpcDialogState::WaitingForStringInput
+                if ui.ctx.key_enter => {
+                    let text = self.string_input.text.clone();
+                    events.push(GameEvent::RequestNpcInputString {
+                        npc_id: self.dialog.npc_id,
+                        text,
+                    });
+                    self.string_input.text.clear();
+                    self.string_input.cursor_pos = 0;
+                    self.dialog.close();
+                    return events;
+                }
             _ => {}
         }
 

@@ -42,28 +42,31 @@ pub const UGLYDANCE: BottomVerticalParams = BottomVerticalParams {
     layout: StripLayout::RadialConverge,
 };
 
+#[allow(clippy::eq_op)]
 pub const ASSASSINCROSS: BottomVerticalParams = BottomVerticalParams {
     texture: "ring_red.tga",
     base_alpha: 50.0 / 255.0,
-    tint_rgb: [1.0, 155.0 / 255.0, 155.0 / 255.0],
+    tint_rgb: [255.0 / 255.0, 155.0 / 255.0, 155.0 / 255.0],
     blend: BlendKind::Alpha,
     phase_speed_deg: 4.0,
     layout: StripLayout::CrossedQuartet,
 };
 
+#[allow(clippy::eq_op)]
 pub const DONTFORGETME: BottomVerticalParams = BottomVerticalParams {
     texture: "magic_green.tga",
     base_alpha: 50.0 / 255.0,
-    tint_rgb: [155.0 / 255.0, 1.0, 155.0 / 255.0],
+    tint_rgb: [155.0 / 255.0, 255.0 / 255.0, 155.0 / 255.0],
     blend: BlendKind::Alpha,
     phase_speed_deg: 2.0,
     layout: StripLayout::CrossedQuartet,
 };
 
+#[allow(clippy::eq_op)]
 pub const SERVICEFORYOU: BottomVerticalParams = BottomVerticalParams {
     texture: "safeline.bmp",
     base_alpha: 100.0 / 255.0,
-    tint_rgb: [1.0, 150.0 / 255.0, 150.0 / 255.0],
+    tint_rgb: [255.0 / 255.0, 150.0 / 255.0, 150.0 / 255.0],
     blend: BlendKind::Additive,
     phase_speed_deg: 2.0,
     layout: StripLayout::PerpendicularPair,

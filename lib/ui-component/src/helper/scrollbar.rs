@@ -47,7 +47,6 @@ fn fill(ui: &mut UiFrame, x: f32, y: f32, w: f32, h: f32, color: [f32; 4]) {
     });
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn scrollbar(
     ui: &mut UiFrame,
     ids: ScrollbarIds,
@@ -334,17 +333,7 @@ mod tests {
         let mut ui = test_frame(&mut ctx, &mut state);
         let win = ui.window_at(WIN_ID, 200.0, 200.0, 200.0, 100.0, 100.0);
         let content = Rect::new(win.x, win.y, 180.0, 200.0);
-        scrollbar(
-            &mut ui,
-            ids(),
-            0,
-            5,
-            10,
-            content,
-            win.x + 180.0,
-            win.y,
-            200.0,
-        );
+        scrollbar(&mut ui, ids(), 0, 5, 10, content, win.x + 180.0, win.y, 200.0);
 
         let mut ctx = UiContext::new(800.0, 600.0);
         ctx.mouse_x = 285.0;
@@ -353,17 +342,7 @@ mod tests {
         let mut ui = test_frame(&mut ctx, &mut state);
         let win = ui.window_at(WIN_ID, 200.0, 200.0, 200.0, 100.0, 100.0);
         let content = Rect::new(win.x, win.y, 180.0, 200.0);
-        let offset = scrollbar(
-            &mut ui,
-            ids(),
-            0,
-            5,
-            10,
-            content,
-            win.x + 180.0,
-            win.y,
-            200.0,
-        );
+        let offset = scrollbar(&mut ui, ids(), 0, 5, 10, content, win.x + 180.0, win.y, 200.0);
 
         assert_eq!((win.x, win.y), (100.0, 100.0));
         assert!(offset > 0);

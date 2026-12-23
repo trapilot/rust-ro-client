@@ -4,7 +4,6 @@ use crate::event::CharacterInfo;
 use crate::hotkey::HotkeyBar;
 use crate::inventory::{CartData, InventoryData, StorageData};
 use crate::mail::MailState;
-use crate::mentorship::MentorshipMember;
 use crate::skill::{ItemSkills, SkillList};
 use crate::sprite_path::{dual_wield_type, weapon_view_id_to_type};
 use crate::trade::TradeData;
@@ -77,17 +76,9 @@ pub struct Character {
     pub critical: i32,
     pub aspd: i32,
     pub effect_state: i32,
-    pub pk_mode: bool,
-    pub mounted: bool,
-    pub meditating: bool,
-    pub transferring: bool,
-    pub mentorship: Vec<MentorshipMember>,
-    pub walking: bool,
-    pub stamina: u16,
-    pub max_stamina: u16,
     pub cart_design: Option<u8>,
     pub active_statuses: Vec<ActiveStatus>,
-    /// Married partner's name (from ZC_COUPLE_NAME); empty when unpartnered.
+    /// Married partner's name (from ZC_COUPLENAME); empty when unpartnered.
     pub partner_name: String,
     /// Names of the blacksmiths/alchemists who made the forged and created
     /// items we hold.
@@ -162,14 +153,6 @@ impl Character {
             critical: 0,
             aspd: 0,
             effect_state: 0,
-            pk_mode: false,
-            mounted: false,
-            meditating: false,
-            transferring: false,
-            mentorship: Vec::new(),
-            walking: false,
-            stamina: 0,
-            max_stamina: 0,
             cart_design: None,
             active_statuses: Vec::new(),
             partner_name: String::new(),
@@ -485,9 +468,6 @@ impl Character {
         self.critical = 0;
         self.aspd = 0;
         self.effect_state = 0;
-        self.meditating = false;
-        self.transferring = false;
-        self.mentorship.clear();
         self.cart_design = None;
         self.active_statuses.clear();
         self.partner_name.clear();
@@ -509,24 +489,6 @@ mod tests {
     use crate::inventory::EquipmentItemData;
 
     #[test]
-    fn posture_is_forgotten_on_logout() {
-        let mut character = Character::new();
-        character.meditating = true;
-        character.transferring = true;
-        character.mentorship.push(MentorshipMember {
-            char_id: 150001,
-            role: crate::mentorship::MentorshipRole::Disciple,
-            level: 10,
-            online: true,
-            name: "An".to_string(),
-        });
-        character.clear();
-        assert!(!character.meditating);
-        assert!(!character.transferring);
-        assert!(character.mentorship.is_empty());
-    }
-
-    #[test]
     fn exp_gain_percentage_follows_the_next_level_requirement() {
         use models::enums::EnumWithNumberValue;
         use models::enums::status::StatusTypes;
@@ -542,7 +504,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::field_reassign_with_default)]
     fn staged_trade_item_leaves_the_inventory_and_frees_its_slot() {
         use crate::data_table::item_name_table::ItemNameTable;
         use crate::inventory::NormalItemData;
@@ -553,8 +514,10 @@ mod tests {
             (991u16, "Crystal Blue".to_string()),
             (992u16, "Wind of Verdure".to_string()),
         ]);
-        let mut data = crate::data_table::DataTable::default();
-        data.item_name = Some(ItemNameTable::from_entries(names.clone(), names));
+        let data = crate::data_table::DataTable {
+            item_name: Some(ItemNameTable::from_entries(names.clone(), names)),
+            ..Default::default()
+        };
 
         let mut char = Character::new();
         char.inventory.apply_normal_items(
@@ -725,7 +688,6 @@ mod tests {
             luk: 10,
             effect_state: 0,
             zeny: 123_456,
-            delete_date: 0,
         };
 
         let mut char = Character::new();

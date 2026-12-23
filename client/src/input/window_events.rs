@@ -1,14 +1,13 @@
 use crate::App;
-use crate::config::{CameraConfig, WindowStateEntry};
+use crate::config::WindowStateEntry;
 use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
 use models::enums::skill_enums::SkillEnum;
 use ragnarok_game::ailment::OPT2_BLIND;
 use ragnarok_game::app_state::AppState;
-use ragnarok_game::entity::{EntityState, EntityType, Posture};
+use ragnarok_game::entity::{EntityState, EntityType};
 use ragnarok_game::event::GameEvent;
 use ragnarok_game::keybinding::{HotkeyAction, KeyChord};
-use ragnarok_game::mentorship::{MentorshipAction, MentorshipRole};
 use ragnarok_network::build_action_request_packet;
 use ragnarok_renderer::camera::CameraControl;
 use ragnarok_ui::context::{DOUBLE_CLICK_DISTANCE, DOUBLE_CLICK_THRESHOLD_MS};
@@ -27,27 +26,6 @@ fn logical_window_size(size: PhysicalSize<u32>, scale_factor: f32) -> (u32, u32)
         (size.width as f32 / scale_factor).round() as u32,
         (size.height as f32 / scale_factor).round() as u32,
     )
-}
-
-pub(crate) fn fit_window_to_monitor(
-    requested: (u32, u32),
-    monitor_physical: Option<(u32, u32)>,
-    scale_factor: f32,
-) -> (u32, u32) {
-    let Some((mon_w, mon_h)) = monitor_physical else {
-        return requested;
-    };
-    if mon_w == 0 || mon_h == 0 || scale_factor <= 0.0 {
-        return requested;
-    }
-    let phys_w = requested.0 as f32 * scale_factor;
-    let phys_h = requested.1 as f32 * scale_factor;
-    if phys_w <= mon_w as f32 && phys_h <= mon_h as f32 {
-        return requested;
-    }
-    let k = (mon_w as f32 / phys_w).min(mon_h as f32 / phys_h);
-    let shrink = |v: u32| ((v as f32 * k + 1e-3).floor() as u32).max(1);
-    (shrink(requested.0), shrink(requested.1))
 }
 
 /// Folds this session's windows into the saved layout. Must merge, not replace:
@@ -82,21 +60,6 @@ impl App {
         self.config.battle_mode = self.game.character.hotkeys.battle_mode();
         self.config.no_item_amount_question = self.windows.npc_shop.drag_all();
         self.capture_window_size();
-        self.capture_camera_config();
-    }
-
-    /// Writes the live camera view into the saved slots, then the slots into the
-    /// config. Before the first map entry the renderer camera is only its
-    /// default, so the slots (seeded from the config) are written back as they are.
-    fn capture_camera_config(&mut self) {
-        if let Some(renderer) = &self.renderer {
-            self.game
-                .session
-                .capture_camera_view(renderer.camera.saved_view());
-        }
-        let session = &self.game.session;
-        self.config.camera =
-            CameraConfig::from_views(session.saved_camera_outdoor, session.saved_camera_indoor);
     }
 
     fn capture_window_size(&mut self) {
@@ -382,7 +345,6 @@ impl App {
                 action: ContextMenuAction::InviteToParty { target_aid },
             },
         ];
-        items.extend(self.mentorship_menu_items(entity_id));
         if matches!(entity.job, 0..=6 | 23) {
             items.push(ContextMenuItem {
                 label: "Adopt as Baby".to_string(),
@@ -438,34 +400,6 @@ impl App {
         self.windows
             .context_menu
             .open_at(mx as f32, my as f32, items);
-    }
-
-    fn mentorship_menu_items(&self, char_id: u32) -> Vec<ContextMenuItem> {
-        let relation = self
-            .game
-            .character
-            .mentorship
-            .iter()
-            .find(|member| member.char_id == char_id)
-            .map(|member| member.role);
-        let choices: &[(&str, MentorshipAction)] = match relation {
-            Some(MentorshipRole::Disciple) => &[("Truyền công", MentorshipAction::Transfer)],
-            Some(MentorshipRole::Mentor) => &[],
-            None => &[
-                ("Nhận làm đệ tử", MentorshipAction::TakeDisciple),
-                ("Bái sư", MentorshipAction::AskForMentor),
-            ],
-        };
-        choices
-            .iter()
-            .map(|&(label, action)| ContextMenuItem {
-                label: label.to_string(),
-                action: ContextMenuAction::Mentorship {
-                    action,
-                    target_id: char_id,
-                },
-            })
-            .collect()
     }
 
     pub(crate) fn handle_cursor_moved(&mut self, position: winit::dpi::PhysicalPosition<f64>) {
@@ -646,12 +580,12 @@ impl App {
         }
     }
 
-    pub(crate) fn dispatch_action(&mut self, action: HotkeyAction) {
+    fn dispatch_action(&mut self, action: HotkeyAction) {
         match action {
             HotkeyAction::ToggleInventory => self.game.character.inventory.toggle(),
             HotkeyAction::ToggleEquipment => self.windows.equipment_window.toggle(),
             HotkeyAction::ToggleSkillTree => self.game.character.skills.toggle(),
-            HotkeyAction::ToggleStatus => self.windows.character_info_window.toggle(),
+            HotkeyAction::ToggleStatus => self.windows.status_window.toggle(),
             HotkeyAction::ToggleShortcutList => {
                 if !self.windows.shortcut_list_window.is_open() {
                     self.windows
@@ -662,7 +596,6 @@ impl App {
             }
             HotkeyAction::ToggleEmotion => self.windows.emotion_window.toggle(),
             HotkeyAction::ToggleQuest => self.windows.quest_window.toggle(),
-            HotkeyAction::ToggleAutoPlay => self.windows.auto_play_window.toggle(),
             HotkeyAction::ToggleCart => {
                 let has_cart = self
                     .game
@@ -720,30 +653,6 @@ impl App {
                         self.active_packetver,
                     ));
                 }
-            }
-            HotkeyAction::TogglePkMode => {
-                let on = !self.game.character.pk_mode;
-                self.pending_events.push(GameEvent::RequestPkMode { on });
-            }
-            HotkeyAction::ToggleMount => {
-                let mount = !self.game.character.mounted;
-                self.pending_events.push(GameEvent::RequestMount { mount });
-            }
-            HotkeyAction::ToggleMeditate => {
-                if self.player_hidden() {
-                    return;
-                }
-                let posture = if self.game.character.meditating || self.game.character.transferring
-                {
-                    Posture::Standing
-                } else {
-                    Posture::Meditating
-                };
-                self.pending_events
-                    .push(GameEvent::RequestPosture { posture });
-            }
-            HotkeyAction::ToggleMentorship => {
-                self.pending_events.push(GameEvent::ToggleMentorshipWindow);
             }
             HotkeyAction::CycleMinimap => self.windows.minimap_window.cycle_visibility(),
             HotkeyAction::ToggleWorldMap => self.windows.world_map_window.toggle(),
@@ -841,217 +750,10 @@ mod tests {
     }
 
     #[test]
-    fn toggle_actions_request_opposite_state() {
-        let mut app = App::new(Config::default());
-
-        app.dispatch_action(HotkeyAction::TogglePkMode);
-        app.game.character.pk_mode = true;
-        app.dispatch_action(HotkeyAction::TogglePkMode);
-        app.dispatch_action(HotkeyAction::ToggleMount);
-        app.game.character.mounted = true;
-        app.dispatch_action(HotkeyAction::ToggleMount);
-        app.dispatch_action(HotkeyAction::ToggleMeditate);
-        app.game.character.meditating = true;
-        app.dispatch_action(HotkeyAction::ToggleMeditate);
-        app.game.character.meditating = false;
-        app.game.character.transferring = true;
-        app.dispatch_action(HotkeyAction::ToggleMeditate);
-        app.game.character.transferring = false;
-        app.dispatch_action(HotkeyAction::ToggleMentorship);
-
-        assert!(
-            matches!(
-                app.pending_events.as_slice(),
-                [
-                    GameEvent::RequestPkMode { on: true },
-                    GameEvent::RequestPkMode { on: false },
-                    GameEvent::RequestMount { mount: true },
-                    GameEvent::RequestMount { mount: false },
-                    GameEvent::RequestPosture {
-                        posture: Posture::Meditating
-                    },
-                    GameEvent::RequestPosture {
-                        posture: Posture::Standing
-                    },
-                    GameEvent::RequestPosture {
-                        posture: Posture::Standing
-                    },
-                    GameEvent::ToggleMentorshipWindow,
-                ]
-            ),
-            "{:?}",
-            app.pending_events
-        );
-    }
-
-    #[test]
-    fn mentorship_context_menu_items() {
-        use ragnarok_game::entity::Entity;
-        use ragnarok_game::mentorship::{MentorshipAction, MentorshipMember, MentorshipRole};
-        use ragnarok_ui_component::game::context_menu::ContextMenuAction;
-
-        const CHAR_ID: u32 = 150001;
-        const ACCOUNT_ID: u32 = 2000001;
-        let menu = |relation: Option<MentorshipRole>| {
-            let mut app = App::new(Config::default());
-            let entity = Entity::new(
-                CHAR_ID,
-                EntityType::Player,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                10,
-                10,
-                0,
-                150,
-            );
-            app.game.world.entities.insert(entity);
-            app.game
-                .world
-                .entities
-                .register_account_id(ACCOUNT_ID, CHAR_ID);
-            app.game.character.mentorship = relation
-                .map(|role| MentorshipMember {
-                    char_id: CHAR_ID,
-                    role,
-                    level: 10,
-                    online: true,
-                    name: "An".to_string(),
-                })
-                .into_iter()
-                .collect();
-            app.open_entity_context_menu(Some(CHAR_ID));
-            app.windows
-                .context_menu
-                .items()
-                .iter()
-                .filter_map(|item| match item.action {
-                    ContextMenuAction::Mentorship { action, target_id } => {
-                        Some((item.label.clone(), action, target_id))
-                    }
-                    _ => None,
-                })
-                .collect::<Vec<_>>()
-        };
-        let item = |label: &str, action: MentorshipAction| (label.to_string(), action, CHAR_ID);
-
-        assert_eq!(
-            menu(None),
-            [
-                item("Nhận làm đệ tử", MentorshipAction::TakeDisciple),
-                item("Bái sư", MentorshipAction::AskForMentor),
-            ]
-        );
-        assert_eq!(
-            menu(Some(MentorshipRole::Disciple)),
-            [item("Truyền công", MentorshipAction::Transfer)]
-        );
-        assert!(menu(Some(MentorshipRole::Mentor)).is_empty());
-    }
-
-    #[test]
-    fn the_status_hotkey_toggles_character_info() {
-        use crate::ui::windows::REGISTRY;
-        use ragnarok_ui_component::game::character_info_window::CHARACTER_INFO_WINDOW_ID;
-
-        assert!(
-            REGISTRY
-                .iter()
-                .any(|(id, _)| *id == CHARACTER_INFO_WINDOW_ID),
-            "an unregistered window is never built"
-        );
-        let mut app = App::new(Config::default());
-
-        app.dispatch_action(HotkeyAction::ToggleStatus);
-        assert!(app.windows.character_info_window.is_open());
-
-        app.dispatch_action(HotkeyAction::ToggleStatus);
-        assert!(!app.windows.character_info_window.is_open());
-    }
-
-    // Saved configs key bindings by the variant name, so renaming ToggleStatus
-    // would fail the parse. A remapped chord is used because the defaults
-    // already bind Alt+A and would hide a binding that was silently dropped.
-    #[test]
-    fn a_saved_toggle_status_binding_still_opens_character_info() {
-        use ragnarok_game::keybinding::KeyChord;
-
-        let saved = r#"{"keybindings": {"ToggleStatus": {"key": "KeyY", "alt": true, "ctrl": true, "shift": false}}}"#;
-        let mut config: Config = serde_json::from_str(saved).unwrap();
-        config.keybindings.fill_missing_from_defaults();
-        let chord = KeyChord::new("KeyY", true, true, false);
-        let action = config.keybindings.action_for(&chord);
-        assert_eq!(action, Some(HotkeyAction::ToggleStatus));
-
-        let mut app = App::new(config);
-        app.dispatch_action(action.unwrap());
-        assert!(app.windows.character_info_window.is_open());
-    }
-
-    #[test]
     fn unknown_scale_factor_keeps_the_physical_size() {
         assert_eq!(
             logical_window_size(PhysicalSize::new(1024, 768), 0.0),
             (1024, 768)
-        );
-    }
-
-    #[test]
-    fn fit_keeps_size_that_fits() {
-        assert_eq!(
-            fit_window_to_monitor((1920, 1080), Some((2560, 1440)), 1.0),
-            (1920, 1080)
-        );
-    }
-
-    #[test]
-    fn fit_keeps_exact_monitor_size() {
-        assert_eq!(
-            fit_window_to_monitor((1920, 1080), Some((1920, 1080)), 1.0),
-            (1920, 1080)
-        );
-    }
-
-    #[test]
-    fn fit_shrinks_for_os_scale() {
-        assert_eq!(
-            fit_window_to_monitor((1920, 1080), Some((1920, 1080)), 1.25),
-            (1536, 864)
-        );
-    }
-
-    #[test]
-    fn fit_shrinks_to_small_monitor_keeping_aspect() {
-        assert_eq!(
-            fit_window_to_monitor((1920, 1080), Some((1366, 768)), 1.0),
-            (1365, 768)
-        );
-    }
-
-    #[test]
-    fn fit_portrait_monitor_limits_width() {
-        assert_eq!(
-            fit_window_to_monitor((1920, 1080), Some((1080, 1920)), 1.0),
-            (1080, 607)
-        );
-    }
-
-    #[test]
-    fn fit_without_monitor_info_keeps_request() {
-        assert_eq!(fit_window_to_monitor((1920, 1080), None, 1.0), (1920, 1080));
-        assert_eq!(
-            fit_window_to_monitor((1920, 1080), Some((0, 0)), 1.0),
-            (1920, 1080)
-        );
-        assert_eq!(
-            fit_window_to_monitor((1920, 1080), Some((1366, 768)), 0.0),
-            (1920, 1080)
         );
     }
 }

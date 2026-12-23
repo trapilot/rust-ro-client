@@ -77,13 +77,12 @@ impl BlitzbeatEffect {
             scatter: [0.0; 3],
             base_half_width: 0.0,
         }; NEEDLE_COUNT as usize];
-        #[allow(clippy::needless_range_loop)]
-        for i in 0..NEEDLE_COUNT as usize {
+        for (i, needle) in needles.iter_mut().enumerate() {
             let salt = (i as u64) * 4;
             let theta = rand_in_range(seed, salt + 1, 0.0, std::f32::consts::TAU);
             let half_width = rand_in_range(seed, salt + 2, HALF_WIDTH_MIN, HALF_WIDTH_MAX);
             let (sn, cs) = theta.sin_cos();
-            needles[i] = Needle {
+            *needle = Needle {
                 scatter: [SCATTER_RADIUS * sn, Y_OFFSET, -SCATTER_RADIUS * cs],
                 base_half_width: half_width,
             };
@@ -371,7 +370,11 @@ mod tests {
             _ => unreachable!(),
         };
         assert_eq!(
-            [moved[0] - base[0], moved[1] - base[1], moved[2] - base[2]],
+            [
+                moved[0] - base[0],
+                moved[1] - base[1],
+                moved[2] - base[2]
+            ],
             [12.0, 0.0, -3.0]
         );
 

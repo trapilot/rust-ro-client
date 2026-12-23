@@ -43,23 +43,23 @@ const UNIT_UV: [[f32; 2]; 4] = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
 
 const ICE_FRAMES: &[&str] = &["icearrow.tga"];
 const FIRE_FRAMES: &[&str] = &[
-    "fire_arrow1.tga",
-    "fire_arrow2.tga",
-    "fire_arrow3.tga",
-    "fire_arrow4.tga",
-    "fire_arrow5.tga",
-    "fire_arrow6.tga",
+    "불화살1.tga",
+    "불화살2.tga",
+    "불화살3.tga",
+    "불화살4.tga",
+    "불화살5.tga",
+    "불화살6.tga",
 ];
 const PARTICLE4_SPRITE: &str = ragnarok_resources::sprite::effect::PARTICLE4;
 
 pub const ICE_TEXTURES: &[&str] = &["icearrow.tga", "ring_blue.tga"];
 pub const FIRE_TEXTURES: &[&str] = &[
-    "fire_arrow1.tga",
-    "fire_arrow2.tga",
-    "fire_arrow3.tga",
-    "fire_arrow4.tga",
-    "fire_arrow5.tga",
-    "fire_arrow6.tga",
+    "불화살1.tga",
+    "불화살2.tga",
+    "불화살3.tga",
+    "불화살4.tga",
+    "불화살5.tga",
+    "불화살6.tga",
     "ring_yellow.tga",
 ];
 pub const FIRE_SPRITES: &[&str] = &[PARTICLE4_SPRITE];
@@ -340,7 +340,7 @@ impl Effect for MagicBoltEffect {
     fn collect_draws(&self, out: &mut EffectDrawList, _ctx: &EffectRenderCtx) {
         for bolt in &self.bolts {
             let life = self.age_frames - bolt.spawn_frame;
-            if !(0.0..=BOLT_LIFE_FRAMES).contains(&life) {
+            if life < 0.0 || life > BOLT_LIFE_FRAMES {
                 continue;
             }
             let travelled = BOLT_SPEED_PER_FRAME * life;

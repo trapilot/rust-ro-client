@@ -20,7 +20,6 @@ pub fn draw_textured_quad(ui: &mut UiFrame, x: f32, y: f32, w: f32, h: f32, path
     });
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn draw_sys_button(
     ui: &mut UiFrame,
     rect: Rect,

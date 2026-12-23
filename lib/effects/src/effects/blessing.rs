@@ -166,9 +166,7 @@ impl Effect for BlessingEffect {
                     alpha_at_spawn,
                 });
             }
-            if (f as f32) <= PARENT_DURATION_FRAMES
-                && fu.is_multiple_of(TWINKLE_SPAWN_PERIOD_FRAMES)
-            {
+            if (f as f32) <= PARENT_DURATION_FRAMES && fu.is_multiple_of(TWINKLE_SPAWN_PERIOD_FRAMES) {
                 self.spawn_twinkle();
             }
         }
@@ -220,7 +218,7 @@ impl Effect for BlessingEffect {
         ];
         for angel in &self.angels {
             let age = self.age_frames - angel.spawn_frame;
-            if !(0.0..PARENT_DURATION_FRAMES).contains(&age) {
+            if age < 0.0 || age >= PARENT_DURATION_FRAMES {
                 continue;
             }
             let fade = if age < PARENT_DURATION_FRAMES - 20.0 {

@@ -118,7 +118,7 @@ fn textured(ui: &mut UiFrame, x: f32, y: f32, w: f32, h: f32, path: &str) {
     });
 }
 
-pub(crate) fn quest_title(data: &DataTable, id: u32) -> String {
+fn quest_title(data: &DataTable, id: u32) -> String {
     data.quest_display
         .as_ref()
         .map(|t| t.title(id))
@@ -178,8 +178,7 @@ impl QuestWindow {
             fill(ui, x, y, TAB_STRIP_W, TAB_STRIP_H, TAB_BAR_BG);
         }
         let tab_h = TAB_STRIP_H / TAB_COUNT as f32;
-        #[allow(clippy::needless_range_loop)]
-        for i in 0..TAB_COUNT {
+        for (i, &label) in TAB_LABELS.iter().enumerate() {
             let ty = y + i as f32 * tab_h;
             let rect = Rect::new(x, ty, TAB_STRIP_W, tab_h);
             let selected = self.tab as usize == i;
@@ -192,7 +191,7 @@ impl QuestWindow {
                     tab_h - 2.0,
                     if selected { WHITE } else { TAB_INACTIVE },
                 );
-                ui.text(x + 2.0, ty + tab_h / 2.0 + 4.0, TAB_LABELS[i], TEXT);
+                ui.text(x + 2.0, ty + tab_h / 2.0 + 4.0, label, TEXT);
             }
             let resp = ui.interact(WidgetId(TAB_BASE_ID + i as u32), rect);
             if resp.hovered() {
@@ -205,7 +204,6 @@ impl QuestWindow {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn list_panel(
         &mut self,
         ui: &mut UiFrame,
@@ -413,10 +411,9 @@ impl InGameWindow for QuestWindow {
         if ui
             .button(VIEW_BTN_ID, view_rect, &VIEW_BTN, "View")
             .clicked()
-            && let Some(id) = self.selected
-        {
-            events.push(GameEvent::OpenQuestDetail { quest_id: id });
-        }
+            && let Some(id) = self.selected {
+                events.push(GameEvent::OpenQuestDetail { quest_id: id });
+            }
         let close2_rect = Rect::new(x + WIN_W - 48.0, footer_y + 2.0, 42.0, 20.0);
         if ui
             .button(FOOTER_CLOSE_BTN_ID, close2_rect, &CLOSE_BTN, "Close")

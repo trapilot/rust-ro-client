@@ -1,7 +1,3 @@
-use crate::ailment::{
-    EFST_BURNING, EFST_ROOT, EFST_SLOW, EFST_STAT_DOWN, EFST_WEAKEN, JX_EFSTS, JxAilments,
-    slowed_walk_delay,
-};
 use models::enums::EnumWithNumberValue;
 use models::enums::class::JobName;
 use models::enums::client_effect_icon::ClientEffectIcon;
@@ -110,32 +106,6 @@ pub enum EntityState {
     Hurt,
     Dead,
     Pickup,
-}
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum Posture {
-    #[default]
-    Standing,
-    Meditating,
-    Transferring,
-}
-
-impl Posture {
-    pub fn from_u8(value: u8) -> Self {
-        match value {
-            1 => Self::Meditating,
-            2 => Self::Transferring,
-            _ => Self::Standing,
-        }
-    }
-
-    pub fn to_u8(self) -> u8 {
-        match self {
-            Self::Standing => 0,
-            Self::Meditating => 1,
-            Self::Transferring => 2,
-        }
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -351,7 +321,6 @@ pub struct Entity {
     pub head_dir: u8,
     pub speed: u16,
     state: EntityState,
-    pub posture: Posture,
     /// Counts state entries. The sprite animation restarts whenever it differs
     /// from the entry it last started on, so re-entering the same state
     /// (a second swing) rewinds too.
@@ -394,14 +363,6 @@ pub struct Entity {
     pub health_state: i16,
     /// Blade Stop / Root: darkens the body and freezes motion until released.
     pub rooted: bool,
-    /// Root from a status effect: stops walking only.
-    pub status_rooted: bool,
-    pub jx_ailments: JxAilments,
-    pub slow_speed_percent: i32,
-    pub stat_down_speed_percent: i32,
-    pub move_mode_speed_percent: i32,
-    /// `(efst, time in ms)` of the icons that end by themselves if no OFF comes.
-    ailment_expiry: Vec<(i16, u64)>,
     /// opt3 status bits, the only channel that carries the body-buff auras.
     pub opt3: i32,
     pub base_level: i16,
@@ -427,7 +388,6 @@ pub struct Entity {
     /// Account is listed as a GM: Operator body sprite and yellow name/guild/chat.
     pub is_gm: bool,
     hover: HoverState,
-    pub float_height: f32,
 }
 
 /// The Star Gladiator Union hover: a slow bob whose height chases a target set
@@ -442,8 +402,6 @@ struct HoverState {
 }
 
 pub const JOB_STAR_GLADIATOR_UNION: u16 = 4048;
-
-const FLOAT_RISE_SECS: f32 = 0.5;
 
 impl HoverState {
     fn tick_frame(&mut self, target: Option<i16>) {
@@ -465,7 +423,6 @@ impl HoverState {
 }
 
 impl Entity {
-    #[allow(clippy::too_many_arguments)]
     pub fn new(
         id: u32,
         entity_type: EntityType,
@@ -518,7 +475,6 @@ impl Entity {
             head_dir: 0,
             speed,
             state: EntityState::Standing,
-            posture: Posture::Standing,
             motion_epoch: 0,
             state_timer: 0.0,
             cast_remaining: 0.0,
@@ -546,12 +502,6 @@ impl Entity {
             body_state: 0,
             health_state: 0,
             rooted: false,
-            status_rooted: false,
-            jx_ailments: JxAilments::default(),
-            slow_speed_percent: 0,
-            stat_down_speed_percent: 0,
-            move_mode_speed_percent: 0,
-            ailment_expiry: Vec::new(),
             opt3: 0,
             base_level: 0,
             is_boss: false,
@@ -569,7 +519,6 @@ impl Entity {
             pet_accessory: 0,
             is_gm: false,
             hover: HoverState::default(),
-            float_height: 0.0,
         }
     }
 
@@ -597,42 +546,13 @@ impl Entity {
         }
     }
 
-    pub fn tick_float(&mut self, delta: f32, target_height: f32) {
-        let target = if self.is_floating() {
-            target_height
-        } else {
-            0.0
-        };
-        let step = target_height * delta / FLOAT_RISE_SECS;
-        self.float_height = if self.float_height < target {
-            (self.float_height + step).min(target)
-        } else {
-            (self.float_height - step).max(target)
-        };
-    }
-
-    fn is_floating(&self) -> bool {
-        self.posture == Posture::Transferring && self.state == EntityState::Sitting
-    }
-
-    /// A body seated in the air still casts its shadow on the ground.
-    pub fn hides_shadow(&self) -> bool {
-        match self.state {
-            EntityState::Sitting => self.job != JOB_STAR_GLADIATOR_UNION && !self.is_floating(),
-            EntityState::Dead => true,
-            _ => false,
-        }
-    }
-
     pub fn hover_lift_px(&self, camera_distance: f32) -> f32 {
-        let float = self.float_height * 400.0 / camera_distance;
         if self.job != JOB_STAR_GLADIATOR_UNION {
-            return float;
+            return 0.0;
         }
-        self.hover.lift_px(camera_distance) + float
+        self.hover.lift_px(camera_distance)
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub fn new_player(
         id: u32,
         job: u16,
@@ -717,11 +637,6 @@ impl Entity {
 
     pub fn motion_epoch(&self) -> u32 {
         self.motion_epoch
-    }
-
-    /// Meditation shares the sitting pose but must not block actions.
-    pub fn is_resting(&self) -> bool {
-        self.state == EntityState::Sitting && self.posture == Posture::Standing
     }
 
     /// Changes state, restarting the animation only when the state differs.
@@ -1164,78 +1079,6 @@ impl Entity {
         }
     }
 
-    pub fn is_rooted(&self) -> bool {
-        self.rooted || self.status_rooted
-    }
-
-    /// `speed` is the base; each percent rounds in turn, as on the server.
-    pub fn apply_walk_speed(&mut self) {
-        let moving = slowed_walk_delay(self.speed, self.move_mode_speed_percent);
-        let slowed = slowed_walk_delay(moving, self.slow_speed_percent);
-        self.movement
-            .set_speed(slowed_walk_delay(slowed, self.stat_down_speed_percent));
-    }
-
-    pub fn apply_ailment_icon(&mut self, efst: i16, active: bool, val1: i32) {
-        match efst {
-            EFST_ROOT => {
-                self.status_rooted = active;
-                if active {
-                    self.movement.stop();
-                }
-            }
-            EFST_SLOW => {
-                self.jx_ailments.slow = active;
-                self.slow_speed_percent = if active { val1 } else { 0 };
-                self.apply_walk_speed();
-            }
-            EFST_BURNING => self.jx_ailments.burning = active,
-            EFST_WEAKEN => self.jx_ailments.weaken = active,
-            EFST_STAT_DOWN => {
-                self.stat_down_speed_percent = if active { val1 } else { 0 };
-                self.apply_walk_speed();
-            }
-            _ => {}
-        }
-    }
-
-    /// For a re-declared unit: the server follows with every icon still active.
-    pub fn clear_ailment_icons(&mut self) {
-        self.status_rooted = false;
-        self.jx_ailments = JxAilments::default();
-        self.slow_speed_percent = 0;
-        self.stat_down_speed_percent = 0;
-        self.ailment_expiry.clear();
-    }
-
-    /// A timed ON expires locally because its OFF can arrive before it.
-    pub fn receive_ailment_icon(
-        &mut self,
-        efst: i16,
-        active: bool,
-        val1: i32,
-        now_ms: u64,
-        remain_ms: u32,
-    ) {
-        self.apply_ailment_icon(efst, active, val1);
-        self.ailment_expiry.retain(|(timed, _)| *timed != efst);
-        if active && remain_ms > 0 && JX_EFSTS.contains(&efst) {
-            self.ailment_expiry
-                .push((efst, now_ms.saturating_add(u64::from(remain_ms))));
-        }
-    }
-
-    pub fn expire_ailment_icons(&mut self, now_ms: u64) {
-        while let Some(index) = self
-            .ailment_expiry
-            .iter()
-            .position(|(_, ends_at)| now_ms >= *ends_at)
-        {
-            let (efst, _) = self.ailment_expiry.swap_remove(index);
-            self.apply_ailment_icon(efst, false, 0);
-        }
-    }
-
     pub fn react_to_status(&mut self, icon: ClientEffectIcon, active: bool) {
         match icon {
             ClientEffectIcon::Run => {
@@ -1567,54 +1410,6 @@ mod tests {
 
     fn make_entity() -> Entity {
         Entity::new_player(1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 100, 100, 0)
-    }
-
-    #[test]
-    fn posture_resting_only_for_plain_sitting() {
-        let mut entity = make_entity();
-        assert!(!entity.is_resting());
-        entity.set_state(EntityState::Sitting);
-        assert!(entity.is_resting());
-        entity.posture = Posture::Meditating;
-        assert!(!entity.is_resting());
-    }
-
-    #[test]
-    fn posture_transfer_floats() {
-        const HEIGHT: f32 = 24.0;
-        let mut entity = make_entity();
-        entity.set_state(EntityState::Sitting);
-        assert!(entity.hides_shadow());
-        entity.posture = Posture::Transferring;
-        assert!(!entity.hides_shadow());
-
-        entity.tick_float(0.25, HEIGHT);
-        assert_eq!(entity.float_height, HEIGHT / 2.0);
-        entity.tick_float(0.25, HEIGHT);
-        assert_eq!(entity.float_height, HEIGHT);
-        entity.tick_float(1.0, HEIGHT);
-        assert_eq!(entity.float_height, HEIGHT);
-        assert_eq!(entity.hover_lift_px(200.0), HEIGHT * 2.0);
-        assert!(entity.hover_lift_px(800.0) < entity.hover_lift_px(200.0));
-
-        entity.posture = Posture::Standing;
-        entity.set_state(EntityState::Standing);
-        entity.tick_float(0.5, HEIGHT);
-        assert_eq!(entity.float_height, 0.0);
-
-        for posture in [Posture::Meditating, Posture::Standing] {
-            entity.posture = posture;
-            entity.set_state(EntityState::Sitting);
-            entity.tick_float(1.0, HEIGHT);
-            assert_eq!(entity.float_height, 0.0, "{posture:?}");
-            assert!(entity.hides_shadow(), "{posture:?}");
-        }
-
-        entity.set_state(EntityState::Dead);
-        entity.posture = Posture::Transferring;
-        entity.tick_float(1.0, HEIGHT);
-        assert_eq!(entity.float_height, 0.0);
-        assert!(entity.hides_shadow());
     }
 
     #[test]
@@ -2776,127 +2571,5 @@ mod tests {
         assert!(!e.is_fading());
         assert!((e.alpha() - 1.0).abs() < f32::EPSILON);
         assert!(!e.should_remove());
-    }
-
-    fn assert_cell_walk_takes(entity: &mut Entity, millis: u16) {
-        entity.movement.set_position(10.0, 10.0);
-        let step = PathNode {
-            id: 0,
-            parent_id: 0,
-            x: 11,
-            y: 10,
-            g_cost: 0,
-            f_cost: 0,
-            is_open: false,
-            is_diagonal: false,
-        };
-        entity.movement.start_move(vec![step], 0.0);
-        entity.movement.update(f32::from(millis - 2) / 1000.0);
-        assert!(entity.movement.is_moving(), "faster than {millis} ms");
-        entity.movement.update(f32::from(millis + 2) / 1000.0);
-        assert!(!entity.movement.is_moving(), "slower than {millis} ms");
-    }
-
-    fn walker() -> Entity {
-        let mut entity = make_entity();
-        entity.speed = 150;
-        entity.apply_walk_speed();
-        entity
-    }
-
-    #[test]
-    fn walk_speed_slow_and_stat_down_match_server() {
-        let mut entity = walker();
-        entity.slow_speed_percent = -30;
-        entity.stat_down_speed_percent = -20;
-        entity.apply_walk_speed();
-        assert_cell_walk_takes(&mut entity, 268);
-    }
-
-    #[test]
-    fn move_mode_speed_matches_server() {
-        let mut entity = walker();
-        entity.move_mode_speed_percent = 30;
-        entity.apply_walk_speed();
-        assert_cell_walk_takes(&mut entity, 115);
-        entity.apply_ailment_icon(13, true, -30);
-        assert_cell_walk_takes(&mut entity, 164);
-        entity.apply_ailment_icon(13, false, 0);
-        entity.move_mode_speed_percent = -50;
-        entity.apply_walk_speed();
-        assert_cell_walk_takes(&mut entity, 300);
-    }
-
-    #[test]
-    fn efst_stat_down_adjusts_walk_speed() {
-        let mut entity = walker();
-        entity.apply_ailment_icon(13, true, -30);
-        entity.apply_ailment_icon(354, true, -20);
-        assert_cell_walk_takes(&mut entity, 268);
-        entity.apply_ailment_icon(354, false, 0);
-        assert_cell_walk_takes(&mut entity, 214);
-        entity.apply_ailment_icon(354, true, -20);
-        entity.clear_ailment_icons();
-        assert_eq!(entity.stat_down_speed_percent, 0);
-        entity.apply_walk_speed();
-        assert_cell_walk_takes(&mut entity, 150);
-    }
-
-    #[test]
-    fn ailment_icon_self_expires() {
-        let mut entity = walker();
-        entity.receive_ailment_icon(45, true, 0, 0, 1000);
-        entity.expire_ailment_icons(999);
-        assert!(entity.status_rooted);
-        entity.expire_ailment_icons(1000);
-        assert!(!entity.status_rooted);
-    }
-
-    #[test]
-    fn stale_on_after_off_self_heals() {
-        let mut entity = walker();
-        entity.receive_ailment_icon(354, false, 0, 0, 0);
-        entity.receive_ailment_icon(354, true, -20, 5, 30);
-        entity.receive_ailment_icon(45, true, 0, 5, 30);
-        entity.expire_ailment_icons(34);
-        assert!(entity.status_rooted);
-        entity.expire_ailment_icons(35);
-        assert!(!entity.status_rooted);
-        assert_cell_walk_takes(&mut entity, 150);
-    }
-
-    #[test]
-    fn ailment_refresh_replaces_expiry() {
-        let mut entity = walker();
-        entity.receive_ailment_icon(354, true, -20, 0, 1000);
-        entity.receive_ailment_icon(354, true, -20, 500, 2000);
-        entity.expire_ailment_icons(2499);
-        assert_cell_walk_takes(&mut entity, 188);
-        entity.expire_ailment_icons(2500);
-        assert_cell_walk_takes(&mut entity, 150);
-    }
-
-    #[test]
-    fn ailment_expiry_only_for_timed_jx_icons() {
-        let mut entity = walker();
-        for efst in [13, 45, 418, 737, 354] {
-            entity.receive_ailment_icon(efst, true, -20, 0, 10);
-        }
-        entity.expire_ailment_icons(10);
-        assert!(!entity.status_rooted);
-        assert_eq!(entity.jx_ailments, JxAilments::default());
-        assert_cell_walk_takes(&mut entity, 150);
-
-        // An ON without a duration stays until its OFF.
-        entity.receive_ailment_icon(45, true, 0, 0, 0);
-        entity.expire_ailment_icons(u64::MAX);
-        assert!(entity.status_rooted);
-
-        // A re-declared unit forgets the old deadlines.
-        entity.receive_ailment_icon(45, true, 0, 0, 10);
-        entity.clear_ailment_icons();
-        entity.receive_ailment_icon(45, true, 0, 0, 0);
-        entity.expire_ailment_icons(10);
-        assert!(entity.status_rooted);
     }
 }

@@ -1,14 +1,9 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use ragnarok_game::auto_play::AutoPlaySettings;
 use serde::{Deserialize, Serialize};
 
 const BASE_FONT_PX_HEIGHT: f32 = 15.0;
-
-pub const DEFAULT_SCREEN_WIDTH: u32 = 1920;
-pub const DEFAULT_SCREEN_HEIGHT: u32 = 1080;
-pub const DEFAULT_FULLSCREEN: bool = false;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -28,90 +23,10 @@ impl Default for WindowStateEntry {
     }
 }
 
-use ragnarok_renderer::camera::SavedCameraView;
-
 pub use ragnarok_game::cursor::MouseSnapPrefs;
 pub use ragnarok_game::display::DisplayOptions;
 pub use ragnarok_game::keybinding::{EmotionKeys, KeyBindings};
 pub use ragnarok_profiling::debug::PacketTrace;
-
-/// One remembered camera view, stored in degrees so `config.json` stays
-/// readable. Non-finite fields and a non-positive distance never leave or enter
-/// this type: serde_json writes NaN as `null`, which fails to parse back into an
-/// `f32` and would reset the whole config file.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct CameraViewConfig {
-    pub yaw_deg: f32,
-    pub pitch_deg: f32,
-    pub distance: f32,
-}
-
-impl Default for CameraViewConfig {
-    fn default() -> Self {
-        Self::from_view(SavedCameraView::default())
-    }
-}
-
-impl CameraViewConfig {
-    pub fn from_view(view: SavedCameraView) -> Self {
-        let clean = sanitize_view(view);
-        Self {
-            yaw_deg: clean.yaw.to_degrees(),
-            pitch_deg: clean.pitch.to_degrees(),
-            distance: clean.distance,
-        }
-    }
-
-    #[allow(clippy::wrong_self_convention)]
-    pub fn to_view(&self) -> SavedCameraView {
-        sanitize_view(SavedCameraView {
-            yaw: self.yaw_deg.to_radians(),
-            pitch: self.pitch_deg.to_radians(),
-            distance: self.distance,
-        })
-    }
-}
-
-/// Camera view remembered per environment across client restarts.
-#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
-#[serde(default)]
-pub struct CameraConfig {
-    pub outdoor: CameraViewConfig,
-    pub indoor: CameraViewConfig,
-}
-
-impl CameraConfig {
-    pub fn from_views(outdoor: SavedCameraView, indoor: SavedCameraView) -> Self {
-        Self {
-            outdoor: CameraViewConfig::from_view(outdoor),
-            indoor: CameraViewConfig::from_view(indoor),
-        }
-    }
-}
-
-/// Replaces each non-finite field (and a non-positive distance) with that
-/// field's default, so one bad value never poisons the others.
-fn sanitize_view(view: SavedCameraView) -> SavedCameraView {
-    let default = SavedCameraView::default();
-    SavedCameraView {
-        yaw: if view.yaw.is_finite() {
-            view.yaw
-        } else {
-            default.yaw
-        },
-        pitch: if view.pitch.is_finite() {
-            view.pitch
-        } else {
-            default.pitch
-        },
-        distance: if view.distance.is_finite() && view.distance > 0.0 {
-            view.distance
-        } else {
-            default.distance
-        },
-    }
-}
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -138,7 +53,6 @@ pub struct CustomConfig {
     /// window and camera range; raise this to push fog back on a screen that
     /// shows more of the map, lower it to pull fog in. 1.0 is the original.
     pub fog_scale: f32,
-    pub transfer_float_height: f32,
     /// Deprecated alias of `accessibility.bold_name_plates`, folded into it at
     /// load time and never written back.
     #[serde(skip_serializing)]
@@ -151,19 +65,6 @@ pub struct CustomConfig {
     pub sound: CustomSoundConfig,
     pub window: CustomWindowConfig,
     pub skill: CustomSkillConfig,
-    pub auto_play: AutoPlaySettings,
-}
-
-const DEFAULT_TRANSFER_FLOAT_HEIGHT: f32 = 24.0;
-
-impl CustomConfig {
-    pub fn transfer_float_height_px(&self) -> f32 {
-        if self.transfer_float_height.is_finite() {
-            self.transfer_float_height.clamp(0.0, 100.0)
-        } else {
-            DEFAULT_TRANSFER_FLOAT_HEIGHT
-        }
-    }
 }
 
 impl Default for CustomConfig {
@@ -172,14 +73,12 @@ impl Default for CustomConfig {
             boss_aura: false,
             aura_level: ragnarok_game::level_aura::LEVEL_AURA_THRESHOLD,
             fog_scale: 1.0,
-            transfer_float_height: DEFAULT_TRANSFER_FLOAT_HEIGHT,
             accessibility: false,
             latency_coupled_walk: false,
             filtering: CustomFilteringConfig::default(),
             sound: CustomSoundConfig::default(),
             window: CustomWindowConfig::default(),
             skill: CustomSkillConfig::default(),
-            auto_play: AutoPlaySettings::default(),
         }
     }
 }
@@ -272,7 +171,12 @@ pub struct HexColor([f32; 4]);
 
 impl HexColor {
     pub const fn rgb(r: u8, g: u8, b: u8) -> Self {
-        Self([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, 1.0])
+        Self([
+            r as f32 / 255.0,
+            g as f32 / 255.0,
+            b as f32 / 255.0,
+            1.0,
+        ])
     }
 
     pub fn rgba(&self) -> [f32; 4] {
@@ -416,33 +320,6 @@ pub struct LoginServer {
     pub host: String,
     pub port: u16,
     pub packetver: u32,
-    /// Name of the character server picked after login; the first one when unset
-    /// or when no entry matches.
-    #[serde(default)]
-    pub char_server: Option<String>,
-}
-
-/// Columns and rows of the character-select grid.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct CharSelectGridConfig {
-    pub cols: u8,
-    pub rows: u8,
-}
-
-impl Default for CharSelectGridConfig {
-    fn default() -> Self {
-        Self { cols: 5, rows: 4 }
-    }
-}
-
-impl CharSelectGridConfig {
-    const MAX_DIMENSION: u8 = 8;
-
-    pub fn clamped(&self) -> (usize, usize) {
-        let clamp = |v: u8| v.clamp(1, Self::MAX_DIMENSION) as usize;
-        (clamp(self.cols), clamp(self.rows))
-    }
 }
 
 impl Default for LoginServer {
@@ -452,7 +329,6 @@ impl Default for LoginServer {
             host: "127.0.0.1".to_string(),
             port: 6900,
             packetver: 20111102,
-            char_server: None,
         }
     }
 }
@@ -463,7 +339,6 @@ pub struct Config {
     /// Selectable connection (login) servers. The first is used by default; when
     /// more than one is present the client shows a selection screen before login.
     pub login_servers: Vec<LoginServer>,
-    pub char_select_grid: CharSelectGridConfig,
     /// When true, the last login ID is stored in `saved_username` and pre-filled
     /// on the login screen (never the password).
     pub keep_login_id: bool,
@@ -517,7 +392,7 @@ pub struct Config {
     #[serde(default)]
     pub emotion_keys: EmotionKeys,
     /// GRF texture paths for the account-screen background. One is picked (at
-    /// random) per session and cover-fitted behind the login/server/character
+    /// random) per session and stretched behind the login/server/character
     /// screens. Empty or all-missing falls back to the solid clear color.
     #[serde(default = "default_account_backgrounds")]
     pub account_backgrounds: Vec<String>,
@@ -533,20 +408,19 @@ pub struct Config {
     pub custom: CustomConfig,
     #[serde(default)]
     pub accessibility: AccessibilityConfig,
-    #[serde(default)]
-    pub camera: CameraConfig,
 }
+
 
 fn default_account_backgrounds() -> Vec<String> {
     vec![
-        ragnarok_resources::ui::BGI_TITLE_01.to_string(),
-        ragnarok_resources::ui::BGI_TITLE_02.to_string(),
-        ragnarok_resources::ui::BGI_TITLE_03.to_string(),
+        ragnarok_resources::ui::RAG_TITLE.to_string(),
+        ragnarok_resources::ui::RAG_TITLE2.to_string(),
+        ragnarok_resources::ui::RAG_TITLE3.to_string(),
     ]
 }
 
 fn default_map_recovery_command() -> String {
-    "@go tanthu".to_string()
+    "@go prontera".to_string()
 }
 
 fn default_shortcut_commands() -> Vec<String> {
@@ -557,11 +431,10 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             login_servers: vec![LoginServer::default()],
-            char_select_grid: CharSelectGridConfig::default(),
             keep_login_id: false,
             saved_username: String::new(),
-            screen_width: DEFAULT_SCREEN_WIDTH,
-            screen_height: DEFAULT_SCREEN_HEIGHT,
+            screen_width: 1024,
+            screen_height: 768,
             bgm_volume: 0.8,
             sfx_volume: 0.8,
             bgm_enabled: true,
@@ -571,14 +444,14 @@ impl Default for Config {
             free_camera: false,
             dpi_scale: 125.0,
             grf_paths: vec![ragnarok_resources::grf::DEFAULT_ARCHIVE.to_string()],
-            data_dir: Some("data/extracted".to_string()),
+            data_dir: None,
             debug_network_delay_ms: 0,
             debug: DebugConfig::default(),
             window_state: HashMap::new(),
             hotkey_visible_rows: 1,
             battle_mode: false,
             fog: true,
-            fullscreen: DEFAULT_FULLSCREEN,
+            fullscreen: false,
             show_skill_effects: true,
             refuse_trade: false,
             no_item_amount_question: false,
@@ -595,7 +468,6 @@ impl Default for Config {
             see_self_as_gm_when_gm: false,
             custom: CustomConfig::default(),
             accessibility: AccessibilityConfig::default(),
-            camera: CameraConfig::default(),
         }
     }
 }
@@ -631,13 +503,6 @@ impl Config {
         }
     }
 
-    pub fn migrate_legacy_window_size(&mut self) {
-        if self.screen_width == 0 || self.screen_height == 0 {
-            self.screen_width = DEFAULT_SCREEN_WIDTH;
-            self.screen_height = DEFAULT_SCREEN_HEIGHT;
-        }
-    }
-
     pub fn load_or_default(path: &str) -> Self {
         let path = Path::new(path);
         if path.exists() {
@@ -650,7 +515,6 @@ impl Config {
                 Config::default()
             });
             config.keybindings.fill_missing_from_defaults();
-            config.migrate_legacy_window_size();
             if config.custom.accessibility {
                 config.accessibility.bold_name_plates = true;
             }
@@ -669,230 +533,6 @@ impl Config {
 mod tests {
     use super::*;
 
-    fn view(yaw: f32, pitch: f32, distance: f32) -> SavedCameraView {
-        SavedCameraView {
-            yaw,
-            pitch,
-            distance,
-        }
-    }
-
-    fn view_cfg(yaw_deg: f32, pitch_deg: f32, distance: f32) -> CameraViewConfig {
-        CameraViewConfig {
-            yaw_deg,
-            pitch_deg,
-            distance,
-        }
-    }
-
-    #[test]
-    fn data_dir_defaults_to_extracted() {
-        let missing: Config = serde_json::from_str("{}").unwrap();
-        let disabled: Config = serde_json::from_str(r#"{"data_dir": null}"#).unwrap();
-
-        assert_eq!(missing.data_dir.as_deref(), Some("data/extracted"));
-        assert_eq!(disabled.data_dir, None);
-    }
-
-    #[test]
-    fn camera_config_missing_in_old_file_defaults() {
-        let config: Config = serde_json::from_str("{}").unwrap();
-        let default_view = SavedCameraView::default();
-        assert_eq!(
-            config.camera.outdoor,
-            view_cfg(0.0, default_view.pitch.to_degrees(), 200.0)
-        );
-        assert_eq!(config.camera.indoor, config.camera.outdoor);
-        assert!((config.camera.outdoor.pitch_deg - 55.0).abs() < 1e-3);
-    }
-
-    #[test]
-    fn camera_config_round_trips_through_json() {
-        let camera = CameraConfig {
-            outdoor: view_cfg(30.0, 40.0, 600.0),
-            indoor: view_cfg(-45.0, 45.0, 250.0),
-        };
-        let json = serde_json::to_string(&camera).unwrap();
-        let parsed: CameraConfig = serde_json::from_str(&json).unwrap();
-        assert_eq!(parsed, camera);
-    }
-
-    #[test]
-    fn camera_view_config_converts_degrees_and_back() {
-        let original = view(0.5, 0.8, 777.0);
-        let back = CameraViewConfig::from_view(original).to_view();
-        assert!((back.yaw - 0.5).abs() < 1e-4);
-        assert!((back.pitch - 0.8).abs() < 1e-4);
-        assert!((back.distance - 777.0).abs() < 1e-4);
-        let cfg = CameraViewConfig::from_view(original);
-        assert!((cfg.yaw_deg - 0.5_f32.to_degrees()).abs() < 1e-3);
-        assert!((cfg.pitch_deg - 0.8_f32.to_degrees()).abs() < 1e-3);
-    }
-
-    #[test]
-    fn camera_config_partial_fields_keep_defaults() {
-        let config: Config =
-            serde_json::from_str(r#"{"camera":{"outdoor":{"distance":800}}}"#).unwrap();
-        let default_cfg = CameraViewConfig::default();
-        assert_eq!(config.camera.outdoor.distance, 800.0);
-        assert_eq!(config.camera.outdoor.yaw_deg, default_cfg.yaw_deg);
-        assert_eq!(config.camera.outdoor.pitch_deg, default_cfg.pitch_deg);
-        assert_eq!(config.camera.indoor, default_cfg);
-    }
-
-    #[test]
-    fn camera_view_config_non_finite_falls_back_per_field() {
-        let got = view_cfg(f32::NAN, f32::INFINITY, 640.0).to_view();
-        let default_view = SavedCameraView::default();
-        assert_eq!(got.yaw, 0.0);
-        assert_eq!(got.pitch, default_view.pitch);
-        assert!((got.pitch.to_degrees() - 55.0).abs() < 1e-3);
-        assert_eq!(got.distance, 640.0);
-    }
-
-    #[test]
-    fn camera_view_config_non_positive_distance_falls_back() {
-        assert_eq!(view_cfg(0.0, 55.0, 0.0).to_view().distance, 200.0);
-        assert_eq!(view_cfg(0.0, 55.0, -10.0).to_view().distance, 200.0);
-    }
-
-    #[test]
-    fn camera_config_never_writes_nan_that_breaks_config() {
-        let mut config = Config {
-            saved_username: "alice".to_string(),
-            ..Config::default()
-        };
-        let bad = view(0.0, 0.9, f32::NAN);
-        config.camera = CameraConfig::from_views(bad, SavedCameraView::default());
-        let json = serde_json::to_string(&config).unwrap();
-        let parsed: Config = serde_json::from_str(&json).expect("config must still parse");
-        assert_eq!(parsed.saved_username, "alice");
-        assert_eq!(parsed.camera.outdoor.distance, 200.0);
-        assert!((parsed.camera.outdoor.pitch_deg - 0.9_f32.to_degrees()).abs() < 1e-3);
-    }
-
-    fn config_with_size(width: u32, height: u32) -> Config {
-        Config {
-            screen_width: width,
-            screen_height: height,
-            ..Config::default()
-        }
-    }
-
-    #[test]
-    fn default_window_is_1920x1080() {
-        let config = Config::default();
-        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
-    }
-
-    #[test]
-    fn missing_window_size_defaults_to_1920x1080() {
-        let config: Config = serde_json::from_str("{}").unwrap();
-        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
-    }
-
-    #[test]
-    fn explicit_1024x768_is_kept() {
-        let mut config = config_with_size(1024, 768);
-        config.migrate_legacy_window_size();
-        assert_eq!((config.screen_width, config.screen_height), (1024, 768));
-    }
-
-    #[test]
-    fn custom_window_size_is_kept() {
-        let mut config = config_with_size(1280, 720);
-        config.migrate_legacy_window_size();
-        assert_eq!((config.screen_width, config.screen_height), (1280, 720));
-    }
-
-    #[test]
-    fn partial_legacy_match_is_kept() {
-        for size in [(1024, 600), (800, 768)] {
-            let mut config = config_with_size(size.0, size.1);
-            config.migrate_legacy_window_size();
-            assert_eq!((config.screen_width, config.screen_height), size);
-        }
-    }
-
-    #[test]
-    fn zero_window_size_resets_to_default() {
-        for size in [(0, 768), (1280, 0), (0, 0)] {
-            let mut config = config_with_size(size.0, size.1);
-            config.migrate_legacy_window_size();
-            assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
-        }
-    }
-
-    #[test]
-    fn load_or_default_keeps_1024x768() {
-        let dir = std::env::temp_dir().join(format!("ro-client-config-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("legacy_config.json");
-        config_with_size(1024, 768).save(path.to_str().unwrap());
-
-        let loaded = Config::load_or_default(path.to_str().unwrap());
-        let _ = std::fs::remove_dir_all(&dir);
-
-        assert_eq!((loaded.screen_width, loaded.screen_height), (1024, 768));
-    }
-
-    #[test]
-    fn missing_fullscreen_defaults_to_false() {
-        let config: Config = serde_json::from_str("{}").unwrap();
-        assert!(!config.fullscreen);
-        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
-    }
-
-    #[test]
-    fn default_config_is_1920x1080_windowed() {
-        let config = Config::default();
-        assert!(!config.fullscreen);
-        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
-    }
-
-    #[test]
-    fn explicit_fullscreen_is_kept() {
-        let config: Config = serde_json::from_str(r#"{"fullscreen": true}"#).unwrap();
-        assert!(config.fullscreen);
-    }
-
-    #[test]
-    fn explicit_windowed_is_kept() {
-        let config: Config = serde_json::from_str(r#"{"fullscreen": false}"#).unwrap();
-        assert!(!config.fullscreen);
-    }
-
-    #[test]
-    fn custom_size_without_fullscreen_key_is_windowed() {
-        let config: Config =
-            serde_json::from_str(r#"{"screen_width":1280,"screen_height":720}"#).unwrap();
-        assert_eq!((config.screen_width, config.screen_height), (1280, 720));
-        assert!(!config.fullscreen);
-    }
-
-    #[test]
-    fn missing_config_file_is_written_windowed() {
-        let dir = std::env::temp_dir().join(format!("ro-client-config-new-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("config.json");
-        let _ = std::fs::remove_file(&path);
-
-        let loaded = Config::load_or_default(path.to_str().unwrap());
-        let written = std::fs::read_to_string(&path).unwrap_or_default();
-        let _ = std::fs::remove_dir_all(&dir);
-
-        assert!(!loaded.fullscreen);
-        assert!(written.contains("\"fullscreen\": false"));
-    }
-
-    #[test]
-    fn sample_config_is_1920x1080_windowed() {
-        let config: Config =
-            serde_json::from_str(include_str!("../../config.sample.json")).unwrap();
-        assert!(!config.fullscreen);
-        assert_eq!((config.screen_width, config.screen_height), (1920, 1080));
-    }
-
     #[test]
     fn default_config_roundtrips() {
         let config = Config::default();
@@ -902,41 +542,9 @@ mod tests {
         assert_eq!(parsed.login_servers[0].host, "127.0.0.1");
         assert_eq!(parsed.login_servers[0].port, 6900);
         assert_eq!(parsed.login_servers[0].packetver, 20111102);
-        assert_eq!(parsed.screen_width, 1920);
+        assert_eq!(parsed.screen_width, 1024);
         assert_eq!(parsed.grf_paths, vec!["data/data.grf"]);
         assert_eq!(parsed.account_backgrounds.len(), 3);
-    }
-
-    #[test]
-    fn char_select_grid_defaults_to_5x4() {
-        let config: Config = serde_json::from_str("{}").unwrap();
-        assert_eq!(config.char_select_grid.clamped(), (5, 4));
-        assert_eq!(Config::default().char_select_grid.clamped(), (5, 4));
-    }
-
-    #[test]
-    fn char_select_grid_parses_custom_size() {
-        let config: Config =
-            serde_json::from_str(r#"{"char_select_grid":{"cols":6,"rows":3}}"#).unwrap();
-        assert_eq!(config.char_select_grid.clamped(), (6, 3));
-    }
-
-    #[test]
-    fn char_select_grid_clamps_out_of_range() {
-        let config: Config =
-            serde_json::from_str(r#"{"char_select_grid":{"cols":0,"rows":50}}"#).unwrap();
-        assert_eq!(config.char_select_grid.clamped(), (1, 8));
-    }
-
-    #[test]
-    fn login_server_char_server_is_optional() {
-        let json = r#"{"login_servers":[
-            {"name":"A","host":"h","port":1,"packetver":20111102},
-            {"name":"B","host":"h","port":2,"packetver":20111102,"char_server":"Beta"}
-        ]}"#;
-        let config: Config = serde_json::from_str(json).unwrap();
-        assert_eq!(config.login_servers[0].char_server, None);
-        assert_eq!(config.login_servers[1].char_server.as_deref(), Some("Beta"));
     }
 
     #[test]
@@ -1011,7 +619,7 @@ mod tests {
         let config: Config = serde_json::from_str(json).unwrap();
         assert_eq!(config.login_servers.len(), 1);
         assert_eq!(config.login_servers[0].port, 6900);
-        assert_eq!(config.screen_width, 1920);
+        assert_eq!(config.screen_width, 1024);
         assert!(config.custom.window.exclude_close_via_esc.is_empty());
         assert!(!config.custom.window.wrap_item_info_title);
         assert!(!config.custom.skill.al_teleport.separate_lvl);
@@ -1038,28 +646,6 @@ mod tests {
         let json = r#"{"custom": {"fog_scale": 2.5}}"#;
         let config: Config = serde_json::from_str(json).unwrap();
         assert_eq!(config.custom.fog_scale, 2.5);
-    }
-
-    #[test]
-    fn transfer_float_height_is_sanitized() {
-        let height = |json: &str| {
-            let config: Config = serde_json::from_str(json).unwrap();
-            config.custom.transfer_float_height_px()
-        };
-        assert_eq!(height("{}"), 24.0);
-        assert_eq!(height(r#"{"custom": {"fog_scale": 2.0}}"#), 24.0);
-        assert_eq!(height(r#"{"custom": {"transfer_float_height": 40}}"#), 40.0);
-        assert_eq!(height(r#"{"custom": {"transfer_float_height": -5}}"#), 0.0);
-        assert_eq!(
-            height(r#"{"custom": {"transfer_float_height": 250}}"#),
-            100.0
-        );
-
-        let mut config = Config::default();
-        for value in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
-            config.custom.transfer_float_height = value;
-            assert_eq!(config.custom.transfer_float_height_px(), 24.0, "{value}");
-        }
     }
 
     #[test]
@@ -1136,12 +722,7 @@ mod tests {
         assert!(!config.accessibility.bold_name_plates);
 
         assert!("#GGG000".parse::<HexColor>().is_err());
-        assert!(
-            serde_json::from_str::<Config>(
-                r#"{"accessibility": {"hp_bar": {"border_color": "red"}}}"#
-            )
-            .is_err()
-        );
+        assert!(serde_json::from_str::<Config>(r#"{"accessibility": {"hp_bar": {"border_color": "red"}}}"#).is_err());
     }
 
     #[test]
@@ -1150,17 +731,13 @@ mod tests {
         std::fs::write(&path, r#"{"custom": {"accessibility": true}}"#).unwrap();
         let config = Config::load_or_default(path.to_str().unwrap());
         assert!(config.accessibility.bold_name_plates);
-        assert!(
-            !serde_json::to_string(&config)
-                .unwrap()
-                .contains(r#""accessibility":true"#)
-        );
+        assert!(!serde_json::to_string(&config).unwrap().contains(r#""accessibility":true"#));
         std::fs::remove_file(&path).unwrap();
     }
 
     #[test]
     fn load_nonexistent_returns_default() {
-        let _config = Config::load_or_default("/tmp/nonexistent_ragnarok_config.json");
+        Config::load_or_default("/tmp/nonexistent_ragnarok_config.json");
     }
 
     #[test]
@@ -1174,42 +751,5 @@ mod tests {
         assert!(config.saved_username.is_empty());
         assert!(config.admin_account_ids.is_empty());
         assert!(config.window_state.is_empty());
-    }
-
-    #[test]
-    fn map_recovery_command_defaults_to_tanthu() {
-        let missing: Config = serde_json::from_str("{}").unwrap();
-        let explicit: Config =
-            serde_json::from_str(r#"{"map_recovery_command":"@go payon"}"#).unwrap();
-
-        assert_eq!(missing.map_recovery_command, "@go tanthu");
-        assert_eq!(explicit.map_recovery_command, "@go payon");
-    }
-
-    #[test]
-    fn sample_config_recovers_to_tanthu() {
-        let config: Config =
-            serde_json::from_str(include_str!("../../config.sample.json")).unwrap();
-
-        assert_eq!(config.map_recovery_command, "@go tanthu");
-    }
-
-    #[test]
-    fn auto_play_settings_default_from_empty_config() {
-        let custom: CustomConfig = serde_json::from_str("{}").unwrap();
-        assert_eq!(custom.auto_play, AutoPlaySettings::default());
-        assert_eq!(custom.auto_play.attack_radius, 10);
-        assert_eq!(custom.auto_play.hp_pct, 50);
-        assert_eq!(
-            custom.auto_play.restock.shop_npc_names,
-            vec!["Tool Dealer".to_string()]
-        );
-
-        let saved = serde_json::to_value(&custom.auto_play).unwrap();
-        assert!(saved.get("enabled").is_none(), "{saved}");
-
-        let partial: CustomConfig = serde_json::from_str(r#"{"auto_play":{"hp_pct":70}}"#).unwrap();
-        assert_eq!(partial.auto_play.hp_pct, 70);
-        assert_eq!(partial.auto_play.attack_radius, 10);
     }
 }

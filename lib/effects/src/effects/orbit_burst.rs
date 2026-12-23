@@ -100,11 +100,10 @@ impl OrbitParticle {
         self.longitude_deg += self.long_speed_deg * dt;
         if !self.reversed
             && let Some(at) = p.radius_reverse_at
-            && self.age_frames >= at
-        {
-            self.radius_speed = -self.radius_speed.abs();
-            self.reversed = true;
-        }
+                && self.age_frames >= at {
+                    self.radius_speed = -self.radius_speed.abs();
+                    self.reversed = true;
+                }
         self.radius += self.radius_speed * dt;
         self.y_speed += p.y_accel * dt;
         self.y_offset += self.y_speed * dt;

@@ -300,8 +300,8 @@ mod tests {
                 GREEN995.color_rgb[1] > GREEN995.color_rgb[0]
                     && GREEN995.color_rgb[1] > GREEN995.color_rgb[2],
                 "green-dominant tint"
-            );
-        }
+            )
+        };
 
         let mut eff = make_effect(
             EffectId::Green995,

@@ -42,6 +42,7 @@ impl From<SkillUse> for i32 {
     }
 }
 
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Tactic {
     pub id: u32,
@@ -155,7 +156,6 @@ fn is_treasure_class(class_id: u32) -> bool {
 
 /// Builds a per-mob row. Every ported row shares the same cast/pushback/debuff/
 /// rescue/sp/snipe/ks columns, so only the varying ones are passed.
-#[allow(clippy::too_many_arguments)]
 fn tac(
     id: u32,
     name: &str,

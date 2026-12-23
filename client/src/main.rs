@@ -48,10 +48,13 @@ use ragnarok_ui::frame::{UiFrame, UiOutput};
 use ragnarok_ui::state::StateCache;
 use ragnarok_ui_component::account::char_create_window::CharCreateWindow;
 use ragnarok_ui_component::account::char_select_window::CharSelectWindow;
-use ragnarok_ui_component::account::login_server_list_window::LoginServerListWindow;
+use ragnarok_ui_component::account::login_server_list_window::{
+    LoginServerEntry, LoginServerListWindow,
+};
 use ragnarok_ui_component::account::login_window::{
     LoginFocus, LoginWindow, PASSWORD_ID, USERNAME_ID,
 };
+use ragnarok_ui_component::account::server_list_window::ServerListWindow;
 use ragnarok_ui_component::game::confirm_dialog::ConfirmDialog;
 use std::collections::HashMap;
 use std::path::Path;
@@ -120,11 +123,9 @@ struct App {
     login_server_list_window: Option<LoginServerListWindow>,
     selected_login_server: usize,
     active_packetver: u32,
+    server_list_window: Option<ServerListWindow>,
     char_select_window: Option<CharSelectWindow>,
     char_create_window: Option<CharCreateWindow>,
-    /// Starting maps offered by the server for character creation, in display order.
-    /// The first entry is the default selection.
-    starting_maps: Vec<String>,
     account_background: Option<String>,
     account_anims: HashMap<u32, SpriteAnimationState>,
     char_create_built_appearance: Option<(u16, u16)>,
@@ -158,11 +159,6 @@ impl App {
             .map(|(&id, entry)| (id, entry.position))
             .collect();
         let mut game = GameState::new();
-        game.auto_play.set_settings(config.custom.auto_play.clone());
-        game.session.restore_saved_camera(
-            config.camera.outdoor.to_view(),
-            config.camera.indoor.to_view(),
-        );
         let mut windows = ui::Windows::new();
         windows.sound_options.set_values(
             config.bgm_volume,
@@ -203,9 +199,9 @@ impl App {
             login_server_list_window: None,
             selected_login_server: 0,
             active_packetver: 0,
+            server_list_window: None,
             char_select_window: None,
             char_create_window: None,
-            starting_maps: Vec::new(),
             account_background: None,
             account_anims: HashMap::new(),
             char_create_built_appearance: None,
@@ -228,16 +224,29 @@ impl App {
         }
     }
 
-    /// Always opens on the connection-server selection screen, even with a single
-    /// server; the login screen follows once one is chosen.
+    /// Show the connection-server selection screen when more than one server is
+    /// configured; otherwise go straight to the login screen with the sole server.
     fn setup_initial_screen(&mut self) {
-        if self.config.login_servers.is_empty() {
-            self.config
-                .login_servers
-                .push(config::LoginServer::default());
-        }
         self.select_login_server(0);
-        self.show_login_server_select(0);
+        if self.config.login_servers.len() <= 1 {
+            self.game.session.app_state = AppState::Login;
+            return;
+        }
+        let entries = self
+            .config
+            .login_servers
+            .iter()
+            .map(|s| LoginServerEntry {
+                name: s.name.clone(),
+                detail: format!("{}:{}", s.host, s.port),
+            })
+            .collect();
+        let mut win = LoginServerListWindow::new(entries);
+        if let (Some(grf), Some(renderer)) = (&self.grf, &mut self.renderer) {
+            events::preload_window(&mut win, renderer, grf);
+        }
+        self.login_server_list_window = Some(win);
+        self.game.session.app_state = AppState::LoginServerSelect;
     }
 
     /// Adopt the connection server at `index`, resolving the packetver it speaks.
@@ -273,6 +282,8 @@ impl App {
             .map(|(gat, coords)| ragnarok_game::map_cloud::ground_sampler(gat, coords));
         self.game.session.gat = map_data.gat;
         self.game.session.actor_lightmap = map_data.actor_lightmap;
+        let was_indoor = self.game.session.camera_locked;
+        self.game.session.camera_locked = map_data.indoor;
         if let Some(renderer) = &mut self.renderer {
             let [r, g, b] =
                 ragnarok_game::data_table::map_cloud_table::map_background_color(map_name)
@@ -283,13 +294,18 @@ impl App {
                 b: b as f64,
                 a: 1.0,
             };
-            let restore = self
-                .game
-                .session
-                .enter_camera_environment(renderer.camera.saved_view(), map_data.indoor);
+            let leaving = renderer.camera.saved_view();
+            if was_indoor {
+                self.game.session.saved_camera_indoor = leaving;
+            } else {
+                self.game.session.saved_camera_outdoor = leaving;
+            }
+            let restore = if map_data.indoor {
+                self.game.session.saved_camera_indoor
+            } else {
+                self.game.session.saved_camera_outdoor
+            };
             renderer.camera.on_map_enter(map_data.indoor, restore);
-        } else {
-            self.game.session.camera_locked = map_data.indoor;
         }
         self.game
             .schedulers
@@ -481,10 +497,6 @@ impl App {
             ui_ctx.now_ms = now_ms;
         }
         let account_bg = self.account_background.clone();
-        let now_unix = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or(0);
         match self.game.session.app_state {
             AppState::LoginServerSelect => {
                 if let (Some(ui_ctx), Some(renderer), Some(server_win)) = (
@@ -501,13 +513,7 @@ impl App {
                         None,
                         &self.saved_window_positions,
                     );
-                    ragnarok_ui_component::account::draw_background(
-                        &mut ui,
-                        account_bg.as_deref(),
-                        account_bg
-                            .as_deref()
-                            .and_then(|name| renderer.texture_cache.texture_size(name)),
-                    );
+                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
                     if self.account_dialog.state.is_some() {
                         ui.block_keyboard();
                     }
@@ -533,17 +539,37 @@ impl App {
                         initial_focus,
                         &self.saved_window_positions,
                     );
-                    ragnarok_ui_component::account::draw_background(
-                        &mut ui,
-                        account_bg.as_deref(),
-                        account_bg
-                            .as_deref()
-                            .and_then(|name| renderer.texture_cache.texture_size(name)),
-                    );
+                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
                     if self.account_dialog.state.is_some() {
                         ui.block_keyboard();
                     }
                     let events = self.login_window.build(&mut ui);
+                    self.account_dialog.build(&mut ui);
+                    (ui.finish(), events)
+                } else {
+                    (UiOutput::default(), Vec::new())
+                }
+            }
+            AppState::ServerSelect => {
+                if let (Some(ui_ctx), Some(renderer), Some(server_win)) = (
+                    &mut self.ui_context,
+                    &self.renderer,
+                    &mut self.server_list_window,
+                ) {
+                    let mut ui = UiFrame::new(
+                        ui_ctx,
+                        &renderer.font_atlas,
+                        &mut self.ui_state_cache,
+                        elapsed,
+                        server_win.has_grf_textures,
+                        None,
+                        &self.saved_window_positions,
+                    );
+                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
+                    if self.account_dialog.state.is_some() {
+                        ui.block_keyboard();
+                    }
+                    let events = server_win.build(&mut ui);
                     self.account_dialog.build(&mut ui);
                     (ui.finish(), events)
                 } else {
@@ -565,17 +591,10 @@ impl App {
                         None,
                         &self.saved_window_positions,
                     );
-                    ragnarok_ui_component::account::draw_background(
-                        &mut ui,
-                        account_bg.as_deref(),
-                        account_bg
-                            .as_deref()
-                            .and_then(|name| renderer.texture_cache.texture_size(name)),
-                    );
+                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
                     if self.account_dialog.state.is_some() {
                         ui.block_keyboard();
                     }
-                    char_win.set_now_unix(now_unix);
                     let events = char_win.build(&mut ui);
                     self.account_dialog.build(&mut ui);
                     (ui.finish(), events)
@@ -598,13 +617,7 @@ impl App {
                         None,
                         &self.saved_window_positions,
                     );
-                    ragnarok_ui_component::account::draw_background(
-                        &mut ui,
-                        account_bg.as_deref(),
-                        account_bg
-                            .as_deref()
-                            .and_then(|name| renderer.texture_cache.texture_size(name)),
-                    );
+                    ragnarok_ui_component::account::draw_background(&mut ui, account_bg.as_deref());
                     if self.account_dialog.state.is_some() {
                         ui.block_keyboard();
                     }
@@ -687,17 +700,12 @@ impl ApplicationHandler for App {
             return;
         }
 
-        let monitor = event_loop
-            .primary_monitor()
-            .map(|m| ((m.size().width, m.size().height), m.scale_factor() as f32));
-        let (width, height) = input::fit_window_to_monitor(
-            (self.config.screen_width, self.config.screen_height),
-            monitor.map(|(size, _)| size),
-            monitor.map_or(1.0, |(_, scale)| scale),
-        );
         let attrs = WindowAttributes::default()
             .with_title("Ragnarok Online")
-            .with_inner_size(winit::dpi::LogicalSize::new(width, height));
+            .with_inner_size(winit::dpi::LogicalSize::new(
+                self.config.screen_width,
+                self.config.screen_height,
+            ));
 
         let window = Arc::new(event_loop.create_window(attrs).unwrap());
         if self.config.fullscreen {
@@ -811,7 +819,6 @@ impl ApplicationHandler for App {
                         let text = String::from_utf8_lossy(&bytes);
                         self.bgm_table =
                             ragnarok_game::sound::bgm_table::parse_mp3_name_table(&text);
-                        ragnarok_game::builtin_maps::alias_builtin_bgm(&mut self.bgm_table);
                     }
                     let grf = std::sync::Arc::new(grf);
                     self.gr2_loader = Some(sprite::gr2_loader::Gr2Loader::spawn(grf.clone()));

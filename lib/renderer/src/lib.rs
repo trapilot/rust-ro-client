@@ -71,13 +71,15 @@ use ragnarok_formats::rsm::RsmFile;
 use ragnarok_formats::rsw::{RswFile, RswObject};
 use std::sync::Arc;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Default)]
 pub enum BackgroundMode {
     Clear,
     GroundProxy,
     #[default]
     RswMap,
 }
+
 
 pub enum UiTextureRef {
     FontAtlas,
@@ -802,7 +804,6 @@ impl Renderer {
         output.present();
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub fn render_into(
         &mut self,
         scene_view: &wgpu::TextureView,

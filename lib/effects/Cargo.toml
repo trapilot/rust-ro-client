@@ -1,13 +1,13 @@
 [package]
 name = "ragnarok-effects"
 version = "0.1.0"
-edition = "2024"
+edition.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 models = { workspace = true }
 ragnarok-resources = { workspace = true }
 tracing = { workspace = true }
-ragnarok-profiling = { workspace = true }
 
-[dev-dependencies]
-ragnarok-asset-names = { workspace = true }
+[lints]
+workspace = true

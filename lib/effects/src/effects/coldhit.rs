@@ -114,7 +114,7 @@ impl ColdHitEffect {
     fn collect_smoke(&self, out: &mut EffectDrawList, frame: f32) {
         for (i, &birth) in SMOKE_BIRTHS.iter().enumerate() {
             let local = frame - birth;
-            if !(0.0..=SMOKE_LIFE).contains(&local) {
+            if local < 0.0 || local > SMOKE_LIFE {
                 continue;
             }
             let alpha = fade_in_out(

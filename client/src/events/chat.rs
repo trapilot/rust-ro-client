@@ -199,13 +199,7 @@ impl App {
         self.windows.chat_window.add_error(text);
     }
 
-    pub(super) fn handle_exp_gained(
-        &mut self,
-        _aid: u32,
-        amount: i32,
-        is_base: bool,
-        _is_quest: bool,
-    ) {
+    pub(super) fn handle_exp_gained(&mut self, amount: i32, is_base: bool) {
         if !self.game.prefs.show_exp {
             return;
         }

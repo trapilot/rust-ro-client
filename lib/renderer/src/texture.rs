@@ -610,7 +610,6 @@ pub fn create_font_atlas_bind_group(
     )
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn create_texture_bind_group_from_rgba(
     device: &wgpu::Device,
     queue: &wgpu::Queue,

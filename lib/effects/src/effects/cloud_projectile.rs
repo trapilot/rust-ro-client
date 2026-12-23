@@ -7,7 +7,7 @@ pub const TEXTURES: &[&str] = &[
     "blue_ivy.bmp",
     "emp shock.tga",
     "shield_boomerang.bmp",
-    "toma.bmp",
+    "토마.bmp",
 ];
 
 const UNIT_UV: [[f32; 2]; 4] = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]];
@@ -140,7 +140,7 @@ pub const SHIELDBOOMERANG: CloudParams = CloudParams {
     blend: BlendKind::Alpha,
 };
 pub const SHIELDBOOMERANG2: CloudParams = CloudParams {
-    texture: "toma.bmp",
+    texture: "토마.bmp",
     tint: WHITE,
     base_distance: 3.5,
     speed: 2.0,
@@ -339,9 +339,7 @@ impl Projectile {
                 self.heading_rad += OVERSHOOT_JITTER_RAD;
             }
         } else {
-            if self.params.spark.is_some()
-                && self.flight_frame.is_multiple_of(SPARK_INTERVAL_FRAMES)
-            {
+            if self.params.spark.is_some() && self.flight_frame.is_multiple_of(SPARK_INTERVAL_FRAMES) {
                 self.sparks.push(Spark {
                     pos: self.pos,
                     spin_deg: (self.flight_frame.wrapping_mul(53) % 360) as f32,

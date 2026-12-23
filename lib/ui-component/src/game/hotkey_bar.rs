@@ -5,8 +5,7 @@ use super::skill_tree_window::{SKILL_WINDOW_ID, draw_skill_tooltip};
 use crate::game::equipment_window::EQ_WINDOW_ID;
 use crate::helper::colors;
 use crate::helper::dialog_container::DialogContainer;
-use crate::helper::hud::{self, BUTTON_HOVER, PANEL_BORDER_DARK, TEXT, TEXT_GOLD};
-use crate::helper::window_chrome::draw_sys_button;
+use crate::helper::window_chrome::{draw_sys_button, text_color};
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::character::Character;
 use ragnarok_game::data_table::skill_name_table::format_skill_display_name;
@@ -29,6 +28,7 @@ const RESIZE_ID: WidgetId = WidgetId(1351);
 const DESCRIBE_ID: WidgetId = WidgetId(1352);
 const DESCRIBE_CLOSE_ID: WidgetId = WidgetId(1353);
 
+const BG_TEX: &str = ragnarok_resources::ui::basic::SHORTITEM_BG;
 const CLOSE_OFF_TEX: &str = ragnarok_resources::ui::basic::SYS_CLOSE_OFF;
 const CLOSE_ON_TEX: &str = ragnarok_resources::ui::basic::SYS_CLOSE_ON;
 const CAT_PAW_TEX: &str = ragnarok_resources::ui::item::CAT_PAW_HAIRPIN;
@@ -42,8 +42,6 @@ const ROW_H: f32 = 34.0;
 const CLOSE_SIZE: f32 = 12.0;
 const RESIZE_SIZE: f32 = 13.0;
 const WIN_W: f32 = SLOT_MARGIN + (SLOT_W + SLOT_MARGIN) * HOTKEY_COLS as f32;
-/// Gap under the bar.
-const BOTTOM_MARGIN: f32 = 14.0;
 
 /// Physical keys, not the characters they print: a slot keeps its place on the
 /// keyboard on every layout.
@@ -103,21 +101,6 @@ fn slot_key(slot: usize) -> Option<KeyCode> {
     row.get(slot % HOTKEY_COLS).copied()
 }
 
-/// US names of the row key tables, position for position.
-const KEY_LABELS: [[&str; HOTKEY_COLS]; HOTKEY_ROWS] = [
-    ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"],
-    ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-    ["Q", "W", "E", "R", "T", "Y", "U", "I", "O"],
-    ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
-];
-
-/// US name of the key bound to `slot`, as shown on the slot itself.
-pub fn slot_key_label(slot: usize) -> Option<&'static str> {
-    KEY_LABELS
-        .get(slot / HOTKEY_COLS)
-        .map(|row| row[slot % HOTKEY_COLS])
-}
-
 /// Passive skills cost no SP, so they never fit.
 fn fits_hotkey_bar(level: i16, sp_cost: i16) -> bool {
     level > 0 && sp_cost > 0
@@ -133,52 +116,6 @@ fn slot_tooltip(key: Option<String>, body: Option<String>) -> Option<String> {
     }
 }
 
-/// 1px frame along the inside of a slot.
-fn draw_slot_frame(ui: &mut UiFrame, r: Rect) {
-    for (x, y, w, h) in [
-        (r.x, r.y, r.w, 1.0),
-        (r.x, r.y + r.h - 1.0, r.w, 1.0),
-        (r.x, r.y + 1.0, 1.0, r.h - 2.0),
-        (r.x + r.w - 1.0, r.y + 1.0, 1.0, r.h - 2.0),
-    ] {
-        let (v, idx) = draw::quad_vertices(x, y, w, h, PANEL_BORDER_DARK);
-        ui.draw_calls.push(DrawCall {
-            vertices: v.to_vec(),
-            indices: idx.to_vec(),
-            texture: TextureRef::White,
-        });
-    }
-}
-
-/// The bar is anchored: centered, just above the bottom gap.
-fn bar_rect(screen_w: f32, screen_h: f32, visible_rows: usize) -> Rect {
-    let h = visible_rows as f32 * ROW_H;
-    Rect::new(
-        ((screen_w - WIN_W) / 2.0).floor(),
-        screen_h - BOTTOM_MARGIN - h,
-        WIN_W,
-        h,
-    )
-}
-
-/// Top of a row. Row 0 is the bottom one, so adding rows never moves F1-F9.
-fn row_y(bar: Rect, row: usize) -> f32 {
-    bar.y + bar.h - (row + 1) as f32 * ROW_H
-}
-
-fn close_button_rect(bar: Rect, size: f32) -> Rect {
-    Rect::new(
-        bar.x + bar.w - size - 2.0,
-        bar.y + bar.h - size - SLOT_MARGIN,
-        size,
-        size,
-    )
-}
-
-fn resize_handle_rect(bar: Rect) -> Rect {
-    Rect::new(bar.x + bar.w - RESIZE_SIZE, bar.y, RESIZE_SIZE, RESIZE_SIZE)
-}
-
 pub struct HotkeyBarWindow {
     pub has_grf_textures: bool,
     pub chat_is_active: bool,
@@ -186,6 +123,8 @@ pub struct HotkeyBarWindow {
     /// dragged into a slot can resolve their icon and drop level. IDs are
     /// range-disjoint from player skills, so a flat list needs no source tag.
     pub companion_skills: Vec<SkillInfo>,
+    pub top_margin: f32,
+    bg_size: (f32, f32),
     close_size: (f32, f32),
     resize_start: Option<u8>,
     described_skill: Option<(SkillEnum, usize)>,
@@ -204,6 +143,8 @@ impl HotkeyBarWindow {
             has_grf_textures: false,
             chat_is_active: false,
             companion_skills: Vec::new(),
+            top_margin: 0.0,
+            bg_size: (0.0, 0.0),
             close_size: (0.0, 0.0),
             resize_start: None,
             described_skill: None,
@@ -445,13 +386,16 @@ impl Window for HotkeyBarWindow {
 
     fn set_texture_sizes(&mut self, size_fn: &dyn Fn(&str) -> Option<(u32, u32)>) {
         self.tooltip_container.set_texture_sizes(size_fn);
+        if let Some(size) = size_fn(BG_TEX) {
+            self.bg_size = (size.0 as f32, size.1 as f32);
+        }
         if let Some(size) = size_fn(CLOSE_OFF_TEX) {
             self.close_size = (size.0 as f32, size.1 as f32);
         }
     }
 
     fn grf_texture_paths() -> Vec<&'static str> {
-        let mut paths = vec![CLOSE_OFF_TEX, CLOSE_ON_TEX, CAT_PAW_TEX];
+        let mut paths = vec![BG_TEX, CLOSE_OFF_TEX, CLOSE_ON_TEX, CAT_PAW_TEX];
         paths.extend(DialogContainer::grf_texture_paths());
         paths
     }
@@ -476,23 +420,63 @@ impl InGameWindow for HotkeyBarWindow {
             return events;
         }
 
-        let win = bar_rect(ui.ctx.screen_width, ui.ctx.screen_height, visible_rows);
+        let win_h = visible_rows as f32 * ROW_H;
+        let default_x = (ui.ctx.screen_width - WIN_W) / 2.0;
+        let default_y = self.top_margin;
         ui.ensure_in_z_order_with(HOTKEY_BAR_WINDOW_ID, WindowOrder::Foreground);
-        // Registered as a window so it occludes what is under it; interacting
-        // with the whole bar keeps clicks between slots away from the world.
-        ui.window_fixed(HOTKEY_BAR_WINDOW_ID, win.w, win.h, win.x, win.y);
-        ui.interact(HOTKEY_BAR_WINDOW_ID, win);
+        let win = ui.window_at(
+            HOTKEY_BAR_WINDOW_ID,
+            WIN_W,
+            win_h,
+            win_h,
+            default_x,
+            default_y,
+        );
 
         let has_grf = self.has_grf_textures;
 
-        hud::draw_panel(ui, win);
+        if has_grf && self.bg_size.0 > 0.0 {
+            for row in 0..visible_rows {
+                let row_y = win.y + row as f32 * ROW_H;
+                let (v, idx) = draw::quad_vertices(win.x, row_y, WIN_W, ROW_H, [1.0; 4]);
+                ui.draw_calls.push(DrawCall {
+                    vertices: v.to_vec(),
+                    indices: idx.to_vec(),
+                    texture: TextureRef::Named(BG_TEX.to_string()),
+                });
+            }
+        } else {
+            crate::helper::fallback::panel(ui, win.x, win.y, WIN_W, win_h);
+        }
+
+        if has_grf {
+            let border_color = [0.3, 0.25, 0.2, 1.0];
+            for &(bx, by, bw, bh) in &[
+                (win.x, win.y, WIN_W, 1.0),
+                (win.x, win.y + win_h - 1.0, WIN_W, 1.0),
+                (win.x, win.y, 1.0, win_h),
+                (win.x + WIN_W - 1.0, win.y, 1.0, win_h),
+            ] {
+                let (v, idx) = draw::quad_vertices(bx, by, bw, bh, border_color);
+                ui.draw_calls.push(DrawCall {
+                    vertices: v.to_vec(),
+                    indices: idx.to_vec(),
+                    texture: TextureRef::White,
+                });
+            }
+        }
 
         let close_size = if has_grf {
             self.close_size.1.max(CLOSE_SIZE)
         } else {
             CLOSE_SIZE
         };
-        let close_rect = close_button_rect(win, close_size);
+        let close_rect = Rect::new(
+            win.x + WIN_W - close_size - 2.0,
+            win.y + SLOT_MARGIN,
+            close_size,
+            close_size,
+        );
         let close_resp = ui.interact(CLOSE_BTN_ID, close_rect);
         draw_sys_button(
             ui,
@@ -509,22 +493,45 @@ impl InGameWindow for HotkeyBarWindow {
             return events;
         }
 
-        let resize = ui.resize_handle(RESIZE_ID, resize_handle_rect(win));
+        let resize_rect = Rect::new(
+            win.x + WIN_W - RESIZE_SIZE,
+            win.y + win_h - RESIZE_SIZE,
+            RESIZE_SIZE,
+            RESIZE_SIZE,
+        );
+        let resize = ui.resize_handle(RESIZE_ID, resize_rect);
         if resize.started {
             self.resize_start = Some(visible_rows as u8);
+            ui.cancel_window_drag(HOTKEY_BAR_WINDOW_ID);
         }
         if resize.dragging
             && let Some(start_rows) = self.resize_start
         {
-            let new_rows = (start_rows as f32 - resize.delta_y / ROW_H).round() as i32;
+            let new_rows = (start_rows as f32 + resize.delta_y / ROW_H).round() as i32;
             let new_rows = new_rows.clamp(1, HOTKEY_ROWS as i32) as u8;
             if new_rows != visible_rows as u8 {
                 character.hotkeys.set_visible_rows(new_rows);
             }
         }
 
+        let tc = text_color(has_grf);
+
         for row in 0..visible_rows {
-            let row_y = row_y(win, row);
+            let row_y = win.y + row as f32 * ROW_H;
+
+            if row > 0 {
+                let sep_color = if has_grf {
+                    [0.6, 0.55, 0.5, 0.5]
+                } else {
+                    [0.3, 0.3, 0.4, 0.5]
+                };
+                let (v, idx) = draw::quad_vertices(win.x + 1.0, row_y, WIN_W - 2.0, 1.0, sep_color);
+                ui.draw_calls.push(DrawCall {
+                    vertices: v.to_vec(),
+                    indices: idx.to_vec(),
+                    texture: TextureRef::White,
+                });
+            }
 
             for col in 0..HOTKEY_COLS {
                 let slot_index = row * HOTKEY_COLS + col;
@@ -543,12 +550,13 @@ impl InGameWindow for HotkeyBarWindow {
                 let resp = ui.interact(slot_id, cell_rect);
 
                 if resp.hovered() {
+                    let hover_color = [0.71, 1.0, 0.71, 1.0];
                     let (v, idx) = draw::quad_vertices(
                         cell_rect.x + 1.0,
                         cell_rect.y,
                         cell_rect.w - 1.0,
                         cell_rect.h - SLOT_MARGIN * 2.0,
-                        BUTTON_HOVER,
+                        hover_color,
                     );
                     ui.draw_calls.push(DrawCall {
                         vertices: v.to_vec(),
@@ -557,6 +565,7 @@ impl InGameWindow for HotkeyBarWindow {
                     });
                 }
 
+                let label_color = [tc[0] * 0.6, tc[1] * 0.6, tc[2] * 0.6, tc[3]];
                 if let Some(icon_path) = self.slot_icon_path(content, character) {
                     let (v, idx) = draw::quad_vertices(
                         cell_rect.x + (SLOT_W - ICON_SIZE) / 2.0 - SLOT_MARGIN,
@@ -584,7 +593,7 @@ impl InGameWindow for HotkeyBarWindow {
                                 &TextOutline::cross(COUNT_OUTLINE_COLOR),
                             );
                         } else {
-                            ui.text(tx + 5.0, ty + 2.5, &count_text, TEXT);
+                            ui.text(tx + 5.0, ty + 2.5, &count_text, label_color);
                         }
                     }
 
@@ -646,18 +655,8 @@ impl InGameWindow for HotkeyBarWindow {
                             Some(icon_path),
                             (ICON_SIZE, ICON_SIZE),
                         );
+                        ui.cancel_window_drag(HOTKEY_BAR_WINDOW_ID);
                     }
-                }
-
-                draw_slot_frame(ui, cell_rect);
-                if let Some(label) = slot_key_label(slot_index) {
-                    ui.text_with_outline(
-                        cell_rect.x + 2.0,
-                        cell_rect.y + ui.atlas.ascent,
-                        label,
-                        TEXT_GOLD,
-                        &TextOutline::cross(colors::BLACK),
-                    );
                 }
 
                 if resp.right_clicked() {
@@ -742,11 +741,11 @@ impl InGameWindow for HotkeyBarWindow {
                 + (slot_index % HOTKEY_COLS) as f32 * SLOT_W
                 + (SLOT_W - ICON_SIZE) / 2.0
                 - SLOT_MARGIN;
-            let icon_y = row_y(win, slot_index / HOTKEY_COLS) + SLOT_PAD_Y;
+            let icon_y = win.y + (slot_index / HOTKEY_COLS) as f32 * ROW_H + SLOT_PAD_Y;
             let anchor_x = icon_x + ICON_SIZE / 2.0;
             let anchor_y = icon_y + ICON_SIZE / 2.0;
             let first_tooltip_call = ui.tooltip_draw_calls.len();
-            let mut tooltip_rect = if let Some(learned) = character.skills.get_skill(skill) {
+            let tooltip_rect = if let Some(learned) = character.skills.get_skill(skill) {
                 Some(draw_skill_tooltip(
                     ui,
                     &self.tooltip_container,
@@ -770,15 +769,7 @@ impl InGameWindow for HotkeyBarWindow {
                         )
                     })
             };
-            let mut pinned_calls = ui.tooltip_draw_calls.split_off(first_tooltip_call);
-            // The popup always sits above the bar, clear of the slots.
-            if let Some(rect) = &mut tooltip_rect {
-                let dy = (win.y - rect.h).max(0.0) - rect.y;
-                rect.y += dy;
-                for vertex in pinned_calls.iter_mut().flat_map(|call| &mut call.vertices) {
-                    vertex.position[1] += dy;
-                }
-            }
+            let pinned_calls = ui.tooltip_draw_calls.split_off(first_tooltip_call);
             ui.draw_calls.extend(pinned_calls);
             match tooltip_rect {
                 Some(rect) => {
@@ -851,7 +842,6 @@ mod tests {
     use models::enums::item::ItemType;
     use ragnarok_game::character::Character;
     use ragnarok_game::data_table::DataTable;
-    use ragnarok_game::hotkey::HOTKEY_TOTAL;
     use ragnarok_game::item::Item;
     use ragnarok_game::skill::{SkillData, SkillTargetType};
     use ragnarok_ui::context::UiContext;
@@ -897,30 +887,6 @@ mod tests {
             upgradable: false,
             skill_target_type: SkillTargetType::Target,
         });
-    }
-
-    #[test]
-    fn slot_key_label_names_the_key_of_every_slot() {
-        assert_eq!(slot_key_label(0), Some("F1"));
-        assert_eq!(slot_key_label(9), Some("1"));
-        assert_eq!(slot_key_label(18), Some("Q"));
-        assert_eq!(slot_key_label(27), Some("A"));
-        assert_eq!(slot_key_label(HOTKEY_TOTAL - 1), Some("L"));
-        assert_eq!(slot_key_label(HOTKEY_TOTAL), None);
-        assert_eq!(slot_key_label(usize::MAX), None);
-    }
-
-    /// The painted label and the key that triggers the slot must not drift apart.
-    #[test]
-    fn slot_key_label_matches_the_bound_key() {
-        let us = KeyLabels::from_map(std::collections::HashMap::new());
-        for slot in 0..HOTKEY_TOTAL {
-            assert_eq!(
-                slot_key_label(slot).map(str::to_string),
-                slot_key(slot).map(|code| us.display(code)),
-                "slot {slot}"
-            );
-        }
     }
 
     #[test]
@@ -1013,7 +979,7 @@ mod tests {
             if let Some(col) = right_click_col {
                 ctx.mouse_x =
                     (800.0 - WIN_W) / 2.0 + 2.0 * SLOT_MARGIN + col as f32 * SLOT_W + 10.0;
-                ctx.mouse_y = 600.0 - 14.0 - ROW_H + SLOT_PAD_Y + 10.0;
+                ctx.mouse_y = SLOT_PAD_Y + 10.0;
                 ctx.mouse_right_clicked = true;
             }
             let mut ui = test_frame(&mut ctx, &mut state);
@@ -1262,545 +1228,5 @@ mod tests {
             bar.slot_count_text(HotkeySlotContent::Item { item_id: 501 }, &empty),
             None
         );
-    }
-
-    // Geometry on 800x600: the 308px bar starts at x = 246 and ends at y = 586.
-    const BAR_X: f32 = 246.0;
-    const BAR_BOTTOM: f32 = 586.0;
-
-    /// Center of the slot in `column` of the `row`-th row counted from the bottom.
-    fn slot_center(row: usize, column: usize) -> (f32, f32) {
-        (
-            BAR_X + 4.0 + column as f32 * 32.0 + 14.0,
-            BAR_BOTTOM - (row + 1) as f32 * 34.0 + 5.0 + 14.0,
-        )
-    }
-
-    #[derive(Clone, Copy, Default)]
-    struct Mouse {
-        clicked: bool,
-        right_clicked: bool,
-        down: bool,
-    }
-
-    const HOVER: Mouse = Mouse {
-        clicked: false,
-        right_clicked: false,
-        down: false,
-    };
-    const PRESS: Mouse = Mouse {
-        clicked: true,
-        right_clicked: false,
-        down: true,
-    };
-    const HOLD: Mouse = Mouse {
-        clicked: false,
-        right_clicked: false,
-        down: true,
-    };
-    const RIGHT_CLICK: Mouse = Mouse {
-        clicked: false,
-        right_clicked: true,
-        down: false,
-    };
-
-    /// A bar with the potion at index 1 on slot 0 and another at index 2 on slot 9.
-    struct Bench {
-        bar: HotkeyBarWindow,
-        character: Character,
-        state: StateCache,
-        screen: (f32, f32),
-    }
-
-    impl Bench {
-        fn on_screen(rows: u8, screen: (f32, f32)) -> Self {
-            Self {
-                screen,
-                ..Self::new(rows)
-            }
-        }
-
-        fn new(rows: u8) -> Self {
-            let mut character = Character::new();
-            character.inventory.add_item(potion(1, 3));
-            character.inventory.add_item(Item {
-                item_id: 502,
-                ..potion(2, 3)
-            });
-            character.hotkeys.set_visible_rows(rows);
-            character
-                .hotkeys
-                .set_slot(0, HotkeySlotContent::Item { item_id: 501 });
-            character
-                .hotkeys
-                .set_slot(HOTKEY_COLS, HotkeySlotContent::Item { item_id: 502 });
-            Self {
-                bar: HotkeyBarWindow::new(),
-                character,
-                state: StateCache::new(),
-                screen: (800.0, 600.0),
-            }
-        }
-
-        /// Builds one frame and returns the events and whether the pointer was taken.
-        fn frame(&mut self, (x, y): (f32, f32), mouse: Mouse) -> (Vec<GameEvent>, bool) {
-            let mut ctx = UiContext::new(self.screen.0, self.screen.1);
-            ctx.mouse_x = x;
-            ctx.mouse_y = y;
-            ctx.mouse_clicked = mouse.clicked;
-            ctx.mouse_right_clicked = mouse.right_clicked;
-            ctx.mouse_down = mouse.down;
-            let mut ui = test_frame(&mut ctx, &mut self.state);
-            // As in the game loop: last frame's popup layers block what is under them.
-            let z_order = ui.get_z_order();
-            ui.compute_hovered_window(&z_order);
-            let events = self.bar.build(
-                &mut ui,
-                &mut crate::BuildCtx::test(&mut self.character, &DataTable::default()),
-            );
-            (events, ui.any_hovered)
-        }
-
-        /// Item index asked about by a right click at `point`.
-        fn item_at(&mut self, point: (f32, f32)) -> Option<u16> {
-            match self.frame(point, RIGHT_CLICK).0.as_slice() {
-                [GameEvent::ShowItemInfo { index }] => Some(*index),
-                [] => None,
-                other => panic!("{other:?}"),
-            }
-        }
-
-        /// Top and bottom of what the pinned popup adds to the bar's drawing.
-        fn popup_extent(&mut self) -> (f32, f32) {
-            let pinned = self.bar.described_skill.take();
-            let bar_only = self.draw_vertex_ys().1;
-            self.bar.described_skill = pinned;
-            assert!(self.bar.described_skill.is_some(), "no skill is pinned");
-            let (ys, _) = self.draw_vertex_ys();
-            ys[bar_only..]
-                .iter()
-                .flatten()
-                .fold((f32::MAX, f32::MIN), |(top, bottom), &y| {
-                    (top.min(y), bottom.max(y))
-                })
-        }
-
-        /// Vertex heights of each draw call of one idle frame, and their number.
-        fn draw_vertex_ys(&mut self) -> (Vec<Vec<f32>>, usize) {
-            let mut ctx = UiContext::new(self.screen.0, self.screen.1);
-            let mut ui = test_frame(&mut ctx, &mut self.state);
-            self.bar.build(
-                &mut ui,
-                &mut crate::BuildCtx::test(&mut self.character, &DataTable::default()),
-            );
-            let ys: Vec<Vec<f32>> = ui
-                .draw_calls
-                .iter()
-                .map(|call| call.vertices.iter().map(|v| v.position[1]).collect())
-                .collect();
-            let calls = ys.len();
-            (ys, calls)
-        }
-
-        /// Pins the popup of a Fire Bolt placed on `slot` by right clicking it.
-        fn pin_skill_on(&mut self, slot: usize) {
-            learn(&mut self.character, SkillEnum::MgFirebolt, 5, 12);
-            self.character.hotkeys.set_slot(
-                slot,
-                HotkeySlotContent::Skill {
-                    skill: SkillEnum::MgFirebolt,
-                    level: 0,
-                },
-            );
-            let bar = bar_rect(self.screen.0, self.screen.1, self.rows().into());
-            let center = (
-                bar.x + 4.0 + (slot % HOTKEY_COLS) as f32 * 32.0 + 14.0,
-                row_y(bar, slot / HOTKEY_COLS) + 5.0 + 14.0,
-            );
-            self.frame(center, RIGHT_CLICK);
-            assert!(self.bar.described_skill.is_some());
-        }
-
-        fn rows(&self) -> u8 {
-            self.character.hotkeys.visible_rows()
-        }
-
-        /// Presses the resize handle and moves the pointer by `dy` while held.
-        fn drag_handle_by(&mut self, dy: f32) {
-            let top = BAR_BOTTOM - self.rows() as f32 * 34.0;
-            let handle = (BAR_X + 308.0 - 6.0, top + 6.0);
-            self.frame(handle, PRESS);
-            self.frame((handle.0, handle.1 + dy), HOLD);
-            self.frame((handle.0, handle.1 + dy), HOVER);
-        }
-    }
-
-    #[test]
-    fn the_bar_is_centered_with_its_bottom_above_the_exp_bar() {
-        let bar = bar_rect(1024.0, 768.0, 1);
-        assert!((bar.x - (1024.0 - (bar.x + bar.w))).abs() <= 1.0);
-        assert_eq!((bar.w, bar.h), (WIN_W, ROW_H));
-        assert_eq!(bar.y + bar.h, 768.0 - 14.0);
-    }
-
-    #[test]
-    fn row_zero_is_the_bottom_row_and_the_second_row_sits_above_it() {
-        let mut bench = Bench::new(2);
-        assert_eq!(bench.item_at(slot_center(0, 0)), Some(1));
-        assert_eq!(bench.item_at(slot_center(1, 0)), Some(2));
-    }
-
-    #[test]
-    fn adding_a_row_does_not_move_slot_zero() {
-        let mut bench = Bench::new(1);
-        assert_eq!(bench.item_at(slot_center(0, 0)), Some(1));
-        assert_eq!(bench.item_at(slot_center(1, 0)), None);
-
-        bench.character.hotkeys.set_visible_rows(2);
-
-        assert_eq!(bench.item_at(slot_center(0, 0)), Some(1));
-        assert_eq!(bench.item_at(slot_center(1, 0)), Some(2));
-    }
-
-    #[test]
-    fn the_bar_cannot_be_dragged_away() {
-        let mut bench = Bench::new(1);
-        // The free column right of the slots, between the two buttons.
-        let background = (BAR_X + 292.0, BAR_BOTTOM - 17.0);
-        bench.frame(background, PRESS);
-        bench.frame((100.0, 100.0), HOLD);
-        bench.frame((100.0, 100.0), HOVER);
-
-        assert_eq!(bench.item_at(slot_center(0, 0)), Some(1));
-    }
-
-    #[test]
-    fn the_bar_keeps_the_pointer_from_the_world_only_inside_its_rect() {
-        let mut bench = Bench::new(1);
-        let x = BAR_X + 292.0;
-        assert!(bench.frame((x, BAR_BOTTOM - 17.0), HOVER).1);
-        assert!(!bench.frame((x, BAR_BOTTOM - 34.0 - 3.0), HOVER).1);
-        assert!(!bench.frame((x, BAR_BOTTOM + 3.0), HOVER).1);
-    }
-
-    #[test]
-    fn the_bar_is_the_hovered_window_over_one_underneath() {
-        const UNDER: WidgetId = WidgetId(1);
-        let mut bench = Bench::new(1);
-        let (x, y) = (BAR_X + 292.0, BAR_BOTTOM - 17.0);
-        let mut hovered = None;
-        for _ in 0..2 {
-            let mut ctx = UiContext::new(800.0, 600.0);
-            ctx.mouse_x = x;
-            ctx.mouse_y = y;
-            let mut ui = test_frame(&mut ctx, &mut bench.state);
-            let z_order = ui.get_z_order();
-            ui.compute_hovered_window(&z_order);
-            hovered = ui.hovered_window();
-            ui.window_fixed(UNDER, 800.0, 600.0, 0.0, 0.0);
-            bench.bar.build(
-                &mut ui,
-                &mut crate::BuildCtx::test(&mut bench.character, &DataTable::default()),
-            );
-        }
-        assert_eq!(hovered, Some(HOTKEY_BAR_WINDOW_ID));
-    }
-
-    #[test]
-    fn dragging_the_handle_up_adds_rows_up_to_the_maximum() {
-        let mut bench = Bench::new(1);
-        bench.drag_handle_by(-ROW_H);
-        assert_eq!(bench.rows(), 2);
-
-        let mut bench = Bench::new(1);
-        bench.drag_handle_by(-10.0 * ROW_H);
-        assert_eq!(bench.rows(), HOTKEY_ROWS as u8);
-    }
-
-    #[test]
-    fn dragging_the_handle_down_removes_rows_but_keeps_one() {
-        let mut bench = Bench::new(3);
-        bench.drag_handle_by(ROW_H);
-        assert_eq!(bench.rows(), 2);
-
-        let mut bench = Bench::new(1);
-        bench.drag_handle_by(ROW_H);
-        assert_eq!(bench.rows(), 1);
-    }
-
-    #[test]
-    fn the_close_button_at_the_bottom_right_hides_the_bar() {
-        let mut bench = Bench::new(2);
-        bench.frame((BAR_X + 308.0 - 8.0, BAR_BOTTOM - 8.0), PRESS);
-        assert_eq!(bench.rows(), 0);
-    }
-
-    #[test]
-    fn the_resize_handle_and_close_button_do_not_overlap_on_one_row() {
-        let bar = bar_rect(800.0, 600.0, 1);
-        let handle = resize_handle_rect(bar);
-        let close = close_button_rect(bar, CLOSE_SIZE);
-
-        assert_eq!((handle.y, handle.x + handle.w), (bar.y, bar.x + bar.w));
-        assert_eq!(close.y + close.h, bar.y + bar.h - SLOT_MARGIN);
-        assert!(handle.y + handle.h <= close.y);
-    }
-
-    #[test]
-    fn the_pinned_skill_popup_stays_on_screen_and_off_the_slots() {
-        let mut bench = Bench::new(1);
-        learn(&mut bench.character, SkillEnum::MgFirebolt, 5, 12);
-        bench.character.hotkeys.set_slot(
-            0,
-            HotkeySlotContent::Skill {
-                skill: SkillEnum::MgFirebolt,
-                level: 0,
-            },
-        );
-        bench
-            .character
-            .hotkeys
-            .set_slot(1, HotkeySlotContent::Item { item_id: 502 });
-        bench.frame(slot_center(0, 0), RIGHT_CLICK);
-
-        let mut ctx = UiContext::new(800.0, 600.0);
-        let mut ui = test_frame(&mut ctx, &mut bench.state);
-        bench.bar.build(
-            &mut ui,
-            &mut crate::BuildCtx::test(&mut bench.character, &DataTable::default()),
-        );
-        let lowest = ui
-            .draw_calls
-            .iter()
-            .flat_map(|call| &call.vertices)
-            .map(|v| v.position[1])
-            .fold(0.0f32, f32::max);
-        assert!(lowest <= 600.0, "drawn down to y = {lowest}");
-
-        // The popup is a popup layer: a slot it covered would ignore the click.
-        assert_eq!(bench.item_at(slot_center(0, 1)), Some(2));
-    }
-
-    // RO QA adversarial tests (PL-33, PR #20).
-
-    /// One continuous drag, several frames: the handle moves up as rows are
-    /// added, so the drag must follow the pointer, not the handle rect.
-    #[test]
-    fn one_slow_drag_follows_the_pointer_up_and_back_down() {
-        let mut bench = Bench::new(1);
-        let handle = (BAR_X + 308.0 - 6.0, BAR_BOTTOM - 34.0 + 6.0);
-        bench.frame(handle, PRESS);
-
-        bench.frame((handle.0, handle.1 - 0.4 * ROW_H), HOLD);
-        assert_eq!(bench.rows(), 1, "less than half a row does not add one");
-        bench.frame((handle.0, handle.1 - 0.6 * ROW_H), HOLD);
-        assert_eq!(bench.rows(), 2);
-        bench.frame((handle.0, handle.1 - 2.0 * ROW_H), HOLD);
-        assert_eq!(bench.rows(), 3);
-        bench.frame((handle.0, handle.1 + 5.0 * ROW_H), HOLD);
-        assert_eq!(bench.rows(), 1, "back below the start clamps to one row");
-        bench.frame((handle.0, handle.1 - 1.0 * ROW_H), HOLD);
-        assert_eq!(bench.rows(), 2);
-
-        // Released: moving the pointer no longer resizes.
-        bench.frame((handle.0, handle.1 - 1.0 * ROW_H), HOVER);
-        bench.frame((handle.0, handle.1 - 3.0 * ROW_H), HOVER);
-        assert_eq!(bench.rows(), 2);
-    }
-
-    /// The pinned popup is still shown after it moved above the bar, and its
-    /// close button moved with it.
-    #[test]
-    fn the_moved_skill_popup_is_drawn_above_the_bar_and_closes_from_there() {
-        let mut bench = Bench::new(1);
-        learn(&mut bench.character, SkillEnum::MgFirebolt, 5, 12);
-        bench.character.hotkeys.set_slot(
-            0,
-            HotkeySlotContent::Skill {
-                skill: SkillEnum::MgFirebolt,
-                level: 0,
-            },
-        );
-        bench.frame(slot_center(0, 0), RIGHT_CLICK);
-        assert!(bench.bar.described_skill.is_some());
-
-        let bar_top = BAR_BOTTOM - ROW_H;
-        let mut ctx = UiContext::new(800.0, 600.0);
-        let mut ui = test_frame(&mut ctx, &mut bench.state);
-        bench.bar.build(
-            &mut ui,
-            &mut crate::BuildCtx::test(&mut bench.character, &DataTable::default()),
-        );
-        let above: Vec<[f32; 2]> = ui
-            .draw_calls
-            .iter()
-            .flat_map(|call| &call.vertices)
-            .map(|v| [v.position[0], v.position[1]])
-            .filter(|p| p[1] < bar_top)
-            .collect();
-        assert!(!above.is_empty(), "nothing is drawn above the bar");
-        let top = above.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
-        let right = above.iter().map(|p| p[0]).fold(0.0f32, f32::max);
-        assert!(top >= 0.0, "popup top at {top}");
-        drop(ui);
-
-        // Just above slot 0 the popup takes the pointer; the world does not get it.
-        assert!(bench.frame((slot_center(0, 0).0, bar_top - 3.0), HOVER).1);
-
-        // Its close button sits in its new top-right corner.
-        bench.frame((right - 3.0 - 6.0, top + 3.0 + 6.0), PRESS);
-        assert!(bench.bar.described_skill.is_none());
-    }
-
-    #[test]
-    fn the_skill_popup_opens_above_the_bar_even_when_it_would_fit_below() {
-        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
-        bench
-            .character
-            .hotkeys
-            .set_slot(HOTKEY_COLS * 2, HotkeySlotContent::Item { item_id: 502 });
-        bench.pin_skill_on(HOTKEY_COLS * 3);
-        let bar = bar_rect(1024.0, 768.0, 4);
-
-        let (_, bottom) = bench.popup_extent();
-        assert!(bottom <= bar.y, "popup bottom {bottom}, bar top {}", bar.y);
-
-        // Slot 18, right under the pinned slot, takes the click again.
-        let under = (bar.x + 24.0, row_y(bar, 2) + 5.0 + 14.0);
-        assert_eq!(bench.item_at(under), Some(2));
-    }
-
-    #[test]
-    fn a_skill_popup_taller_than_the_room_above_the_bar_stops_at_the_screen_top() {
-        let mut bench = Bench::on_screen(4, (800.0, 170.0));
-        bench.pin_skill_on(HOTKEY_COLS * 3);
-        let bar = bar_rect(800.0, 170.0, 4);
-
-        let (top, bottom) = bench.popup_extent();
-        assert!(bottom - top > bar.y, "the popup must not fit above the bar");
-        assert_eq!(top, 0.0);
-    }
-
-    // RO QA adversarial tests (PL-39, PR #21).
-
-    /// The popup is a popup layer, so a slot it still covered would swallow
-    /// the click. Every slot of the column under a top-row popup must answer,
-    /// not only the one right below it.
-    #[test]
-    fn qa_every_row_under_a_top_row_popup_takes_clicks_on_a_tall_screen() {
-        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
-        for row in 0..3 {
-            bench
-                .character
-                .hotkeys
-                .set_slot(HOTKEY_COLS * row, HotkeySlotContent::Item { item_id: 502 });
-        }
-        bench.pin_skill_on(HOTKEY_COLS * 3);
-        let bar = bar_rect(1024.0, 768.0, 4);
-
-        for row in 0..3 {
-            let point = (bar.x + 24.0, row_y(bar, row) + 5.0 + 14.0);
-            assert_eq!(bench.item_at(point), Some(2), "row {row}");
-        }
-        assert!(
-            bench.bar.described_skill.is_some(),
-            "a slot click unpinned it"
-        );
-    }
-
-    /// A skill pinned from the bottom row of a 4-row bar opens above the
-    /// whole bar, not just above its own row.
-    #[test]
-    fn qa_a_bottom_row_popup_clears_every_row_of_a_tall_bar() {
-        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
-        bench
-            .character
-            .hotkeys
-            .set_slot(HOTKEY_COLS * 3, HotkeySlotContent::Item { item_id: 502 });
-        bench.pin_skill_on(0);
-        let bar = bar_rect(1024.0, 768.0, 4);
-
-        let (top, bottom) = bench.popup_extent();
-        assert!(top >= 0.0, "popup top {top}");
-        assert!(bottom <= bar.y, "popup bottom {bottom}, bar top {}", bar.y);
-        let top_row = (bar.x + 24.0, row_y(bar, 3) + 5.0 + 14.0);
-        assert_eq!(bench.item_at(top_row), Some(2));
-    }
-
-    /// On a tall screen the popup moves although it fits below; its close
-    /// button must move with it, and pressing it unpins the skill.
-    #[test]
-    fn qa_the_close_button_follows_a_popup_that_fit_below() {
-        let mut bench = Bench::on_screen(4, (1024.0, 768.0));
-        bench.pin_skill_on(HOTKEY_COLS * 3);
-        let bar = bar_rect(1024.0, 768.0, 4);
-
-        let mut ctx = UiContext::new(1024.0, 768.0);
-        let mut ui = test_frame(&mut ctx, &mut bench.state);
-        bench.bar.build(
-            &mut ui,
-            &mut crate::BuildCtx::test(&mut bench.character, &DataTable::default()),
-        );
-        let above: Vec<[f32; 2]> = ui
-            .draw_calls
-            .iter()
-            .flat_map(|call| &call.vertices)
-            .map(|v| [v.position[0], v.position[1]])
-            .filter(|p| p[1] < bar.y)
-            .collect();
-        drop(ui);
-        assert!(!above.is_empty(), "nothing is drawn above the bar");
-        let top = above.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
-        let right = above.iter().map(|p| p[0]).fold(0.0f32, f32::max);
-
-        bench.frame((right - 3.0 - 6.0, top + 3.0 + 6.0), PRESS);
-        assert!(bench.bar.described_skill.is_none());
-    }
-
-    /// A screen shorter than the bar puts the bar's top above y = 0. The
-    /// popup is clamped to the screen top instead of going negative.
-    #[test]
-    fn qa_a_bar_taller_than_the_screen_keeps_the_popup_at_the_top() {
-        let mut bench = Bench::on_screen(4, (800.0, 100.0));
-        bench.pin_skill_on(HOTKEY_COLS * 3);
-        assert!(bar_rect(800.0, 100.0, 4).y < 0.0);
-
-        let (top, _) = bench.popup_extent();
-        assert_eq!(top, 0.0);
-    }
-
-    /// `HUD_BOTTOM_RESERVED` is a plain number in the HUD helper. If the bar's
-    /// margin or row height grows, the chat default must not slide under it.
-    #[test]
-    fn qa_the_reserved_bottom_strip_covers_a_one_row_bar() {
-        use crate::helper::hud::HUD_BOTTOM_RESERVED;
-        const {
-            assert!(HUD_BOTTOM_RESERVED >= BOTTOM_MARGIN + ROW_H);
-        }
-        for (w, h) in [(800.0, 600.0), (1024.0, 768.0), (1920.0, 1080.0)] {
-            assert!(bar_rect(w, h, 1).y >= h - HUD_BOTTOM_RESERVED, "{w}x{h}");
-        }
-    }
-
-    #[test]
-    fn the_bar_is_centered_with_a_bottom_gap_on_any_screen_and_row_count() {
-        for (w, h) in [
-            (800.0, 600.0),
-            (1024.0, 768.0),
-            (1025.0, 769.0),
-            (1920.0, 1080.0),
-        ] {
-            for rows in 1..=HOTKEY_ROWS {
-                let bar = bar_rect(w, h, rows);
-                assert!(
-                    (bar.x - (w - (bar.x + bar.w))).abs() <= 1.0,
-                    "{w}x{h} {rows}"
-                );
-                assert_eq!(bar.y + bar.h, h - 14.0, "{w}x{h} {rows}");
-                assert_eq!(bar.h, rows as f32 * ROW_H);
-                assert_eq!(row_y(bar, 0), h - 14.0 - ROW_H, "F1-F9 stay put");
-                assert_eq!(row_y(bar, rows - 1), bar.y, "the last row is on top");
-            }
-        }
     }
 }

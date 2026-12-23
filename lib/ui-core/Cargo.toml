@@ -1,7 +1,8 @@
 [package]
 name = "ragnarok-ui"
 version = "0.1.0"
-edition = "2024"
+edition.workspace = true
+rust-version.workspace = true
 
 [features]
 test-support = []
@@ -16,3 +17,6 @@ arboard = { version = "3", features = ["wayland-data-control"] }
 wayland-client = { workspace = true }
 xkbcommon-dl = { workspace = true }
 x11rb = { workspace = true }
+
+[lints]
+workspace = true

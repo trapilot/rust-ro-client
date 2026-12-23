@@ -366,7 +366,6 @@ impl HomunWindow {
         events
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn accessory(
         &self,
         ui: &mut UiFrame,

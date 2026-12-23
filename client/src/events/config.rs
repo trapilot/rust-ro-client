@@ -90,10 +90,11 @@ impl App {
         self.game.prefs.self_config.refuse_party_invite = refuse_party_invite;
 
         if let Some(window) = &self.window
-            && fullscreen_changed
-        {
-            window.set_fullscreen(fullscreen.then(|| winit::window::Fullscreen::Borderless(None)));
-        }
+            && fullscreen_changed {
+                window.set_fullscreen(
+                    fullscreen.then(|| winit::window::Fullscreen::Borderless(None)),
+                );
+            }
         if ui_scale_changed {
             let new_dpi = ui_scale / 100.0;
             if let Some(renderer) = &mut self.renderer {

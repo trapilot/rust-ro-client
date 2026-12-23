@@ -40,6 +40,7 @@ pub struct Gallery {
     thumbs: HashMap<String, Option<egui::TextureHandle>>,
 }
 
+
 impl Gallery {
     pub fn clear(&mut self) {
         self.thumbs.clear();

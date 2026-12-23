@@ -142,10 +142,10 @@ impl QuestLog {
                 .objectives
                 .iter_mut()
                 .find(|o| o.mob_id == entry.mob_id)
-        {
-            obj.current = entry.current;
-            obj.required = entry.required;
-        }
+            {
+                obj.current = entry.current;
+                obj.required = entry.required;
+            }
     }
 }
 

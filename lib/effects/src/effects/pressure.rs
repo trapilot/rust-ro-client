@@ -2,9 +2,9 @@ use crate::draw::{BlendKind, EffectDrawList, EffectPrimitiveDraw, EffectStatus};
 use crate::effect_trait::{CameraShake, Effect, EffectRenderCtx, EffectUpdateCtx};
 
 pub const TEXTURES: &[&str] = &[
-    "user_interface/item/condensed_red_potion.bmp",
-    "user_interface/item/condensed_yellow_potion.bmp",
-    "user_interface/item/condensed_white_potion.bmp",
+    "유저인터페이스/item/레드슬림포션.bmp",
+    "유저인터페이스/item/옐로우슬림포션.bmp",
+    "유저인터페이스/item/화이트슬림포션.bmp",
     "bbbb.bmp",
     "cross_old.bmp",
     "explosive_1_128.bmp",
@@ -63,7 +63,7 @@ pub struct PressureParams {
 }
 
 pub const SLIM: PressureParams = PressureParams {
-    icon_texture: "user_interface/item/condensed_red_potion.bmp",
+    icon_texture: "유저인터페이스/item/레드슬림포션.bmp",
     icon_tint: WHITE,
     ring_tint: RING_RED,
     drop_y: -80.0,
@@ -75,7 +75,7 @@ pub const SLIM: PressureParams = PressureParams {
     quake: false,
 };
 pub const SLIM2: PressureParams = PressureParams {
-    icon_texture: "user_interface/item/condensed_yellow_potion.bmp",
+    icon_texture: "유저인터페이스/item/옐로우슬림포션.bmp",
     icon_tint: WHITE,
     ring_tint: RING_YELLOW,
     drop_y: -80.0,
@@ -87,7 +87,7 @@ pub const SLIM2: PressureParams = PressureParams {
     quake: false,
 };
 pub const SLIM3: PressureParams = PressureParams {
-    icon_texture: "user_interface/item/condensed_white_potion.bmp",
+    icon_texture: "유저인터페이스/item/화이트슬림포션.bmp",
     icon_tint: WHITE,
     ring_tint: WHITE,
     drop_y: -80.0,
@@ -243,34 +243,35 @@ impl Effect for PressureEffect {
         }
 
         if let Some(age) = self.ring_age()
-            && age < RING_LIFE_FRAMES
-        {
-            let distance = RING_START_DISTANCE * RING_GROWTH_PER_FRAME.powf(age);
-            let alpha = if age < RING_FADE_IN_FRAMES {
-                RING_PEAK_ALPHA * (age / RING_FADE_IN_FRAMES)
-            } else {
-                RING_PEAK_ALPHA
-                    * (1.0 - (age - RING_FADE_IN_FRAMES) / (RING_LIFE_FRAMES - RING_FADE_IN_FRAMES))
-            };
-            let r = distance * RING_CORNER_FACTOR;
-            let y = self.impact[1] + RING_Y_OFFSET;
-            let mut corners = [[0.0_f32; 3]; 4];
-            for (i, c) in corners.iter_mut().enumerate() {
-                let (s, cs) = (i as f32 * 90.0).to_radians().sin_cos();
-                *c = [self.impact[0] + cs * r, y, self.impact[2] + s * r];
+            && age < RING_LIFE_FRAMES {
+                let distance = RING_START_DISTANCE * RING_GROWTH_PER_FRAME.powf(age);
+                let alpha = if age < RING_FADE_IN_FRAMES {
+                    RING_PEAK_ALPHA * (age / RING_FADE_IN_FRAMES)
+                } else {
+                    RING_PEAK_ALPHA
+                        * (1.0
+                            - (age - RING_FADE_IN_FRAMES)
+                                / (RING_LIFE_FRAMES - RING_FADE_IN_FRAMES))
+                };
+                let r = distance * RING_CORNER_FACTOR;
+                let y = self.impact[1] + RING_Y_OFFSET;
+                let mut corners = [[0.0_f32; 3]; 4];
+                for (i, c) in corners.iter_mut().enumerate() {
+                    let (s, cs) = (i as f32 * 90.0).to_radians().sin_cos();
+                    *c = [self.impact[0] + cs * r, y, self.impact[2] + s * r];
+                }
+                let t = self.params.ring_tint;
+                for _ in 0..self.params.ring_draws {
+                    out.push(EffectPrimitiveDraw::WorldQuad {
+                        corners,
+                        uv: [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
+                        texture: self.params.ring_texture,
+                        color: [t[0], t[1], t[2], alpha.max(0.0)],
+                        blend: BlendKind::Additive,
+                        no_depth: false,
+                    });
+                }
             }
-            let t = self.params.ring_tint;
-            for _ in 0..self.params.ring_draws {
-                out.push(EffectPrimitiveDraw::WorldQuad {
-                    corners,
-                    uv: [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
-                    texture: self.params.ring_texture,
-                    color: [t[0], t[1], t[2], alpha.max(0.0)],
-                    blend: BlendKind::Additive,
-                    no_depth: false,
-                });
-            }
-        }
     }
 
     fn take_camera_shake(&mut self) -> Option<CameraShake> {

@@ -1,7 +1,6 @@
 use crate::ui::escape::EscapeState;
 use ragnarok_ui::frame::WidgetId;
 use ragnarok_ui_component::InGameWindow;
-use ragnarok_ui_component::game::auto_play::{AUTO_PLAY_WINDOW_ID, AutoPlayWindow};
 use ragnarok_ui_component::game::basic_info_window::BASIC_INFO_WINDOW_ID;
 use ragnarok_ui_component::game::basic_info_window::BasicInfoWindow;
 use ragnarok_ui_component::game::book_window::BOOK_WINDOW_ID;
@@ -11,9 +10,6 @@ use ragnarok_ui_component::game::cart_select_window::CART_SELECT_WINDOW_ID;
 use ragnarok_ui_component::game::cart_select_window::CartSelectWindow;
 use ragnarok_ui_component::game::cart_window::CART_WINDOW_ID;
 use ragnarok_ui_component::game::cart_window::CartWindow;
-use ragnarok_ui_component::game::character_info_window::{
-    CHARACTER_INFO_WINDOW_ID, CharacterInfoWindow,
-};
 use ragnarok_ui_component::game::chat_room_create_window::CHAT_ROOM_CREATE_WINDOW_ID;
 use ragnarok_ui_component::game::chat_room_create_window::ChatRoomCreateWindow;
 use ragnarok_ui_component::game::chat_room_member_window::CHAT_ROOM_MEMBER_WINDOW_ID;
@@ -43,7 +39,6 @@ use ragnarok_ui_component::game::homun_window::HomunWindow;
 use ragnarok_ui_component::game::hotkey_bar::HotkeyBarWindow;
 use ragnarok_ui_component::game::hotkey_config_window::HOTKEY_CONFIG_WINDOW_ID;
 use ragnarok_ui_component::game::hotkey_config_window::HotkeyConfigWindow;
-use ragnarok_ui_component::game::hud_menu::{HUD_MENU_WINDOW_ID, HudMenuWindow};
 use ragnarok_ui_component::game::inventory_window::INV_WINDOW_ID;
 use ragnarok_ui_component::game::inventory_window::InventoryWindow;
 use ragnarok_ui_component::game::item_info_window::ItemInfoWindow;
@@ -55,8 +50,6 @@ use ragnarok_ui_component::game::mailbox_window::MailboxWindow;
 use ragnarok_ui_component::game::make_item_window::MAKE_ITEM_WINDOW_ID;
 use ragnarok_ui_component::game::make_item_window::MakeItemWindow;
 use ragnarok_ui_component::game::map_missing_window::MapMissingWindow;
-use ragnarok_ui_component::game::mentorship_window::MENTORSHIP_WINDOW_ID;
-use ragnarok_ui_component::game::mentorship_window::MentorshipWindow;
 use ragnarok_ui_component::game::mercenary_skill_window::MERCENARY_SKILL_WINDOW_ID;
 use ragnarok_ui_component::game::mercenary_skill_window::MercenarySkillWindow;
 use ragnarok_ui_component::game::mercenary_window::MERCENARY_WINDOW_ID;
@@ -72,10 +65,8 @@ use ragnarok_ui_component::game::party_friends_window::PARTY_FRIENDS_WINDOW_ID;
 use ragnarok_ui_component::game::party_friends_window::PartyFriendsWindow;
 use ragnarok_ui_component::game::party_helper_window::PARTY_HELPER_WINDOW_ID;
 use ragnarok_ui_component::game::party_helper_window::PartyHelperWindow;
-use ragnarok_ui_component::game::party_hud::{PARTY_HUD_WINDOW_ID, PartyHudWindow};
 use ragnarok_ui_component::game::pet_window::PET_WINDOW_ID;
 use ragnarok_ui_component::game::pet_window::PetWindow;
-use ragnarok_ui_component::game::quest_tracker::{QUEST_TRACKER_WINDOW_ID, QuestTrackerWindow};
 use ragnarok_ui_component::game::quest_window::{QUEST_DETAIL_WINDOW_ID, QUEST_WINDOW_ID};
 use ragnarok_ui_component::game::quest_window::{QuestDetailWindow, QuestWindow};
 use ragnarok_ui_component::game::read_mail_window::READ_MAIL_WINDOW_ID;
@@ -88,6 +79,8 @@ use ragnarok_ui_component::game::skill_tree_window::SkillTreeWindow;
 use ragnarok_ui_component::game::sound_options::SOUND_OPTIONS_WINDOW_ID;
 use ragnarok_ui_component::game::sound_options::SoundOptionsWindow;
 use ragnarok_ui_component::game::status_icon_bar::StatusIconBarWindow;
+use ragnarok_ui_component::game::status_window::STATUS_WINDOW_ID;
+use ragnarok_ui_component::game::status_window::StatusWindow;
 use ragnarok_ui_component::game::storage_password_window::STORAGE_PASSWORD_WINDOW_ID;
 use ragnarok_ui_component::game::storage_password_window::StoragePasswordWindow;
 use ragnarok_ui_component::game::storage_window::STORAGE_WINDOW_ID;
@@ -128,8 +121,6 @@ pub struct Windows {
     pub chat_room_member_window: ChatRoomMemberWindow,
     pub emotion_window: EmotionWindow,
     pub shortcut_list_window: ShortcutListWindow,
-    pub mentorship_window: MentorshipWindow,
-    pub auto_play_window: AutoPlayWindow,
     pub quest_window: QuestWindow,
     pub quest_detail_window: QuestDetailWindow,
     pub system_menu: SystemMenu,
@@ -149,7 +140,7 @@ pub struct Windows {
     pub item_pickup_notification: ItemPickupNotification,
     pub skill_tree_window: SkillTreeWindow,
     pub basic_info_window: BasicInfoWindow,
-    pub character_info_window: CharacterInfoWindow,
+    pub status_window: StatusWindow,
     pub hotkey_bar: HotkeyBarWindow,
     pub minimap_window: MinimapWindow,
     pub status_icon_bar: StatusIconBarWindow,
@@ -158,7 +149,6 @@ pub struct Windows {
     pub emblem_picker_window: EmblemPickerWindow,
     pub party_friends_window: PartyFriendsWindow,
     pub party_helper_window: PartyHelperWindow,
-    pub party_hud: PartyHudWindow,
     pub companion_ai_config_window: CompanionAiConfigWindow,
     pub homunculus_window: HomunWindow,
     pub mercenary_window: MercenaryWindow,
@@ -166,9 +156,7 @@ pub struct Windows {
     pub mercenary_skill_window: MercenarySkillWindow,
     pub homun_skill_window: HomunSkillWindow,
     pub world_map_window: WorldMapWindow,
-    pub quest_tracker_window: QuestTrackerWindow,
     pub context_menu: ContextMenu,
-    pub hud_menu: HudMenuWindow,
     pub escape: EscapeState,
 }
 
@@ -204,8 +192,6 @@ impl Windows {
             chat_room_member_window: ChatRoomMemberWindow::new(),
             emotion_window: EmotionWindow::new(),
             shortcut_list_window: ShortcutListWindow::new(),
-            mentorship_window: MentorshipWindow::new(),
-            auto_play_window: AutoPlayWindow::new(),
             quest_window: QuestWindow::new(),
             quest_detail_window: QuestDetailWindow::new(),
             system_menu: SystemMenu::new(),
@@ -225,7 +211,7 @@ impl Windows {
             item_pickup_notification: ItemPickupNotification::new(),
             skill_tree_window: SkillTreeWindow::new(),
             basic_info_window: BasicInfoWindow::new(),
-            character_info_window: CharacterInfoWindow::new(),
+            status_window: StatusWindow::new(),
             hotkey_bar: HotkeyBarWindow::new(),
             minimap_window: MinimapWindow::new(),
             status_icon_bar: StatusIconBarWindow::new(),
@@ -234,7 +220,6 @@ impl Windows {
             emblem_picker_window: EmblemPickerWindow::new(),
             party_friends_window: PartyFriendsWindow::new(),
             party_helper_window: PartyHelperWindow::new(),
-            party_hud: PartyHudWindow::new(),
             companion_ai_config_window: CompanionAiConfigWindow::new(),
             homunculus_window: HomunWindow::new(),
             mercenary_window: MercenaryWindow::new(),
@@ -242,9 +227,7 @@ impl Windows {
             mercenary_skill_window: MercenarySkillWindow::new(),
             homun_skill_window: HomunSkillWindow::new(),
             world_map_window: WorldMapWindow::new(),
-            quest_tracker_window: QuestTrackerWindow::new(),
             context_menu: ContextMenu::new(),
-            hud_menu: HudMenuWindow::new(),
             escape: EscapeState::default(),
         }
     }
@@ -266,10 +249,6 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         BASIC_INFO_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.basic_info_window as &mut dyn InGameWindow),
-    ),
-    (
-        PARTY_HUD_WINDOW_ID,
-        Dispatch::Trait(|w| &mut w.party_hud as &mut dyn InGameWindow),
     ),
     (
         CHAT_WINDOW_ID,
@@ -331,6 +310,10 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
     (
         SKILL_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.skill_tree_window as &mut dyn InGameWindow),
+    ),
+    (
+        STATUS_WINDOW_ID,
+        Dispatch::Trait(|w| &mut w.status_window as &mut dyn InGameWindow),
     ),
     (
         PARTY_FRIENDS_WINDOW_ID,
@@ -409,14 +392,6 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
         Dispatch::Trait(|w| &mut w.shortcut_list_window as &mut dyn InGameWindow),
     ),
     (
-        MENTORSHIP_WINDOW_ID,
-        Dispatch::Trait(|w| &mut w.mentorship_window as &mut dyn InGameWindow),
-    ),
-    (
-        AUTO_PLAY_WINDOW_ID,
-        Dispatch::Trait(|w| &mut w.auto_play_window as &mut dyn InGameWindow),
-    ),
-    (
         QUEST_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.quest_window as &mut dyn InGameWindow),
     ),
@@ -428,43 +403,4 @@ pub(crate) const REGISTRY: &[(WidgetId, Dispatch)] = &[
         WORLD_MAP_WINDOW_ID,
         Dispatch::Trait(|w| &mut w.world_map_window as &mut dyn InGameWindow),
     ),
-    (
-        CHARACTER_INFO_WINDOW_ID,
-        Dispatch::Trait(|w| &mut w.character_info_window as &mut dyn InGameWindow),
-    ),
-    (
-        HUD_MENU_WINDOW_ID,
-        Dispatch::Trait(|w| &mut w.hud_menu as &mut dyn InGameWindow),
-    ),
-    (
-        QUEST_TRACKER_WINDOW_ID,
-        Dispatch::Trait(|w| &mut w.quest_tracker_window as &mut dyn InGameWindow),
-    ),
 ];
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_hud_menu_is_built_through_the_registry() {
-        assert!(REGISTRY.iter().any(|(id, _)| *id == HUD_MENU_WINDOW_ID));
-    }
-    #[test]
-    fn the_party_hud_is_dispatched() {
-        let id = ragnarok_ui_component::game::party_hud::PARTY_HUD_WINDOW_ID;
-        assert!(REGISTRY.iter().any(|&(registered, _)| registered == id));
-    }
-    #[test]
-    fn the_auto_play_window_is_dispatched() {
-        assert!(
-            REGISTRY
-                .iter()
-                .any(|&(registered, _)| registered == AUTO_PLAY_WINDOW_ID)
-        );
-        let mut windows = Windows::new();
-        assert!(!windows.auto_play_window.is_open());
-        windows.auto_play_window.toggle();
-        assert!(windows.auto_play_window.is_open());
-    }
-}

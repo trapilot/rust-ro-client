@@ -471,10 +471,9 @@ impl App {
             .enumerate()
         {
             if let Some(t) = self.game.companions.companion_attack_target[idx]
-                && (!present || self.game.world.entities.get(t).is_none())
-            {
-                self.game.companions.companion_attack_target[idx] = None;
-            }
+                && (!present || self.game.world.entities.get(t).is_none()) {
+                    self.game.companions.companion_attack_target[idx] = None;
+                }
             let Some(dest) = self.game.companions.companion_move_marker[idx] else {
                 continue;
             };

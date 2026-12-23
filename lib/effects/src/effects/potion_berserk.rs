@@ -2,7 +2,7 @@ use crate::draw::{BlendKind, EffectDrawList, EffectPrimitiveDraw, EffectStatus};
 use crate::effect_trait::{BodyTint, CameraShake, Effect, EffectRenderCtx, EffectUpdateCtx};
 use crate::effects::potion_pillar::{BERSERK, PotionPillarEffect, PotionPillarParams};
 
-pub const STR_OVERLAY: &str = "berserk";
+pub const STR_OVERLAY: &str = "버서크";
 pub const SPARK_TEXTURE: &str = "ac_center2.tga";
 pub const TEXTURES: &[&str] = &[SPARK_TEXTURE, super::potion_pillar::TEXTURE];
 
@@ -65,7 +65,7 @@ struct Spark {
 impl Spark {
     fn alive_at(&self, frame: f32) -> Option<f32> {
         let local = frame - self.spawn_frame;
-        if !(0.0..SPARK_LIFETIME_FRAMES).contains(&local) {
+        if local < 0.0 || local >= SPARK_LIFETIME_FRAMES {
             None
         } else {
             Some(local)

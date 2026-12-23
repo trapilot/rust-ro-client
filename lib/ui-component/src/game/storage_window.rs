@@ -388,15 +388,14 @@ impl InGameWindow for StorageWindow {
                     }
                 }
             } else if source_id == CART_WINDOW_ID
-                && let Some(it) = character.cart.get_item(index)
-            {
-                let count = it.count;
-                if count > 1 {
-                    self.open_qty_dialog(PendingMove::DepositCart { index }, count, &it.name);
-                } else {
-                    events.push(GameEvent::RequestMoveItemCartToStore { index, count: 1 });
+                && let Some(it) = character.cart.get_item(index) {
+                    let count = it.count;
+                    if count > 1 {
+                        self.open_qty_dialog(PendingMove::DepositCart { index }, count, &it.name);
+                    } else {
+                        events.push(GameEvent::RequestMoveItemCartToStore { index, count: 1 });
+                    }
                 }
-            }
         }
 
         // --- Scrollbar ---

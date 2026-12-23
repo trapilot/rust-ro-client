@@ -87,9 +87,6 @@ impl App {
         action: ActionType,
         start_time: u32,
     ) {
-        if Some(src_gid) == self.game.world.entities.player_id() {
-            self.auto_play_note_hit(target_gid);
-        }
         let local_ms = self.start_time.elapsed().as_millis() as u32;
         self.game
             .session
@@ -260,7 +257,7 @@ impl App {
         }
 
         // The begin-cast glyph is NOT fired here: the server sends
-        // `ZC_USE_SKILL_ACK` for every skill use (even instant ones), so it
+        // `ZC_USESKILL_ACK` for every skill use (even instant ones), so it
         // already fired from `spawn_skill_begin_cast` at cast start. Firing it
         // again at the damage moment would double the cast circle.
         if !splash_victim {
@@ -338,7 +335,7 @@ impl App {
         }
 
         // Ground-cast skills (Storm Gust, Thunderstorm, …) launch their
-        // `cast`/`on_target` slots once from `ZC_NOTIFY_GROUND_SKILL` (placed at
+        // `cast`/`on_target` slots once from `ZC_NOTIFY_GROUNDSKILL` (placed at
         // the cell), matching the original's split between the ground packet
         // and the damage packet. The damage path here plays only the per-hit
         // spark for them, so skip the use-time slots.
@@ -494,7 +491,7 @@ impl App {
     }
 
     /// Begin-cast glyph on the caster — the begin-spell cast circle fired at
-    /// `ZC_USE_SKILL_ACK` (cast starts), suppressed for skills that hide their
+    /// `ZC_USESKILL_ACK` (cast starts), suppressed for skills that hide their
     /// cast aura (Bowling Bash, Brandish, Spiral Pierce).
     ///
     /// `cast_ms` is the cast time from the packet; the cast circle's lifetime is
@@ -736,13 +733,14 @@ impl App {
         // WE_FEMALE ("I Look up to You") restores partner SP: a light-blue rising
         // recovery number.
         if skill == SkillEnum::WeFemale && level > 0 {
+            #[allow(clippy::eq_op)]
             self.game
                 .combat
                 .damage_numbers
                 .add(DamageNumber::effect_number(
                     target_gid,
                     level as i32,
-                    [85.0 / 255.0, 177.0 / 255.0, 1.0],
+                    [85.0 / 255.0, 177.0 / 255.0, 255.0 / 255.0],
                     0.0,
                 ));
         }
@@ -789,7 +787,7 @@ impl App {
     }
 
     /// WE_CALLPARTNER ("I miss You") balloon uses the couple name stored from
-    /// ZC_COUPLE_NAME.
+    /// ZC_COUPLENAME.
     pub(super) fn spawn_call_partner_balloon(&mut self, src_gid: u32) {
         let partner = self.game.character.partner_name.clone();
         if partner.is_empty() {

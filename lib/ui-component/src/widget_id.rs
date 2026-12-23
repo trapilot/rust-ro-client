@@ -27,6 +27,7 @@ pub const ID_BLOCKS: &[IdBlock] = &[
     block("game/skill_tree_window.rs", 1120, 1299),
     block("game/hotkey_bar.rs", 1300, 1399),
     block("game/basic_info_window.rs", 1400, 1499),
+    block("game/status_window.rs", 1500, 1599),
     block("game/minimap_window.rs", 1600, 1699),
     block("game/chat_room_create_window.rs", 1700, 1799),
     block("game/cart_window.rs", 1800, 1849),
@@ -72,12 +73,6 @@ pub const ID_BLOCKS: &[IdBlock] = &[
     block("game/guild_window.rs", 5200, 5799),
     block("game/world_map_window.rs", 5800, 5899),
     block("game/monster_info_window.rs", 5900, 5999),
-    block("game/character_info_window.rs", 6400, 6499),
-    block("game/hud_menu.rs", 6100, 6199),
-    block("game/party_hud.rs", 6200, 6299),
-    block("game/quest_tracker.rs", 6300, 6399),
-    block("game/mentorship_window.rs", 6500, 6559),
-    block("game/auto_play.rs", 6600, 6699),
 ];
 
 #[cfg(test)]

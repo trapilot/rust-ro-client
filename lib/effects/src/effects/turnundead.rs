@@ -104,7 +104,6 @@ impl TurnUndeadEffect {
 
 impl Effect for TurnUndeadEffect {
     fn update(&mut self, ctx: &EffectUpdateCtx) -> EffectStatus {
-        let _before = self.age_frames;
         self.age_frames += ctx.delta * FRAMES_PER_SECOND;
         self.spikes.tick(ctx.delta);
 

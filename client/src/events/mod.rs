@@ -13,7 +13,6 @@ mod lifecycle;
 mod login;
 mod mail;
 pub(crate) mod marriage;
-mod mentorship;
 mod npc;
 mod party;
 mod pet;
@@ -72,16 +71,7 @@ pub(crate) fn char_delete_confirm_error(result: u32) -> &'static str {
         2 => "This character cannot be deleted.",
         3 => "A database error occurred.",
         4 => "The deletion delay has not elapsed yet.",
-        5 => "The password does not match.",
-        _ => "Character deletion failed.",
-    }
-}
-
-pub(crate) fn char_delete_refuse_error(error_code: u8) -> &'static str {
-    match error_code {
-        1 => "The password does not match.",
-        2 => "This character cannot be deleted.",
-        3 => "A database error occurred.",
+        5 => "The birthdate does not match.",
         _ => "Character deletion failed.",
     }
 }
@@ -122,11 +112,8 @@ impl App {
                 GameEvent::CharServerConnectRefused { error_code } => {
                     self.handle_char_server_connect_refused(error_code);
                 }
-                GameEvent::CharacterListReceived {
-                    characters,
-                    total_slots,
-                } => {
-                    self.handle_character_list_received(characters, total_slots);
+                GameEvent::CharacterListReceived { characters } => {
+                    self.handle_character_list_received(characters);
                 }
                 GameEvent::ZoneServerConnectInfo {
                     char_id,
@@ -461,23 +448,17 @@ impl App {
                     self.windows.npc_dialog.dialog.wait_for_string_input(npc_id);
                 }
                 GameEvent::NpcDealTypeSelect { npc_id } => {
-                    if !self.auto_play_deal_type(npc_id) {
-                        self.windows.npc_dialog.dialog.show_deal_type(npc_id);
-                    }
+                    self.windows.npc_dialog.dialog.show_deal_type(npc_id);
                 }
 
                 GameEvent::NpcShopBuyList { npc_id, items } => {
-                    if !self.auto_play_buy_list(npc_id, &items) {
-                        self.handle_npc_shop_buy_list(npc_id, items);
-                    }
+                    self.handle_npc_shop_buy_list(npc_id, items);
                 }
                 GameEvent::NpcShopSellList { npc_id, items } => {
                     self.handle_npc_shop_sell_list(npc_id, items);
                 }
                 GameEvent::NpcShopBuyResult { result } => {
-                    if !self.auto_play_buy_result(result) {
-                        self.handle_npc_shop_buy_result(result);
-                    }
+                    self.handle_npc_shop_buy_result(result);
                 }
                 GameEvent::NpcShopSellResult { result } => {
                     self.handle_npc_shop_sell_result(result);
@@ -1008,34 +989,11 @@ impl App {
                 GameEvent::ParameterChanged { var_id, value } => {
                     self.handle_parameter_changed(var_id, value);
                 }
-                GameEvent::StaminaChanged {
-                    stamina,
-                    max_stamina,
-                } => {
-                    self.handle_stamina_changed(stamina, max_stamina);
-                }
-                GameEvent::PostureChanged { gid, posture } => {
-                    self.handle_posture_changed(gid, posture);
-                }
-                GameEvent::MoveModeChanged {
-                    gid,
-                    pk_mode,
-                    mounted,
-                    walking,
-                    speed_percent,
-                } => {
-                    self.handle_move_mode_changed(gid, pk_mode, mounted, walking, speed_percent);
-                }
                 GameEvent::Recovery { var_id, amount } => {
                     self.handle_recovery(var_id, amount);
                 }
-                GameEvent::ExpGained {
-                    aid,
-                    amount,
-                    is_base,
-                    is_quest,
-                } => {
-                    self.handle_exp_gained(aid, amount, is_base, is_quest);
+                GameEvent::ExpGained { amount, is_base, .. } => {
+                    self.handle_exp_gained(amount, is_base);
                 }
                 GameEvent::StatusChanged {
                     status_type,
@@ -1212,13 +1170,13 @@ impl App {
                 }
                 GameEvent::SkillUnitEntered {
                     aid,
-                    creator_aid,
                     x,
                     y,
                     unit_id,
                     is_visible,
+                    ..
                 } => {
-                    self.handle_skill_unit_entered(aid, creator_aid, x, y, unit_id, is_visible);
+                    self.handle_skill_unit_entered(aid, x, y, unit_id, is_visible);
                 }
                 GameEvent::GraffitiEntered {
                     aid,
@@ -1632,8 +1590,8 @@ impl App {
                     delete_reserved_date,
                 } => {
                     if let Some(win) = &mut self.char_select_window {
-                        if result == 1 {
-                            win.mark_pending_deletion(gid, delete_reserved_date);
+                        if result == 0 || result == 1 {
+                            win.open_delete_dialog(gid, delete_reserved_date);
                         } else {
                             win.set_delete_status(char_delete_reserve_error(result).to_string());
                         }
@@ -1652,22 +1610,13 @@ impl App {
                         }
                     }
                 }
-                GameEvent::CharacterDeleteCancelled { gid, result } => {
+                GameEvent::CharacterDeleteCancelled { gid: _, result } => {
                     if let Some(win) = &mut self.char_select_window {
-                        win.apply_cancel_deletion_result(gid, result == 1);
-                    }
-                }
-                GameEvent::CharacterDeleteAccepted => {
-                    if let Some(win) = &mut self.char_select_window {
-                        win.close_delete_dialog();
-                        win.set_delete_status("Character scheduled for deletion.".to_string());
-                    }
-                }
-                GameEvent::CharacterDeleteRefused { error_code } => {
-                    if let Some(win) = &mut self.char_select_window {
-                        win.set_delete_dialog_error(
-                            char_delete_refuse_error(error_code).to_string(),
-                        );
+                        if result == 1 {
+                            win.close_delete_dialog();
+                        } else {
+                            win.set_delete_dialog_error("Failed to cancel deletion.".to_string());
+                        }
                     }
                 }
 
@@ -1830,19 +1779,6 @@ impl App {
                 GameEvent::AdoptionMessage { msg_no } => {
                     self.handle_adoption_message(msg_no);
                 }
-                GameEvent::MentorshipInvited {
-                    action,
-                    inviter_id,
-                    name,
-                } => {
-                    self.handle_mentorship_invited(action, inviter_id, name);
-                }
-                GameEvent::MentorshipResult { result, name } => {
-                    self.handle_mentorship_result(result, &name);
-                }
-                GameEvent::MentorshipListReceived { members } => {
-                    self.handle_mentorship_list(members);
-                }
 
                 _ => {}
             }
@@ -1890,38 +1826,55 @@ impl App {
                 GameEvent::SelectLoginServer { index } => {
                     self.sound_queue
                         .ui(ragnarok_game::sound::tables::ui::BUTTON);
-                    self.handle_select_login_server(index);
+                    self.select_login_server(index);
+                    self.login_server_list_window = None;
+                    self.game.session.app_state = AppState::Login;
                 }
-                GameEvent::BackToLoginServerSelect => {
-                    self.handle_back_to_login_server_select();
+                GameEvent::RequestSelectServer { index } => {
+                    self.sound_queue
+                        .ui(ragnarok_game::sound::tables::ui::BUTTON);
+                    if let Some(server_win) = &self.server_list_window
+                        && let Some(server) = server_win.servers.get(index)
+                    {
+                        let addr = format!("{}:{}", ip_u32_to_string(server.ip), server.port);
+                        self.channel.send_cmd(NetworkCommand::Disconnect);
+                        self.channel.send_cmd(NetworkCommand::Connect {
+                            addr: addr.clone(),
+                            expect_aid: true,
+                        });
+                        if let Some(session) = &mut self.game.session.login_session {
+                            session.char_server_addr = Some(addr);
+                            self.channel.send_packet(build_char_enter_packet(session));
+                            self.channel.send_cmd(NetworkCommand::SetKeepalive(
+                                KeepaliveMode::CharServer {
+                                    account_id: session.account_id,
+                                },
+                            ));
+                        }
+                    }
                 }
                 GameEvent::RequestSelectCharacter { slot } => {
                     self.sound_queue
                         .ui(ragnarok_game::sound::tables::ui::BUTTON);
-                    // `slot` is the on-screen list index (characters are laid out in
-                    // list order, gaps from deleted characters removed), so resolve it
-                    // to the character's real `char_num` before talking to the server.
-                    let selected = self
-                        .char_select_window
-                        .as_ref()
-                        .and_then(|char_win| char_win.characters.get(slot as usize).cloned());
-                    if let Some(selected) = selected {
-                        let char_num = selected.slot as u8;
-                        self.game.session.selected_character = Some(selected);
-                        self.channel
-                            .send_packet(build_select_char_packet(char_num, self.active_packetver));
+                    if let Some(char_win) = &self.char_select_window {
+                        self.game.session.selected_character = char_win
+                            .characters
+                            .iter()
+                            .find(|c| c.slot == slot as i8)
+                            .cloned();
                     }
                     if self.config.last_char_slot != Some(slot) {
                         self.config.last_char_slot = Some(slot);
                         self.config.save("config.json");
                     }
+                    self.channel
+                        .send_packet(build_select_char_packet(slot, self.active_packetver));
                 }
                 GameEvent::RequestCreateCharacter { slot } => {
                     self.sound_queue
                         .ui(ragnarok_game::sound::tables::ui::BUTTON);
                     let with_stats = self.active_packetver < 20120307;
                     let mut win = CharCreateWindow::new(slot, with_stats);
-                    win.set_map_list(self.starting_maps.clone());
                     if let (Some(grf), Some(renderer)) = (&self.grf, &mut self.renderer) {
                         let loaded = renderer.preload_textures(&win.layout_texture_paths(), grf);
                         win.set_has_grf_textures(loaded);
@@ -1942,17 +1895,9 @@ impl App {
                     hair_style,
                     hair_color,
                     stats,
-                    map_index,
                 } => {
                     self.sound_queue
                         .ui(ragnarok_game::sound::tables::ui::BUTTON);
-                    // Tell the char server which starting map to spawn the character on
-                    // before the creation packet, so it can persist the selection.
-                    self.channel.send_packet(build_select_accessible_map_packet(
-                        slot,
-                        map_index,
-                        self.active_packetver,
-                    ));
                     let packet = if self.active_packetver >= 20120307 {
                         build_make_char_packet(
                             &name,
@@ -1983,12 +1928,12 @@ impl App {
                     self.channel
                         .send_packet(build_delete_char_reserve_packet(gid, self.active_packetver));
                 }
-                GameEvent::RequestDeleteCharacterConfirm { gid, password } => {
+                GameEvent::RequestDeleteCharacterConfirm { gid, birthdate } => {
                     self.sound_queue
                         .ui(ragnarok_game::sound::tables::ui::BUTTON);
                     self.channel.send_packet(build_delete_char_confirm_packet(
                         gid,
-                        &password,
+                        &birthdate,
                         self.active_packetver,
                     ));
                 }
@@ -1998,8 +1943,23 @@ impl App {
                     self.channel
                         .send_packet(build_delete_char_cancel_packet(gid, self.active_packetver));
                 }
+                GameEvent::BackToServerSelect => {
+                    self.game.session.app_state = AppState::ServerSelect;
+                    self.char_select_window = None;
+                    self.char_create_window = None;
+                    self.account_anims.clear();
+                    self.windows.system_menu.open = false;
+                    self.channel.send_cmd(NetworkCommand::Disconnect);
+                }
                 GameEvent::BackToLogin => {
-                    self.handle_back_to_login();
+                    self.game.session.app_state = AppState::Login;
+                    self.server_list_window = None;
+                    self.char_select_window = None;
+                    self.char_create_window = None;
+                    self.account_anims.clear();
+                    self.game.session.login_session = None;
+                    self.windows.system_menu.open = false;
+                    self.channel.send_cmd(NetworkCommand::Disconnect);
                 }
                 GameEvent::BackToCharacterSelect => {
                     self.windows.system_menu.open = false;
@@ -2033,6 +1993,10 @@ impl App {
                     self.channel
                         .send_packet(build_req_disconnect_packet(self.active_packetver));
                 }
+                GameEvent::RequestNpcContact { npc_id } => {
+                    self.channel
+                        .send_packet(build_contact_npc_packet(npc_id, self.active_packetver));
+                }
                 GameEvent::RequestNpcNext { npc_id } => {
                     self.channel
                         .send_packet(build_npc_next_packet(npc_id, self.active_packetver));
@@ -2051,6 +2015,10 @@ impl App {
                         choice,
                         self.active_packetver,
                     ));
+                }
+                GameEvent::RequestJoinChatRoom { room_id } => {
+                    self.channel
+                        .send_packet(build_req_enter_room_packet(room_id, self.active_packetver));
                 }
                 GameEvent::ToggleChatRoomCreate => {
                     self.windows.chat_room_create_window.toggle();
@@ -2247,12 +2215,22 @@ impl App {
                         self.windows.item_info_window.close();
                     }
                 }
-                GameEvent::RequestUseItem { index } => self.send_use_item(index),
-                GameEvent::AutoPlaySetEnabled { enabled } => self.set_auto_play_enabled(enabled),
-                GameEvent::AutoPlayUpdateSettings { settings } => {
-                    self.game.auto_play.set_settings(settings.clone());
-                    self.config.custom.auto_play = settings;
-                    self.config.save("config.json");
+                GameEvent::RequestUseItem { index } => {
+                    if self.player_hidden() {
+                        continue;
+                    }
+                    let account_id = self
+                        .game
+                        .session
+                        .login_session
+                        .as_ref()
+                        .map(|s| s.account_id)
+                        .unwrap_or(0);
+                    self.channel.send_packet(build_use_item_packet(
+                        index,
+                        account_id,
+                        self.active_packetver,
+                    ));
                 }
                 GameEvent::RequestEquipItem { index, location } => {
                     self.channel.send_packet(build_equip_item_packet(
@@ -2406,9 +2384,17 @@ impl App {
                         self.active_packetver,
                     ));
                 }
+                GameEvent::RequestCartOff => {
+                    self.channel
+                        .send_packet(build_cartoff_packet(self.active_packetver));
+                }
                 GameEvent::RequestChangeCart { num } => {
                     self.channel
                         .send_packet(build_change_cart_packet(num, self.active_packetver));
+                }
+                GameEvent::RequestSetCartPick { .. } => {}
+                GameEvent::ToggleCart => {
+                    self.game.character.cart.toggle();
                 }
                 GameEvent::RequestSkillLevelUp { skill } => {
                     self.channel
@@ -2418,6 +2404,35 @@ impl App {
                     self.channel.send_packet(build_stat_change_packet(
                         status_id,
                         amount,
+                        self.active_packetver,
+                    ));
+                }
+                GameEvent::RequestCompanionMove { gid, x, y } => {
+                    self.channel.send_packet(build_companion_move_packet(
+                        gid,
+                        x as u16,
+                        y as u16,
+                        self.active_packetver,
+                    ));
+                }
+                GameEvent::RequestCompanionAttack { gid, target_gid } => {
+                    self.channel.send_packet(build_companion_attack_packet(
+                        gid,
+                        target_gid,
+                        self.active_packetver,
+                    ));
+                }
+                GameEvent::RequestCompanionMoveToOwner { gid } => {
+                    self.channel
+                        .send_packet(build_companion_move_to_owner_packet(
+                            gid,
+                            self.active_packetver,
+                        ));
+                }
+                GameEvent::RequestSetConfig { kind, enabled } => {
+                    self.channel.send_packet(build_config_packet(
+                        kind.config_id(),
+                        enabled as i32,
                         self.active_packetver,
                     ));
                 }
@@ -2553,6 +2568,10 @@ impl App {
                 } => {
                     self.handle_request_companion_use_skill(is_mercenary, skill, level);
                 }
+                GameEvent::RequestPickupItem { id } => {
+                    self.channel
+                        .send_packet(build_pickup_item_packet(id, self.active_packetver));
+                }
                 GameEvent::RequestCardInsertList { card_index } => {
                     self.game.pending_casts.pending_card_composition_index = Some(card_index);
                     self.channel.send_packet(build_card_composition_list_packet(
@@ -2623,6 +2642,10 @@ impl App {
                 GameEvent::RequestCloseStore => {
                     self.close_own_shop();
                 }
+                GameEvent::RequestBuyFromVendor { aid } => {
+                    self.channel
+                        .send_packet(build_req_buy_frommc_packet(aid, self.active_packetver));
+                }
                 GameEvent::RequestPurchaseFromVendor {
                     aid,
                     unique_id,
@@ -2657,6 +2680,9 @@ impl App {
                 GameEvent::ShortcutBindingsChanged(commands) => {
                     self.config.shortcut_commands = commands;
                 }
+                GameEvent::ToggleQuestWindow => {
+                    self.windows.quest_window.toggle();
+                }
                 GameEvent::OpenQuestDetail { quest_id } => {
                     self.windows.quest_detail_window.open(quest_id);
                 }
@@ -2684,22 +2710,12 @@ impl App {
                 GameEvent::ToggleEmotionWindow => {
                     self.windows.emotion_window.toggle();
                 }
-                GameEvent::RequestPkMode { on } => {
-                    self.channel.send_packet(build_jx_pk_mode_packet(on));
-                }
-                GameEvent::RequestMount { mount } => {
-                    self.channel.send_packet(build_jx_mount_packet(mount));
-                }
-                GameEvent::RequestPosture { posture } => {
-                    self.channel
-                        .send_packet(build_posture_packet(posture.to_u8()));
-                }
                 GameEvent::RequestEmotion { emote_type } => {
                     self.channel
                         .send_packet(build_emotion_packet(emote_type, self.active_packetver));
                 }
-                GameEvent::ToggleCharacterInfo => {
-                    self.windows.character_info_window.toggle();
+                GameEvent::ToggleStatusWindow => {
+                    self.windows.status_window.toggle();
                 }
                 GameEvent::ToggleMinimap => {
                     self.windows.minimap_window.cycle_visibility();
@@ -2737,9 +2753,6 @@ impl App {
                 }
                 GameEvent::ToggleSystemMenu => {
                     self.windows.system_menu.open = !self.windows.system_menu.open;
-                }
-                GameEvent::HudAction(action) => {
-                    self.dispatch_action(action);
                 }
                 GameEvent::GraphicsSettingsChanged {
                     ui_scale,
@@ -2785,6 +2798,9 @@ impl App {
                 GameEvent::TogglePartyWindow => {
                     self.windows.party_friends_window.open_party_tab();
                 }
+                GameEvent::ToggleFriendWindow => {
+                    self.windows.party_friends_window.open_friend_tab();
+                }
                 GameEvent::RequestPartyInvite { target_aid } => {
                     let pv = self.active_packetver;
                     if self.game.party.is_none() {
@@ -2811,27 +2827,6 @@ impl App {
                         accept,
                         self.active_packetver,
                     ));
-                }
-                GameEvent::RequestMentorship { action, target_id } => {
-                    self.channel
-                        .send_packet(build_mentorship_packet(action.to_u8(), target_id));
-                }
-                GameEvent::RespondMentorshipInvite {
-                    action,
-                    inviter_id,
-                    accept,
-                } => {
-                    self.channel.send_packet(build_mentorship_reply_packet(
-                        action.to_u8(),
-                        inviter_id,
-                        accept,
-                    ));
-                }
-                GameEvent::ConfirmLeaveMentorship { target_id, name } => {
-                    self.handle_confirm_leave_mentorship(target_id, &name);
-                }
-                GameEvent::ToggleMentorshipWindow => {
-                    self.toggle_mentorship_window();
                 }
                 GameEvent::RequestAdoption { target_aid } => {
                     self.channel.send_packet(build_adopt_request_packet(
@@ -2879,6 +2874,10 @@ impl App {
                             exp_share as u32,
                             self.active_packetver,
                         ));
+                }
+                GameEvent::SendPartyChat { message } => {
+                    self.channel
+                        .send_packet(build_party_chat_packet(&message, self.active_packetver));
                 }
                 GameEvent::ShowPartyHelper { mode } => {
                     let local_aid = self
@@ -3045,6 +3044,10 @@ impl App {
                             self.active_packetver,
                         ));
                 }
+                GameEvent::RequestUpgradeGuildSkill { skill } => {
+                    self.channel
+                        .send_packet(build_upgrade_skill_packet(skill, self.active_packetver));
+                }
                 GameEvent::RequestGuildInvite { target_aid } => {
                     let (my_aid, my_gid) = self.local_aid_gid();
                     self.channel.send_packet(build_req_join_guild(
@@ -3203,6 +3206,9 @@ impl App {
                         "Are you sure you want to feed your pet?",
                         |accept| accept.then_some(GameEvent::RequestPetCommand { csub: 1 }),
                     );
+                }
+                GameEvent::TogglePetWindow => {
+                    self.windows.pet_window.toggle();
                 }
                 _ => {}
             }

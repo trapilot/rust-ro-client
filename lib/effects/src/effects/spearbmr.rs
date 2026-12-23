@@ -2,7 +2,7 @@
 //!
 //! Reference gif `50-100/80.gif` (a thin spear streaking to the target).
 //! Four spear sprites
-//! (`data/sprite/effect/spear`) launched
+//! (`data/sprite/이팩트/창`) launched
 //! at frames 0, 4, 8, 12, each flying from caster to target in 15 frames
 //! and stopping on arrival. The
 //! sprite faces along travel. Successive spears are launched
@@ -21,7 +21,8 @@ const FLIGHT_Y_OFFSET: f32 = -15.0 * WORLD_SCALE;
 /// Each spear reaches the target in 15 frames.
 const FLIGHT_FRAMES: f32 = 15.0;
 const SPAWN_FRAMES: [f32; 4] = [0.0, 4.0, 8.0, 12.0];
-const ALPHAS: [f32; 4] = [1.0, 180.0 / 255.0, 130.0 / 255.0, 80.0 / 255.0];
+#[allow(clippy::eq_op)]
+const ALPHAS: [f32; 4] = [255.0 / 255.0, 180.0 / 255.0, 130.0 / 255.0, 80.0 / 255.0];
 const SPEAR_SIZE: f32 = 1.0;
 const ANIM_FRAMES_PER_MOTION: f32 = 2.0;
 

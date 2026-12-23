@@ -204,16 +204,15 @@ impl<F: FnMut(&mut ExampleCtx)> UiExampleApp<F> {
         if let Some(grf) = &self.grf {
             for call in &draw_calls {
                 if let UiTextureRef::Named(name) = &call.texture
-                    && gpu.texture_cache.get(name).is_none()
-                {
-                    gpu.texture_cache.get_or_load(
-                        name,
-                        grf,
-                        &gpu.device.device,
-                        &gpu.device.queue,
-                        true,
-                    );
-                }
+                    && gpu.texture_cache.get(name).is_none() {
+                        gpu.texture_cache.get_or_load(
+                            name,
+                            grf,
+                            &gpu.device.device,
+                            &gpu.device.queue,
+                            true,
+                        );
+                    }
             }
         }
 

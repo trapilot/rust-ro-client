@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 #[global_allocator]
 static GLOBAL: std::alloc::System = std::alloc::System;
 
@@ -227,6 +225,10 @@ pub extern "C" fn hot_create() -> *mut () {
     Box::into_raw(Box::new(state)) as *mut ()
 }
 
+/// # Safety
+///
+/// `state_ptr` must be a live pointer returned by `hot_create` and not yet passed to `hot_destroy`.
+/// The pointer must not be used after this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn hot_destroy(state_ptr: *mut ()) {
     if !state_ptr.is_null() {
@@ -234,6 +236,9 @@ pub unsafe extern "C" fn hot_destroy(state_ptr: *mut ()) {
     }
 }
 
+/// # Safety
+///
+/// `state_ptr` must be a live pointer returned by `hot_create` and not yet passed to `hot_destroy`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn hot_trigger(
     state_ptr: *mut (),
@@ -247,6 +252,9 @@ pub unsafe extern "C" fn hot_trigger(
     state.trigger_scenario(scenario);
 }
 
+/// # Safety
+///
+/// `state_ptr` must be a live pointer returned by `hot_create` and not yet passed to `hot_destroy`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn hot_update(state_ptr: *mut (), dt: f32) {
     let state = unsafe { &mut *(state_ptr as *mut State) };
@@ -254,6 +262,10 @@ pub unsafe extern "C" fn hot_update(state_ptr: *mut (), dt: f32) {
     state.process_scheduled_hits(dt);
 }
 
+/// # Safety
+///
+/// `state_ptr` must be a live pointer returned by `hot_create` and not yet passed to `hot_destroy`.
+/// `act_bytes_ptr`, `num_sizes_ptr` and `msg_sizes_ptr` must be valid, aligned and non-null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn hot_init_sprites(
     state_ptr: *mut (),
@@ -288,6 +300,10 @@ pub unsafe extern "C" fn hot_init_sprites(
     });
 }
 
+/// # Safety
+///
+/// `state_ptr` must be a live pointer returned by `hot_create` and not yet passed to `hot_destroy`.
+/// `out_quads` must be valid, aligned and non-null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn hot_build(
     state_ptr: *mut (),

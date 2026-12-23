@@ -111,6 +111,7 @@ dependencies = [
 [[package]]
 name = "accessor"
 version = "0.1.0"
+source = "git+https://github.com/nmeylan/rust-ro.git?rev=7f9d12d0#7f9d12d0a140bdb3d62335b8713d38cca117b040"
 dependencies = [
  "quote",
  "syn",
@@ -1128,6 +1129,7 @@ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
 [[package]]
 name = "enum_macro"
 version = "0.1.0"
+source = "git+https://github.com/nmeylan/rust-ro.git?rev=7f9d12d0#7f9d12d0a140bdb3d62335b8713d38cca117b040"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2159,6 +2161,7 @@ dependencies = [
 [[package]]
 name = "models"
 version = "0.1.0"
+source = "git+https://github.com/nmeylan/rust-ro.git?rev=7f9d12d0#7f9d12d0a140bdb3d62335b8713d38cca117b040"
 dependencies = [
  "accessor",
  "enum_macro",
@@ -2169,6 +2172,7 @@ dependencies = [
 [[package]]
 name = "movement"
 version = "0.1.0"
+source = "git+https://github.com/nmeylan/rust-ro.git?rev=7f9d12d0#7f9d12d0a140bdb3d62335b8713d38cca117b040"
 dependencies = [
  "packets",
  "tracing",
@@ -2727,6 +2731,7 @@ dependencies = [
 [[package]]
 name = "packets"
 version = "0.1.0"
+source = "git+https://github.com/nmeylan/rust-ro.git?rev=7f9d12d0#7f9d12d0a140bdb3d62335b8713d38cca117b040"
 dependencies = [
  "byteorder",
  "json-flat-parser",
@@ -2996,15 +3001,10 @@ checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
 name = "ragnarok-ai"
 version = "0.1.0"
 dependencies = [
- "models",
  "serde",
  "serde_json",
  "tracing",
 ]
-
-[[package]]
-name = "ragnarok-asset-names"
-version = "0.1.0"
 
 [[package]]
 name = "ragnarok-audio"
@@ -3044,8 +3044,6 @@ name = "ragnarok-effects"
 version = "0.1.0"
 dependencies = [
  "models",
- "ragnarok-asset-names",
- "ragnarok-profiling",
  "ragnarok-resources",
  "tracing",
 ]
@@ -3058,7 +3056,6 @@ dependencies = [
  "encoding_rs",
  "flate2",
  "models",
- "ragnarok-asset-names",
  "ragnarok-resources",
  "tracing",
 ]
@@ -3071,7 +3068,6 @@ dependencies = [
  "models",
  "movement",
  "ragnarok-ai",
- "ragnarok-asset-names",
  "ragnarok-effects",
  "ragnarok-formats",
  "ragnarok-profiling",
@@ -3144,9 +3140,6 @@ dependencies = [
 [[package]]
 name = "ragnarok-resources"
 version = "0.1.0"
-dependencies = [
- "ragnarok-asset-names",
-]
 
 [[package]]
 name = "ragnarok-tools"
@@ -3154,15 +3147,12 @@ version = "0.1.0"
 dependencies = [
  "arboard",
  "bytemuck",
- "encoding_rs",
- "flate2",
  "gif",
  "glam",
  "image",
  "libloading",
  "models",
  "notify",
- "ragnarok-asset-names",
  "ragnarok-effects",
  "ragnarok-formats",
  "ragnarok-game",
@@ -3348,7 +3338,6 @@ version = "0.1.0"
 dependencies = [
  "glam",
  "ragnarok-formats",
- "ragnarok-game",
  "ragnarok-renderer",
  "ragnarok-ui",
 ]

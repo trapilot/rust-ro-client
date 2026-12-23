@@ -1,7 +1,6 @@
 [workspace]
 members = [
     "client",
-    "lib/asset-names",
     "lib/formats",
     "lib/resources",
     "lib/renderer",
@@ -22,6 +21,14 @@ members = [
 ]
 resolver = "2"
 
+[workspace.package]
+edition = "2024"
+rust-version = "1.100.1"
+
+[workspace.lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+
 [workspace.dependencies]
 # Needed by server's models crate (workspace = true)
 
@@ -29,7 +36,6 @@ tracing = "0.1.41"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter"] }
 # Needed by server's packets crate (workspace = true)
 byteorder = "1.5.0"
-json-flat-parser = "0.1.0"
 flate2 = "1.1"
 encoding_rs = "0.8"
 
@@ -54,12 +60,11 @@ puffin = "0.20"
 puffin_http = "0.17"
 
 # Server crate git dependencies
-#models = { git = "https://github.com/nmeylan/rust-ro.git", rev = "2e673a24" }
-#movement = { git = "https://github.com/nmeylan/rust-ro.git", rev = "2e673a24" }
-#packets = { git = "https://github.com/nmeylan/rust-ro.git", rev = "2e673a24" }
+models = { git = "https://github.com/nmeylan/rust-ro.git", rev = "7f9d12d0" }
+movement = { git = "https://github.com/nmeylan/rust-ro.git", rev = "7f9d12d0" }
+packets = { git = "https://github.com/nmeylan/rust-ro.git", rev = "7f9d12d0" }
 
 # Internal crates
-ragnarok-asset-names = { path = "lib/asset-names" }
 ragnarok-formats = { path = "lib/formats" }
 ragnarok-resources = { path = "lib/resources" }
 ragnarok-renderer = { path = "lib/renderer" }
@@ -75,6 +80,6 @@ libloading = "0.8"
 
 
 #[patch."https://github.com/nmeylan/rust-ro.git"]
-packets = { path = "../rust-ro-server/lib/packets" }
-models = { path = "../rust-ro-server/lib/models" }
-movement = { path = "../rust-ro-server/lib/movement" }
+#packets = { path = "../rust-ragnarok-server/lib/packets" }
+#models = { path = "../rust-ragnarok-server/lib/models" }
+#movement = { path = "../rust-ragnarok-server/lib/movement" }
