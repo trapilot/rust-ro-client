@@ -1,3 +1,4 @@
+mod camera_memory;
 mod command;
 mod config;
 mod events;

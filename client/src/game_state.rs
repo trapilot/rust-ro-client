@@ -318,6 +318,7 @@ pub struct SessionState {
     /// entered again.
     pub saved_camera_outdoor: SavedCameraView,
     pub saved_camera_indoor: SavedCameraView,
+    pub camera_restore_pending: bool,
     pub server_time: ServerTimeClock,
     pub disconnect_dialog_shown: bool,
     pub pending_disconnect_exit: bool,
@@ -348,6 +349,7 @@ impl SessionState {
             screen_ripple: false,
             saved_camera_outdoor: SavedCameraView::default(),
             saved_camera_indoor: SavedCameraView::default(),
+            camera_restore_pending: false,
             server_time: ServerTimeClock::new(),
             disconnect_dialog_shown: false,
             progress_bar: None,
