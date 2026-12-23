@@ -248,6 +248,8 @@ impl App {
                     start_time,
                     ..
                 } => {
+                    let gid = self.game.world.entities.actor_key(gid);
+                    let target_gid = self.game.world.entities.actor_key(target_gid);
                     self.handle_entity_action(
                         gid,
                         target_gid,
@@ -299,6 +301,7 @@ impl App {
                     health_state,
                     effect_state,
                 } => {
+                    let gid = self.game.world.entities.actor_key(gid);
                     self.handle_entity_option_changed(gid, body_state, health_state, effect_state);
                 }
                 GameEvent::PlayEffectOnEntity {
@@ -1029,6 +1032,8 @@ impl App {
                     x,
                     y,
                 } => {
+                    let gid = self.game.world.entities.actor_key(gid);
+                    let target_gid = self.game.world.entities.actor_key(target_gid);
                     if autocounter::is_kn_autocounter(skill)
                         && self.game.world.entities.player_id() == Some(gid)
                     {
@@ -1074,6 +1079,8 @@ impl App {
                     action,
                     start_time,
                 } => {
+                    let src_gid = self.game.world.entities.actor_key(src_gid);
+                    let target_gid = self.game.world.entities.actor_key(target_gid);
                     self.handle_skill_damage(
                         skill,
                         src_gid,
@@ -1093,6 +1100,8 @@ impl App {
                     target_gid,
                     level,
                 } => {
+                    let src_gid = self.game.world.entities.actor_key(src_gid);
+                    let target_gid = self.game.world.entities.actor_key(target_gid);
                     if autocounter::is_kn_autocounter(skill)
                         && self.game.world.entities.player_id() == Some(src_gid)
                     {
@@ -1197,6 +1206,7 @@ impl App {
                     self.handle_skill_unit_updated(aid);
                 }
                 GameEvent::SkillCastCancel { gid } => {
+                    let gid = self.game.world.entities.actor_key(gid);
                     self.fire_autocounter_on_cancel(gid);
                     self.game.world.entities.apply_skill_cast_cancel(gid);
                     self.clear_cast_mark(gid);

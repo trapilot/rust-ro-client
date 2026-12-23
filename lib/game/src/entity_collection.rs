@@ -13,6 +13,7 @@ const NO_DAMAGE_SKILL_EXEC_SECS: f32 = 0.6;
 pub struct EntityCollection {
     entities: HashMap<u32, Entity>,
     player_id: Option<u32>,
+    player_wire_id: Option<u32>,
     /// Maps a player's account id (the actor id used by name/guild packets) to
     /// the entity key. For players the two differ; for other actors they match.
     account_to_key: HashMap<u32, u32>,
@@ -29,6 +30,7 @@ impl EntityCollection {
         Self {
             entities: HashMap::new(),
             player_id: None,
+            player_wire_id: None,
             account_to_key: HashMap::new(),
         }
     }
@@ -42,6 +44,9 @@ impl EntityCollection {
     /// Resolves an actor id from a name/guild packet to an entity key, following
     /// the account-id bridge when the id is a player's account id.
     pub fn resolve_key(&self, id: u32) -> u32 {
+        if self.player_wire_id == Some(id) {
+            return self.player_id.unwrap_or(id);
+        }
         self.account_to_key.get(&id).copied().unwrap_or(id)
     }
 
@@ -55,6 +60,19 @@ impl EntityCollection {
             .find(|(_, k)| **k == key)
             .map(|(account_id, _)| *account_id)
             .unwrap_or(key)
+    }
+
+    pub fn set_player_wire_id(&mut self, id: u32) {
+        self.player_wire_id = (self.player_id != Some(id)).then_some(id);
+    }
+
+    /// The server addresses our own character by char id on the wire, while the
+    /// player entity is stored under the account id.
+    pub fn actor_key(&self, id: u32) -> u32 {
+        match (self.player_wire_id, self.player_id) {
+            (Some(wire), Some(player)) if wire == id => player,
+            _ => id,
+        }
     }
 
     pub fn set_player_id(&mut self, id: u32) {
@@ -106,6 +124,7 @@ impl EntityCollection {
         self.entities.clear();
         self.account_to_key.clear();
         self.player_id = None;
+        self.player_wire_id = None;
     }
 
     pub fn is_player(&self, id: u32) -> bool {
@@ -833,5 +852,63 @@ mod tests {
         assert!(col.get(2).unwrap().chat_bubble.is_some());
         col.clear_hidden_chat_bubble(2);
         assert!(col.get(2).unwrap().chat_bubble.is_some());
+    }
+
+    #[test]
+    fn actor_key_maps_local_char_id_to_player_key() {
+        let mut col = EntityCollection::new();
+        col.set_player_id(2_000_000);
+        col.set_player_wire_id(150_000);
+
+        assert_eq!(col.actor_key(150_000), 2_000_000);
+        assert_eq!(col.actor_key(2_000_000), 2_000_000);
+    }
+
+    #[test]
+    fn actor_key_leaves_other_ids_untouched() {
+        let mut col = EntityCollection::new();
+        col.set_player_id(2_000_000);
+        col.set_player_wire_id(150_000);
+
+        assert_eq!(col.actor_key(82_322), 82_322);
+        assert_eq!(col.actor_key(150_001), 150_001);
+        assert_eq!(col.actor_key(0), 0);
+    }
+
+    #[test]
+    fn player_wire_id_survives_map_change_and_clears_on_logout() {
+        let mut col = EntityCollection::new();
+        col.set_player_id(2_000_000);
+        col.insert(make_entity(2_000_000));
+        col.set_player_wire_id(150_000);
+
+        col.clear_non_player();
+        assert_eq!(col.actor_key(150_000), 2_000_000);
+
+        col.clear();
+        assert_eq!(col.actor_key(150_000), 150_000);
+
+        let mut same = EntityCollection::new();
+        same.set_player_id(7);
+        same.set_player_wire_id(7);
+        assert_eq!(same.actor_key(7), 7);
+        same.set_player_wire_id(0);
+        same.set_player_id(5);
+        same.set_player_wire_id(5);
+        assert_eq!(same.actor_key(5), 5);
+    }
+
+    #[test]
+    fn wire_alias_keeps_account_bridge_intact() {
+        let mut col = EntityCollection::new();
+        col.set_player_id(2_000_000);
+        col.insert(make_entity(2_000_000));
+        col.register_account_id(3_000_000, 2_000_000);
+        col.set_player_wire_id(150_000);
+
+        assert_eq!(col.account_id_of(2_000_000), 3_000_000);
+        assert_eq!(col.resolve_key(150_000), 2_000_000);
+        assert_eq!(col.resolve_key(3_000_000), 2_000_000);
+        assert_eq!(col.resolve_key(82_322), 82_322);
     }
 }

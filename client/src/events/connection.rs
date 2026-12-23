@@ -268,6 +268,15 @@ impl App {
             entity.guild_emblem_version = guild.emblem_version;
         }
         self.game.world.entities.set_player_id(account_id);
+        let char_id = self
+            .game
+            .session
+            .login_session
+            .as_ref()
+            .map_or(0, |s| s.char_id);
+        if char_id != 0 {
+            self.game.world.entities.set_player_wire_id(char_id);
+        }
         self.game.world.entities.insert(entity);
         self.game.character.hand_look = (weapon, shield_id);
 
