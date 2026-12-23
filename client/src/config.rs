@@ -410,7 +410,7 @@ pub struct Config {
     pub custom: CustomConfig,
     #[serde(default)]
     pub accessibility: AccessibilityConfig,
-    #[serde(skip)]
+    #[serde(default)]
     pub character_cameras: HashMap<String, CharacterCameraViews>,
 }
 
