@@ -4,6 +4,10 @@ use crate::config::Config;
 use crate::game_state::SessionState;
 use ragnarok_renderer::camera::SavedCameraView;
 
+fn finite_or(value: f32, fallback: f32) -> f32 {
+    if value.is_finite() { value } else { fallback }
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
 #[serde(default)]
 pub struct StoredCameraView {
@@ -20,14 +24,23 @@ impl Default for StoredCameraView {
 
 impl From<SavedCameraView> for StoredCameraView {
     fn from(view: SavedCameraView) -> Self {
-        let _ = view;
-        todo!()
+        let defaults = SavedCameraView::default();
+        Self {
+            yaw: finite_or(view.yaw, defaults.yaw),
+            pitch: finite_or(view.pitch, defaults.pitch),
+            distance: finite_or(view.distance, defaults.distance),
+        }
     }
 }
 
 impl StoredCameraView {
     pub fn to_saved(self) -> SavedCameraView {
-        todo!()
+        let defaults = SavedCameraView::default();
+        SavedCameraView {
+            yaw: finite_or(self.yaw, defaults.yaw),
+            pitch: finite_or(self.pitch, defaults.pitch),
+            distance: finite_or(self.distance, defaults.distance),
+        }
     }
 }
 
@@ -39,8 +52,7 @@ pub struct CharacterCameraViews {
 }
 
 pub fn character_key(host: &str, port: u16, char_id: u32) -> String {
-    let _ = (host, port, char_id);
-    todo!()
+    format!("{host}:{port}#{char_id}")
 }
 
 pub fn views_on_leave(
@@ -49,13 +61,26 @@ pub fn views_on_leave(
     current: Option<SavedCameraView>,
     indoor_now: bool,
 ) -> CharacterCameraViews {
-    let _ = (outdoor, indoor, current, indoor_now);
-    todo!()
+    let mut views = CharacterCameraViews {
+        outdoor: outdoor.into(),
+        indoor: indoor.into(),
+    };
+    if let Some(current) = current {
+        if indoor_now {
+            views.indoor = current.into();
+        } else {
+            views.outdoor = current.into();
+        }
+    }
+    views
 }
 
 pub fn views_for(config: &Config, key: &str) -> CharacterCameraViews {
-    let _ = (config, key);
-    todo!()
+    config
+        .character_cameras
+        .get(key)
+        .copied()
+        .unwrap_or_default()
 }
 
 pub fn camera_for_map_enter(
@@ -64,8 +89,18 @@ pub fn camera_for_map_enter(
     was_indoor: bool,
     indoor: bool,
 ) -> SavedCameraView {
-    let _ = (session, leaving, was_indoor, indoor);
-    todo!()
+    if session.camera_restore_pending {
+        session.camera_restore_pending = false;
+    } else if was_indoor {
+        session.saved_camera_indoor = leaving;
+    } else {
+        session.saved_camera_outdoor = leaving;
+    }
+    if indoor {
+        session.saved_camera_indoor
+    } else {
+        session.saved_camera_outdoor
+    }
 }
 
 #[cfg(test)]
