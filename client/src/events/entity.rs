@@ -58,6 +58,10 @@ const LEVEL_AURA_LAYERS_REBIRTH: &[EffectId] = &[
 ];
 const BOSS_AURA_LAYERS: &[EffectId] = &[EffectId::Green995, EffectId::Green996, EffectId::Green993];
 
+fn is_basic_attack(_action: ActionType) -> bool {
+    false
+}
+
 fn level_aura_layers(job: JobName, show_aura: bool) -> &'static [EffectId] {
     match (
         job.is_rebirth() || job.is_supernovice() || job.is_gunslinger_ninja() || job.is_taekwon(),
@@ -2061,6 +2065,29 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn basic_attack_actions_include_multiple_critical() {
+        for action in [
+            ActionType::Attack,
+            ActionType::AttackNomotion,
+            ActionType::AttackRepeat,
+            ActionType::AttackMultiple,
+            ActionType::AttackMultipleNomotion,
+            ActionType::AttackCritical,
+            ActionType::AttackMultipleCritical,
+        ] {
+            assert!(is_basic_attack(action), "{action:?} should swing");
+        }
+        for action in [
+            ActionType::Sit,
+            ActionType::Stand,
+            ActionType::Itempickup,
+            ActionType::AttackLucky,
+        ] {
+            assert!(!is_basic_attack(action), "{action:?} should not swing");
+        }
+    }
 
     #[test]
     fn weather_ids_dedup_but_fireworks_throw_stays_one_shot() {

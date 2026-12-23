@@ -57,6 +57,12 @@ impl EntityCollection {
             .unwrap_or(key)
     }
 
+    pub fn set_player_wire_id(&mut self, _id: u32) {}
+
+    pub fn actor_key(&self, id: u32) -> u32 {
+        id
+    }
+
     pub fn set_player_id(&mut self, id: u32) {
         self.player_id = Some(id);
     }
@@ -833,5 +839,63 @@ mod tests {
         assert!(col.get(2).unwrap().chat_bubble.is_some());
         col.clear_hidden_chat_bubble(2);
         assert!(col.get(2).unwrap().chat_bubble.is_some());
+    }
+
+    #[test]
+    fn actor_key_maps_local_char_id_to_player_key() {
+        let mut col = EntityCollection::new();
+        col.set_player_id(2_000_000);
+        col.set_player_wire_id(150_000);
+
+        assert_eq!(col.actor_key(150_000), 2_000_000);
+        assert_eq!(col.actor_key(2_000_000), 2_000_000);
+    }
+
+    #[test]
+    fn actor_key_leaves_other_ids_untouched() {
+        let mut col = EntityCollection::new();
+        col.set_player_id(2_000_000);
+        col.set_player_wire_id(150_000);
+
+        assert_eq!(col.actor_key(82_322), 82_322);
+        assert_eq!(col.actor_key(150_001), 150_001);
+        assert_eq!(col.actor_key(0), 0);
+    }
+
+    #[test]
+    fn player_wire_id_survives_map_change_and_clears_on_logout() {
+        let mut col = EntityCollection::new();
+        col.set_player_id(2_000_000);
+        col.insert(make_entity(2_000_000));
+        col.set_player_wire_id(150_000);
+
+        col.clear_non_player();
+        assert_eq!(col.actor_key(150_000), 2_000_000);
+
+        col.clear();
+        assert_eq!(col.actor_key(150_000), 150_000);
+
+        let mut same = EntityCollection::new();
+        same.set_player_id(7);
+        same.set_player_wire_id(7);
+        assert_eq!(same.actor_key(7), 7);
+        same.set_player_wire_id(0);
+        same.set_player_id(5);
+        same.set_player_wire_id(5);
+        assert_eq!(same.actor_key(5), 5);
+    }
+
+    #[test]
+    fn wire_alias_keeps_account_bridge_intact() {
+        let mut col = EntityCollection::new();
+        col.set_player_id(2_000_000);
+        col.insert(make_entity(2_000_000));
+        col.register_account_id(3_000_000, 2_000_000);
+        col.set_player_wire_id(150_000);
+
+        assert_eq!(col.account_id_of(2_000_000), 3_000_000);
+        assert_eq!(col.resolve_key(150_000), 2_000_000);
+        assert_eq!(col.resolve_key(3_000_000), 2_000_000);
+        assert_eq!(col.resolve_key(82_322), 82_322);
     }
 }
