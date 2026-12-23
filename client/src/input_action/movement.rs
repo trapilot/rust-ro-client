@@ -211,7 +211,13 @@ impl App {
             self.game.combat.attack_target_id = Some(target_id);
             self.game.combat.attack_request_cooldown = 0.3;
             true
-        } else if self.game.world.entities.player().is_some_and(|p| p.is_move_locked()) {
+        } else if self
+            .game
+            .world
+            .entities
+            .player()
+            .is_some_and(|p| p.is_move_locked())
+        {
             self.send_attack_packet(target_id);
             self.game.combat.attack_target_id = Some(target_id);
             self.game.combat.attack_request_cooldown = 0.3;
