@@ -250,7 +250,7 @@ enum FrameLen {
 mod tests {
     use super::*;
     use packets::packets::{
-        PacketHcNotifyZonesvr, PacketZcAcceptEnter2, PacketZcAid, PacketZcNotifyPlayerchat,
+        PacketHcNotifyZonesvr, PacketZcAcceptEnter2, PacketZcCameraView, PacketZcAid, PacketZcNotifyPlayerchat,
         PacketZcNotifyTime, PacketZcReqWearEquipAck,
     };
     use std::net::Ipv4Addr;
@@ -331,6 +331,25 @@ mod tests {
                 assert!(buffer.is_empty());
             }
         }
+    }
+
+    #[test]
+    fn truncated_camera_view_does_not_panic() {
+        let packetver = 20120307;
+        let mut view = PacketZcCameraView::new(packetver);
+        view.set_outdoor_distance(34567);
+        view.fill_raw_with_packetver(Some(packetver));
+        assert_eq!(view.raw.len(), 26);
+
+        for split in 1..view.raw.len() {
+            let mut buffer = view.raw[..split].to_vec();
+            let framed = Connection::drain_packets(&mut buffer, packetver, PacketTrace::None);
+            assert!(framed.is_empty(), "parsed a camera view from {split} bytes");
+            assert_eq!(buffer.len(), split);
+        }
+        let mut buffer = view.raw.clone();
+        let framed = Connection::drain_packets(&mut buffer, packetver, PacketTrace::None);
+        assert_eq!(framed.len(), 1);
     }
 
     /// The length framing advances by must equal the length parsing consumes,

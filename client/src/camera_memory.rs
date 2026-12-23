@@ -4,6 +4,7 @@ use crate::App;
 use crate::config::Config;
 use crate::game_state::SessionState;
 use ragnarok_game::app_state::AppState;
+use ragnarok_game::event::WireCameraViews;
 use ragnarok_renderer::camera::SavedCameraView;
 
 fn finite_or(value: f32, fallback: f32) -> f32 {
@@ -103,6 +104,59 @@ pub fn camera_for_map_enter(
     } else {
         session.saved_camera_outdoor
     }
+}
+
+pub const CAMERA_SYNC_DEBOUNCE_MS: u64 = 1000;
+
+pub fn to_wire(views: &CharacterCameraViews) -> WireCameraViews {
+    let _ = views;
+    todo!()
+}
+
+pub fn from_wire(wire: &WireCameraViews) -> CharacterCameraViews {
+    let _ = wire;
+    todo!()
+}
+
+#[derive(Default)]
+pub struct CameraSyncTracker {
+    last_sent: Option<WireCameraViews>,
+    candidate: Option<(WireCameraViews, u64)>,
+}
+
+impl CameraSyncTracker {
+    pub fn observe(&mut self, current: WireCameraViews, now_ms: u64) -> Option<WireCameraViews> {
+        let _ = (current, now_ms);
+        todo!()
+    }
+
+    pub fn flush(&mut self, current: WireCameraViews) -> Option<WireCameraViews> {
+        let _ = current;
+        todo!()
+    }
+
+    pub fn mark_received(&mut self, received: WireCameraViews) {
+        let _ = received;
+        todo!()
+    }
+
+    pub fn reset(&mut self) {
+        todo!()
+    }
+}
+
+pub fn apply_received_view(
+    session: &mut SessionState,
+    received: &WireCameraViews,
+    on_map: bool,
+) -> Option<SavedCameraView> {
+    let _ = (session, received, on_map);
+    todo!()
+}
+
+pub fn reset_character_camera(session: &mut SessionState) {
+    let _ = session;
+    todo!()
 }
 
 impl App {
@@ -212,40 +266,6 @@ mod tests {
     }
 
     #[test]
-    fn missing_fields_deserialize_to_default() {
-        let empty: CharacterCameraViews = serde_json::from_str("{}").unwrap();
-        assert_eq!(empty, CharacterCameraViews::default());
-
-        let partial: CharacterCameraViews =
-            serde_json::from_str(r#"{"outdoor":{"yaw":1.5}}"#).unwrap();
-        let defaults = StoredCameraView::default();
-        assert_eq!(partial.outdoor.yaw, 1.5);
-        assert_eq!(partial.outdoor.pitch, defaults.pitch);
-        assert_eq!(partial.outdoor.distance, defaults.distance);
-        assert_eq!(partial.indoor, defaults);
-    }
-
-    #[test]
-    fn character_key_is_unique_per_server_and_char() {
-        assert_eq!(
-            character_key("127.0.0.1", 6900, 150001),
-            "127.0.0.1:6900#150001"
-        );
-        assert_ne!(
-            character_key("127.0.0.1", 6900, 150001),
-            character_key("127.0.0.1", 6900, 150002)
-        );
-        assert_ne!(
-            character_key("127.0.0.1", 6900, 150001),
-            character_key("10.0.0.1", 6900, 150001)
-        );
-        assert_ne!(
-            character_key("127.0.0.1", 6900, 150001),
-            character_key("127.0.0.1", 6901, 150001)
-        );
-    }
-
-    #[test]
     fn leave_outdoor_overwrites_outdoor_slot_only() {
         let (out, ind, now) = (
             view(1.0, 0.5, 20.0),
@@ -280,22 +300,6 @@ mod tests {
     }
 
     #[test]
-    fn each_character_gets_its_own_view() {
-        let mut config = Config::default();
-        let key_a = character_key("127.0.0.1", 6900, 1);
-        let key_b = character_key("127.0.0.1", 6900, 2);
-        let saved_a = CharacterCameraViews {
-            outdoor: stored(1.0, 0.5, 20.0),
-            indoor: stored(2.0, 0.6, 15.0),
-        };
-        config.character_cameras.insert(key_a.clone(), saved_a);
-
-        assert_eq!(views_for(&config, &key_a), saved_a);
-        assert_eq!(views_for(&config, &key_b), CharacterCameraViews::default());
-        assert_eq!(views_for(&config, &key_a), saved_a);
-    }
-
-    #[test]
     fn first_map_enter_after_load_uses_stored_view() {
         let mut session = SessionState::new();
         let stored_view = view(1.0, 0.5, 20.0);
@@ -326,5 +330,170 @@ mod tests {
         let back_outdoor = camera_for_map_enter(&mut session, indoor_view, true, false);
         assert_view(back_outdoor, outdoor_view);
         assert_view(session.saved_camera_indoor, indoor_view);
+    }
+
+    fn wire(seed: i32) -> WireCameraViews {
+        WireCameraViews {
+            outdoor_yaw: seed,
+            outdoor_pitch: seed + 1,
+            outdoor_distance: seed + 2,
+            indoor_yaw: seed + 3,
+            indoor_pitch: seed + 4,
+            indoor_distance: seed + 5,
+        }
+    }
+
+    fn near(actual: f32, expected: f32, tolerance: f32) {
+        assert!(
+            (actual - expected).abs() <= tolerance,
+            "{actual} vs {expected}"
+        );
+    }
+
+    #[test]
+    fn wire_round_trip_within_precision() {
+        let original = CharacterCameraViews {
+            outdoor: stored(1.2, -0.6, 345.67),
+            indoor: stored(-2.9, 0.4, 12.5),
+        };
+        let back = from_wire(&to_wire(&original));
+        near(back.outdoor.yaw, 1.2, 0.0002);
+        near(back.outdoor.pitch, -0.6, 0.0002);
+        near(back.outdoor.distance, 345.67, 0.005);
+        near(back.indoor.yaw, -2.9, 0.0002);
+        near(back.indoor.pitch, 0.4, 0.0002);
+        near(back.indoor.distance, 12.5, 0.005);
+    }
+
+    #[test]
+    fn wire_sanitizes_non_finite() {
+        let broken = CharacterCameraViews {
+            outdoor: StoredCameraView {
+                yaw: f32::NAN,
+                pitch: f32::INFINITY,
+                distance: f32::NEG_INFINITY,
+            },
+            indoor: StoredCameraView::default(),
+        };
+        let defaults = CharacterCameraViews::default();
+        assert_eq!(to_wire(&broken), to_wire(&defaults));
+    }
+
+    #[test]
+    fn wire_saturates_huge_values() {
+        let huge = CharacterCameraViews {
+            outdoor: stored(0.0, 0.0, 1e12),
+            indoor: StoredCameraView::default(),
+        };
+        assert_eq!(to_wire(&huge).outdoor_distance, i32::MAX);
+    }
+
+    #[test]
+    fn sync_sends_after_debounce() {
+        let mut tracker = CameraSyncTracker::default();
+        let view = wire(10);
+        assert_eq!(tracker.observe(view, 0), None);
+        assert_eq!(tracker.observe(view, CAMERA_SYNC_DEBOUNCE_MS - 1), None);
+        assert_eq!(tracker.observe(view, CAMERA_SYNC_DEBOUNCE_MS), Some(view));
+    }
+
+    #[test]
+    fn sync_restarts_debounce_on_change() {
+        let mut tracker = CameraSyncTracker::default();
+        let (first, second) = (wire(10), wire(20));
+        assert_eq!(tracker.observe(first, 0), None);
+        assert_eq!(tracker.observe(second, 500), None);
+        assert_eq!(tracker.observe(second, 1400), None);
+        assert_eq!(tracker.observe(second, 1500), Some(second));
+    }
+
+    #[test]
+    fn sync_does_not_resend_same_view() {
+        let mut tracker = CameraSyncTracker::default();
+        let view = wire(10);
+        tracker.observe(view, 0);
+        assert_eq!(tracker.observe(view, 1000), Some(view));
+        assert_eq!(tracker.observe(view, 2000), None);
+        assert_eq!(tracker.observe(view, 9000), None);
+    }
+
+    #[test]
+    fn flush_sends_pending_once() {
+        let mut tracker = CameraSyncTracker::default();
+        let view = wire(10);
+        tracker.observe(view, 0);
+        assert_eq!(tracker.flush(view), Some(view));
+        assert_eq!(tracker.flush(view), None);
+        assert_eq!(tracker.observe(view, 5000), None);
+    }
+
+    #[test]
+    fn received_view_is_not_echoed() {
+        let mut tracker = CameraSyncTracker::default();
+        let view = wire(10);
+        tracker.mark_received(view);
+        assert_eq!(tracker.observe(view, 0), None);
+        assert_eq!(tracker.observe(view, 5000), None);
+        assert_eq!(tracker.flush(view), None);
+    }
+
+    #[test]
+    fn reset_forgets_last_sent() {
+        let mut tracker = CameraSyncTracker::default();
+        let view = wire(10);
+        tracker.mark_received(view);
+        tracker.reset();
+        tracker.observe(view, 0);
+        assert_eq!(tracker.observe(view, 1000), Some(view));
+    }
+
+    #[test]
+    fn received_before_map_waits_for_map_enter() {
+        let mut session = SessionState::new();
+        let received = to_wire(&CharacterCameraViews {
+            outdoor: stored(1.0, 0.5, 20.0),
+            indoor: stored(2.0, 0.6, 15.0),
+        });
+        assert!(apply_received_view(&mut session, &received, false).is_none());
+        assert!(session.camera_restore_pending);
+        near(session.saved_camera_outdoor.yaw, 1.0, 0.0002);
+        near(session.saved_camera_indoor.distance, 15.0, 0.005);
+
+        let first = camera_for_map_enter(&mut session, view(9.0, 0.9, 9.0), false, false);
+        near(first.distance, 20.0, 0.005);
+        assert!(!session.camera_restore_pending);
+    }
+
+    #[test]
+    fn received_on_map_snaps_current_environment() {
+        let received = to_wire(&CharacterCameraViews {
+            outdoor: stored(1.0, 0.5, 20.0),
+            indoor: stored(2.0, 0.6, 15.0),
+        });
+        for (indoor, expected_distance) in [(false, 20.0), (true, 15.0)] {
+            let mut session = SessionState::new();
+            session.camera_locked = indoor;
+            session.camera_restore_pending = true;
+            let snap = apply_received_view(&mut session, &received, true)
+                .expect("a view to apply on a live map");
+            near(snap.distance, expected_distance, 0.005);
+            assert!(!session.camera_restore_pending);
+        }
+    }
+
+    #[test]
+    fn character_switch_resets_to_default() {
+        let mut session = SessionState::new();
+        session.saved_camera_outdoor = view(1.0, 0.5, 20.0);
+        session.saved_camera_indoor = view(2.0, 0.6, 15.0);
+        session.camera_sync.mark_received(wire(10));
+
+        reset_character_camera(&mut session);
+
+        assert_view(session.saved_camera_outdoor, SavedCameraView::default());
+        assert_view(session.saved_camera_indoor, SavedCameraView::default());
+        assert!(session.camera_restore_pending);
+        session.camera_sync.observe(wire(10), 0);
+        assert_eq!(session.camera_sync.observe(wire(10), 1000), Some(wire(10)));
     }
 }

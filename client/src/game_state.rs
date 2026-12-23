@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
+use crate::camera_memory::CameraSyncTracker;
 use crate::config::WindowStateEntry;
 use crate::ui::windows::Windows;
 use models::enums::effect_id::EffectId;
@@ -319,6 +320,7 @@ pub struct SessionState {
     pub saved_camera_outdoor: SavedCameraView,
     pub saved_camera_indoor: SavedCameraView,
     pub camera_restore_pending: bool,
+    pub camera_sync: CameraSyncTracker,
     pub server_time: ServerTimeClock,
     pub disconnect_dialog_shown: bool,
     pub pending_disconnect_exit: bool,
@@ -350,6 +352,7 @@ impl SessionState {
             saved_camera_outdoor: SavedCameraView::default(),
             saved_camera_indoor: SavedCameraView::default(),
             camera_restore_pending: false,
+            camera_sync: CameraSyncTracker::default(),
             server_time: ServerTimeClock::new(),
             disconnect_dialog_shown: false,
             progress_bar: None,

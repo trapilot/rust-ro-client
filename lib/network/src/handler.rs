@@ -3467,6 +3467,36 @@ mod tests {
     }
 
     #[test]
+    fn camera_view_decodes_to_event() {
+        let packetver = 20120307;
+        let mut pkt = PacketZcCameraView::new(packetver);
+        pkt.set_outdoor_yaw(-18000);
+        pkt.set_outdoor_pitch(3500);
+        pkt.set_outdoor_distance(34567);
+        pkt.set_indoor_yaw(9000);
+        pkt.set_indoor_pitch(-2750);
+        pkt.set_indoor_distance(1500);
+        pkt.fill_raw();
+
+        let parsed = packets::packets_parser::parse(&pkt.raw, packetver);
+        let events = dispatch_packet(&*parsed, packetver);
+        let [GameEvent::CameraViewReceived(views)] = events.as_slice() else {
+            panic!("expected CameraViewReceived, got {events:?}");
+        };
+        assert_eq!(
+            *views,
+            ragnarok_game::event::WireCameraViews {
+                outdoor_yaw: -18000,
+                outdoor_pitch: 3500,
+                outdoor_distance: 34567,
+                indoor_yaw: 9000,
+                indoor_pitch: -2750,
+                indoor_distance: 1500,
+            }
+        );
+    }
+
+    #[test]
     fn dispatch_unknown_packet_returns_empty() {
         let packetver = 20120307;
         let mut pkt = PacketZcLoadConfirm::new(packetver);
