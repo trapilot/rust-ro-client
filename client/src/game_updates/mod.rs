@@ -74,6 +74,7 @@ impl App {
         self.update_arrows(delta);
         self.check_pending_pickup();
         self.check_pending_attack(delta);
+        self.update_target_frame();
         self.update_progress_bar(delta);
         self.update_cast_marks(delta);
         self.check_pending_skill();

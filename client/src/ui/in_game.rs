@@ -41,6 +41,7 @@ pub fn build_in_game_ui(
         .unwrap_or(0);
     let local_gid = local_aid;
     let job_class = game.world.entities.player_job();
+    windows.target_frame.set_view(game.target_frame_view());
 
     let mut ctx = BuildCtx {
         character: &mut game.character,
@@ -192,6 +193,7 @@ pub fn build_in_game_ui(
         ui,
         &mut ctx,
     ));
+    events.extend(InGameWindow::build(&mut windows.target_frame, ui, &mut ctx));
 
     windows.confirm_dialog.build(ui);
     if had_disconnect_dialog && windows.confirm_dialog.state.is_none() {

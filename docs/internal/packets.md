@@ -231,3 +231,18 @@ offsets. Verify with the offset-map method, fix the `#V RANGE` bands in
 `packets_db`, regenerate, and confirm the sent length matches the server. Do not
 seed junk-era bands from Hercules `packets.hpp`; it tracks the RagexeRE line.
 Post-2010 bands are canonical and shared across implementations; leave them alone.
+
+## Custom packets
+
+Packets that exist in no stock RO client use ids outside every version band. Both ends are
+this project, so they are identical across packetver 20111102 and 20120307.
+
+| Id | Name | Direction | Layout |
+|---|---|---|---|
+| `0x0f02` | `CZ_REQ_MOB_STATUS` | client to server | `short packet_id`, `u32 gid` (6 bytes) |
+| `0x0f03` | `ZC_MOB_STATUS` | server to client | `short packet_id`, `u32 gid`, `short level`, `u32 hp`, `u32 max_hp` (16 bytes) |
+
+The client sends `0x0f02` once when a monster becomes the target. The server answers with
+`0x0f03` to the requester, and again to everyone in view of the monster after every hit that
+deals damage. `dispatch_packet` decodes it to `GameEvent::MobStatusReceived`, and a negative
+`level` is clamped to 0.

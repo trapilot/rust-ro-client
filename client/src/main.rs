@@ -57,6 +57,7 @@ use ragnarok_ui_component::account::login_window::{
 };
 use ragnarok_ui_component::account::server_list_window::ServerListWindow;
 use ragnarok_ui_component::game::confirm_dialog::ConfirmDialog;
+use ragnarok_ui_component::game::target_frame::TargetFrameColors;
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -636,6 +637,13 @@ impl App {
                         None,
                         &self.saved_window_positions,
                     );
+                    let bar = &self.config.accessibility.monster_hp_bar;
+                    self.windows.target_frame.set_colors(TargetFrameColors {
+                        background: bar.background_color.rgba(),
+                        border: bar.border_color.rgba(),
+                        fill: bar.fill_color.rgba(),
+                        fill_low: bar.fill_color_low.rgba(),
+                    });
                     let events = crate::ui::build_in_game_ui(
                         &mut self.game,
                         &mut self.windows,
