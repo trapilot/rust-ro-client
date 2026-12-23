@@ -786,7 +786,7 @@ fn load_rsw_instances(
     let mut animated_instances: HashMap<String, Vec<ModelInstance>> = HashMap::new();
 
     for rsw_model in rsw_models {
-        let rsm_path = format!("data\\model\\{}", rsw_model.model_name);
+        let rsm_path = ragnarok_resources::model::rsm(&rsw_model.model_name);
 
         if !rsm_cache.contains_key(&rsm_path) {
             let rsm = match grf.read_file(&rsm_path) {

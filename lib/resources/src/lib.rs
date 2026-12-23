@@ -56,8 +56,10 @@ pub mod dir {
         STR_EFFECT = "data/texture/effect/";
         TEXTURE = "data/texture/";
         UI_TEXTURE = "data/texture/유저인터페이스/";
+        UI_ILLUST = "data/texture/유저인터페이스/illust/";
         UI_TEXTURE_EN = "data/texture/userinterface/";
     }
+
 }
 
 /// TrueType fonts shipped in the archive.
@@ -136,6 +138,16 @@ pub mod model {
     pub fn mob_animation(bone_type: u32, suffix: &str) -> String {
         format!("data/model/3dmob_bone/{bone_type}_{suffix}.gr2")
     }
+
+    pub fn rsm(file_name: &str) -> String {
+        format!("data/model/{file_name}")
+    }
+}
+
+/// Files on disk next to the binary. Not GRF entries, so never in `all_static_paths`.
+pub mod local {
+    pub const CONFIG: &str = "config.json";
+    pub const COMPANION_AI_CONFIG: &str = "companion_ai.json";
 }
 
 /// Sprite recolour palettes.
@@ -874,5 +886,85 @@ mod tests {
         sorted.sort_unstable();
         sorted.dedup();
         assert_eq!(sorted.len(), enumerated.len(), "duplicate path in registry");
+    }
+
+    #[test]
+    fn rsm_builds_model_path() {
+        assert_eq!(
+            super::model::rsm("외부소품/나무.rsm"),
+            "data/model/외부소품/나무.rsm"
+        );
+    }
+
+    #[test]
+    fn ui_illust_dir_is_enumerated() {
+        assert!(super::all_static_paths().contains(&super::dir::UI_ILLUST));
+    }
+
+    #[test]
+    fn local_paths_are_not_grf_entries() {
+        let enumerated = super::all_static_paths();
+        for path in [super::local::CONFIG, super::local::COMPANION_AI_CONFIG] {
+            assert!(!path.is_empty());
+            assert!(!path.starts_with("data/"), "{path}");
+            assert!(!enumerated.contains(&path), "{path}");
+        }
+    }
+
+    const FORBIDDEN: &[&str] = &[
+        "\"data/",
+        "\"data\\\\",
+        "\"config.json\"",
+        "\"companion_ai.json\"",
+    ];
+    const SKIPPED: &[&str] = &["lib/resources", "/tests/", "/examples/", "target/", "graphify-out/"];
+
+    fn collect_rs_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                collect_rs_files(&path, out);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                out.push(path);
+            }
+        }
+    }
+
+    #[test]
+    fn no_path_literal_outside_registry() {
+        let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
+            .canonicalize()
+            .unwrap();
+        let mut roots = vec![root.join("client/src"), root.join("tools")];
+        for lib in std::fs::read_dir(root.join("lib")).unwrap().flatten() {
+            roots.push(lib.path().join("src"));
+        }
+        let mut files = Vec::new();
+        for r in roots {
+            collect_rs_files(&r, &mut files);
+        }
+        assert!(files.len() > 20, "scan found only {} files", files.len());
+
+        let mut violations = Vec::new();
+        for file in files {
+            let rel = file.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/");
+            if SKIPPED.iter().any(|d| rel.contains(d)) {
+                continue;
+            }
+            let content = std::fs::read_to_string(&file).unwrap();
+            let production = content.split("#[cfg(test)]").next().unwrap();
+            for (idx, line) in production.lines().enumerate() {
+                if line.trim_start().starts_with("//") {
+                    continue;
+                }
+                if FORBIDDEN.iter().any(|f| line.contains(f)) {
+                    violations.push(format!("{rel}:{}: {}", idx + 1, line.trim()));
+                }
+            }
+        }
+        assert!(violations.is_empty(), "path literals outside resources:\n{}", violations.join("\n"));
     }
 }

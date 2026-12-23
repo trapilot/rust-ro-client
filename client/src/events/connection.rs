@@ -175,7 +175,7 @@ impl App {
 
     pub(crate) fn handle_restart_ack(&mut self) {
         self.capture_window_state();
-        self.config.save("config.json");
+        self.config.save(ragnarok_resources::local::CONFIG);
         self.on_session_change(SessionChange::Logout);
         self.reconnect_to_char_server();
     }
@@ -580,7 +580,7 @@ impl App {
     pub(super) fn handle_disconnect_ack(&mut self, allowed: bool, event_loop: &ActiveEventLoop) {
         if allowed {
             self.capture_window_state();
-            self.config.save("config.json");
+            self.config.save(ragnarok_resources::local::CONFIG);
             self.channel.send_cmd(NetworkCommand::Disconnect);
             event_loop.exit();
         } else {

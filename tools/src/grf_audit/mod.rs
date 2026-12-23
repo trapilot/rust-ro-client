@@ -38,7 +38,7 @@ impl Category {
     /// Anything whose extension we do not model stays [`Category::Unclassified`]
     /// and is therefore never dropped.
     pub fn of(path: &str) -> Self {
-        let rest = path.strip_prefix("data/").unwrap_or(path);
+        let rest = path.strip_prefix(ragnarok_resources::dir::DATA).unwrap_or(path);
         let ext = rest
             .rsplit('/')
             .next()

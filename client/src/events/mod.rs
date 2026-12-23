@@ -1804,7 +1804,7 @@ impl App {
                     } else {
                         String::new()
                     };
-                    self.config.save("config.json");
+                    self.config.save(ragnarok_resources::local::CONFIG);
                     self.account_dialog.show_message("Please wait...");
                     let Some(server) = self.config.login_servers.get(self.selected_login_server)
                     else {
@@ -1865,7 +1865,7 @@ impl App {
                     }
                     if self.config.last_char_slot != Some(slot) {
                         self.config.last_char_slot = Some(slot);
-                        self.config.save("config.json");
+                        self.config.save(ragnarok_resources::local::CONFIG);
                     }
                     self.channel
                         .send_packet(build_select_char_packet(slot, self.active_packetver));
@@ -2745,7 +2745,7 @@ impl App {
                     );
                     self.apply_sound_pause();
                     if persist {
-                        self.config.save("config.json");
+                        self.config.save(ragnarok_resources::local::CONFIG);
                     }
                 }
                 GameEvent::ToggleGraphicOptions => {

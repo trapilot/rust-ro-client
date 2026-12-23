@@ -132,7 +132,7 @@ fn references(grf: &GrfArchive, path: &str) -> Vec<String> {
             for object in &rsw.objects {
                 match object {
                     RswObject::Model(m) => {
-                        out.push(normalize(&format!("data/model/{}", m.model_name)))
+                        out.push(normalize(&ragnarok_resources::model::rsm(&m.model_name)))
                     }
                     RswObject::Sound(s) if !s.file_name.is_empty() => {
                         out.push(normalize(&ragnarok_resources::sound::sfx(&s.file_name)))
