@@ -5,6 +5,8 @@ mod combat;
 mod companion;
 mod items;
 mod movement;
+#[cfg(test)]
+mod target_switch_tests;
 
 use crate::App;
 use models::enums::EnumWithStringValue;
