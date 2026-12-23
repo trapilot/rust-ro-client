@@ -1,7 +1,7 @@
 use crate::session::Session;
 use models::enums::skill_enums::SkillEnum;
-use ragnarok_game::event::WireCameraViews;
 use packets::packets::*;
+use ragnarok_game::event::WireCameraViews;
 
 pub fn build_login_packet(username: &str, password: &str, packetver: u32) -> Vec<u8> {
     let mut pkt = PacketCaLogin::new(packetver);
@@ -174,8 +174,15 @@ pub fn build_restart_packet(packetver: u32) -> Vec<u8> {
 }
 
 pub fn build_camera_view_save_packet(views: &WireCameraViews, packetver: u32) -> Vec<u8> {
-    let _ = (views, packetver);
-    todo!()
+    let mut pkt = PacketCzCameraViewSave::new(packetver);
+    pkt.set_outdoor_yaw(views.outdoor_yaw);
+    pkt.set_outdoor_pitch(views.outdoor_pitch);
+    pkt.set_outdoor_distance(views.outdoor_distance);
+    pkt.set_indoor_yaw(views.indoor_yaw);
+    pkt.set_indoor_pitch(views.indoor_pitch);
+    pkt.set_indoor_distance(views.indoor_distance);
+    pkt.fill_raw();
+    pkt.raw
 }
 
 pub fn build_return_savepoint_packet(packetver: u32) -> Vec<u8> {

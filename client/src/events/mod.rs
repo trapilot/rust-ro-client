@@ -1232,6 +1232,9 @@ impl App {
                 GameEvent::HotkeyListReceived { slots } => {
                     self.game.character.hotkeys.set_from_server(&slots);
                 }
+                GameEvent::CameraViewReceived(views) => {
+                    self.receive_camera_view(views);
+                }
                 GameEvent::Disconnected(reason) => {
                     self.handle_disconnected(reason, event_loop);
                 }
@@ -1965,6 +1968,7 @@ impl App {
                     self.windows.system_menu.open = false;
                     self.windows.map_missing_window.hide();
                     self.clear_companions();
+                    self.flush_camera_view();
                     self.channel
                         .send_packet(build_restart_packet(self.active_packetver));
                 }
@@ -1990,6 +1994,7 @@ impl App {
                 }
                 GameEvent::QuitGame => {
                     self.windows.system_menu.open = false;
+                    self.flush_camera_view();
                     self.channel
                         .send_packet(build_req_disconnect_packet(self.active_packetver));
                 }

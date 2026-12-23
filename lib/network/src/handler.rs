@@ -12,6 +12,7 @@ use ragnarok_game::event::{
     AccessibleMap, CharacterInfo, FameKind, FriendData, GameEvent, GuildMemberAppearance,
     HomunculusProperty, MercenaryInfo, MvpFeedbackKind, PartyMemberData, PetProperty,
     SelfConfigKind, ServerInfo, SkillInfo, StoragePasswordOutcome, StoragePasswordPrompt,
+    WireCameraViews,
 };
 use ragnarok_game::gm::GmStatus;
 use ragnarok_game::guild::{
@@ -2868,6 +2869,16 @@ pub fn dispatch_packet(packet: &dyn Packet, packetver: u32) -> Vec<GameEvent> {
             .map(|k| (k.is_skill, k.id, k.count))
             .collect();
         return vec![GameEvent::HotkeyListReceived { slots }];
+    }
+    if let Some(p) = any.downcast_ref::<PacketZcCameraView>() {
+        return vec![GameEvent::CameraViewReceived(WireCameraViews {
+            outdoor_yaw: p.outdoor_yaw,
+            outdoor_pitch: p.outdoor_pitch,
+            outdoor_distance: p.outdoor_distance,
+            indoor_yaw: p.indoor_yaw,
+            indoor_pitch: p.indoor_pitch,
+            indoor_distance: p.indoor_distance,
+        })];
     }
     if let Some(p) = any.downcast_ref::<PacketZcActionFailure>() {
         return vec![GameEvent::ActionFailure {

@@ -3,8 +3,6 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-use crate::camera_memory::CharacterCameraViews;
-
 const BASE_FONT_PX_HEIGHT: f32 = 15.0;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -410,8 +408,6 @@ pub struct Config {
     pub custom: CustomConfig,
     #[serde(default)]
     pub accessibility: AccessibilityConfig,
-    #[serde(default)]
-    pub character_cameras: HashMap<String, CharacterCameraViews>,
 }
 
 fn default_account_backgrounds() -> Vec<String> {
@@ -471,7 +467,6 @@ impl Default for Config {
             see_self_as_gm_when_gm: false,
             custom: CustomConfig::default(),
             accessibility: AccessibilityConfig::default(),
-            character_cameras: HashMap::new(),
         }
     }
 }
@@ -536,7 +531,6 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::camera_memory::StoredCameraView;
 
     #[test]
     fn default_config_roundtrips() {
