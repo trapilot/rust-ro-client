@@ -44,6 +44,7 @@ use ragnarok_ui_component::game::inventory_window::InventoryWindow;
 use ragnarok_ui_component::game::item_info_window::ItemInfoWindow;
 use ragnarok_ui_component::game::item_list_selection_window::ItemListSelectionWindow;
 use ragnarok_ui_component::game::item_pickup_notification::ItemPickupNotification;
+use ragnarok_ui_component::game::target_frame::TargetFrame;
 use ragnarok_ui_component::game::levelup_notification_window::LevelUpNotificationWindow;
 use ragnarok_ui_component::game::mailbox_window::MAILBOX_WINDOW_ID;
 use ragnarok_ui_component::game::mailbox_window::MailboxWindow;
@@ -138,6 +139,7 @@ pub struct Windows {
     pub graphic_options: GraphicOptionsWindow,
     pub hotkey_config_window: HotkeyConfigWindow,
     pub item_pickup_notification: ItemPickupNotification,
+    pub target_frame: TargetFrame,
     pub skill_tree_window: SkillTreeWindow,
     pub basic_info_window: BasicInfoWindow,
     pub status_window: StatusWindow,
@@ -209,6 +211,7 @@ impl Windows {
             graphic_options: GraphicOptionsWindow::new(),
             hotkey_config_window: HotkeyConfigWindow::new(),
             item_pickup_notification: ItemPickupNotification::new(),
+            target_frame: TargetFrame::new(),
             skill_tree_window: SkillTreeWindow::new(),
             basic_info_window: BasicInfoWindow::new(),
             status_window: StatusWindow::new(),

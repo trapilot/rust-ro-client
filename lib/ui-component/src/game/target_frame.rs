@@ -1,13 +1,15 @@
 use crate::{BuildCtx, InGameWindow, Window};
 use ragnarok_game::event::GameEvent;
+use ragnarok_ui::draw::{self, DrawCall, TextureRef};
 use ragnarok_ui::frame::UiFrame;
 
 const FRAME_WIDTH: f32 = 240.0;
-const FRAME_HEIGHT: f32 = 38.0;
 const TOP_Y: f32 = 8.0;
 const BAR_WIDTH: f32 = 220.0;
 const BAR_HEIGHT: f32 = 14.0;
 const LOW_PERCENT: u8 = 25;
+const BAR_TOP: f32 = 20.0;
+const TEXT_COLOR: [f32; 4] = [1.0, 1.0, 1.0, 1.0];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TargetFrameView {
@@ -20,19 +22,22 @@ pub struct TargetFrameView {
 
 impl TargetFrameView {
     pub fn title(&self) -> String {
-        todo!()
+        match &self.name {
+            Some(name) => format!("{name}  Lv. {}", self.level),
+            None => format!("Lv. {}", self.level),
+        }
     }
 
     pub fn hp_label(&self) -> String {
-        todo!()
+        format!("{} / {} ({}%)", self.hp, self.max_hp, self.percent)
     }
 
     pub fn fill_ratio(&self) -> f32 {
-        todo!()
+        f32::from(self.percent.min(100)) / 100.0
     }
 
     pub fn is_low(&self) -> bool {
-        todo!()
+        self.percent < LOW_PERCENT
     }
 }
 
@@ -86,7 +91,61 @@ impl TargetFrame {
 }
 
 impl InGameWindow for TargetFrame {
-    fn build(&mut self, _ui: &mut UiFrame, _ctx: &mut BuildCtx) -> Vec<GameEvent> {
+    fn build(&mut self, ui: &mut UiFrame, _ctx: &mut BuildCtx) -> Vec<GameEvent> {
+        let Some(view) = &self.view else {
+            return vec![];
+        };
+        let colors = &self.colors;
+        let x = ((ui.ctx.screen_width - FRAME_WIDTH) / 2.0).floor();
+        let line_height = ui.atlas.line_height;
+
+        ui.text_centered(
+            x,
+            TOP_Y + line_height,
+            FRAME_WIDTH,
+            &view.title(),
+            TEXT_COLOR,
+        );
+
+        let bar_x = x + (FRAME_WIDTH - BAR_WIDTH) / 2.0;
+        let bar_y = TOP_Y + BAR_TOP;
+        let fill_color = if view.is_low() {
+            colors.fill_low
+        } else {
+            colors.fill
+        };
+        let fill_width = (BAR_WIDTH - 2.0) * view.fill_ratio();
+        let quads = [
+            (bar_x, bar_y, BAR_WIDTH, BAR_HEIGHT, colors.border),
+            (
+                bar_x + 1.0,
+                bar_y + 1.0,
+                BAR_WIDTH - 2.0,
+                BAR_HEIGHT - 2.0,
+                colors.background,
+            ),
+            (
+                bar_x + 1.0,
+                bar_y + 1.0,
+                fill_width,
+                BAR_HEIGHT - 2.0,
+                fill_color,
+            ),
+        ];
+        for (qx, qy, w, h, color) in quads {
+            if w <= 0.0 {
+                continue;
+            }
+            let (vertices, indices) = draw::quad_vertices(qx, qy, w, h, color);
+            ui.draw_calls.push(DrawCall {
+                vertices: vertices.to_vec(),
+                indices: indices.to_vec(),
+                texture: TextureRef::White,
+            });
+        }
+
+        let label_y = bar_y + (BAR_HEIGHT + line_height) / 2.0 - 1.0;
+        ui.text_centered(bar_x, label_y, BAR_WIDTH, &view.hp_label(), TEXT_COLOR);
         vec![]
     }
 }
@@ -113,6 +172,7 @@ mod tests {
     use ragnarok_ui::state::StateCache;
     use ragnarok_ui::test_support::TestFrame;
 
+    const FRAME_HEIGHT: f32 = 38.0;
     const NORMAL: [f32; 4] = [0.1, 0.8, 0.2, 1.0];
     const LOW: [f32; 4] = [0.9, 0.7, 0.1, 1.0];
 
@@ -212,6 +272,5 @@ mod tests {
                 position[1]
             );
         }
-        assert_eq!(FRAME_WIDTH, 240.0);
     }
 }
