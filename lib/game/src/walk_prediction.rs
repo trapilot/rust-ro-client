@@ -278,4 +278,19 @@ mod tests {
         assert_eq!(r, Reconcile::Redirect { dest: (10, 10) });
         assert_eq!(p.pending_dest(), None);
     }
+
+    #[test]
+    fn divergence_snaps_only_after_grace() {
+        let mut p = acked((10, 10), (30, 10), 10.0);
+        let far = (20.0, 10.0);
+        assert_eq!(p.update(10.0, far, true, Some((30, 10))), Reconcile::Keep);
+        assert_eq!(p.update(10.4, far, true, Some((30, 10))), Reconcile::Keep);
+        assert_eq!(
+            p.update(10.5, far, true, Some((30, 10))),
+            Reconcile::Snap {
+                cell: (13, 10),
+                then_dest: Some((30, 10))
+            }
+        );
+    }
 }
