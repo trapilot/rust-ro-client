@@ -1368,23 +1368,7 @@ mod target_status_tests {
     use ragnarok_game::mob_info::MobStatus;
 
     fn entity_of(id: u32, entity_type: EntityType) -> Entity {
-        Entity::new(
-            id,
-            entity_type,
-            0,
-            1,
-            1,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            150,
-        )
+        Entity::new(id, entity_type, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 150)
     }
 
     fn game_with(entities: &[(u32, EntityType)]) -> GameState {
