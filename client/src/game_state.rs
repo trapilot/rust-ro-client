@@ -96,6 +96,7 @@ impl PendingConfirms {
 
 pub struct CombatState {
     pub attack_target_id: Option<u32>,
+    pub status_requested_gid: Option<u32>,
     pub last_attacked_enemy: Option<u32>,
     pub attack_request_cooldown: f32,
     pub attack_range: i16,
@@ -123,6 +124,7 @@ impl CombatState {
     pub fn new() -> Self {
         Self {
             attack_target_id: None,
+            status_requested_gid: None,
             last_attacked_enemy: None,
             attack_request_cooldown: 0.0,
             attack_range: 1,
@@ -603,6 +605,20 @@ pub(crate) const TOKEN_OF_SIEGFRIED: u16 = 7621;
 const GUILD_SKILL_ID_BASE: u32 = 10000;
 
 impl GameState {
+    pub fn next_target_status_request(&mut self) -> Option<u32> {
+        let target = self.combat.attack_target_id.filter(|&gid| {
+            self.world
+                .entities
+                .get(gid)
+                .is_some_and(|e| e.entity_type == EntityType::Monster)
+        });
+        if target == self.combat.status_requested_gid {
+            return None;
+        }
+        self.combat.status_requested_gid = target;
+        target
+    }
+
     pub fn target_frame_view(&self) -> Option<TargetFrameView> {
         let entity = self.world.entities.get(self.combat.attack_target_id?)?;
 
@@ -1342,5 +1358,121 @@ mod map_scoped_reset_tests {
         assert!(game.world.talkbox_bubbles.is_empty());
         assert!(game.world.cast_marks.is_empty());
         assert!(game.world.entities.player().is_some());
+    }
+}
+
+#[cfg(test)]
+mod target_status_tests {
+    use super::*;
+    use ragnarok_game::entity::Entity;
+    use ragnarok_game::mob_info::MobStatus;
+
+    fn entity_of(id: u32, entity_type: EntityType) -> Entity {
+        Entity::new(id, entity_type, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 150)
+    }
+
+    fn game_with(entities: &[(u32, EntityType)]) -> GameState {
+        let mut game = GameState::new();
+        for &(id, entity_type) in entities {
+            game.world.entities.insert(entity_of(id, entity_type));
+        }
+        game
+    }
+
+    fn status(hp: u32) -> MobStatus {
+        MobStatus {
+            level: 12,
+            hp,
+            max_hp: 5000,
+        }
+    }
+
+    #[test]
+    fn target_status_request_first_target() {
+        let mut game = game_with(&[(10, EntityType::Monster)]);
+        game.combat.attack_target_id = Some(10);
+
+        assert_eq!(game.next_target_status_request(), Some(10));
+        assert_eq!(game.combat.status_requested_gid, Some(10));
+    }
+
+    #[test]
+    fn target_status_request_no_resend_same_target() {
+        let mut game = game_with(&[(10, EntityType::Monster)]);
+        game.combat.attack_target_id = Some(10);
+
+        assert_eq!(game.next_target_status_request(), Some(10));
+        assert_eq!(game.next_target_status_request(), None);
+    }
+
+    #[test]
+    fn target_status_request_switch_target() {
+        let mut game = game_with(&[(10, EntityType::Monster), (11, EntityType::Monster)]);
+        game.combat.attack_target_id = Some(10);
+        assert_eq!(game.next_target_status_request(), Some(10));
+
+        game.combat.attack_target_id = Some(11);
+
+        assert_eq!(game.next_target_status_request(), Some(11));
+        assert_eq!(game.combat.status_requested_gid, Some(11));
+    }
+
+    #[test]
+    fn target_status_request_reset_on_clear() {
+        let mut game = game_with(&[(10, EntityType::Monster)]);
+        game.combat.attack_target_id = Some(10);
+        assert_eq!(game.next_target_status_request(), Some(10));
+
+        game.combat.attack_target_id = None;
+        assert_eq!(game.next_target_status_request(), None);
+        assert_eq!(game.combat.status_requested_gid, None);
+
+        game.combat.attack_target_id = Some(10);
+        assert_eq!(game.next_target_status_request(), Some(10));
+    }
+
+    #[test]
+    fn target_status_request_ignores_non_monster() {
+        let mut game = game_with(&[(20, EntityType::Player), (21, EntityType::Npc)]);
+
+        for gid in [20, 21] {
+            game.combat.attack_target_id = Some(gid);
+            assert_eq!(game.next_target_status_request(), None);
+            assert_eq!(game.combat.status_requested_gid, None);
+        }
+    }
+
+    #[test]
+    fn target_status_request_ignores_unknown_gid() {
+        let mut game = game_with(&[]);
+        game.combat.attack_target_id = Some(999);
+
+        assert_eq!(game.next_target_status_request(), None);
+        assert_eq!(game.combat.status_requested_gid, None);
+    }
+
+    #[test]
+    fn target_status_frame_shows_before_first_hit() {
+        let mut game = game_with(&[(10, EntityType::Monster)]);
+        game.combat.attack_target_id = Some(10);
+        assert_eq!(game.target_frame_view(), None);
+        assert_eq!(game.next_target_status_request(), Some(10));
+
+        game.world.entities.apply_mob_status(10, status(5000));
+
+        let view = game.target_frame_view().expect("frame visible");
+        assert_eq!((view.hp, view.max_hp, view.percent), (5000, 5000, 100));
+    }
+
+    #[test]
+    fn target_status_frame_updates_from_other_attacker() {
+        let mut game = game_with(&[(10, EntityType::Monster)]);
+        game.combat.attack_target_id = Some(10);
+        game.world.entities.apply_mob_status(10, status(5000));
+
+        game.world.entities.apply_mob_status(10, status(3000));
+
+        let view = game.target_frame_view().expect("frame visible");
+        assert_eq!(view.hp, 3000);
     }
 }
