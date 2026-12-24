@@ -1,5 +1,6 @@
 use crate::character::Character;
 use crate::entity_collection::EntityCollection;
+use crate::sprite_path::weapon_view_id_to_type;
 
 pub struct LookChangeOutcome {
     pub key: u32,
@@ -8,14 +9,48 @@ pub struct LookChangeOutcome {
 }
 
 pub fn apply_look_change(
-    _entities: &mut EntityCollection,
-    _character: &mut Character,
-    _wire_gid: u32,
-    _sprite_type: u8,
-    _value: u16,
-    _value2: u16,
+    entities: &mut EntityCollection,
+    character: &mut Character,
+    wire_gid: u32,
+    sprite_type: u8,
+    value: u16,
+    value2: u16,
 ) -> Option<LookChangeOutcome> {
-    todo!()
+    let key = entities.resolve_key(wire_gid);
+    let is_player = entities.is_player(key);
+    entities.get(key)?;
+
+    let own_hands = if is_player {
+        match sprite_type {
+            2 => character.hand_look = (value, value2),
+            8 => character.hand_look.1 = value,
+            _ => {}
+        }
+        matches!(sprite_type, 2 | 8).then(|| character.resolve_hand_look())
+    } else {
+        None
+    };
+
+    let entity = entities.get_mut(key)?;
+    let job_changed =
+        (is_player && sprite_type == 0 && entity.job != value && entity.job != 0).then_some(value);
+    if let Some((weapon, shield)) = own_hands {
+        entity.weapon = weapon;
+        entity.weapon_look = character.hand_look.0;
+        entity.shield = shield;
+    } else if sprite_type == 2 {
+        entity.weapon = weapon_view_id_to_type(value);
+        entity.weapon_look = value;
+        entity.shield = value2;
+    } else {
+        entity.apply_sprite_change(sprite_type, value);
+    }
+
+    Some(LookChangeOutcome {
+        key,
+        is_player,
+        job_changed,
+    })
 }
 
 #[cfg(test)]
