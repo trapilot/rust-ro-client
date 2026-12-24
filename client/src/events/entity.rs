@@ -673,10 +673,16 @@ impl App {
     }
 
     pub(super) fn handle_entity_stop_move(&mut self, gid: u32, x: u16, y: u16) {
+        if self.game.world.entities.is_player(gid) {
+            self.game.walk_prediction.reset();
+        }
         self.game.world.entities.apply_entity_stop_move(gid, x, y);
     }
 
     pub(super) fn handle_entity_relocate(&mut self, gid: u32, x: u16, y: u16) {
+        if self.game.world.entities.is_player(gid) {
+            self.game.walk_prediction.reset();
+        }
         self.game.world.entities.apply_entity_relocate(gid, x, y);
     }
 
