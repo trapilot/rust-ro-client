@@ -202,3 +202,17 @@ fn player_move_ack_does_not_pull_back() {
         (15, 5)
     );
 }
+
+#[test]
+fn stop_move_resets_prediction() {
+    let (mut app, _rx) = in_game(Config::default());
+    app.handle_left_click_at(Some((15, 5)));
+    assert!(app.game.walk_prediction.is_active());
+
+    app.handle_entity_stop_move(PLAYER_ID, 7, 5);
+
+    assert!(!app.game.walk_prediction.is_active());
+    let player = app.game.world.entities.player().unwrap();
+    assert!(!player.movement.is_moving());
+    assert_eq!(player.movement.cell_position(), (7, 5));
+}
