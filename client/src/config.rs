@@ -62,6 +62,8 @@ pub struct CustomConfig {
     /// walk cycle stalls and jumps under lag. Off keeps the smooth local walk.
     pub latency_coupled_walk: bool,
     pub walk_prediction: CustomWalkPredictionConfig,
+    /// Let the camera target glide behind the character, as before. Off pins
+    /// the camera to the character every frame; rotation, pitch and zoom still glide.
     pub camera_follow_glide: bool,
     pub filtering: CustomFilteringConfig,
     pub sound: CustomSoundConfig,
@@ -87,13 +89,36 @@ impl Default for CustomConfig {
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+/// The local body walks ahead of the server's ack. The thresholds are client
+/// smoothing constants, not balance numbers.
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CustomWalkPredictionConfig {
     pub enabled: bool,
     pub tolerance_cells: f32,
     pub grace_secs: f32,
     pub ack_timeout_secs: f32,
+}
+
+impl Default for CustomWalkPredictionConfig {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            tolerance_cells: 2.0,
+            grace_secs: 0.5,
+            ack_timeout_secs: 1.0,
+        }
+    }
+}
+
+impl CustomWalkPredictionConfig {
+    pub fn to_game(&self) -> ragnarok_game::walk_prediction::WalkPredictionConfig {
+        ragnarok_game::walk_prediction::WalkPredictionConfig {
+            tolerance_cells: self.tolerance_cells,
+            grace_secs: self.grace_secs,
+            ack_timeout_secs: self.ack_timeout_secs,
+        }
+    }
 }
 
 /// Texture filtering per family. The original game filters all three, so `false`
@@ -142,7 +167,7 @@ pub struct CustomAlTeleportConfig {
     pub skip_lvl1_menu: bool,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CustomWindowConfig {
     /// Windows Escape must leave alone, by the names in
@@ -153,7 +178,19 @@ pub struct CustomWindowConfig {
     /// description down. The original game keeps it on one line and lets it run
     /// past the right edge.
     pub wrap_item_info_title: bool,
+    /// Present on the display's refresh (`Fifo`). Off paces frames with a 60 Hz
+    /// timer and prefers `Mailbox`.
     pub vsync: bool,
+}
+
+impl Default for CustomWindowConfig {
+    fn default() -> Self {
+        Self {
+            exclude_close_via_esc: Vec::new(),
+            wrap_item_info_title: false,
+            vsync: true,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

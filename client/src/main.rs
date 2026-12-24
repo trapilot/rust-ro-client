@@ -721,10 +721,11 @@ impl ApplicationHandler for App {
         } else {
             os_scale
         };
-        let mut renderer = block_on(Renderer::new(
+        let mut renderer = block_on(Renderer::with_vsync(
             window.clone(),
             self.config.font_px_height(),
             dpi_scale,
+            self.config.custom.window.vsync,
         ));
         renderer.set_fog_scale(self.config.custom.fog_scale);
         renderer.set_world_filtering(self.config.custom.filtering.world, None);
@@ -1012,14 +1013,23 @@ impl ApplicationHandler for App {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
-        let now = Instant::now();
-        if now >= self.next_frame {
-            self.next_frame = now + FRAME_INTERVAL;
-            if let Some(window) = &self.window {
-                window.request_redraw();
-            }
+        let minimized = self.window.as_ref().is_some_and(|window| {
+            let size = window.inner_size();
+            size.width == 0 || size.height == 0
+        });
+        let (request_redraw, control_flow) = frame_pacing(
+            self.config.custom.window.vsync,
+            minimized,
+            Instant::now(),
+            self.next_frame,
+        );
+        if let ControlFlow::WaitUntil(deadline) = control_flow {
+            self.next_frame = deadline;
         }
-        event_loop.set_control_flow(ControlFlow::WaitUntil(self.next_frame));
+        if request_redraw && let Some(window) = &self.window {
+            window.request_redraw();
+        }
+        event_loop.set_control_flow(control_flow);
     }
 }
 
@@ -1029,7 +1039,14 @@ fn frame_pacing(
     now: Instant,
     next_frame: Instant,
 ) -> (bool, ControlFlow) {
-    todo!()
+    if vsync && !minimized {
+        return (true, ControlFlow::Wait);
+    }
+    if now >= next_frame {
+        (true, ControlFlow::WaitUntil(now + FRAME_INTERVAL))
+    } else {
+        (false, ControlFlow::WaitUntil(next_frame))
+    }
 }
 
 fn pick_account_background(paths: &[String]) -> Option<String> {
