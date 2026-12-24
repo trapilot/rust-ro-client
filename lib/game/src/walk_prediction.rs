@@ -293,4 +293,12 @@ mod tests {
             }
         );
     }
+
+    #[test]
+    fn settled_same_cell_deactivates() {
+        let mut p = acked((10, 10), (15, 10), 10.0);
+        let r = p.update(11.0, (15.0, 10.0), false, None);
+        assert_eq!(r, Reconcile::Keep);
+        assert!(!p.is_active());
+    }
 }
