@@ -510,15 +510,15 @@ mod tests {
                         }
                     }
                     1 => {
-                        if let Some(dest) = (!sent.is_empty()).then(|| sent.remove(0)) {
-                            if rng.below(10) < 7 {
-                                let (cx, cy) = h.pred.cell_position();
-                                let jitter = |v: u16, r: &mut Rng| {
-                                    (v as i64 + r.below(5) as i64 - 2).clamp(0, 12) as u16
-                                };
-                                let start = (jitter(cx, &mut rng), jitter(cy, &mut rng));
-                                h.ack(start, dest);
-                            }
+                        if let Some(dest) = (!sent.is_empty()).then(|| sent.remove(0))
+                            && rng.below(10) < 7
+                        {
+                            let (cx, cy) = h.pred.cell_position();
+                            let jitter = |v: u16, r: &mut Rng| {
+                                (v as i64 + r.below(5) as i64 - 2).clamp(0, 12) as u16
+                            };
+                            let start = (jitter(cx, &mut rng), jitter(cy, &mut rng));
+                            h.ack(start, dest);
                         }
                     }
                     _ => {}
