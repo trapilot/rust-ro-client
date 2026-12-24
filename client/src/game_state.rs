@@ -99,7 +99,6 @@ pub struct CombatState {
     pub target_frame_gid: Option<u32>,
     pub last_attacked_enemy: Option<u32>,
     pub attack_request_cooldown: f32,
-    pub chase_repath_cooldown: f32,
     pub attack_range: i16,
     pub attack_is_locked: bool,
     /// Whether an attack request has gone out since the current target was picked.
@@ -128,7 +127,6 @@ impl CombatState {
             target_frame_gid: None,
             last_attacked_enemy: None,
             attack_request_cooldown: 0.0,
-            chase_repath_cooldown: 0.0,
             attack_range: 1,
             attack_is_locked: false,
             attack_request_sent: false,
