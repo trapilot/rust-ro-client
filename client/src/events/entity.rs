@@ -674,6 +674,7 @@ impl App {
     }
 
     pub(super) fn handle_entity_stop_move(&mut self, gid: u32, x: u16, y: u16) {
+        let gid = self.game.world.entities.actor_key(gid);
         if self.game.world.entities.is_player(gid) {
             self.game.walk_prediction.reset();
         }
@@ -681,6 +682,7 @@ impl App {
     }
 
     pub(super) fn handle_entity_relocate(&mut self, gid: u32, x: u16, y: u16) {
+        let gid = self.game.world.entities.actor_key(gid);
         if self.game.world.entities.is_player(gid) {
             self.game.walk_prediction.reset();
         }
