@@ -61,6 +61,8 @@ pub struct CustomConfig {
     /// read 72 ms behind the estimate and corrected in 144 ms steps, so the
     /// walk cycle stalls and jumps under lag. Off keeps the smooth local walk.
     pub latency_coupled_walk: bool,
+    pub walk_prediction: CustomWalkPredictionConfig,
+    pub camera_follow_glide: bool,
     pub filtering: CustomFilteringConfig,
     pub sound: CustomSoundConfig,
     pub window: CustomWindowConfig,
@@ -75,12 +77,23 @@ impl Default for CustomConfig {
             fog_scale: 1.0,
             accessibility: false,
             latency_coupled_walk: false,
+            walk_prediction: CustomWalkPredictionConfig::default(),
+            camera_follow_glide: false,
             filtering: CustomFilteringConfig::default(),
             sound: CustomSoundConfig::default(),
             window: CustomWindowConfig::default(),
             skill: CustomSkillConfig::default(),
         }
     }
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CustomWalkPredictionConfig {
+    pub enabled: bool,
+    pub tolerance_cells: f32,
+    pub grace_secs: f32,
+    pub ack_timeout_secs: f32,
 }
 
 /// Texture filtering per family. The original game filters all three, so `false`
@@ -140,6 +153,7 @@ pub struct CustomWindowConfig {
     /// description down. The original game keeps it on one line and lets it run
     /// past the right edge.
     pub wrap_item_info_title: bool,
+    pub vsync: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -537,6 +551,37 @@ mod tests {
         let config = Config::default();
         assert_eq!(config.bgm_path, "data/BGM");
         assert_eq!(config.emblem_path, "data/emblem");
+    }
+
+    #[test]
+    fn movement_smoothing_config_defaults() {
+        let config = Config::default();
+        assert!(!config.custom.camera_follow_glide);
+        assert!(config.custom.window.vsync);
+        let prediction = &config.custom.walk_prediction;
+        assert!(prediction.enabled);
+        assert_eq!(prediction.tolerance_cells, 2.0);
+        assert_eq!(prediction.grace_secs, 0.5);
+        assert_eq!(prediction.ack_timeout_secs, 1.0);
+
+        let old: Config = serde_json::from_str(r#"{"custom":{"fog_scale":1.5}}"#).unwrap();
+        assert_eq!(old.custom.fog_scale, 1.5);
+        assert!(!old.custom.camera_follow_glide);
+        assert!(old.custom.window.vsync);
+        assert!(old.custom.walk_prediction.enabled);
+        assert_eq!(old.custom.walk_prediction.tolerance_cells, 2.0);
+        assert_eq!(old.custom.walk_prediction.grace_secs, 0.5);
+        assert_eq!(old.custom.walk_prediction.ack_timeout_secs, 1.0);
+
+        let partial: Config = serde_json::from_str(
+            r#"{"custom":{"window":{"wrap_item_info_title":true},"walk_prediction":{"grace_secs":0.25}}}"#,
+        )
+        .unwrap();
+        assert!(partial.custom.window.vsync);
+        assert!(partial.custom.window.wrap_item_info_title);
+        assert!(partial.custom.walk_prediction.enabled);
+        assert_eq!(partial.custom.walk_prediction.grace_secs, 0.25);
+        assert_eq!(partial.custom.walk_prediction.tolerance_cells, 2.0);
     }
 
     #[test]

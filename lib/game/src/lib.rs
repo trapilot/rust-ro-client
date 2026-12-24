@@ -71,6 +71,7 @@ pub mod star_gladiator;
 pub mod status_icon;
 pub mod targeting;
 pub mod trade;
+pub mod walk_prediction;
 
 /// Lookup key for a map: the bare name, lowercased. Map names reach us in three
 /// forms — `prontera` from the world map tables, `prontera.rsw` from the data

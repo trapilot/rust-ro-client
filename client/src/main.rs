@@ -1023,6 +1023,15 @@ impl ApplicationHandler for App {
     }
 }
 
+fn frame_pacing(
+    vsync: bool,
+    minimized: bool,
+    now: Instant,
+    next_frame: Instant,
+) -> (bool, ControlFlow) {
+    todo!()
+}
+
 fn pick_account_background(paths: &[String]) -> Option<String> {
     if paths.is_empty() {
         return None;
@@ -1055,4 +1064,37 @@ fn main() {
     let event_loop = EventLoop::new().unwrap();
     let mut app = App::new(config);
     event_loop.run_app(&mut app).unwrap();
+}
+
+#[cfg(test)]
+mod frame_pacing_tests {
+    use super::*;
+
+    #[test]
+    fn frame_pacing_vsync_and_timer() {
+        let now = Instant::now();
+        let later = now + FRAME_INTERVAL;
+
+        assert_eq!(
+            frame_pacing(true, false, now, later),
+            (true, ControlFlow::Wait)
+        );
+        assert_eq!(
+            frame_pacing(true, false, later, now),
+            (true, ControlFlow::Wait)
+        );
+
+        for (vsync, minimized) in [(true, true), (false, false), (false, true)] {
+            assert_eq!(
+                frame_pacing(vsync, minimized, now, later),
+                (false, ControlFlow::WaitUntil(later)),
+                "vsync={vsync} minimized={minimized} before the deadline"
+            );
+            assert_eq!(
+                frame_pacing(vsync, minimized, later, now),
+                (true, ControlFlow::WaitUntil(later + FRAME_INTERVAL)),
+                "vsync={vsync} minimized={minimized} past the deadline"
+            );
+        }
+    }
 }

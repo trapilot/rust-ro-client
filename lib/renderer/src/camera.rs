@@ -484,6 +484,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn hard_follow_keeps_target_while_angles_glide() {
+        let mut camera = Camera::default();
+        camera.set_target(123.5, 7.25, -48.75);
+        camera.snap_target();
+        camera.dest_yaw = 1.0;
+        let yaw_before = camera.yaw;
+
+        camera.interpolate(0.025);
+
+        assert_eq!(camera.target, glam::Vec3::new(123.5, 7.25, -48.75));
+        assert!(camera.yaw > yaw_before, "yaw did not start gliding");
+        assert!(
+            camera.yaw < camera.dest_yaw,
+            "yaw jumped to its destination"
+        );
+    }
+
+    #[test]
     fn camera_eye_at_default_is_above_and_behind_target() {
         let camera = Camera::default();
         let eye = camera.eye();

@@ -14,6 +14,10 @@ pub fn block_on<F: std::future::Future>(future: F) -> F::Output {
     }
 }
 
+pub fn select_present_mode(available: &[wgpu::PresentMode], vsync: bool) -> wgpu::PresentMode {
+    todo!()
+}
+
 pub struct RenderDevice {
     pub instance: wgpu::Instance,
     pub adapter: wgpu::Adapter,
@@ -151,5 +155,24 @@ impl RenderDevice {
 
     pub fn reconfigure_surface(&self) {
         self.surface.configure(&self.device, &self.surface_config);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wgpu::PresentMode::{Fifo, Immediate, Mailbox};
+
+    #[test]
+    fn select_present_mode_follows_vsync() {
+        assert_eq!(select_present_mode(&[Fifo, Mailbox], true), Fifo);
+        assert_eq!(select_present_mode(&[Fifo, Mailbox], false), Mailbox);
+        assert_eq!(select_present_mode(&[Fifo, Immediate], false), Immediate);
+        assert_eq!(select_present_mode(&[Fifo], false), Fifo);
+        assert_eq!(select_present_mode(&[Fifo], true), Fifo);
+        assert_eq!(
+            select_present_mode(&[Fifo, Immediate, Mailbox], false),
+            Mailbox
+        );
     }
 }

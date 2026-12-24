@@ -21,6 +21,8 @@ mod quest;
 mod skill;
 mod storage;
 mod trade;
+#[cfg(test)]
+mod walk_prediction_tests;
 
 use crate::App;
 use models::enums::EnumWithMaskValueU64;
@@ -229,13 +231,13 @@ impl App {
                     self.handle_entity_vanished(gid, vanish_type);
                 }
                 GameEvent::EntityStopMove { gid, x, y } => {
-                    self.game.world.entities.apply_entity_stop_move(gid, x, y);
+                    self.handle_entity_stop_move(gid, x, y);
                 }
                 GameEvent::EntityHighJumped { gid, x, y } => {
                     // By the time this relocate arrives the leap has carried the
                     // caster off-screen (faded), so teleport to the landing cell
                     // straight away — the landing effect drops it back in.
-                    self.game.world.entities.apply_entity_relocate(gid, x, y);
+                    self.handle_entity_relocate(gid, x, y);
                 }
                 GameEvent::EntityAction {
                     gid,

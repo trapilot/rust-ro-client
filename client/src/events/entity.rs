@@ -672,6 +672,14 @@ impl App {
         self.resume_attack(target_id);
     }
 
+    pub(super) fn handle_entity_stop_move(&mut self, gid: u32, x: u16, y: u16) {
+        self.game.world.entities.apply_entity_stop_move(gid, x, y);
+    }
+
+    pub(super) fn handle_entity_relocate(&mut self, gid: u32, x: u16, y: u16) {
+        self.game.world.entities.apply_entity_relocate(gid, x, y);
+    }
+
     pub(super) fn handle_entity_hp_changed(&mut self, gid: u32, hp: u32, max_hp: u32) {
         if self.game.world.entities.is_player(gid) {
             self.game.character.hp = hp;
