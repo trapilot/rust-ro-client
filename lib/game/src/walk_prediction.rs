@@ -113,13 +113,7 @@ impl WalkPrediction {
         }
     }
 
-    pub fn update(
-        &mut self,
-        elapsed: f32,
-        pred_pos: (f32, f32),
-        pred_moving: bool,
-        pred_dest: Option<(u16, u16)>,
-    ) -> Reconcile {
+    pub fn update(&mut self, elapsed: f32, pred_pos: (f32, f32), pred_moving: bool) -> Reconcile {
         self.shadow.update(elapsed);
         if self
             .pending
@@ -291,7 +285,7 @@ mod tests {
     #[test]
     fn unacked_walk_kept_before_timeout() {
         let mut p = begun((10, 10), (15, 10), 10.0);
-        let r = p.update(10.9, (10.5, 10.0), true, Some((15, 10)));
+        let r = p.update(10.9, (10.5, 10.0), true);
         assert_eq!(r, Reconcile::Keep);
     }
 
@@ -299,12 +293,12 @@ mod tests {
     fn settled_other_cell_returns_to_shadow() {
         let mut p = acked((10, 10), (15, 10), 10.0);
         assert_eq!(
-            p.update(11.0, (14.0, 10.0), false, None),
+            p.update(11.0, (14.0, 10.0), false),
             Reconcile::Redirect { dest: (15, 10) }
         );
         assert!(p.is_active());
         assert_eq!(
-            p.update(11.0, (12.0, 10.0), false, None),
+            p.update(11.0, (12.0, 10.0), false),
             Reconcile::Snap {
                 cell: (15, 10),
                 then_dest: None
@@ -341,9 +335,9 @@ mod tests {
             (10.0, 10.0),
             Some((11, 10)),
         );
-        p.update(0.2, (10.5, 10.0), true, Some((11, 10)));
+        p.update(0.2, (10.5, 10.0), true);
         assert!(p.shadow_position().0 < 10.9, "{:?}", p.shadow_position());
-        p.update(0.31, (11.0, 10.0), false, None);
+        p.update(0.31, (11.0, 10.0), false);
         assert_eq!(p.shadow_cell(), (11, 10));
     }
 
@@ -365,7 +359,7 @@ mod tests {
     #[test]
     fn unacked_walk_rolls_back_after_timeout() {
         let mut p = begun((10, 10), (15, 10), 10.0);
-        let r = p.update(11.01, (10.5, 10.0), true, Some((15, 10)));
+        let r = p.update(11.01, (10.5, 10.0), true);
         assert_eq!(r, Reconcile::Redirect { dest: (10, 10) });
         assert_eq!(p.pending_dest(), None);
     }
@@ -374,10 +368,10 @@ mod tests {
     fn divergence_snaps_only_after_grace() {
         let mut p = acked((10, 10), (30, 10), 10.0);
         let far = (20.0, 10.0);
-        assert_eq!(p.update(10.0, far, true, Some((30, 10))), Reconcile::Keep);
-        assert_eq!(p.update(10.4, far, true, Some((30, 10))), Reconcile::Keep);
+        assert_eq!(p.update(10.0, far, true), Reconcile::Keep);
+        assert_eq!(p.update(10.4, far, true), Reconcile::Keep);
         assert_eq!(
-            p.update(10.5, far, true, Some((30, 10))),
+            p.update(10.5, far, true),
             Reconcile::Snap {
                 cell: (13, 10),
                 then_dest: Some((30, 10))
@@ -388,7 +382,7 @@ mod tests {
     #[test]
     fn settled_same_cell_deactivates() {
         let mut p = acked((10, 10), (15, 10), 10.0);
-        let r = p.update(11.0, (15.0, 10.0), false, None);
+        let r = p.update(11.0, (15.0, 10.0), false);
         assert_eq!(r, Reconcile::Keep);
         assert!(!p.is_active());
     }
@@ -450,12 +444,9 @@ mod tests {
             self.pred.update(self.now);
             self.pred.decay_correction(dt);
             if self.wp.is_active() {
-                let r = self.wp.update(
-                    self.now,
-                    self.pred.position(),
-                    self.pred.is_moving(),
-                    self.pred_dest(),
-                );
+                let r = self
+                    .wp
+                    .update(self.now, self.pred.position(), self.pred.is_moving());
                 self.apply(r);
             }
         }
