@@ -659,7 +659,7 @@ mod tests {
     }
 
     #[test]
-    fn relocate_preserves_entity_state() {
+    fn relocate_stops_a_moving_entity() {
         let mut col = EntityCollection::new();
         let mut entity = make_entity(100);
         entity.set_state(EntityState::Moving);
@@ -668,7 +668,8 @@ mod tests {
         col.apply_entity_relocate(100, 10, 20);
 
         let e = col.get(100).unwrap();
-        assert_eq!(e.state(), EntityState::Moving);
+        assert_eq!(e.movement.cell_position(), (10, 20));
+        assert_eq!(e.state(), EntityState::Standing);
     }
 
     #[test]

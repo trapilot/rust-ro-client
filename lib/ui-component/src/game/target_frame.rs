@@ -225,10 +225,10 @@ mod tests {
 
     #[test]
     fn target_frame_labels_and_low_color() {
-        let low = view(Some("Poring"), 1234, 24);
+        let low = view(Some("Poring"), 750, 15);
         assert_eq!(low.title(), "Poring  Lv. 12");
-        assert_eq!(low.hp_label(), "1234 / 5000 (24%)");
-        assert!((low.fill_ratio() - 0.24).abs() < 1e-6);
+        assert_eq!(low.hp_label(), "750 / 5000 (15%)");
+        assert!((low.fill_ratio() - 0.15).abs() < 1e-6);
         assert!(low.is_low());
 
         let mut frame = TargetFrame::new();
@@ -236,8 +236,14 @@ mod tests {
         frame.set_view(Some(low));
         let calls = draw(&mut frame);
         let width = fill_quad_width(&calls, LOW).expect("fill drawn in the low color");
-        assert!((width - (BAR_WIDTH - 2.0) * 0.24).abs() < 0.01);
+        assert!((width - (BAR_WIDTH - 2.0) * 0.15).abs() < 0.01);
         assert!(fill_quad_width(&calls, NORMAL).is_none());
+    }
+
+    #[test]
+    fn target_frame_low_threshold_is_20_percent() {
+        assert!(!view(Some("Poring"), 1000, 20).is_low());
+        assert!(view(Some("Poring"), 950, 19).is_low());
     }
 
     #[test]
