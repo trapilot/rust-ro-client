@@ -66,11 +66,13 @@ impl WalkPrediction {
     }
 
     pub fn set_speed(&mut self, speed: u16) {
-        todo!()
+        self.shadow.set_speed(speed);
     }
 
     pub fn reset(&mut self) {
-        todo!()
+        self.active = false;
+        self.pending = None;
+        self.diverged_since = None;
     }
 
     pub fn begin(&mut self, cell: (u16, u16), dest: (u16, u16), speed: u16, now: f32) {
