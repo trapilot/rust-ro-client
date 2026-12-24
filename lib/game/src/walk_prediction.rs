@@ -301,4 +301,158 @@ mod tests {
         assert_eq!(r, Reconcile::Keep);
         assert!(!p.is_active());
     }
+
+    struct Rng(u64);
+
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    struct Harness {
+        pred: MovementState,
+        wp: WalkPrediction,
+        now: f32,
+    }
+
+    impl Harness {
+        fn apply(&mut self, r: Reconcile) {
+            match r {
+                Reconcile::Keep => {}
+                Reconcile::Redirect { dest } => {
+                    let path = line(self.pred.cell_position(), dest);
+                    if path.is_empty() {
+                        self.pred.correct_to_cell(dest.0 as f32, dest.1 as f32);
+                    } else {
+                        self.pred.start_move(path, self.now);
+                    }
+                }
+                Reconcile::Snap { cell, then_dest } => {
+                    self.pred.correct_to_cell(cell.0 as f32, cell.1 as f32);
+                    if let Some(dest) = then_dest {
+                        let path = line(cell, dest);
+                        if !path.is_empty() {
+                            self.pred.start_move(path, self.now);
+                        }
+                    }
+                }
+            }
+        }
+
+        fn pred_dest(&self) -> Option<(u16, u16)> {
+            self.pred
+                .is_moving()
+                .then(|| self.pred.destination())
+                .flatten()
+        }
+
+        fn frame(&mut self, dt: f32) {
+            self.now += dt;
+            self.pred.update(self.now);
+            self.pred.decay_correction(dt);
+            if self.wp.is_active() {
+                let r = self.wp.update(
+                    self.now,
+                    self.pred.position(),
+                    self.pred.is_moving(),
+                    self.pred_dest(),
+                );
+                self.apply(r);
+            }
+        }
+
+        fn run(&mut self, secs: f32) {
+            let mut left = secs;
+            while left > 0.0 {
+                let dt = left.min(1.0 / 60.0);
+                self.frame(dt);
+                left -= dt;
+            }
+        }
+
+        fn click(&mut self, dest: (u16, u16)) -> bool {
+            let src = self.pred.cell_position();
+            let path = line(src, dest);
+            if path.is_empty() {
+                return false;
+            }
+            self.wp.begin(src, dest, 150, self.now);
+            self.pred.start_move(path, self.now);
+            true
+        }
+
+        fn ack(&mut self, start: (u16, u16), dest: (u16, u16)) {
+            let path = line(start, dest);
+            if path.is_empty() || !self.wp.is_active() {
+                return;
+            }
+            let pred_dest = self.pred_dest();
+            let r = self.wp.on_server_move(
+                start,
+                dest,
+                path,
+                self.now,
+                self.pred.position(),
+                pred_dest,
+            );
+            self.apply(r);
+        }
+    }
+
+    #[test]
+    fn random_sequences_always_converge_to_shadow() {
+        let cfg = cfg();
+        for seed in 1..=1000u64 {
+            let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+            let mut h = Harness {
+                pred: MovementState::new(6, 6),
+                wp: WalkPrediction::new(cfg),
+                now: 100.0,
+            };
+            let mut sent: Vec<(u16, u16)> = Vec::new();
+            for _ in 0..20 {
+                h.run(rng.below(40) as f32 / 100.0);
+                match rng.below(3) {
+                    0 => {
+                        let dest = (rng.below(13) as u16, rng.below(13) as u16);
+                        if h.click(dest) {
+                            sent.push(dest);
+                        }
+                    }
+                    1 => {
+                        if let Some(dest) = (!sent.is_empty()).then(|| sent.remove(0)) {
+                            if rng.below(10) < 7 {
+                                let (cx, cy) = h.pred.cell_position();
+                                let jitter = |v: u16, r: &mut Rng| {
+                                    (v as i64 + r.below(5) as i64 - 2).clamp(0, 12) as u16
+                                };
+                                let start = (jitter(cx, &mut rng), jitter(cy, &mut rng));
+                                h.ack(start, dest);
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            h.run(cfg.ack_timeout_secs + cfg.grace_secs + 2.0);
+            assert!(!h.wp.is_active(), "seed {seed}: still active");
+            assert!(
+                !h.pred.is_moving(),
+                "seed {seed}: predicted body still moving"
+            );
+            assert_eq!(
+                h.pred.cell_position(),
+                h.wp.shadow_cell(),
+                "seed {seed}: predicted body ended off the shadow cell"
+            );
+        }
+    }
 }
