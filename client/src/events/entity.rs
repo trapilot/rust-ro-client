@@ -665,6 +665,7 @@ impl App {
                 .movement
                 .correct_to_cell(target_x as f32, target_y as f32);
         }
+        self.game.walk_prediction.reset();
         if let Some(player) = self.game.world.entities.player_mut() {
             player.movement.correct_to_cell(x as f32, y as f32);
         }
