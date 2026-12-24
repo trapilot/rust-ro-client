@@ -142,6 +142,13 @@ impl WalkPrediction {
         } else {
             self.diverged_since = None;
         }
+        if self.pending.is_none() && !pred_moving && !self.shadow.is_moving() {
+            if self.shadow.cell_position() == cell_of(pred_pos) {
+                self.active = false;
+                return Reconcile::Keep;
+            }
+            return self.back_to_shadow(pred_pos);
+        }
         Reconcile::Keep
     }
 
@@ -172,6 +179,10 @@ impl WalkPrediction {
 
 fn chebyshev(a: (f32, f32), b: (f32, f32)) -> f32 {
     (a.0 - b.0).abs().max((a.1 - b.1).abs())
+}
+
+fn cell_of(pos: (f32, f32)) -> (u16, u16) {
+    (pos.0.round() as u16, pos.1.round() as u16)
 }
 
 fn cell_center(cell: (u16, u16)) -> (f32, f32) {
