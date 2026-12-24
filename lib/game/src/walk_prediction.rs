@@ -270,4 +270,12 @@ mod tests {
         assert_eq!(r, Reconcile::Keep);
         assert_eq!(p.pending_dest(), None);
     }
+
+    #[test]
+    fn unacked_walk_rolls_back_after_timeout() {
+        let mut p = begun((10, 10), (15, 10), 10.0);
+        let r = p.update(11.01, (10.5, 10.0), true, Some((15, 10)));
+        assert_eq!(r, Reconcile::Redirect { dest: (10, 10) });
+        assert_eq!(p.pending_dest(), None);
+    }
 }
