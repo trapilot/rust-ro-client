@@ -387,6 +387,23 @@ mod tests {
         assert!(!p.is_active());
     }
 
+    #[test]
+    fn stale_ack_does_not_redirect_to_older_dest() {
+        let a = (15, 10);
+        let b = (10, 14);
+        let mut p = WalkPrediction::new(cfg());
+        p.begin((10, 10), a, 150, 10.0);
+        p.begin((10, 10), b, 150, 10.2);
+
+        let r = p.on_server_move((10, 10), a, line((10, 10), a), 10.3, (10.0, 10.5), Some(b));
+        assert_eq!(r, Reconcile::Keep);
+        assert_eq!(p.pending_dest(), Some(b));
+
+        let r = p.on_server_move((10, 11), b, line((10, 11), b), 10.5, (10.0, 11.5), Some(b));
+        assert_eq!(r, Reconcile::Keep);
+        assert_eq!(p.pending_dest(), None);
+    }
+
     struct Rng(u64);
 
     impl Rng {
