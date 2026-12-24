@@ -40,6 +40,7 @@ pub mod job_class;
 pub mod keybinding;
 pub mod level_aura;
 pub mod lightmap;
+pub mod look_change;
 pub mod mail;
 pub mod map_cloud;
 pub mod map_loader;

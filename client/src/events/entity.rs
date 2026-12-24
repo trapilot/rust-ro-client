@@ -1633,30 +1633,18 @@ impl App {
             return;
         }
 
-        let own_hand_look = if sprite_type == 2 && self.game.world.entities.is_player(gid) {
-            self.game.character.hand_look = (value, value2);
-            Some(self.game.character.resolve_hand_look())
-        } else {
-            None
+        let Some(outcome) = ragnarok_game::look_change::apply_look_change(
+            &mut self.game.world.entities,
+            &mut self.game.character,
+            gid,
+            sprite_type,
+            value,
+            value2,
+        ) else {
+            return;
         };
-        let mut job_change: Option<u16> = None;
-        if let Some(entity) = self.game.world.entities.get_mut(gid) {
-            if sprite_type == 0 && entity.job != value && entity.job != 0 {
-                job_change = Some(value);
-            }
-            if sprite_type == 2 {
-                let (weapon, shield) = own_hand_look.unwrap_or_else(|| {
-                    (
-                        ragnarok_game::sprite_path::weapon_view_id_to_type(value),
-                        value2,
-                    )
-                });
-                entity.weapon = weapon;
-                entity.weapon_look = value;
-                entity.shield = shield;
-            } else {
-                entity.apply_sprite_change(sprite_type, value);
-            }
+        let key = outcome.key;
+        if let Some(entity) = self.game.world.entities.get(key) {
             let weapon_type = entity.weapon;
             let weapon_look = entity.weapon_look;
             let sprite_job = visual_job(entity.job, entity.effect_state);
@@ -1671,10 +1659,9 @@ impl App {
                 entity.cloth_color,
             );
             let entity_type = entity.entity_type;
-            let is_player = self.game.world.entities.player_id() == Some(gid);
-            if is_player {
+            if outcome.is_player {
                 self.load_player_sprite(
-                    gid,
+                    key,
                     sprite_job,
                     sex,
                     head,
@@ -1689,7 +1676,7 @@ impl App {
                 );
             } else {
                 self.load_entity_sprite(
-                    gid,
+                    key,
                     entity_type,
                     sprite_job,
                     sex,
@@ -1705,9 +1692,7 @@ impl App {
             }
         }
 
-        if let Some(new_job) = job_change
-            && self.game.world.entities.is_player(gid)
-        {
+        if let Some(new_job) = outcome.job_changed {
             // The skill tree is stale until the server resends the skill block.
             self.game.character.skills.close();
             let job_name = ragnarok_game::character::job_class_name(new_job);
