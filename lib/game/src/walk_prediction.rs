@@ -255,4 +255,19 @@ mod tests {
         p.update(0.31, (11.0, 10.0), false, None);
         assert_eq!(p.shadow_cell(), (11, 10));
     }
+
+    #[test]
+    fn server_ack_same_dest_keeps_prediction() {
+        let mut p = begun((10, 10), (15, 10), 10.0);
+        let r = p.on_server_move(
+            (10, 10),
+            (15, 10),
+            line((10, 10), (15, 10)),
+            10.1,
+            (11.4, 10.0),
+            Some((15, 10)),
+        );
+        assert_eq!(r, Reconcile::Keep);
+        assert_eq!(p.pending_dest(), None);
+    }
 }
