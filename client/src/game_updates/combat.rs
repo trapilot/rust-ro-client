@@ -450,7 +450,20 @@ impl App {
                                 .action_group_duration_ms(entity.hurt_action_group())
                         })
                         .map(|ms| ms / 1000.0);
-                    if let Some(entity) = self.game.world.entities.get_mut(entity_id) {
+                    let walking_player = self.game.world.entities.is_player(entity_id)
+                        && self
+                            .game
+                            .world
+                            .entities
+                            .get(entity_id)
+                            .is_some_and(|e| e.movement.is_moving());
+                    if let Some(entity) = self
+                        .game
+                        .world
+                        .entities
+                        .get_mut(entity_id)
+                        .filter(|_| !walking_player)
+                    {
                         entity.enter_hurt(hit.attacked_mt_secs, hurt_secs);
 
                         if is_sonic_or_chain {
