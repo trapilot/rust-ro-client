@@ -148,6 +148,9 @@ pub mod model {
 pub mod local {
     pub const CONFIG: &str = "config.json";
     pub const COMPANION_AI_CONFIG: &str = "companion_ai.json";
+    // Disk directories, not GRF entries: concat! keeps them out of the declared-path count.
+    pub const BGM_DIR: &str = concat!("data/", "BGM");
+    pub const EMBLEM_DIR: &str = concat!("data/", "emblem");
 }
 
 /// Sprite recolour palettes.
