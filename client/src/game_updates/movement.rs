@@ -211,11 +211,16 @@ impl App {
         };
         let (src_x, src_y) = player.movement.cell_position();
         let path = path_search(gat, src_x, src_y, dest_x, dest_y);
-        if path.is_empty() {
-            player
-                .movement
-                .correct_to_cell(dest_x as f32, dest_y as f32);
-        } else {
+        if !path.is_empty() {
+            player.begin_move(path, now);
+            return;
+        }
+        let (shadow_x, shadow_y) = self.game.walk_prediction.shadow_cell();
+        player
+            .movement
+            .correct_to_cell(shadow_x as f32, shadow_y as f32);
+        let path = path_search(gat, shadow_x, shadow_y, dest_x, dest_y);
+        if !path.is_empty() {
             player.begin_move(path, now);
         }
     }
