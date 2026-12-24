@@ -1,5 +1,8 @@
 use crate::movement::MovementState;
 use crate::path::PathNode;
+use std::collections::VecDeque;
+
+const MAX_PENDING: usize = 8;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct WalkPredictionConfig {
@@ -34,7 +37,7 @@ pub struct WalkPrediction {
     cfg: WalkPredictionConfig,
     shadow: MovementState,
     active: bool,
-    pending: Option<((u16, u16), f32)>,
+    pending: VecDeque<((u16, u16), f32)>,
     diverged_since: Option<f32>,
 }
 
@@ -44,7 +47,7 @@ impl WalkPrediction {
             cfg,
             shadow: MovementState::new(0, 0),
             active: false,
-            pending: None,
+            pending: VecDeque::new(),
             diverged_since: None,
         }
     }
@@ -54,7 +57,7 @@ impl WalkPrediction {
     }
 
     pub fn pending_dest(&self) -> Option<(u16, u16)> {
-        self.pending.map(|(dest, _)| dest)
+        self.pending.back().map(|&(dest, _)| dest)
     }
 
     pub fn shadow_cell(&self) -> (u16, u16) {
@@ -71,7 +74,7 @@ impl WalkPrediction {
 
     pub fn reset(&mut self) {
         self.active = false;
-        self.pending = None;
+        self.pending.clear();
         self.diverged_since = None;
     }
 
@@ -81,7 +84,10 @@ impl WalkPrediction {
             self.shadow.set_speed(speed);
             self.active = true;
         }
-        self.pending = Some((dest, now));
+        if self.pending.len() == MAX_PENDING {
+            self.pending.pop_front();
+        }
+        self.pending.push_back((dest, now));
     }
 
     pub fn on_server_move(
@@ -95,21 +101,25 @@ impl WalkPrediction {
     ) -> Reconcile {
         self.shadow.set_position(start.0 as f32, start.1 as f32);
         self.shadow.start_move(shadow_path, now);
-        if self
+        let acked = self
             .pending
-            .is_some_and(|(pending_dest, _)| pending_dest == dest)
-        {
-            self.pending = None;
-        }
-        if chebyshev(pred_pos, cell_center(start)) > self.cfg.tolerance_cells {
-            Reconcile::Snap {
+            .iter()
+            .position(|&(pending, _)| pending == dest)
+            .map_or(1, |index| index + 1);
+        self.pending.drain(..acked.min(self.pending.len()));
+        let far = chebyshev(pred_pos, cell_center(start)) > self.cfg.tolerance_cells;
+        match (self.pending.back(), far) {
+            (Some(&(newest, _)), true) => Reconcile::Snap {
+                cell: start,
+                then_dest: Some(newest),
+            },
+            (Some(_), false) => Reconcile::Keep,
+            (None, true) => Reconcile::Snap {
                 cell: start,
                 then_dest: Some(dest),
-            }
-        } else if pred_dest != Some(dest) {
-            Reconcile::Redirect { dest }
-        } else {
-            Reconcile::Keep
+            },
+            (None, false) if pred_dest != Some(dest) => Reconcile::Redirect { dest },
+            (None, false) => Reconcile::Keep,
         }
     }
 
@@ -117,9 +127,10 @@ impl WalkPrediction {
         self.shadow.update(elapsed);
         if self
             .pending
-            .is_some_and(|(_, sent_at)| elapsed - sent_at > self.cfg.ack_timeout_secs)
+            .front()
+            .is_some_and(|&(_, sent_at)| elapsed - sent_at > self.cfg.ack_timeout_secs)
         {
-            self.pending = None;
+            self.pending.clear();
             return self.back_to_shadow(pred_pos);
         }
         if chebyshev(pred_pos, self.shadow.position()) > self.cfg.tolerance_cells {
@@ -138,7 +149,7 @@ impl WalkPrediction {
         } else {
             self.diverged_since = None;
         }
-        if self.pending.is_none() && !pred_moving && !self.shadow.is_moving() {
+        if self.pending.is_empty() && !pred_moving && !self.shadow.is_moving() {
             if self.shadow.cell_position() == cell_of(pred_pos) {
                 self.active = false;
                 return Reconcile::Keep;
