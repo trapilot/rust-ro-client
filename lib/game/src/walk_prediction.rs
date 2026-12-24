@@ -118,7 +118,39 @@ impl WalkPrediction {
         pred_moving: bool,
         pred_dest: Option<(u16, u16)>,
     ) -> Reconcile {
-        todo!()
+        self.shadow.update(elapsed);
+        if self
+            .pending
+            .is_some_and(|(_, sent_at)| elapsed - sent_at > self.cfg.ack_timeout_secs)
+        {
+            self.pending = None;
+            return self.back_to_shadow(pred_pos);
+        }
+        Reconcile::Keep
+    }
+
+    fn back_to_shadow(&self, pred_pos: (f32, f32)) -> Reconcile {
+        let dest = self.shadow_dest();
+        if chebyshev(pred_pos, dest) <= self.cfg.tolerance_cells {
+            Reconcile::Redirect { dest }
+        } else {
+            Reconcile::Snap {
+                cell: self.shadow.cell_position(),
+                then_dest: self
+                    .shadow
+                    .is_moving()
+                    .then(|| self.shadow.destination())
+                    .flatten(),
+            }
+        }
+    }
+
+    fn shadow_dest(&self) -> (u16, u16) {
+        self.shadow
+            .is_moving()
+            .then(|| self.shadow.destination())
+            .flatten()
+            .unwrap_or_else(|| self.shadow.cell_position())
     }
 }
 
