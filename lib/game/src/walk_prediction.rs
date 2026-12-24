@@ -404,6 +404,39 @@ mod tests {
         assert_eq!(p.pending_dest(), None);
     }
 
+    #[test]
+    fn later_ack_drops_unacked_older_request() {
+        let a = (15, 10);
+        let b = (10, 14);
+        let mut p = WalkPrediction::new(cfg());
+        p.begin((10, 10), a, 150, 10.0);
+        p.begin((10, 10), b, 150, 10.2);
+
+        let r = p.on_server_move((10, 10), b, line((10, 10), b), 10.3, (10.0, 10.5), Some(b));
+        assert_eq!(r, Reconcile::Keep);
+        assert_eq!(p.pending_dest(), None);
+        assert_eq!(p.update(11.5, (10.0, 12.0), true), Reconcile::Keep);
+    }
+
+    #[test]
+    fn server_changed_dest_for_latest_request_redirects() {
+        let a = (15, 10);
+        let a2 = (15, 12);
+        let mut p = WalkPrediction::new(cfg());
+        p.begin((10, 10), a, 150, 10.0);
+
+        let r = p.on_server_move(
+            (10, 10),
+            a2,
+            line((10, 10), a2),
+            10.1,
+            (11.0, 10.0),
+            Some(a),
+        );
+        assert_eq!(r, Reconcile::Redirect { dest: a2 });
+        assert_eq!(p.pending_dest(), None);
+    }
+
     struct Rng(u64);
 
     impl Rng {
