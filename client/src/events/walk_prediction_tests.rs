@@ -5,6 +5,7 @@ use models::enums::cell::CellType;
 use ragnarok_formats::gat::{GatCell, GatFile};
 use ragnarok_game::app_state::AppState;
 use ragnarok_game::entity::{Entity, EntityType};
+use ragnarok_game::walk_prediction::Reconcile;
 use ragnarok_network::{NetworkCommand, build_request_move_packet};
 use tokio::sync::mpsc;
 
@@ -215,4 +216,27 @@ fn stop_move_resets_prediction() {
     let player = app.game.world.entities.player().unwrap();
     assert!(!player.movement.is_moving());
     assert_eq!(player.movement.cell_position(), (7, 5));
+}
+
+#[test]
+fn redirect_without_path_falls_back_to_shadow_cell() {
+    let (mut app, _rx) = in_game(Config::default());
+    let blocked = (20u16, 5u16);
+    let mut gat = open_field(40);
+    gat.cells[blocked.1 as usize * 40 + blocked.0 as usize].cell_flags = 0;
+    app.game.session.gat = Some(gat);
+    app.handle_left_click_at(Some((15, 5)));
+    app.update_movement(0.1, now(&app) + 0.5);
+    app.handle_player_moved(5, 5, 15, 5, 0);
+    assert!(player_position(&app).0 > 6.0);
+
+    app.apply_reconcile(Reconcile::Redirect { dest: blocked }, now(&app));
+
+    let player = app.game.world.entities.player().unwrap();
+    assert_eq!(player.movement.cell_position(), (5, 5));
+    assert_eq!(
+        player.movement.cell_position(),
+        app.game.walk_prediction.shadow_cell()
+    );
+    assert!(!player.movement.is_moving());
 }
