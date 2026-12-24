@@ -170,3 +170,35 @@ fn attack_click_resets_prediction() {
 
     assert!(!app.game.walk_prediction.is_active());
 }
+
+#[test]
+fn player_move_ack_does_not_pull_back() {
+    let (mut app, _rx) = in_game(Config::default());
+    app.handle_left_click_at(Some((15, 5)));
+    app.update_movement(0.1, now(&app) + 0.1);
+    let before = player_position(&app);
+    assert!(
+        before.0 > 5.3,
+        "predicted body should have left the cell: {before:?}"
+    );
+
+    app.handle_player_moved(5, 5, 15, 5, 0);
+
+    let after = player_position(&app);
+    assert!(
+        (after.0 - before.0).abs() < 1e-4 && (after.1 - before.1).abs() < 1e-4,
+        "ack moved the body from {before:?} to {after:?}"
+    );
+    assert_eq!(player_moving_to(&app), Some((15, 5)));
+    app.update_movement(0.1, now(&app) + 5.0);
+    assert_eq!(
+        app.game
+            .world
+            .entities
+            .player()
+            .unwrap()
+            .movement
+            .cell_position(),
+        (15, 5)
+    );
+}
