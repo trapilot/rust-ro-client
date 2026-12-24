@@ -186,6 +186,10 @@ impl MovementState {
         self.speed = speed;
     }
 
+    pub fn speed(&self) -> u16 {
+        self.speed
+    }
+
     pub fn destination(&self) -> Option<(u16, u16)> {
         self.path.last().map(|node| (node.x, node.y))
     }

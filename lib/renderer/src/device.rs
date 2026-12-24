@@ -14,6 +14,16 @@ pub fn block_on<F: std::future::Future>(future: F) -> F::Output {
     }
 }
 
+pub fn select_present_mode(available: &[wgpu::PresentMode], vsync: bool) -> wgpu::PresentMode {
+    if vsync {
+        return wgpu::PresentMode::Fifo;
+    }
+    [wgpu::PresentMode::Mailbox, wgpu::PresentMode::Immediate]
+        .into_iter()
+        .find(|mode| available.contains(mode))
+        .unwrap_or(wgpu::PresentMode::Fifo)
+}
+
 pub struct RenderDevice {
     pub instance: wgpu::Instance,
     pub adapter: wgpu::Adapter,
@@ -29,6 +39,10 @@ pub struct RenderDevice {
 
 impl RenderDevice {
     pub async fn new(window: Arc<winit::window::Window>) -> Self {
+        Self::with_vsync(window, false).await
+    }
+
+    pub async fn with_vsync(window: Arc<winit::window::Window>, vsync: bool) -> Self {
         let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
             backends: wgpu::Backends::all().with_env(),
             flags: wgpu::InstanceFlags::from_build_config().with_env(),
@@ -72,14 +86,7 @@ impl RenderDevice {
             .unwrap_or(wgpu::TextureFormat::Bgra8UnormSrgb);
         let scene_format = surface_format.remove_srgb_suffix();
 
-        let present_mode = if surface_caps
-            .present_modes
-            .contains(&wgpu::PresentMode::Mailbox)
-        {
-            wgpu::PresentMode::Mailbox
-        } else {
-            wgpu::PresentMode::Fifo
-        };
+        let present_mode = select_present_mode(&surface_caps.present_modes, vsync);
 
         let surface_config = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
@@ -151,5 +158,24 @@ impl RenderDevice {
 
     pub fn reconfigure_surface(&self) {
         self.surface.configure(&self.device, &self.surface_config);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wgpu::PresentMode::{Fifo, Immediate, Mailbox};
+
+    #[test]
+    fn select_present_mode_follows_vsync() {
+        assert_eq!(select_present_mode(&[Fifo, Mailbox], true), Fifo);
+        assert_eq!(select_present_mode(&[Fifo, Mailbox], false), Mailbox);
+        assert_eq!(select_present_mode(&[Fifo, Immediate], false), Immediate);
+        assert_eq!(select_present_mode(&[Fifo], false), Fifo);
+        assert_eq!(select_present_mode(&[Fifo], true), Fifo);
+        assert_eq!(
+            select_present_mode(&[Fifo, Immediate, Mailbox], false),
+            Mailbox
+        );
     }
 }

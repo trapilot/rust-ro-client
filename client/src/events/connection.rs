@@ -549,6 +549,14 @@ impl App {
             .session
             .server_time
             .observe_server_tick(start_time, local_ms);
+        if self.game.walk_prediction.is_active() {
+            self.reconcile_server_move(
+                (start_x, start_y),
+                (dest_x, dest_y),
+                local_ms as f32 / 1000.0,
+            );
+            return;
+        }
         let latency_coupled = self.config.custom.latency_coupled_walk;
         if (latency_coupled || !already_moving_to_dest)
             && let Some(gat) = &self.game.session.gat
@@ -576,6 +584,27 @@ impl App {
                 }
             }
         }
+    }
+
+    fn reconcile_server_move(&mut self, start: (u16, u16), dest: (u16, u16), now: f32) {
+        let Some(gat) = &self.game.session.gat else {
+            return;
+        };
+        let Some(player) = self.game.world.entities.player() else {
+            return;
+        };
+        let moving = player.movement.is_moving();
+        let pred_dest = moving.then(|| player.movement.destination()).flatten();
+        let shadow_path = ragnarok_game::path::path_search(gat, start.0, start.1, dest.0, dest.1);
+        let reconcile = self.game.walk_prediction.on_server_move(
+            start,
+            dest,
+            shadow_path,
+            now,
+            player.movement.position(),
+            pred_dest,
+        );
+        self.apply_reconcile(reconcile, now);
     }
 
     pub(super) fn handle_server_tick(&mut self, server_tick: u32, local_send_time_ms: u32) {

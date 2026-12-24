@@ -665,11 +665,26 @@ impl App {
                 .movement
                 .correct_to_cell(target_x as f32, target_y as f32);
         }
+        self.game.walk_prediction.reset();
         if let Some(player) = self.game.world.entities.player_mut() {
             player.movement.correct_to_cell(x as f32, y as f32);
         }
         self.game.combat.attack_request_cooldown = 0.0;
         self.resume_attack(target_id);
+    }
+
+    pub(super) fn handle_entity_stop_move(&mut self, gid: u32, x: u16, y: u16) {
+        if self.game.world.entities.is_player(gid) {
+            self.game.walk_prediction.reset();
+        }
+        self.game.world.entities.apply_entity_stop_move(gid, x, y);
+    }
+
+    pub(super) fn handle_entity_relocate(&mut self, gid: u32, x: u16, y: u16) {
+        if self.game.world.entities.is_player(gid) {
+            self.game.walk_prediction.reset();
+        }
+        self.game.world.entities.apply_entity_relocate(gid, x, y);
     }
 
     pub(super) fn handle_entity_hp_changed(&mut self, gid: u32, hp: u32, max_hp: u32) {

@@ -212,7 +212,16 @@ impl Renderer {
         font_px_height: f32,
         dpi_scale: f32,
     ) -> Self {
-        let device = RenderDevice::new(window).await;
+        Self::with_vsync(window, font_px_height, dpi_scale, false).await
+    }
+
+    pub async fn with_vsync(
+        window: Arc<winit::window::Window>,
+        font_px_height: f32,
+        dpi_scale: f32,
+        vsync: bool,
+    ) -> Self {
+        let device = RenderDevice::with_vsync(window, vsync).await;
         let camera = Camera::with_aspect(
             device.surface_config.width as f32 / device.surface_config.height as f32,
         );

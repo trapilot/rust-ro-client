@@ -591,6 +591,7 @@ pub struct GameState {
     pub show_fps: bool,
     pub schedulers: Schedulers,
     pub effect_keys: EffectKeys,
+    pub walk_prediction: ragnarok_game::walk_prediction::WalkPrediction,
 }
 
 pub const COMPANION_AI_CONFIG_PATH: &str = ragnarok_resources::local::COMPANION_AI_CONFIG;
@@ -735,6 +736,9 @@ impl GameState {
             show_fps: false,
             schedulers: Schedulers::new(),
             effect_keys: EffectKeys::default(),
+            walk_prediction: ragnarok_game::walk_prediction::WalkPrediction::new(
+                ragnarok_game::walk_prediction::WalkPredictionConfig::default(),
+            ),
         }
     }
 

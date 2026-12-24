@@ -70,6 +70,16 @@
       "effects": true,
       "sprites": true,
       "sprite_upscale": false
+    },
+    "walk_prediction": {
+      "enabled": true,
+      "tolerance_cells": 2.0,
+      "grace_secs": 0.5,
+      "ack_timeout_secs": 1.0
+    },
+    "camera_follow_glide": false,
+    "window": {
+      "vsync": true
     }
   }
 }

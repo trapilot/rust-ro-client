@@ -180,6 +180,7 @@ impl App {
         if self.player_hidden() {
             return false;
         }
+        self.game.walk_prediction.reset();
 
         if self.game.combat.attack_request_sent {
             let previous_target = self.game.combat.attack_target_id;
@@ -272,6 +273,7 @@ impl App {
         {
             return false;
         }
+        self.game.walk_prediction.reset();
         let gat = match &self.game.session.gat {
             Some(g) => g,
             None => return false,

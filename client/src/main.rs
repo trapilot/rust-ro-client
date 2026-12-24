@@ -161,6 +161,8 @@ impl App {
             .map(|(&id, entry)| (id, entry.position))
             .collect();
         let mut game = GameState::new();
+        game.walk_prediction =
+            ragnarok_game::walk_prediction::WalkPrediction::new(config.custom.walk_prediction.to_game());
         let mut windows = ui::Windows::new();
         windows.sound_options.set_values(
             config.bgm_volume,
@@ -411,10 +413,6 @@ impl App {
         if let Some(track) = bgm_track {
             self.play_bgm_track(&track);
         }
-    }
-
-    fn position_camera_at(&mut self, cell_x: f32, cell_y: f32) {
-        self.aim_camera_at(cell_x, cell_y, false);
     }
 
     /// Jump the camera onto a cell without the usual glide: on map entry and
@@ -721,10 +719,11 @@ impl ApplicationHandler for App {
         } else {
             os_scale
         };
-        let mut renderer = block_on(Renderer::new(
+        let mut renderer = block_on(Renderer::with_vsync(
             window.clone(),
             self.config.font_px_height(),
             dpi_scale,
+            self.config.custom.window.vsync,
         ));
         renderer.set_fog_scale(self.config.custom.fog_scale);
         renderer.set_world_filtering(self.config.custom.filtering.world, None);
@@ -1012,14 +1011,39 @@ impl ApplicationHandler for App {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
-        let now = Instant::now();
-        if now >= self.next_frame {
-            self.next_frame = now + FRAME_INTERVAL;
-            if let Some(window) = &self.window {
-                window.request_redraw();
-            }
+        let minimized = self.window.as_ref().is_some_and(|window| {
+            let size = window.inner_size();
+            size.width == 0 || size.height == 0
+        });
+        let (request_redraw, control_flow) = frame_pacing(
+            self.config.custom.window.vsync,
+            minimized,
+            Instant::now(),
+            self.next_frame,
+        );
+        if let ControlFlow::WaitUntil(deadline) = control_flow {
+            self.next_frame = deadline;
         }
-        event_loop.set_control_flow(ControlFlow::WaitUntil(self.next_frame));
+        if request_redraw && let Some(window) = &self.window {
+            window.request_redraw();
+        }
+        event_loop.set_control_flow(control_flow);
+    }
+}
+
+fn frame_pacing(
+    vsync: bool,
+    minimized: bool,
+    now: Instant,
+    next_frame: Instant,
+) -> (bool, ControlFlow) {
+    if vsync && !minimized {
+        return (true, ControlFlow::Wait);
+    }
+    if now >= next_frame {
+        (true, ControlFlow::WaitUntil(now + FRAME_INTERVAL))
+    } else {
+        (false, ControlFlow::WaitUntil(next_frame))
     }
 }
 
@@ -1055,4 +1079,37 @@ fn main() {
     let event_loop = EventLoop::new().unwrap();
     let mut app = App::new(config);
     event_loop.run_app(&mut app).unwrap();
+}
+
+#[cfg(test)]
+mod frame_pacing_tests {
+    use super::*;
+
+    #[test]
+    fn frame_pacing_vsync_and_timer() {
+        let now = Instant::now();
+        let later = now + FRAME_INTERVAL;
+
+        assert_eq!(
+            frame_pacing(true, false, now, later),
+            (true, ControlFlow::Wait)
+        );
+        assert_eq!(
+            frame_pacing(true, false, later, now),
+            (true, ControlFlow::Wait)
+        );
+
+        for (vsync, minimized) in [(true, true), (false, false), (false, true)] {
+            assert_eq!(
+                frame_pacing(vsync, minimized, now, later),
+                (false, ControlFlow::WaitUntil(later)),
+                "vsync={vsync} minimized={minimized} before the deadline"
+            );
+            assert_eq!(
+                frame_pacing(vsync, minimized, later, now),
+                (true, ControlFlow::WaitUntil(later + FRAME_INTERVAL)),
+                "vsync={vsync} minimized={minimized} past the deadline"
+            );
+        }
+    }
 }

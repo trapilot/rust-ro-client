@@ -61,6 +61,10 @@ pub struct CustomConfig {
     /// read 72 ms behind the estimate and corrected in 144 ms steps, so the
     /// walk cycle stalls and jumps under lag. Off keeps the smooth local walk.
     pub latency_coupled_walk: bool,
+    pub walk_prediction: CustomWalkPredictionConfig,
+    /// Let the camera target glide behind the character, as before. Off pins
+    /// the camera to the character every frame; rotation, pitch and zoom still glide.
+    pub camera_follow_glide: bool,
     pub filtering: CustomFilteringConfig,
     pub sound: CustomSoundConfig,
     pub window: CustomWindowConfig,
@@ -75,10 +79,44 @@ impl Default for CustomConfig {
             fog_scale: 1.0,
             accessibility: false,
             latency_coupled_walk: false,
+            walk_prediction: CustomWalkPredictionConfig::default(),
+            camera_follow_glide: false,
             filtering: CustomFilteringConfig::default(),
             sound: CustomSoundConfig::default(),
             window: CustomWindowConfig::default(),
             skill: CustomSkillConfig::default(),
+        }
+    }
+}
+
+/// The local body walks ahead of the server's ack. The thresholds are client
+/// smoothing constants, not balance numbers.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CustomWalkPredictionConfig {
+    pub enabled: bool,
+    pub tolerance_cells: f32,
+    pub grace_secs: f32,
+    pub ack_timeout_secs: f32,
+}
+
+impl Default for CustomWalkPredictionConfig {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            tolerance_cells: 2.0,
+            grace_secs: 0.5,
+            ack_timeout_secs: 1.0,
+        }
+    }
+}
+
+impl CustomWalkPredictionConfig {
+    pub fn to_game(&self) -> ragnarok_game::walk_prediction::WalkPredictionConfig {
+        ragnarok_game::walk_prediction::WalkPredictionConfig {
+            tolerance_cells: self.tolerance_cells,
+            grace_secs: self.grace_secs,
+            ack_timeout_secs: self.ack_timeout_secs,
         }
     }
 }
@@ -129,7 +167,7 @@ pub struct CustomAlTeleportConfig {
     pub skip_lvl1_menu: bool,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CustomWindowConfig {
     /// Windows Escape must leave alone, by the names in
@@ -140,6 +178,19 @@ pub struct CustomWindowConfig {
     /// description down. The original game keeps it on one line and lets it run
     /// past the right edge.
     pub wrap_item_info_title: bool,
+    /// Present on the display's refresh (`Fifo`). Off paces frames with a 60 Hz
+    /// timer and prefers `Mailbox`.
+    pub vsync: bool,
+}
+
+impl Default for CustomWindowConfig {
+    fn default() -> Self {
+        Self {
+            exclude_close_via_esc: Vec::new(),
+            wrap_item_info_title: false,
+            vsync: true,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -537,6 +588,37 @@ mod tests {
         let config = Config::default();
         assert_eq!(config.bgm_path, "data/BGM");
         assert_eq!(config.emblem_path, "data/emblem");
+    }
+
+    #[test]
+    fn movement_smoothing_config_defaults() {
+        let config = Config::default();
+        assert!(!config.custom.camera_follow_glide);
+        assert!(config.custom.window.vsync);
+        let prediction = &config.custom.walk_prediction;
+        assert!(prediction.enabled);
+        assert_eq!(prediction.tolerance_cells, 2.0);
+        assert_eq!(prediction.grace_secs, 0.5);
+        assert_eq!(prediction.ack_timeout_secs, 1.0);
+
+        let old: Config = serde_json::from_str(r#"{"custom":{"fog_scale":1.5}}"#).unwrap();
+        assert_eq!(old.custom.fog_scale, 1.5);
+        assert!(!old.custom.camera_follow_glide);
+        assert!(old.custom.window.vsync);
+        assert!(old.custom.walk_prediction.enabled);
+        assert_eq!(old.custom.walk_prediction.tolerance_cells, 2.0);
+        assert_eq!(old.custom.walk_prediction.grace_secs, 0.5);
+        assert_eq!(old.custom.walk_prediction.ack_timeout_secs, 1.0);
+
+        let partial: Config = serde_json::from_str(
+            r#"{"custom":{"window":{"wrap_item_info_title":true},"walk_prediction":{"grace_secs":0.25}}}"#,
+        )
+        .unwrap();
+        assert!(partial.custom.window.vsync);
+        assert!(partial.custom.window.wrap_item_info_title);
+        assert!(partial.custom.walk_prediction.enabled);
+        assert_eq!(partial.custom.walk_prediction.grace_secs, 0.25);
+        assert_eq!(partial.custom.walk_prediction.tolerance_cells, 2.0);
     }
 
     #[test]

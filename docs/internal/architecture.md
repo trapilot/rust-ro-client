@@ -88,9 +88,16 @@ consume events.
 
 The entry point is `App`, which implements `winit` 's `ApplicationHandler`
 (`client/src/main.rs`). `resumed` creates the window and renderer, loads the GRF,
-and spawns the network thread. `about_to_wait` schedules a redraw every
-`FRAME_INTERVAL` and parks until then. All per-frame work happens in
-`window_event` under `WindowEvent::RedrawRequested`.
+and spawns the network thread. `about_to_wait` follows `frame_pacing`: with
+`custom.window.vsync` the display paces redraws (Fifo); otherwise, or while
+minimized, it schedules a redraw every `FRAME_INTERVAL` and parks until then.
+All per-frame work happens in `window_event` under `WindowEvent::RedrawRequested`.
+
+Ground walks are predicted: `predict_ground_walk` starts the walk before the
+move packet is answered, and `WalkPrediction` (`lib/game/src/walk_prediction.rs`)
+replays the server path on a shadow body, keeping the predicted body unless it
+drifts past `custom.walk_prediction`. The camera is snapped onto the body every
+frame in `update_movement`; rotation and zoom still glide.
 
 ```mermaid
 sequenceDiagram

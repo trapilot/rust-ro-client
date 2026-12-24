@@ -2,8 +2,9 @@ use crate::App;
 use models::enums::effect_id::EffectId;
 use ragnarok_game::app_state::AppState;
 use ragnarok_game::entity::{EntityState, JOB_STAR_GLADIATOR_UNION};
-use ragnarok_game::path::try_move_to;
+use ragnarok_game::path::{path_search, try_move_to};
 use ragnarok_game::sprite_path::OPTION_CHASEWALK;
+use ragnarok_game::walk_prediction::Reconcile;
 use ragnarok_network::build_request_move_packet;
 
 impl App {
@@ -121,6 +122,7 @@ impl App {
             return;
         };
         if let Some(move_action) = try_move_to(gat, src_x, src_y, dest_x, dest_y) {
+            self.predict_ground_walk(move_action.dest_x, move_action.dest_y);
             self.channel.send_packet(build_request_move_packet(
                 move_action.dest_x,
                 move_action.dest_y,
@@ -163,6 +165,81 @@ impl App {
         self.input.walk_server_acked = false;
     }
 
+    pub(crate) fn predict_ground_walk(&mut self, dest_x: u16, dest_y: u16) {
+        let custom = &self.config.custom;
+        if !custom.walk_prediction.enabled || custom.latency_coupled_walk {
+            return;
+        }
+        let Some(gat) = &self.game.session.gat else {
+            return;
+        };
+        let now = self.start_time.elapsed().as_secs_f32();
+        let Some(player) = self.game.world.entities.player_mut() else {
+            return;
+        };
+        let (src_x, src_y) = player.movement.cell_position();
+        let path = path_search(gat, src_x, src_y, dest_x, dest_y);
+        if path.is_empty() {
+            return;
+        }
+        self.game.walk_prediction.begin(
+            (src_x, src_y),
+            (dest_x, dest_y),
+            player.movement.speed(),
+            now,
+        );
+        player.begin_move(path, now);
+    }
+
+    pub(crate) fn apply_reconcile(&mut self, reconcile: Reconcile, now: f32) {
+        let (cell, dest) = match reconcile {
+            Reconcile::Keep => return,
+            Reconcile::Redirect { dest } => (None, Some(dest)),
+            Reconcile::Snap { cell, then_dest } => (Some(cell), then_dest),
+        };
+        let Some(gat) = &self.game.session.gat else {
+            return;
+        };
+        let Some(player) = self.game.world.entities.player_mut() else {
+            return;
+        };
+        if let Some((x, y)) = cell {
+            player.movement.correct_to_cell(x as f32, y as f32);
+        }
+        let Some((dest_x, dest_y)) = dest else {
+            return;
+        };
+        let (src_x, src_y) = player.movement.cell_position();
+        let path = path_search(gat, src_x, src_y, dest_x, dest_y);
+        if !path.is_empty() {
+            player.begin_move(path, now);
+            return;
+        }
+        let (shadow_x, shadow_y) = self.game.walk_prediction.shadow_cell();
+        player
+            .movement
+            .correct_to_cell(shadow_x as f32, shadow_y as f32);
+        let path = path_search(gat, shadow_x, shadow_y, dest_x, dest_y);
+        if !path.is_empty() {
+            player.begin_move(path, now);
+        }
+    }
+
+    fn update_walk_prediction(&mut self, elapsed: f32) {
+        if !self.game.walk_prediction.is_active() {
+            return;
+        }
+        let Some(player) = self.game.world.entities.player() else {
+            return;
+        };
+        let reconcile = self.game.walk_prediction.update(
+            elapsed,
+            player.movement.position(),
+            player.movement.is_moving(),
+        );
+        self.apply_reconcile(reconcile, elapsed);
+    }
+
     pub(crate) fn update_movement(&mut self, delta: f32, elapsed: f32) {
         let local_ms = self.start_time.elapsed().as_millis() as u32;
         let server_time = &self.game.session.server_time;
@@ -177,9 +254,10 @@ impl App {
                 entity.movement.update(elapsed);
             }
         }
+        self.update_walk_prediction(elapsed);
         if let Some(player) = self.game.world.entities.player() {
             let (px, py) = player.movement.position();
-            self.position_camera_at(px, py);
+            self.aim_camera_at(px, py, !self.config.custom.camera_follow_glide);
         }
     }
 
