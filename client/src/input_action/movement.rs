@@ -6,12 +6,10 @@ use ragnarok_game::ailment;
 use ragnarok_game::autocounter;
 use ragnarok_game::companion::OwnerCommand;
 use ragnarok_game::entity::EntityType;
-use ragnarok_game::path::{chase_needs_repath, in_attack_range, try_move_to_range};
+use ragnarok_game::path::{in_attack_range, try_move_to_range};
 use ragnarok_game::sprite_path::{OPTION_HIDE, hide_blocks_move};
 use ragnarok_game::targeting::can_attack;
 use ragnarok_network::{build_action_request_packet, build_request_move_packet};
-
-const CHASE_REPATH_MIN_INTERVAL_SECS: f32 = 0.25;
 
 impl App {
     pub(crate) fn is_local_player_incapacitated(&self) -> bool {
@@ -212,18 +210,6 @@ impl App {
             self.retarget(target_id);
             self.game.combat.attack_request_cooldown = 0.3;
             true
-        } else if self
-            .game
-            .world
-            .entities
-            .player()
-            .is_some_and(|p| p.is_move_locked())
-        {
-            self.send_attack_packet(target_id);
-            self.game.combat.attack_target_id = Some(target_id);
-            self.retarget(target_id);
-            self.game.combat.attack_request_cooldown = 0.3;
-            true
         } else if self.try_move_toward(target_pos.0 as i32, target_pos.1 as i32, px, py, range) {
             self.game.combat.attack_target_id = Some(target_id);
             self.retarget(target_id);
@@ -292,24 +278,19 @@ impl App {
                 .player()
                 .is_some_and(|p| p.movement.is_moving());
             if is_moving {
-                let current_destination = self
+                let dest_changed = self
                     .game
                     .world
                     .entities
                     .player()
-                    .and_then(|p| p.movement.destination());
-                if chase_needs_repath(
-                    current_destination,
-                    (target_x, target_y),
-                    range,
-                    self.game.combat.chase_repath_cooldown,
-                ) {
+                    .and_then(|p| p.movement.destination())
+                    .is_none_or(|(dx, dy)| dx != move_action.dest_x || dy != move_action.dest_y);
+                if dest_changed {
                     self.channel.send_packet(build_request_move_packet(
                         move_action.dest_x,
                         move_action.dest_y,
                         self.active_packetver,
                     ));
-                    self.game.combat.chase_repath_cooldown = CHASE_REPATH_MIN_INTERVAL_SECS;
                 }
                 return true;
             }

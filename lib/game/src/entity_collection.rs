@@ -10,8 +10,6 @@ use std::collections::HashMap;
 pub const GROUND_SKILL_EXEC_SECS: f32 = 0.6;
 const NO_DAMAGE_SKILL_EXEC_SECS: f32 = 0.6;
 
-const STOP_MOVE_BLEND_MAX_CELLS: f32 = 2.0;
-
 pub struct EntityCollection {
     entities: HashMap<u32, Entity>,
     player_id: Option<u32>,
@@ -155,24 +153,6 @@ impl EntityCollection {
             if entity.state() == EntityState::Moving {
                 entity.set_state(EntityState::Standing);
             }
-        }
-    }
-
-    pub fn apply_entity_stop_move_smoothed(&mut self, gid: u32, x: u16, y: u16) {
-        let Some(entity) = self.entities.get_mut(&gid) else {
-            return;
-        };
-        let (rendered_x, rendered_y) = entity.movement.position();
-        let drift = (rendered_x - x as f32)
-            .abs()
-            .max((rendered_y - y as f32).abs());
-        if drift <= STOP_MOVE_BLEND_MAX_CELLS {
-            entity.movement.correct_to_cell(x as f32, y as f32);
-        } else {
-            entity.movement.set_position(x as f32, y as f32);
-        }
-        if entity.state() == EntityState::Moving {
-            entity.set_state(EntityState::Standing);
         }
     }
 
@@ -642,70 +622,6 @@ mod tests {
         let e = col.get(100).unwrap();
         assert_eq!(e.movement.cell_position(), (5, 5));
         assert_eq!(e.state(), EntityState::Attacking);
-    }
-
-    fn moving_entity_rendered_at(
-        id: u32,
-        cell: (u16, u16),
-        next: (u16, u16),
-        elapsed: f32,
-    ) -> Entity {
-        let mut entity = make_entity_at(id, cell.0, cell.1);
-        let node = |x: u16, y: u16| movement::path::PathNode {
-            id: 0,
-            parent_id: 0,
-            x,
-            y,
-            g_cost: 0,
-            f_cost: 0,
-            is_open: false,
-            is_diagonal: false,
-        };
-        entity.movement.start_move(vec![node(next.0, next.1)], 0.0);
-        entity.movement.update(elapsed);
-        entity.set_state(EntityState::Moving);
-        entity
-    }
-
-    #[test]
-    fn stop_move_smoothed_blends_short_correction() {
-        let mut col = EntityCollection::new();
-        col.insert(moving_entity_rendered_at(100, (10, 10), (11, 10), 0.09));
-        let rendered_before = col.get(100).unwrap().movement.position().0;
-        assert!(rendered_before > 10.4 && rendered_before < 10.8);
-
-        col.apply_entity_stop_move_smoothed(100, 10, 10);
-
-        let e = col.get(100).unwrap();
-        assert_eq!(e.movement.cell_position(), (10, 10));
-        assert_eq!(e.state(), EntityState::Standing);
-        assert!((e.movement.position().0 - rendered_before).abs() < 0.01);
-    }
-
-    #[test]
-    fn stop_move_smoothed_snaps_long_correction() {
-        let mut col = EntityCollection::new();
-        col.insert(moving_entity_rendered_at(100, (15, 10), (16, 10), 0.0));
-
-        col.apply_entity_stop_move_smoothed(100, 10, 10);
-
-        let e = col.get(100).unwrap();
-        assert_eq!(e.movement.position(), (10.0, 10.0));
-        assert_eq!(e.state(), EntityState::Standing);
-    }
-
-    #[test]
-    fn stop_move_smoothed_keeps_non_moving_state() {
-        let mut col = EntityCollection::new();
-        let mut entity = make_entity_at(100, 4, 4);
-        entity.set_state(EntityState::Sitting);
-        col.insert(entity);
-
-        col.apply_entity_stop_move_smoothed(100, 5, 5);
-
-        let e = col.get(100).unwrap();
-        assert_eq!(e.movement.cell_position(), (5, 5));
-        assert_eq!(e.state(), EntityState::Sitting);
     }
 
     #[test]
