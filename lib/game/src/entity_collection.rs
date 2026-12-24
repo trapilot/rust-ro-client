@@ -9,6 +9,7 @@ use std::collections::HashMap;
 /// How long a caster stays in its skill motion for a ground-placed skill.
 pub const GROUND_SKILL_EXEC_SECS: f32 = 0.6;
 const NO_DAMAGE_SKILL_EXEC_SECS: f32 = 0.6;
+const STOP_MOVE_BLEND_MAX_CELLS: f32 = 2.0;
 
 pub struct EntityCollection {
     entities: HashMap<u32, Entity>,
@@ -149,7 +150,27 @@ impl EntityCollection {
 
     pub fn apply_entity_stop_move(&mut self, gid: u32, x: u16, y: u16) {
         if let Some(entity) = self.entities.get_mut(&gid) {
+            let (rendered_x, rendered_y) = entity.movement.position();
+            let drift = (rendered_x - x as f32)
+                .abs()
+                .max((rendered_y - y as f32).abs());
+
+            if drift <= STOP_MOVE_BLEND_MAX_CELLS {
+                entity.movement.correct_to_cell(x as f32, y as f32);
+            } else {
+                entity.movement.set_position(x as f32, y as f32);
+            }
+            
+            if entity.state() == EntityState::Moving {
+                entity.set_state(EntityState::Standing);
+            }
+        }
+    }
+
+    pub fn apply_entity_relocate(&mut self, gid: u32, x: u16, y: u16) {
+        if let Some(entity) = self.entities.get_mut(&gid) {
             entity.movement.set_position(x as f32, y as f32);
+            
             if entity.state() == EntityState::Moving {
                 entity.set_state(EntityState::Standing);
             }
@@ -622,6 +643,55 @@ mod tests {
         let e = col.get(100).unwrap();
         assert_eq!(e.movement.cell_position(), (5, 5));
         assert_eq!(e.state(), EntityState::Attacking);
+    }
+
+    #[test]
+    fn relocate_updates_position() {
+        let mut col = EntityCollection::new();
+        let mut entity = make_entity(100);
+        entity.set_state(EntityState::Moving);
+        col.insert(entity);
+
+        col.apply_entity_relocate(100, 10, 20);
+
+        let e = col.get(100).unwrap();
+        assert_eq!(e.movement.cell_position(), (10, 20));
+    }
+
+    #[test]
+    fn relocate_preserves_entity_state() {
+        let mut col = EntityCollection::new();
+        let mut entity = make_entity(100);
+        entity.set_state(EntityState::Moving);
+        col.insert(entity);
+
+        col.apply_entity_relocate(100, 10, 20);
+
+        let e = col.get(100).unwrap();
+        assert_eq!(e.state(), EntityState::Moving);
+    }
+
+    #[test]
+    fn relocate_updates_position_without_changing_attacking_state() {
+        let mut col = EntityCollection::new();
+        let mut entity = make_entity(100);
+        entity.set_state(EntityState::Attacking);
+        col.insert(entity);
+
+        col.apply_entity_relocate(100, 15, 25);
+
+        let e = col.get(100).unwrap();
+        assert_eq!(e.movement.cell_position(), (15, 25));
+        assert_eq!(e.state(), EntityState::Attacking);
+    }
+
+    #[test]
+    fn relocate_ignores_missing_entity() {
+        let mut col = EntityCollection::new();
+
+        col.apply_entity_relocate(999, 10, 20);
+
+        assert!(col.get(999).is_none());
     }
 
     #[test]

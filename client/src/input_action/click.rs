@@ -179,7 +179,6 @@ impl App {
                                 self.game.pending_casts.pending_repair_target = Some(entity_id);
                             }
                             skill_cast = true;
-                            self.retarget(entity_id);
                         } else {
                             let dest_x = target_pos.0 as i32;
                             let dest_y = target_pos.1 as i32;
@@ -187,7 +186,6 @@ impl App {
                                 self.game.pending_casts.pending_skill = Some(skill);
                                 self.game.pending_casts.pending_skill_level = Some(level);
                                 self.game.combat.attack_target_id = Some(entity_id);
-                                self.retarget(entity_id);
                             }
                         }
                     }

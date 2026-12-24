@@ -44,8 +44,8 @@
       "height": 5.0,
       "background_color": "#424242",
       "border_color": "#10189C",
-      "fill_color": "#FF00E7",
-      "fill_color_low": "#FFFF00"
+      "fill_color": "#10EF21",
+      "fill_color_low": "#FF0000"
     },
     "sp_bar": {
       "width": 60.0,

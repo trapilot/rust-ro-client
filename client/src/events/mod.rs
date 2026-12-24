@@ -235,7 +235,7 @@ impl App {
                     // By the time this relocate arrives the leap has carried the
                     // caster off-screen (faded), so teleport to the landing cell
                     // straight away — the landing effect drops it back in.
-                    self.game.world.entities.apply_entity_stop_move(gid, x, y);
+                    self.game.world.entities.apply_entity_relocate(gid, x, y);
                 }
                 GameEvent::EntityAction {
                     gid,

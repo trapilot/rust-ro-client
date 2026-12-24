@@ -26,7 +26,7 @@ use ragnarok_game::day_night::DayNightState;
 use ragnarok_game::doridori::DoridoriTracker;
 use ragnarok_game::effect::EffectQueue;
 use ragnarok_game::effects::AmbientEffectScheduler;
-use ragnarok_game::entity::{ChatBubbleState, EntityState};
+use ragnarok_game::entity::{ChatBubbleState, EntityState, EntityType};
 use ragnarok_game::entity_collection::EntityCollection;
 use ragnarok_game::event::{CharacterInfo, GameEvent};
 use ragnarok_game::floor_item::FloorItem;
@@ -96,7 +96,6 @@ impl PendingConfirms {
 
 pub struct CombatState {
     pub attack_target_id: Option<u32>,
-    pub target_frame_gid: Option<u32>,
     pub last_attacked_enemy: Option<u32>,
     pub attack_request_cooldown: f32,
     pub attack_range: i16,
@@ -124,7 +123,6 @@ impl CombatState {
     pub fn new() -> Self {
         Self {
             attack_target_id: None,
-            target_frame_gid: None,
             last_attacked_enemy: None,
             attack_request_cooldown: 0.0,
             attack_range: 1,
@@ -605,7 +603,12 @@ const GUILD_SKILL_ID_BASE: u32 = 10000;
 
 impl GameState {
     pub fn target_frame_view(&self) -> Option<TargetFrameView> {
-        let entity = self.world.entities.get(self.combat.target_frame_gid?)?;
+        let entity = self.world.entities.get(self.combat.attack_target_id?)?;
+
+        if entity.entity_type != EntityType::Monster {
+            return None;
+        }
+
         let status = entity.mob_status?;
         Some(TargetFrameView {
             name: entity.name.clone(),

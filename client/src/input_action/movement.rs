@@ -180,6 +180,14 @@ impl App {
         if self.player_hidden() {
             return false;
         }
+
+        if self.game.combat.attack_request_sent {
+            let previous_target = self.game.combat.attack_target_id;
+            if previous_target.is_some_and(|id| id != target_id) {
+                self.stop_attacking();
+            }
+        }
+
         self.game.pending_casts.pending_pickup_item_id = None;
         self.game.combat.queued_move = None;
         self.game.combat.attack_is_locked = locked;
@@ -207,12 +215,10 @@ impl App {
         ) {
             self.send_attack_packet(target_id);
             self.game.combat.attack_target_id = Some(target_id);
-            self.retarget(target_id);
             self.game.combat.attack_request_cooldown = 0.3;
             true
         } else if self.try_move_toward(target_pos.0 as i32, target_pos.1 as i32, px, py, range) {
             self.game.combat.attack_target_id = Some(target_id);
-            self.retarget(target_id);
             true
         } else {
             false

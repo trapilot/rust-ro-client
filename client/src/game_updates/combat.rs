@@ -18,36 +18,6 @@ const EFST_KYRIE: i16 = 19;
 const EFST_PARRYING: i16 = 104;
 
 impl App {
-    pub(crate) fn retarget(&mut self, gid: u32) {
-        let is_monster = self
-            .game
-            .world
-            .entities
-            .get(gid)
-            .is_some_and(|e| e.entity_type == EntityType::Monster);
-        if !is_monster || self.game.combat.target_frame_gid == Some(gid) {
-            return;
-        }
-        self.game.combat.target_frame_gid = Some(gid);
-        self.channel
-            .send_packet(build_req_mob_status_packet(gid, self.active_packetver));
-    }
-
-    pub(crate) fn update_target_frame(&mut self) {
-        let Some(gid) = self.game.combat.target_frame_gid else {
-            return;
-        };
-        let gone = self
-            .game
-            .world
-            .entities
-            .get(gid)
-            .is_none_or(|e| e.state() == EntityState::Dead || e.is_fading());
-        if gone {
-            self.game.combat.target_frame_gid = None;
-        }
-    }
-
     pub(crate) fn check_pending_attack(&mut self, delta: f32) {
         self.game.combat.attack_request_cooldown =
             (self.game.combat.attack_request_cooldown - delta).max(0.0);

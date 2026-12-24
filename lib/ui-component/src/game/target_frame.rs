@@ -7,8 +7,8 @@ const FRAME_WIDTH: f32 = 240.0;
 const TOP_Y: f32 = 8.0;
 const BAR_WIDTH: f32 = 220.0;
 const BAR_HEIGHT: f32 = 14.0;
-const LOW_PERCENT: u8 = 25;
 const BAR_TOP: f32 = 20.0;
+const LOW_PERCENT: u8 = 20;
 const TEXT_COLOR: [f32; 4] = [1.0, 1.0, 1.0, 1.0];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,8 +54,8 @@ impl Default for TargetFrameColors {
         Self {
             background: [0.0, 0.0, 0.0, 0.6],
             border: [0.0, 0.0, 0.0, 1.0],
-            fill: [1.0, 0.0, 0.9, 1.0],
-            fill_low: [1.0, 1.0, 0.0, 1.0],
+            fill: [0.1, 0.8, 0.2, 1.0],
+            fill_low: [0.9, 0.1, 0.1, 1.0],
         }
     }
 }
