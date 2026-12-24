@@ -438,8 +438,8 @@ impl Default for Config {
             sfx_volume: 0.8,
             bgm_enabled: true,
             sfx_enabled: true,
-            bgm_path: "data/BGM".to_string(),
-            emblem_path: "data/emblem".to_string(),
+            bgm_path: ragnarok_resources::local::BGM_DIR.to_string(),
+            emblem_path: ragnarok_resources::local::EMBLEM_DIR.to_string(),
             free_camera: false,
             dpi_scale: 125.0,
             grf_paths: vec![ragnarok_resources::grf::DEFAULT_ARCHIVE.to_string()],
@@ -531,6 +531,13 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn default_config_keeps_bgm_and_emblem_dirs() {
+        let config = Config::default();
+        assert_eq!(config.bgm_path, "data/BGM");
+        assert_eq!(config.emblem_path, "data/emblem");
+    }
 
     #[test]
     fn default_config_roundtrips() {
