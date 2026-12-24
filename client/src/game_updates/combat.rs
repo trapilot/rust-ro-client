@@ -18,6 +18,13 @@ const EFST_KYRIE: i16 = 19;
 const EFST_PARRYING: i16 = 104;
 
 impl App {
+    pub(crate) fn sync_target_status_request(&mut self) {
+        if let Some(gid) = self.game.next_target_status_request() {
+            self.channel
+                .send_packet(build_req_mob_status_packet(gid, self.active_packetver));
+        }
+    }
+
     pub(crate) fn check_pending_attack(&mut self, delta: f32) {
         self.game.combat.attack_request_cooldown =
             (self.game.combat.attack_request_cooldown - delta).max(0.0);

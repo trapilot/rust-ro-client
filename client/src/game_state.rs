@@ -606,7 +606,17 @@ const GUILD_SKILL_ID_BASE: u32 = 10000;
 
 impl GameState {
     pub fn next_target_status_request(&mut self) -> Option<u32> {
-        todo!()
+        let target = self.combat.attack_target_id.filter(|&gid| {
+            self.world
+                .entities
+                .get(gid)
+                .is_some_and(|e| e.entity_type == EntityType::Monster)
+        });
+        if target == self.combat.status_requested_gid {
+            return None;
+        }
+        self.combat.status_requested_gid = target;
+        target
     }
 
     pub fn target_frame_view(&self) -> Option<TargetFrameView> {
