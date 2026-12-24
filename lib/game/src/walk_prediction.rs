@@ -74,7 +74,12 @@ impl WalkPrediction {
     }
 
     pub fn begin(&mut self, cell: (u16, u16), dest: (u16, u16), speed: u16, now: f32) {
-        todo!()
+        if !self.active {
+            self.shadow = MovementState::new(cell.0, cell.1);
+            self.shadow.set_speed(speed);
+            self.active = true;
+        }
+        self.pending = Some((dest, now));
     }
 
     pub fn on_server_move(
@@ -86,7 +91,24 @@ impl WalkPrediction {
         pred_pos: (f32, f32),
         pred_dest: Option<(u16, u16)>,
     ) -> Reconcile {
-        todo!()
+        self.shadow.set_position(start.0 as f32, start.1 as f32);
+        self.shadow.start_move(shadow_path, now);
+        if self
+            .pending
+            .is_some_and(|(pending_dest, _)| pending_dest == dest)
+        {
+            self.pending = None;
+        }
+        if chebyshev(pred_pos, start) > self.cfg.tolerance_cells {
+            Reconcile::Snap {
+                cell: start,
+                then_dest: Some(dest),
+            }
+        } else if pred_dest != Some(dest) {
+            Reconcile::Redirect { dest }
+        } else {
+            Reconcile::Keep
+        }
     }
 
     pub fn update(
@@ -98,6 +120,12 @@ impl WalkPrediction {
     ) -> Reconcile {
         todo!()
     }
+}
+
+fn chebyshev(pos: (f32, f32), cell: (u16, u16)) -> f32 {
+    (pos.0 - cell.0 as f32)
+        .abs()
+        .max((pos.1 - cell.1 as f32).abs())
 }
 
 #[cfg(test)]
