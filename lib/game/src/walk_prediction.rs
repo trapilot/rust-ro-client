@@ -99,7 +99,7 @@ impl WalkPrediction {
         {
             self.pending = None;
         }
-        if chebyshev(pred_pos, start) > self.cfg.tolerance_cells {
+        if chebyshev(pred_pos, cell_center(start)) > self.cfg.tolerance_cells {
             Reconcile::Snap {
                 cell: start,
                 then_dest: Some(dest),
@@ -126,12 +126,28 @@ impl WalkPrediction {
             self.pending = None;
             return self.back_to_shadow(pred_pos);
         }
+        if chebyshev(pred_pos, self.shadow.position()) > self.cfg.tolerance_cells {
+            let since = *self.diverged_since.get_or_insert(elapsed);
+            if elapsed - since >= self.cfg.grace_secs {
+                self.diverged_since = None;
+                return Reconcile::Snap {
+                    cell: self.shadow.cell_position(),
+                    then_dest: self
+                        .shadow
+                        .is_moving()
+                        .then(|| self.shadow.destination())
+                        .flatten(),
+                };
+            }
+        } else {
+            self.diverged_since = None;
+        }
         Reconcile::Keep
     }
 
     fn back_to_shadow(&self, pred_pos: (f32, f32)) -> Reconcile {
         let dest = self.shadow_dest();
-        if chebyshev(pred_pos, dest) <= self.cfg.tolerance_cells {
+        if chebyshev(pred_pos, cell_center(dest)) <= self.cfg.tolerance_cells {
             Reconcile::Redirect { dest }
         } else {
             Reconcile::Snap {
@@ -154,10 +170,12 @@ impl WalkPrediction {
     }
 }
 
-fn chebyshev(pos: (f32, f32), cell: (u16, u16)) -> f32 {
-    (pos.0 - cell.0 as f32)
-        .abs()
-        .max((pos.1 - cell.1 as f32).abs())
+fn chebyshev(a: (f32, f32), b: (f32, f32)) -> f32 {
+    (a.0 - b.0).abs().max((a.1 - b.1).abs())
+}
+
+fn cell_center(cell: (u16, u16)) -> (f32, f32) {
+    (cell.0 as f32, cell.1 as f32)
 }
 
 #[cfg(test)]
