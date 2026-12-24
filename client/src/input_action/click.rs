@@ -373,6 +373,7 @@ impl App {
             None => return,
         };
 
+        self.predict_ground_walk(move_action.dest_x, move_action.dest_y);
         self.channel.send_packet(build_request_move_packet(
             move_action.dest_x,
             move_action.dest_y,

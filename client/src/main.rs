@@ -161,6 +161,8 @@ impl App {
             .map(|(&id, entry)| (id, entry.position))
             .collect();
         let mut game = GameState::new();
+        game.walk_prediction =
+            ragnarok_game::walk_prediction::WalkPrediction::new(config.custom.walk_prediction.to_game());
         let mut windows = ui::Windows::new();
         windows.sound_options.set_values(
             config.bgm_volume,
@@ -411,10 +413,6 @@ impl App {
         if let Some(track) = bgm_track {
             self.play_bgm_track(&track);
         }
-    }
-
-    fn position_camera_at(&mut self, cell_x: f32, cell_y: f32) {
-        self.aim_camera_at(cell_x, cell_y, false);
     }
 
     /// Jump the camera onto a cell without the usual glide: on map entry and
