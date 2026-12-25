@@ -1,4 +1,5 @@
 use crate::App;
+use crate::game_state::PendingMove;
 use models::enums::EnumWithNumberValue;
 use models::enums::action::ActionType;
 use models::enums::skill_enums::SkillEnum;
@@ -6,7 +7,7 @@ use ragnarok_game::ailment;
 use ragnarok_game::autocounter;
 use ragnarok_game::companion::OwnerCommand;
 use ragnarok_game::entity::EntityType;
-use ragnarok_game::path::{in_attack_range, try_move_to_range};
+use ragnarok_game::path::try_move_to_range;
 use ragnarok_game::sprite_path::{OPTION_HIDE, hide_blocks_move};
 use ragnarok_game::targeting::can_attack;
 use ragnarok_network::{build_action_request_packet, build_request_move_packet};
@@ -161,24 +162,11 @@ impl App {
         self.begin_attack(target_id, locked);
     }
 
-    /// Re-enters the attack path after the server reported the target out of
-    /// range, keeping the lock the attack was started with. Drops the intent when
-    /// neither a swing nor a walk can be started, so the retry cannot loop.
-    pub(crate) fn resume_attack(&mut self, target_id: u32) {
-        let locked = self.game.combat.attack_is_locked;
-        let request_outstanding = self.game.combat.attack_request_sent;
-        if self.begin_attack(target_id, locked) {
-            return;
-        }
-        self.game.combat.attack_request_sent = request_outstanding;
-        self.stop_attacking();
-    }
-
-    /// Returns whether the target ended up engaged: a swing went out, or a walk
-    /// toward it started.
-    fn begin_attack(&mut self, target_id: u32, locked: bool) -> bool {
+    /// The server walks the character to the target and swings, so only the order
+    /// goes out here, never a move.
+    fn begin_attack(&mut self, target_id: u32, locked: bool) {
         if self.player_hidden() {
-            return false;
+            return;
         }
         self.game.walk_prediction.reset();
 
@@ -194,58 +182,60 @@ impl App {
         self.game.combat.attack_is_locked = locked;
         self.game.combat.attack_request_sent = false;
 
-        let target_pos = match self.attack_target_cell(target_id) {
-            Some(cell) => cell,
-            None => return false,
-        };
-        let (px, py) = self
-            .game
-            .world
-            .entities
-            .player()
-            .map(|e| e.movement.cell_position())
-            .unwrap_or((0, 0));
-
-        let range = self.game.combat.attack_range as i32;
-        if in_attack_range(
-            px as i32,
-            py as i32,
-            target_pos.0 as i32,
-            target_pos.1 as i32,
-            range,
-        ) {
-            self.send_attack_packet(target_id);
-            self.game.combat.attack_target_id = Some(target_id);
-            self.game.combat.attack_request_cooldown = 0.3;
-            true
-        } else if self.try_move_toward(target_pos.0 as i32, target_pos.1 as i32, px, py, range) {
-            self.game.combat.attack_target_id = Some(target_id);
-            true
-        } else {
-            false
+        if self.attack_target_cell(target_id).is_none() {
+            return;
         }
+        self.send_attack_packet(target_id, locked);
+        self.game.combat.attack_target_id = Some(target_id);
+        self.game.combat.attack_request_cooldown = 0.3;
     }
 
-    pub(crate) fn send_attack_packet(&mut self, target_id: u32) {
+    pub(crate) fn send_attack_packet(&mut self, target_id: u32, locked: bool) {
         self.game.combat.last_attacked_enemy = Some(target_id);
         self.game.combat.attack_request_sent = true;
-        self.channel.send_packet(build_action_request_packet(
-            target_id,
-            ActionType::AttackRepeat.value() as u8,
-        ));
+        self.game.combat.attack_request_repeat = locked;
+        self.game.combat.attack_standing_secs = 0.0;
+        let action = if locked {
+            ActionType::AttackRepeat
+        } else {
+            ActionType::Attack
+        };
+        self.channel
+            .send_packet(build_action_request_packet(target_id, action.value() as u8));
     }
 
-    /// Drops the local attack target and tells the server to stop the repeat
-    /// attack it is still running on our behalf.
+    /// Drops the local attack target; a lock-on cancel goes out only when the
+    /// server is still repeating an attack on our behalf.
     pub(crate) fn stop_attacking(&mut self) {
         self.game.combat.attack_target_id = None;
+        self.game.combat.attack_standing_secs = 0.0;
         if !self.game.combat.attack_request_sent {
             return;
         }
         self.game.combat.attack_request_sent = false;
+        if !std::mem::take(&mut self.game.combat.attack_request_repeat) {
+            return;
+        }
         self.channel
-            .send_packet(ragnarok_network::build_cancel_lockon_packet(
-            ));
+            .send_packet(ragnarok_network::build_cancel_lockon_packet());
+    }
+
+    /// The only place a walk request leaves the client. A repeat of the request
+    /// still awaiting its ack is dropped: every duplicate replays a step on the server.
+    pub(crate) fn request_move(&mut self, dest_x: u16, dest_y: u16) -> bool {
+        let now = self.start_time.elapsed().as_secs_f32();
+        let ack_timeout = self.config.custom.walk_prediction.ack_timeout_secs;
+        let dest = (dest_x, dest_y);
+        if let Some(pending) = self.game.combat.pending_move
+            && pending.dest == dest
+            && now - pending.sent_at < ack_timeout
+        {
+            return true;
+        }
+        self.channel
+            .send_packet(build_request_move_packet(dest_x, dest_y));
+        self.game.combat.pending_move = Some(PendingMove { dest, sent_at: now });
+        true
     }
 
     pub(crate) fn try_move_toward(
@@ -272,37 +262,22 @@ impl App {
             return false;
         }
         self.game.walk_prediction.reset();
-        let gat = match &self.game.session.gat {
+        let grid = match &self.game.session.walk_grid {
             Some(g) => g,
             None => return false,
         };
-        if let Some(move_action) = try_move_to_range(gat, px, py, target_x, target_y, range) {
-            let is_moving = self
+        if let Some(move_action) = try_move_to_range(grid, px, py, target_x, target_y, range) {
+            let already_heading_there = self
                 .game
                 .world
                 .entities
                 .player()
-                .is_some_and(|p| p.movement.is_moving());
-            if is_moving {
-                let dest_changed = self
-                    .game
-                    .world
-                    .entities
-                    .player()
-                    .and_then(|p| p.movement.destination())
-                    .is_none_or(|(dx, dy)| dx != move_action.dest_x || dy != move_action.dest_y);
-                if dest_changed {
-                    self.channel.send_packet(build_request_move_packet(
-                        move_action.dest_x,
-                        move_action.dest_y,
-                    ));
-                }
-                return true;
+                .filter(|p| p.movement.is_moving())
+                .and_then(|p| p.movement.destination())
+                == Some((move_action.dest_x, move_action.dest_y));
+            if !already_heading_there {
+                self.request_move(move_action.dest_x, move_action.dest_y);
             }
-            self.channel.send_packet(build_request_move_packet(
-                move_action.dest_x,
-                move_action.dest_y,
-            ));
             true
         } else {
             false

@@ -529,6 +529,7 @@ impl App {
         start_time: u32,
     ) {
         self.input.walk_server_acked = true;
+        self.game.combat.pending_move = None;
         let already_moving_to_dest = self
             .game
             .world
@@ -552,9 +553,9 @@ impl App {
         }
         let latency_coupled = self.config.custom.latency_coupled_walk;
         if (latency_coupled || !already_moving_to_dest)
-            && let Some(gat) = &self.game.session.gat
+            && let Some(grid) = &self.game.session.walk_grid
         {
-            let path = ragnarok_game::path::path_search(gat, start_x, start_y, dest_x, dest_y);
+            let path = ragnarok_game::path::path_search(grid, start_x, start_y, dest_x, dest_y);
             // Start at local now, not the server tick: fast-forwarding jumps the
             // player forward by one round-trip at each segment seam.
             let now = if latency_coupled {
@@ -580,7 +581,7 @@ impl App {
     }
 
     fn reconcile_server_move(&mut self, start: (u16, u16), dest: (u16, u16), now: f32) {
-        let Some(gat) = &self.game.session.gat else {
+        let Some(grid) = &self.game.session.walk_grid else {
             return;
         };
         let Some(player) = self.game.world.entities.player() else {
@@ -588,7 +589,7 @@ impl App {
         };
         let moving = player.movement.is_moving();
         let pred_dest = moving.then(|| player.movement.destination()).flatten();
-        let shadow_path = ragnarok_game::path::path_search(gat, start.0, start.1, dest.0, dest.1);
+        let shadow_path = ragnarok_game::path::path_search(grid, start.0, start.1, dest.0, dest.1);
         let reconcile = self.game.walk_prediction.on_server_move(
             start,
             dest,

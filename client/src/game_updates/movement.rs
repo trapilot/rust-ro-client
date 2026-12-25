@@ -5,7 +5,6 @@ use ragnarok_game::entity::{EntityState, JOB_STAR_GLADIATOR_UNION};
 use ragnarok_game::path::{path_search, try_move_to};
 use ragnarok_game::sprite_path::OPTION_CHASEWALK;
 use ragnarok_game::walk_prediction::Reconcile;
-use ragnarok_network::build_request_move_packet;
 
 impl App {
     /// Running and Chase Walking characters stamp alternating left/right
@@ -118,15 +117,12 @@ impl App {
             return;
         }
         let (src_x, src_y) = player.movement.cell_position();
-        let Some(gat) = &self.game.session.gat else {
+        let Some(grid) = &self.game.session.walk_grid else {
             return;
         };
-        if let Some(move_action) = try_move_to(gat, src_x, src_y, dest_x, dest_y) {
+        if let Some(move_action) = try_move_to(grid, src_x, src_y, dest_x, dest_y) {
             self.predict_ground_walk(move_action.dest_x, move_action.dest_y);
-            self.channel.send_packet(build_request_move_packet(
-                move_action.dest_x,
-                move_action.dest_y,
-            ));
+            self.request_move(move_action.dest_x, move_action.dest_y);
         }
     }
 
@@ -169,7 +165,7 @@ impl App {
         if !custom.walk_prediction.enabled || custom.latency_coupled_walk {
             return;
         }
-        let Some(gat) = &self.game.session.gat else {
+        let Some(grid) = &self.game.session.walk_grid else {
             return;
         };
         let now = self.start_time.elapsed().as_secs_f32();
@@ -177,7 +173,7 @@ impl App {
             return;
         };
         let (src_x, src_y) = player.movement.cell_position();
-        let path = path_search(gat, src_x, src_y, dest_x, dest_y);
+        let path = path_search(grid, src_x, src_y, dest_x, dest_y);
         if path.is_empty() {
             return;
         }
@@ -196,7 +192,7 @@ impl App {
             Reconcile::Redirect { dest } => (None, Some(dest)),
             Reconcile::Snap { cell, then_dest } => (Some(cell), then_dest),
         };
-        let Some(gat) = &self.game.session.gat else {
+        let Some(grid) = &self.game.session.walk_grid else {
             return;
         };
         let Some(player) = self.game.world.entities.player_mut() else {
@@ -209,7 +205,7 @@ impl App {
             return;
         };
         let (src_x, src_y) = player.movement.cell_position();
-        let path = path_search(gat, src_x, src_y, dest_x, dest_y);
+        let path = path_search(grid, src_x, src_y, dest_x, dest_y);
         if !path.is_empty() {
             player.begin_move(path, now);
             return;
@@ -218,7 +214,7 @@ impl App {
         player
             .movement
             .correct_to_cell(shadow_x as f32, shadow_y as f32);
-        let path = path_search(gat, shadow_x, shadow_y, dest_x, dest_y);
+        let path = path_search(grid, shadow_x, shadow_y, dest_x, dest_y);
         if !path.is_empty() {
             player.begin_move(path, now);
         }

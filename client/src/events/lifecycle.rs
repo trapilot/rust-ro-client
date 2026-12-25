@@ -16,6 +16,7 @@ pub(crate) enum SessionChange {
 impl App {
     pub(crate) fn on_session_change(&mut self, change: SessionChange) {
         self.game.walk_prediction.reset();
+        self.game.combat.pending_move = None;
         match change {
             SessionChange::MapChange => {
                 self.game.reset_effects(&mut self.effect_queue);
@@ -111,7 +112,7 @@ impl App {
                 self.game.session.current_map = None;
                 self.game.session.progress_bar = None;
                 self.game.session.map_coords = None;
-                self.game.session.gat = None;
+                self.game.session.set_gat(None);
                 self.effect_holder.clear();
                 self.effect_queue = EffectQueue::new();
                 self.game.schedulers.map_cloud.clear(&mut self.effect_queue);

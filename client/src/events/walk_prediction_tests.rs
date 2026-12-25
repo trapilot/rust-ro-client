@@ -11,8 +11,8 @@ use ragnarok_game::walk_prediction::Reconcile;
 use ragnarok_network::{NetworkCommand, build_request_move_packet};
 use tokio::sync::mpsc;
 
-const PLAYER_ID: u32 = 1000;
-const MONSTER_ID: u32 = 2000;
+pub(super) const PLAYER_ID: u32 = 1000;
+pub(super) const MONSTER_ID: u32 = 2000;
 const CHAR_ID: u32 = 150_000;
 
 fn open_field(size: i32) -> GatFile {
@@ -33,19 +33,19 @@ fn open_field(size: i32) -> GatFile {
     }
 }
 
-fn in_game(config: Config) -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
+pub(super) fn in_game(config: Config) -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
     let mut app = App::new(config);
     app.game.session.app_state = AppState::InGame;
     let (tx, rx) = mpsc::unbounded_channel();
     app.channel.cmd_tx = Some(tx);
-    app.game.session.gat = Some(open_field(40));
+    app.game.session.set_gat(Some(open_field(40)));
     let player = Entity::new_player(PLAYER_ID, 0, 1, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0);
     app.game.world.entities.set_player_id(PLAYER_ID);
     app.game.world.entities.insert(player);
     (app, rx)
 }
 
-fn sent_packets(rx: &mut mpsc::UnboundedReceiver<NetworkCommand>) -> Vec<Vec<u8>> {
+pub(super) fn sent_packets(rx: &mut mpsc::UnboundedReceiver<NetworkCommand>) -> Vec<Vec<u8>> {
     let mut packets = Vec::new();
     while let Ok(command) = rx.try_recv() {
         if let NetworkCommand::SendPacket(bytes) = command {
@@ -227,7 +227,7 @@ fn redirect_without_path_falls_back_to_shadow_cell() {
     let blocked = (20u16, 5u16);
     let mut gat = open_field(40);
     gat.cells[blocked.1 as usize * 40 + blocked.0 as usize].cell_flags = 0;
-    app.game.session.gat = Some(gat);
+    app.game.session.set_gat(Some(gat));
     app.handle_left_click_at(Some((15, 5)));
     app.update_movement(0.1, now(&app) + 0.5);
     app.handle_player_moved(5, 5, 15, 5, 0);
@@ -250,7 +250,7 @@ fn in_game_with_char_id() -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
     (app, rx)
 }
 
-fn insert_monster(app: &mut App, x: u16, y: u16) {
+pub(super) fn insert_monster(app: &mut App, x: u16, y: u16) {
     let monster = Entity::new(
         MONSTER_ID,
         EntityType::Monster,
@@ -413,7 +413,7 @@ fn hit_on_standing_player_still_plays_hurt() {
 fn hit_on_moving_monster_still_flinches() {
     let (mut app, _rx) = in_game_with_char_id();
     insert_monster(&mut app, 20, 5);
-    let path = try_move_to(app.game.session.gat.as_ref().unwrap(), 20, 5, 25, 5)
+    let path = try_move_to(app.game.session.walk_grid.as_ref().unwrap(), 20, 5, 25, 5)
         .unwrap()
         .path;
     let start = now(&app);
