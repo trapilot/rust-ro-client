@@ -678,6 +678,7 @@ impl App {
         let gid = self.game.world.entities.actor_key(gid);
         if self.game.world.entities.is_player(gid) {
             self.game.walk_prediction.reset();
+            self.game.combat.pending_move = None;
         }
         self.game.world.entities.apply_entity_stop_move(gid, x, y);
     }

@@ -529,6 +529,7 @@ impl App {
         start_time: u32,
     ) {
         self.input.walk_server_acked = true;
+        self.game.combat.pending_move = None;
         let already_moving_to_dest = self
             .game
             .world

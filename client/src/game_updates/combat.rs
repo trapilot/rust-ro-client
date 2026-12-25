@@ -9,7 +9,7 @@ use ragnarok_game::path::try_move_to;
 use ragnarok_game::scheduled_hit::{DamageMessage, ScheduledHit};
 use ragnarok_game::skill::skill_needs_talkbox;
 use ragnarok_network::{
-    build_pickup_item_packet, build_req_mob_status_packet, build_request_move_packet,
+    build_pickup_item_packet, build_req_mob_status_packet,
     build_use_skill_packet, build_use_skill_to_ground_packet,
 };
 use ragnarok_ui_component::game::skill_talkbox_dialog::SkillTalkboxDialog;
@@ -388,10 +388,9 @@ impl App {
             return;
         };
         match try_move_to(gat, px, py, item_x, item_y) {
-            Some(move_action) => self.channel.send_packet(build_request_move_packet(
-                move_action.dest_x,
-                move_action.dest_y,
-            )),
+            Some(move_action) => {
+                self.request_move(move_action.dest_x, move_action.dest_y);
+            }
             None => self.game.pending_casts.pending_pickup_item_id = None,
         }
     }

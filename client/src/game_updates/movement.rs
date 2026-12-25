@@ -5,7 +5,6 @@ use ragnarok_game::entity::{EntityState, JOB_STAR_GLADIATOR_UNION};
 use ragnarok_game::path::{path_search, try_move_to};
 use ragnarok_game::sprite_path::OPTION_CHASEWALK;
 use ragnarok_game::walk_prediction::Reconcile;
-use ragnarok_network::build_request_move_packet;
 
 impl App {
     /// Running and Chase Walking characters stamp alternating left/right
@@ -123,10 +122,7 @@ impl App {
         };
         if let Some(move_action) = try_move_to(gat, src_x, src_y, dest_x, dest_y) {
             self.predict_ground_walk(move_action.dest_x, move_action.dest_y);
-            self.channel.send_packet(build_request_move_packet(
-                move_action.dest_x,
-                move_action.dest_y,
-            ));
+            self.request_move(move_action.dest_x, move_action.dest_y);
         }
     }
 

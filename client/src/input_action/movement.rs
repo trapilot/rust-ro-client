@@ -1,4 +1,5 @@
 use crate::App;
+use crate::game_state::PendingMove;
 use models::enums::EnumWithNumberValue;
 use models::enums::action::ActionType;
 use models::enums::skill_enums::SkillEnum;
@@ -219,8 +220,22 @@ impl App {
             .send_packet(ragnarok_network::build_cancel_lockon_packet());
     }
 
-    pub(crate) fn request_move(&mut self, _dest_x: u16, _dest_y: u16) -> bool {
-        todo!()
+    /// The only place a walk request leaves the client. A repeat of the request
+    /// still awaiting its ack is dropped: every duplicate replays a step on the server.
+    pub(crate) fn request_move(&mut self, dest_x: u16, dest_y: u16) -> bool {
+        let now = self.start_time.elapsed().as_secs_f32();
+        let ack_timeout = self.config.custom.walk_prediction.ack_timeout_secs;
+        let dest = (dest_x, dest_y);
+        if let Some(pending) = self.game.combat.pending_move
+            && pending.dest == dest
+            && now - pending.sent_at < ack_timeout
+        {
+            return true;
+        }
+        self.channel
+            .send_packet(build_request_move_packet(dest_x, dest_y));
+        self.game.combat.pending_move = Some(PendingMove { dest, sent_at: now });
+        true
     }
 
     pub(crate) fn try_move_toward(
@@ -252,32 +267,17 @@ impl App {
             None => return false,
         };
         if let Some(move_action) = try_move_to_range(gat, px, py, target_x, target_y, range) {
-            let is_moving = self
+            let already_heading_there = self
                 .game
                 .world
                 .entities
                 .player()
-                .is_some_and(|p| p.movement.is_moving());
-            if is_moving {
-                let dest_changed = self
-                    .game
-                    .world
-                    .entities
-                    .player()
-                    .and_then(|p| p.movement.destination())
-                    .is_none_or(|(dx, dy)| dx != move_action.dest_x || dy != move_action.dest_y);
-                if dest_changed {
-                    self.channel.send_packet(build_request_move_packet(
-                        move_action.dest_x,
-                        move_action.dest_y,
-                    ));
-                }
-                return true;
+                .filter(|p| p.movement.is_moving())
+                .and_then(|p| p.movement.destination())
+                == Some((move_action.dest_x, move_action.dest_y));
+            if !already_heading_there {
+                self.request_move(move_action.dest_x, move_action.dest_y);
             }
-            self.channel.send_packet(build_request_move_packet(
-                move_action.dest_x,
-                move_action.dest_y,
-            ));
             true
         } else {
             false

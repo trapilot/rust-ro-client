@@ -12,7 +12,7 @@ use ragnarok_game::targeting::{
 };
 use ragnarok_network::{
     build_change_direction_packet, build_contact_npc_packet, build_req_buy_frommc_packet,
-    build_req_enter_room_packet, build_request_move_packet, build_use_skill_packet,
+    build_req_enter_room_packet, build_use_skill_packet,
 };
 
 impl App {
@@ -371,10 +371,7 @@ impl App {
         };
 
         self.predict_ground_walk(move_action.dest_x, move_action.dest_y);
-        self.channel.send_packet(build_request_move_packet(
-            move_action.dest_x,
-            move_action.dest_y,
-        ));
+        self.request_move(move_action.dest_x, move_action.dest_y);
     }
 
     fn turn_while_sitting(&mut self, dest_x: i32, dest_y: i32) -> bool {
