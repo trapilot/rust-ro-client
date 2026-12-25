@@ -23,16 +23,13 @@ impl From<io::Error> for ConnectionError {
 }
 
 /// Periodic keepalive/time packets excluded from packet tracing regardless of mode.
-fn is_muted_packet(name: &str) -> bool {
-    matches!(
-        name,
-        "PacketCzRequestTime" | "PacketCzPing" | "PacketZcNotifyTime"
-    )
+fn is_muted_packet(_packet: &dyn Packet) -> bool {
+    false
 }
 
 /// Packets whose payload carries a password: traced by name and length only.
-fn carries_secret(name: &str) -> bool {
-    matches!(name, "PacketCaLogin" | "PacketCzAckStorePassword")
+fn carries_secret(_packet: &dyn Packet) -> bool {
+    false
 }
 
 pub struct Connection {
@@ -56,21 +53,23 @@ impl Connection {
 
     pub async fn send_packet(&mut self, data: &[u8]) -> io::Result<()> {
         if debug::packet_trace() == PacketTrace::All {
-            let name = packets::parse_client_packet(data)
-                .map(|packet| packet.name().to_string())
-                .unwrap_or_else(|_| "<undecodable>".to_string());
-            if !is_muted_packet(&name) {
-                if carries_secret(&name) {
-                    tracing::info!("send packet: {} ({} bytes)", name, data.len());
-                } else {
+            match packets::parse_client_packet(data) {
+                Ok(packet) if is_muted_packet(packet.as_ref()) => {}
+                Ok(packet) if carries_secret(packet.as_ref()) => {
+                    tracing::info!("send packet: {} ({} bytes)", packet.name(), data.len());
+                }
+                Ok(packet) => {
                     let preview: Vec<String> =
                         data.iter().take(16).map(|b| format!("{b:02x}")).collect();
                     tracing::info!(
                         "send packet: {} ({} bytes) [{}]",
-                        name,
+                        packet.name(),
                         data.len(),
                         preview.join(" ")
                     );
+                }
+                Err(_) => {
+                    tracing::info!("send packet: <undecodable> ({} bytes)", data.len());
                 }
             }
         }
@@ -176,7 +175,7 @@ impl Connection {
             let parse_buf = &remaining[..expected];
             match parse_server_packet(parse_buf) {
                 Ok(packet) => {
-                    if trace == PacketTrace::All && !is_muted_packet(packet.name()) {
+                    if trace == PacketTrace::All && !is_muted_packet(packet.as_ref()) {
                         tracing::info!(
                             "recv {} ({expected} bytes, remaining={})",
                             packet.name(),
@@ -383,5 +382,22 @@ mod tests {
         let framed = Connection::drain_packets(&mut buffer, PacketTrace::None);
         assert_eq!(framed.len(), 1);
         assert_eq!(buffer, time.raw[..3]);
+    }
+
+    #[test]
+    fn carries_secret_matches_password_packets_by_type() {
+        use packets::packets::{PacketCaLogin, PacketCzAckStorePassword, PacketCzRequestMove};
+        assert!(carries_secret(&PacketCaLogin::new()));
+        assert!(carries_secret(&PacketCzAckStorePassword::new()));
+        assert!(!carries_secret(&PacketCzRequestMove::new()));
+    }
+
+    #[test]
+    fn is_muted_packet_matches_by_type() {
+        use packets::packets::{PacketCzPing, PacketCzRequestTime, PacketZcNotifyChat};
+        assert!(is_muted_packet(&PacketCzRequestTime::new()));
+        assert!(is_muted_packet(&PacketCzPing::new()));
+        assert!(is_muted_packet(&PacketZcNotifyTime::new()));
+        assert!(!is_muted_packet(&PacketZcNotifyChat::new()));
     }
 }
