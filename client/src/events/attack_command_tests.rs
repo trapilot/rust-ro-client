@@ -92,7 +92,7 @@ fn pending_attack_never_sends_moves() {
 
 #[test]
 fn mouse_release_does_not_cancel_single_attack() {
-    let (mut app, mut rx) = attack_started((15, 5), false);
+    let (mut app, mut rx) = attack_started((6, 5), false);
     app.input.left_mouse_down = false;
 
     run_frames(&mut app, 1);
