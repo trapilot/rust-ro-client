@@ -173,8 +173,7 @@ pub struct CharCreateWindow {
     pub hair_color: u16,
     /// STR, AGI, VIT, INT, DEX, LUK.
     pub stats: [u8; 6],
-    /// Whether the packetver accepts starting stats (< 20120307). Also selects the
-    /// window skin: with stats = win_make.bmp hexagon layout, without = win_make2.bmp.
+    /// Selects the window skin: with stats = win_make.bmp hexagon layout, without = win_make2.bmp.
     pub with_stats: bool,
     pub error_message: Option<String>,
     /// Dev aid: draw a small button that flips the skin (v1 hexagon ↔ v2 compact).

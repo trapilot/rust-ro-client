@@ -65,7 +65,7 @@ impl App {
         }
         if let Some(room_id) = self.game.hover.hovered_chat_room {
             self.channel
-                .send_packet(build_req_enter_room_packet(room_id, self.active_packetver));
+                .send_packet(build_req_enter_room_packet(room_id));
             return;
         }
         if let Some(is_mercenary) = self.game.pending_casts.pending_companion_patrol.take() {
@@ -173,7 +173,6 @@ impl App {
                                 skill,
                                 level,
                                 entity_id,
-                                self.active_packetver,
                             ));
                             if skill == SkillEnum::BsRepairweapon {
                                 self.game.pending_casts.pending_repair_target = Some(entity_id);
@@ -213,7 +212,6 @@ impl App {
                                 skill,
                                 level,
                                 unit_id,
-                                self.active_packetver,
                             ));
                         } else {
                             self.game.pending_casts.pending_skill_unit_cast =
@@ -280,7 +278,6 @@ impl App {
         {
             self.channel.send_packet(build_req_buy_frommc_packet(
                 entity_id,
-                self.active_packetver,
             ));
             return;
         }
@@ -289,7 +286,7 @@ impl App {
             && entity.category() == EntityCategory::Npc
         {
             self.channel
-                .send_packet(build_contact_npc_packet(entity_id, self.active_packetver));
+                .send_packet(build_contact_npc_packet(entity_id));
             return;
         }
         if let Some(entity_id) = self.game.hover.hovered_entity_id
@@ -377,12 +374,10 @@ impl App {
         self.channel.send_packet(build_request_move_packet(
             move_action.dest_x,
             move_action.dest_y,
-            self.active_packetver,
         ));
     }
 
     fn turn_while_sitting(&mut self, dest_x: i32, dest_y: i32) -> bool {
-        let pv = self.active_packetver;
         let Some(entity) = self.game.world.entities.player_mut() else {
             return false;
         };
@@ -396,7 +391,7 @@ impl App {
             entity.look_at_direction(target);
             let (head_dir, dir) = (entity.head_dir, entity.direction);
             self.channel
-                .send_packet(build_change_direction_packet(head_dir, dir, pv));
+                .send_packet(build_change_direction_packet(head_dir, dir));
         }
         true
     }

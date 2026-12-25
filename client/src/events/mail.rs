@@ -10,7 +10,7 @@ impl App {
             mail.window_open = true;
             mail.mode = MailboxMode::Inbox;
             self.channel
-                .send_packet(build_mail_get_list_packet(self.active_packetver));
+                .send_packet(build_mail_get_list_packet());
         } else {
             self.game.character.mail.clear();
         }
@@ -94,7 +94,7 @@ impl App {
                 .chat_window
                 .add_system("Mail sent.".to_string());
             self.channel
-                .send_packet(build_mail_get_list_packet(self.active_packetver));
+                .send_packet(build_mail_get_list_packet());
         } else {
             self.windows
                 .chat_window
@@ -117,7 +117,7 @@ impl App {
         let mail = &self.game.character.mail;
         if mail.window_open && mail.mode == MailboxMode::Inbox {
             self.channel
-                .send_packet(build_mail_get_list_packet(self.active_packetver));
+                .send_packet(build_mail_get_list_packet());
         }
     }
 
@@ -131,7 +131,7 @@ impl App {
                 mail.read_open = false;
             }
             self.channel
-                .send_packet(build_mail_get_list_packet(self.active_packetver));
+                .send_packet(build_mail_get_list_packet());
         } else {
             self.windows
                 .chat_window

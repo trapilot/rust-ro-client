@@ -7,6 +7,7 @@ pub mod session;
 use connection::{Connection, ConnectionError};
 use handler::dispatch_packet;
 pub use helpers::{encode_pos, ip_u32_to_string};
+pub use packets::PACKETVER;
 use ragnarok_game::event::GameEvent;
 pub use sender::{
     build_account_name_packet, build_ack_add_friend_packet, build_ack_exchange_item_packet,
@@ -32,8 +33,8 @@ pub use sender::{
     build_lesseffect_packet, build_login_packet, build_mail_add_item_packet,
     build_mail_delete_packet, build_mail_get_item_packet, build_mail_get_list_packet,
     build_mail_open_packet, build_mail_reset_item_packet, build_mail_send_packet,
-    build_make_char_packet, build_make_char_with_stats_packet, build_make_guild,
-    build_make_party_packet, build_make_party2_packet, build_map_loaded_packet,
+    build_make_char_packet, build_make_guild,
+    build_make_party2_packet, build_map_loaded_packet,
     build_marry_reply_packet, build_marry_request_packet, build_mercenary_command_packet,
     build_move_item_body_to_cart_packet, build_move_item_body_to_store_packet,
     build_move_item_cart_to_body_packet, build_move_item_cart_to_store_packet,
@@ -41,8 +42,8 @@ pub use sender::{
     build_npc_close_packet, build_npc_deal_type_packet, build_npc_input_number_packet,
     build_npc_input_string_packet, build_npc_menu_select_packet, build_npc_next_packet,
     build_party_chat_packet, build_party_invite_by_name_packet, build_pet_act_packet,
-    build_pickup_item_packet, build_progress_done_packet, build_purchase_frommc_dispatch,
-    build_purchase_frommc_packet, build_purchase_frommc2_packet, build_purchase_item_list_packet,
+    build_pickup_item_packet, build_progress_done_packet,
+    build_purchase_frommc2_packet, build_purchase_item_list_packet,
     build_reg_change_guild_positioninfo, build_register_guild_emblem,
     build_remember_warppoint_packet, build_remove_option_packet, build_rename_homun_packet,
     build_rename_pet_packet, build_req_ally_guild, build_req_ban_guild,
@@ -84,18 +85,16 @@ pub enum NetworkCommand {
     SendPacket(Vec<u8>),
     Disconnect,
     SetKeepalive(KeepaliveMode),
-    SetPacketver(u32),
 }
 
 pub async fn network_loop(
     mut cmd_rx: mpsc::UnboundedReceiver<NetworkCommand>,
     event_tx: mpsc::UnboundedSender<GameEvent>,
-    packetver: u32,
     debug_delay_ms: u32,
     start_time: Instant,
 ) {
     let mut connection: Option<Connection> = None;
-    let mut session = Session::new(packetver);
+    let mut session = Session::new();
     let mut keepalive = KeepaliveMode::Off;
     let mut keepalive_interval = time::interval(Duration::from_secs(10));
     keepalive_interval.reset();
@@ -124,7 +123,7 @@ pub async fn network_loop(
             let mut send_err = None;
             if let Some(conn) = &mut connection {
                 for data in &ready_sends {
-                    if let Err(e) = conn.send_packet(data, session.packetver).await {
+                    if let Err(e) = conn.send_packet(data).await {
                         send_err = Some(e.to_string());
                         break;
                     }
@@ -148,13 +147,13 @@ pub async fn network_loop(
 
         if let Some(conn) = &mut connection {
             tokio::select! {
-                result = conn.recv_packets(session.packetver) => {
+                result = conn.recv_packets() => {
                     match result {
                         Ok(packets) => {
                             for packet in &packets {
-                                let events = dispatch_packet(packet.as_ref(), session.packetver);
+                                let events = dispatch_packet(packet.as_ref());
                                 if events.is_empty() {
-                                    info!("unhandled packet: {} (id={})", packet.name(), packet.id(session.packetver));
+                                    info!("unhandled packet: {} (id={})", packet.name(), packet.id());
                                 }
                                 for event in events {
                                     let event = match event {
@@ -198,18 +197,18 @@ pub async fn network_loop(
                         let packet = match &keepalive {
                             KeepaliveMode::Off => None,
                             KeepaliveMode::CharServer { account_id } => {
-                                Some(sender::build_char_ping_packet(*account_id, session.packetver))
+                                Some(sender::build_char_ping_packet(*account_id))
                             }
                             KeepaliveMode::MapServer => {
                                 let client_time = start_time.elapsed().as_millis() as u32;
                                 keepalive_send_time_ms = client_time;
-                                Some(sender::build_request_time_packet(client_time, session.packetver))
+                                Some(sender::build_request_time_packet(client_time))
                             }
                         };
                         if let Some(data) = packet {
                             if debug_delay_ms > 0 {
                                 delayed_sends.push_back((Instant::now() + delay_duration, data));
-                            } else if let Err(e) = conn.send_packet(&data, session.packetver).await {
+                            } else if let Err(e) = conn.send_packet(&data).await {
                                 error!("keepalive send error: {e}");
                                 let _ = event_tx.send(GameEvent::Disconnected(e.to_string()));
                                 connection = None;
@@ -225,7 +224,7 @@ pub async fn network_loop(
                             if debug_delay_ms > 0 {
                                 delayed_sends.push_back((Instant::now() + delay_duration, data));
                             } else if let Some(conn) = &mut connection
-                                && let Err(e) = conn.send_packet(&data, session.packetver).await {
+                                && let Err(e) = conn.send_packet(&data).await {
                                     error!("send error: {e}");
                                     let _ = event_tx.send(GameEvent::Disconnected(e.to_string()));
                                     connection = None;
@@ -252,9 +251,6 @@ pub async fn network_loop(
                         Some(NetworkCommand::SetKeepalive(mode)) => {
                             keepalive = mode;
                             keepalive_interval.reset();
-                        }
-                        Some(NetworkCommand::SetPacketver(ver)) => {
-                            session.packetver = ver;
                         }
                         None => {
                             return;
@@ -283,9 +279,6 @@ pub async fn network_loop(
                 Some(NetworkCommand::SetKeepalive(mode)) => {
                     keepalive = mode;
                     keepalive_interval.reset();
-                }
-                Some(NetworkCommand::SetPacketver(ver)) => {
-                    session.packetver = ver;
                 }
                 None => return,
             }

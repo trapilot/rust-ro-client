@@ -127,7 +127,6 @@ impl App {
                 .send_packet(ragnarok_network::build_join_party_reply_packet(
                     party_grid,
                     false,
-                    self.active_packetver,
                 ));
             return;
         }
@@ -159,7 +158,6 @@ impl App {
                 self.channel
                     .send_packet(ragnarok_network::build_req_join_party_packet(
                         aid,
-                        self.active_packetver,
                     ));
             }
         } else {

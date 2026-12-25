@@ -5,6 +5,12 @@ filler bytes, why two reference server implementations describe those bytes
 differently, what changed around 2010 that removed the problem, and how the
 client models the whole thing.
 
+**Current state:** the build speaks one packetver, 20120307, resolved at code
+generation time, with no duplicate packets left in either direction. To change the
+version, change `TARGET_PACKETVER` in the packet generator, regenerate, and rerun
+the duplicate removal review (section E of the RPG-124 spec). The sections below
+describe the history that motivated this and may mention bands that no longer exist.
+
 It reflects the code as it stands. When the code and this document disagree, the
 code is right and this document is stale; fix it.
 

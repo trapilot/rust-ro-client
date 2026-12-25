@@ -33,7 +33,6 @@ impl App {
             let target_aid = self.game.world.entities.account_id_of(entity_id);
             self.channel.send_packet(build_marry_request_packet(
                 target_aid,
-                self.active_packetver,
             ));
         }
         true

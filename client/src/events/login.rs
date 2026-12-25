@@ -14,7 +14,7 @@ impl App {
         servers: Vec<ragnarok_game::event::ServerInfo>,
     ) {
         tracing::info!("Login accepted, {} server(s)", servers.len());
-        let mut session = Session::new(self.active_packetver);
+        let mut session = Session::new();
         session.store_login(account_id, login_id1, login_id2, sex);
         self.game.session.login_session = Some(session);
         let mut server_win = ServerListWindow::new(servers);

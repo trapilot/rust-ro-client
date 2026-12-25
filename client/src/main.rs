@@ -124,7 +124,6 @@ struct App {
     account_dialog: ConfirmDialog,
     login_server_list_window: Option<LoginServerListWindow>,
     selected_login_server: usize,
-    active_packetver: u32,
     server_list_window: Option<ServerListWindow>,
     char_select_window: Option<CharSelectWindow>,
     char_create_window: Option<CharCreateWindow>,
@@ -202,7 +201,6 @@ impl App {
             account_dialog: ConfirmDialog::new(),
             login_server_list_window: None,
             selected_login_server: 0,
-            active_packetver: 0,
             server_list_window: None,
             char_select_window: None,
             char_create_window: None,
@@ -253,13 +251,16 @@ impl App {
         self.game.session.app_state = AppState::LoginServerSelect;
     }
 
-    /// Adopt the connection server at `index`, resolving the packetver it speaks.
     fn select_login_server(&mut self, index: usize) {
         if let Some(server) = self.config.login_servers.get(index) {
             self.selected_login_server = index;
-            self.active_packetver = server.packetver;
-            self.channel
-                .send_cmd(NetworkCommand::SetPacketver(self.active_packetver));
+            if let Some(packetver) = server.unsupported_packetver() {
+                tracing::warn!(
+                    "login server '{}' lists packetver {packetver}; this build only speaks {}",
+                    server.name,
+                    ragnarok_network::PACKETVER
+                );
+            }
         }
     }
 
@@ -465,7 +466,6 @@ impl App {
         self.channel.cmd_tx = Some(cmd_tx);
         self.channel.event_rx = Some(event_rx);
 
-        let packetver = self.active_packetver;
         let debug_delay_ms = self.config.debug_network_delay_ms;
         let start_time = self.start_time;
         // Spawn on dedicated thread with single-threaded runtime
@@ -478,7 +478,6 @@ impl App {
             rt.block_on(network_loop(
                 cmd_rx,
                 event_tx,
-                packetver,
                 debug_delay_ms,
                 start_time,
             ));
@@ -973,7 +972,7 @@ impl ApplicationHandler for App {
                 {
                     entity.name_requested = true;
                     self.channel
-                        .send_packet(build_reqname_packet(entity_id, self.active_packetver));
+                        .send_packet(build_reqname_packet(entity_id));
                 }
 
                 let cursor_clips =

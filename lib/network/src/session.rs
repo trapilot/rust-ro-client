@@ -12,7 +12,6 @@ pub enum SessionState {
 
 pub struct Session {
     pub state: SessionState,
-    pub packetver: u32,
     pub account_id: u32,
     pub login_id1: i32,
     pub login_id2: u32,
@@ -23,10 +22,9 @@ pub struct Session {
 }
 
 impl Session {
-    pub fn new(packetver: u32) -> Self {
+    pub fn new() -> Self {
         Self {
             state: SessionState::Disconnected,
-            packetver,
             account_id: 0,
             login_id1: 0,
             login_id2: 0,

@@ -126,7 +126,6 @@ impl App {
             self.channel.send_packet(build_request_move_packet(
                 move_action.dest_x,
                 move_action.dest_y,
-                self.active_packetver,
             ));
         }
     }

@@ -23,8 +23,7 @@ impl App {
         mut characters: Vec<ragnarok_game::event::CharacterInfo>,
     ) {
         tracing::info!("Received {} character(s)", characters.len());
-        // Per-character sex is only sent from packetver 20141016; before that every
-        // character on the account shares the account sex.
+        // Per-character sex is not on the wire in 20120307: every character shares the account sex.
         let account_sex = self
             .game
             .session
@@ -171,7 +170,6 @@ impl App {
         self.channel.send_packet(build_select_accessible_map_packet(
             slot,
             index as u8,
-            self.active_packetver,
         ));
     }
 
@@ -226,14 +224,9 @@ impl App {
             .selected_character
             .as_ref()
             .map(|c| {
-                let sex = if self.active_packetver >= 20141016 {
-                    c.sex
-                } else {
-                    session_sex
-                };
                 (
                     c.class,
-                    sex,
+                    session_sex,
                     c.head,
                     c.hair_color,
                     c.weapon,
@@ -411,7 +404,7 @@ impl App {
 
         self.game.character.inventory.clear();
         self.channel
-            .send_packet(build_map_loaded_packet(self.active_packetver));
+            .send_packet(build_map_loaded_packet());
         self.request_guild_data();
     }
 
@@ -523,7 +516,7 @@ impl App {
 
         self.game.character.inventory.clear();
         self.channel
-            .send_packet(build_map_loaded_packet(self.active_packetver));
+            .send_packet(build_map_loaded_packet());
         self.request_guild_data();
     }
 
