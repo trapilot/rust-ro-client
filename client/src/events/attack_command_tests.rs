@@ -41,11 +41,17 @@ fn set_player_state(app: &mut App, state: EntityState) {
         .set_state(state);
 }
 
+fn in_game_with_ctrl_lock_off() -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
+    let (mut app, rx) = in_game(Config::default());
+    app.game.prefs.noctrl_mode = false;
+    (app, rx)
+}
+
 fn attack_started(
     monster: (u16, u16),
     locked: bool,
 ) -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
-    let (mut app, mut rx) = in_game(Config::default());
+    let (mut app, mut rx) = in_game_with_ctrl_lock_off();
     insert_monster(&mut app, monster.0, monster.1);
     app.input.ctrl_pressed = locked;
     app.input.left_mouse_down = true;
@@ -56,7 +62,7 @@ fn attack_started(
 
 #[test]
 fn click_attack_far_target_sends_attack_not_move() {
-    let (mut app, mut rx) = in_game(Config::default());
+    let (mut app, mut rx) = in_game_with_ctrl_lock_off();
     insert_monster(&mut app, 15, 5);
 
     app.initiate_attack(MONSTER_ID);
@@ -66,7 +72,7 @@ fn click_attack_far_target_sends_attack_not_move() {
 
 #[test]
 fn locked_attack_sends_attack_repeat() {
-    let (mut app, mut rx) = in_game(Config::default());
+    let (mut app, mut rx) = in_game_with_ctrl_lock_off();
     insert_monster(&mut app, 15, 5);
     app.input.ctrl_pressed = true;
 
