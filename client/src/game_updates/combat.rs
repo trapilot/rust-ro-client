@@ -9,8 +9,8 @@ use ragnarok_game::path::try_move_to;
 use ragnarok_game::scheduled_hit::{DamageMessage, ScheduledHit};
 use ragnarok_game::skill::skill_needs_talkbox;
 use ragnarok_network::{
-    build_pickup_item_packet, build_req_mob_status_packet,
-    build_use_skill_packet, build_use_skill_to_ground_packet,
+    build_pickup_item_packet, build_req_mob_status_packet, build_use_skill_packet,
+    build_use_skill_to_ground_packet,
 };
 use ragnarok_ui_component::game::skill_talkbox_dialog::SkillTalkboxDialog;
 
@@ -92,7 +92,10 @@ impl App {
     /// swing that never started: the character has stood idle for a full second.
     fn resend_locked_attack(&mut self, target_id: u32, player_state: EntityState, delta: f32) {
         let combat = &mut self.game.combat;
-        if matches!(player_state, EntityState::Standing | EntityState::ReadyFight) {
+        if matches!(
+            player_state,
+            EntityState::Standing | EntityState::ReadyFight
+        ) {
             combat.attack_standing_secs += delta;
         } else {
             combat.attack_standing_secs = 0.0;
