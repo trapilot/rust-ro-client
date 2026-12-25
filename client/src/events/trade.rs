@@ -22,7 +22,6 @@ impl App {
         self.channel
             .send_packet(ragnarok_network::build_ack_exchange_item_packet(
                 result,
-                self.active_packetver,
             ));
     }
 

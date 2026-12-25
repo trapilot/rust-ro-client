@@ -833,7 +833,7 @@ impl App {
             && let Some(dir) = self.game.world.entities.player().map(|e| e.direction)
         {
             self.channel
-                .send_packet(build_change_direction_packet(0, dir, self.active_packetver));
+                .send_packet(build_change_direction_packet(0, dir));
         }
     }
 
@@ -1072,7 +1072,6 @@ impl App {
                         skill,
                         level,
                         target_id,
-                        self.active_packetver,
                     ));
                 }
             }

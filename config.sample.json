@@ -4,7 +4,7 @@
       "name": "Local",
       "host": "127.0.0.1",
       "port": 6900,
-      "packetver": 20111102
+      "packetver": 20120307
     }
   ],
   "keep_login_id": true,

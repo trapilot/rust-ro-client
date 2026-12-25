@@ -4,7 +4,7 @@ use models::enums::class::JobName;
 use models::enums::effect_id::EffectId;
 use models::enums::skill_enums::SkillEnum;
 use ragnarok_game::effect::{derive_hit_effect, is_trail_effect};
-use ragnarok_game::entity::{EntityState, EntityType};
+use ragnarok_game::entity::EntityState;
 use ragnarok_game::path::{in_attack_range, try_move_to};
 use ragnarok_game::scheduled_hit::{DamageMessage, ScheduledHit};
 use ragnarok_game::skill::skill_needs_talkbox;
@@ -21,7 +21,7 @@ impl App {
     pub(crate) fn sync_target_status_request(&mut self) {
         if let Some(gid) = self.game.next_target_status_request() {
             self.channel
-                .send_packet(build_req_mob_status_packet(gid, self.active_packetver));
+                .send_packet(build_req_mob_status_packet(gid));
         }
     }
 
@@ -139,7 +139,6 @@ impl App {
         }
         self.channel
             .send_packet(ragnarok_network::build_progress_done_packet(
-                self.active_packetver,
             ));
     }
 
@@ -228,7 +227,6 @@ impl App {
                 skill,
                 level,
                 target_id,
-                self.active_packetver,
             ));
             self.game.pending_casts.pending_skill = None;
             self.game.pending_casts.pending_skill_level = None;
@@ -356,7 +354,6 @@ impl App {
                 skill,
                 level,
                 unit_id,
-                self.active_packetver,
             ));
             self.game.pending_casts.pending_skill_unit_cast = None;
         } else {
@@ -376,7 +373,6 @@ impl App {
             level,
             x,
             y,
-            self.active_packetver,
         ));
     }
 
@@ -403,7 +399,7 @@ impl App {
         let dy = (py as i32 - item_y).unsigned_abs();
         if dx <= 1 && dy <= 1 {
             self.channel
-                .send_packet(build_pickup_item_packet(item_id, self.active_packetver));
+                .send_packet(build_pickup_item_packet(item_id));
             self.game.pending_casts.pending_pickup_item_id = None;
             return;
         }
@@ -414,7 +410,6 @@ impl App {
             Some(move_action) => self.channel.send_packet(build_request_move_packet(
                 move_action.dest_x,
                 move_action.dest_y,
-                self.active_packetver,
             )),
             None => self.game.pending_casts.pending_pickup_item_id = None,
         }

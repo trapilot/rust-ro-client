@@ -88,7 +88,7 @@ fn ground_click_walks_before_server_ack() {
     assert!(app.game.walk_prediction.is_active());
     assert_eq!(
         sent_packets(&mut rx),
-        vec![build_request_move_packet(15, 5, app.active_packetver)]
+        vec![build_request_move_packet(15, 5)]
     );
 }
 
@@ -108,7 +108,7 @@ fn ground_click_without_prediction_waits_for_server() {
         assert!(!app.game.walk_prediction.is_active());
         assert_eq!(
             sent_packets(&mut rx),
-            vec![build_request_move_packet(15, 5, app.active_packetver)]
+            vec![build_request_move_packet(15, 5)]
         );
     }
 }

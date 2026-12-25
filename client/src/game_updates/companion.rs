@@ -275,20 +275,19 @@ impl App {
     }
 
     fn dispatch_companion_intents(&mut self, gid: u32, intents: &[AiIntent]) {
-        let pv = self.active_packetver;
         for intent in intents {
             match *intent {
                 AiIntent::MoveTo { x, y } => {
                     self.channel
-                        .send_packet(build_companion_move_packet(gid, x as u16, y as u16, pv));
+                        .send_packet(build_companion_move_packet(gid, x as u16, y as u16));
                 }
                 AiIntent::MoveToOwner => {
                     self.channel
-                        .send_packet(build_companion_move_to_owner_packet(gid, pv));
+                        .send_packet(build_companion_move_to_owner_packet(gid));
                 }
                 AiIntent::Attack { target_gid } => {
                     self.channel
-                        .send_packet(build_companion_attack_packet(gid, target_gid, pv));
+                        .send_packet(build_companion_attack_packet(gid, target_gid));
                 }
                 AiIntent::SkillObject {
                     skill_id,
@@ -302,7 +301,6 @@ impl App {
                         SkillEnum::from_id(skill_id as u32),
                         level as i16,
                         target_gid,
-                        pv,
                     ));
                 }
                 AiIntent::SkillGround {
@@ -316,7 +314,6 @@ impl App {
                         level as i16,
                         x as i16,
                         y as i16,
-                        pv,
                     ));
                 }
                 AiIntent::EmergencyDisconnect => {

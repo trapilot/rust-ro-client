@@ -5,7 +5,7 @@ use ragnarok_network::{
     build_change_direction_packet, build_chat_packet, build_config_packet, build_doridori_packet,
     build_emotion_packet, build_exit_room_packet, build_give_manner_byname_packet,
     build_guild_chat_packet, build_leave_party_packet, build_lesseffect_packet, build_make_guild,
-    build_make_party_packet, build_party_chat_packet, build_party_invite_by_name_packet,
+    build_make_party2_packet, build_party_chat_packet, build_party_invite_by_name_packet,
     build_remember_warppoint_packet, build_req_disorganize_guild, build_setting_whisper_pc_packet,
     build_setting_whisper_state_packet, build_stat_change_packet, build_status_gm_packet,
     build_taekwon_rank_packet, build_user_count_packet, build_whisper_packet,
@@ -33,7 +33,7 @@ impl App {
                     .unwrap_or("Unknown");
                 let full_msg = format!("{char_name} : {}", party_msg.trim_start());
                 self.channel
-                    .send_packet(build_party_chat_packet(&full_msg, self.active_packetver));
+                    .send_packet(build_party_chat_packet(&full_msg));
             }
         } else if let Some(guild_msg) = message.strip_prefix('$') {
             if self.game.guild.is_none() {
@@ -50,7 +50,7 @@ impl App {
                     .unwrap_or("Unknown");
                 let full_msg = format!("{char_name} : {}", guild_msg.trim_start());
                 self.channel
-                    .send_packet(build_guild_chat_packet(&full_msg, self.active_packetver));
+                    .send_packet(build_guild_chat_packet(&full_msg));
             }
         } else {
             let char_name = self
@@ -62,24 +62,22 @@ impl App {
                 .unwrap_or("Unknown");
             let full_msg = format!("{char_name} : {message}");
             self.channel
-                .send_packet(build_chat_packet(&full_msg, self.active_packetver));
+                .send_packet(build_chat_packet(&full_msg));
         }
     }
 
     fn turn_body(&mut self, step: u8) {
-        let pv = self.active_packetver;
         if let Some(entity) = self.game.world.entities.player_mut() {
             entity.set_facing((entity.direction + step) % 8);
             entity.head_dir = 0;
             let (head_dir, dir) = (entity.head_dir, entity.direction);
             self.channel
-                .send_packet(build_change_direction_packet(head_dir, dir, pv));
+                .send_packet(build_change_direction_packet(head_dir, dir));
         }
     }
 
     fn handle_slash_command(&mut self, command: &str) {
         use ragnarok_game::chat_command::{ChatCommand, parse_chat_command};
-        let pv = self.active_packetver;
         match parse_chat_command(command) {
             ChatCommand::Sit => {
                 if self.player_hidden() {
@@ -92,7 +90,7 @@ impl App {
                         2u8
                     };
                     self.channel
-                        .send_packet(build_action_request_packet(0, action, pv));
+                        .send_packet(build_action_request_packet(0, action));
                 }
             }
             ChatCommand::Stand => {
@@ -107,7 +105,7 @@ impl App {
                     .is_some_and(|e| e.state() == EntityState::Sitting);
                 if sitting {
                     self.channel
-                        .send_packet(build_action_request_packet(0, 3u8, pv));
+                        .send_packet(build_action_request_packet(0, 3u8));
                 }
             }
             ChatCommand::Doridori => {
@@ -118,11 +116,11 @@ impl App {
                 let (head_dir, dir) = (entity.head_dir, entity.direction);
                 let sitting = entity.state() == EntityState::Sitting;
                 self.channel
-                    .send_packet(build_change_direction_packet(head_dir, dir, pv));
+                    .send_packet(build_change_direction_packet(head_dir, dir));
                 if sitting {
                     let now_ms = self.start_time.elapsed().as_millis() as u32;
                     if self.game.session.doridori.record_flip(now_ms) {
-                        self.channel.send_packet(build_doridori_packet(pv));
+                        self.channel.send_packet(build_doridori_packet());
                         self.game.session.doridori.reset();
                     }
                 }
@@ -148,14 +146,14 @@ impl App {
             }
             ChatCommand::Memo => {
                 self.channel
-                    .send_packet(build_remember_warppoint_packet(pv));
+                    .send_packet(build_remember_warppoint_packet());
             }
             ChatCommand::ExitRoom => {
-                self.channel.send_packet(build_exit_room_packet(pv));
+                self.channel.send_packet(build_exit_room_packet());
             }
             ChatCommand::LeaveParty => {
                 if self.game.party.is_some() {
-                    self.channel.send_packet(build_leave_party_packet(pv));
+                    self.channel.send_packet(build_leave_party_packet());
                 } else {
                     self.windows
                         .chat_window
@@ -172,7 +170,7 @@ impl App {
                         .chat_window
                         .add_system("You are already in a party.".to_string());
                 } else {
-                    self.channel.send_packet(build_make_party_packet(&name, pv));
+                    self.channel.send_packet(build_make_party2_packet(&name, 0, 0));
                 }
             }
             ChatCommand::InviteParty(name) => {
@@ -182,7 +180,7 @@ impl App {
                         .add_system("Usage: /invite <character name>".to_string());
                 } else {
                     self.channel
-                        .send_packet(build_party_invite_by_name_packet(&name, pv));
+                        .send_packet(build_party_invite_by_name_packet(&name));
                 }
             }
             ChatCommand::MakeGuild(name) => {
@@ -214,7 +212,7 @@ impl App {
                         .chat_window
                         .add_system("You need an Emperium to create a guild.".to_string());
                 } else {
-                    self.channel.send_packet(build_make_guild(gid, &name, pv));
+                    self.channel.send_packet(build_make_guild(gid, &name));
                 }
             }
             ChatCommand::BreakGuild(name) => {
@@ -228,14 +226,13 @@ impl App {
                         .add_system("You are not in a guild.".to_string());
                 } else {
                     self.channel
-                        .send_packet(build_req_disorganize_guild(&name, pv));
+                        .send_packet(build_req_disorganize_guild(&name));
                 }
             }
             ChatCommand::StatUp { status_id, amount } => {
                 self.channel.send_packet(build_stat_change_packet(
                     status_id,
                     amount.min(u8::MAX as u32) as u8,
-                    pv,
                 ));
             }
             ChatCommand::ToggleEffect => {
@@ -256,7 +253,7 @@ impl App {
                     self.config.custom.filtering.sprite_upscale,
                     true,
                 );
-                self.channel.send_packet(build_lesseffect_packet(!show, pv));
+                self.channel.send_packet(build_lesseffect_packet(!show));
                 let status = if show { "ON" } else { "OFF" };
                 self.windows
                     .chat_window
@@ -467,9 +464,9 @@ impl App {
             ChatCommand::Ranking(kind) => {
                 use ragnarok_game::chat_command::RankKind;
                 let packet = match kind {
-                    RankKind::Alchemist => build_alchemist_rank_packet(pv),
-                    RankKind::Blacksmith => build_blacksmith_rank_packet(pv),
-                    RankKind::Taekwon => build_taekwon_rank_packet(pv),
+                    RankKind::Alchemist => build_alchemist_rank_packet(),
+                    RankKind::Blacksmith => build_blacksmith_rank_packet(),
+                    RankKind::Taekwon => build_taekwon_rank_packet(),
                 };
                 self.channel.send_packet(packet);
             }
@@ -522,7 +519,6 @@ impl App {
                 self.channel.send_packet(build_config_packet(
                     CONFIG_OPEN_EQUIPMENT_WINDOW,
                     self.game.prefs.equip_open as i32,
-                    pv,
                 ));
                 let status = if self.game.prefs.equip_open {
                     "ON"
@@ -552,7 +548,7 @@ impl App {
                         .unwrap_or("Unknown");
                     let full_msg = format!("{char_name} : {msg}");
                     self.channel
-                        .send_packet(build_guild_chat_packet(&full_msg, pv));
+                        .send_packet(build_guild_chat_packet(&full_msg));
                 }
             }
             ChatCommand::WhisperFriends(text) => {
@@ -576,7 +572,7 @@ impl App {
                     } else {
                         for name in targets {
                             self.channel
-                                .send_packet(build_whisper_packet(&name, &text, pv));
+                                .send_packet(build_whisper_packet(&name, &text));
                         }
                     }
                 }
@@ -588,13 +584,13 @@ impl App {
                         .add_system("Usage: /ex <character name>".to_string());
                 } else {
                     self.channel
-                        .send_packet(build_setting_whisper_pc_packet(&name, block, pv));
+                        .send_packet(build_setting_whisper_pc_packet(&name, block));
                     self.game.pending_confirms.pending_whisper_block = Some((name, block));
                 }
             }
             ChatCommand::WhisperBlockAll(block) => {
                 self.channel
-                    .send_packet(build_setting_whisper_state_packet(block, pv));
+                    .send_packet(build_setting_whisper_state_packet(block));
             }
             ChatCommand::WhisperListBlocked => {
                 if self.game.prefs.blocked_whispers.is_empty() {
@@ -626,18 +622,18 @@ impl App {
             }
             ChatCommand::Emote(emote_type) => {
                 self.channel
-                    .send_packet(build_emotion_packet(emote_type, pv));
+                    .send_packet(build_emotion_packet(emote_type));
             }
             ChatCommand::UserCount => {
-                self.channel.send_packet(build_user_count_packet(pv));
+                self.channel.send_packet(build_user_count_packet());
             }
             ChatCommand::CheckStatus(name) => {
                 self.game.pending_confirms.pending_gm_check = Some(name.clone());
-                self.channel.send_packet(build_status_gm_packet(&name, pv));
+                self.channel.send_packet(build_status_gm_packet(&name));
             }
             ChatCommand::ReportManner(name) => {
                 self.channel
-                    .send_packet(build_give_manner_byname_packet(&name, pv));
+                    .send_packet(build_give_manner_byname_packet(&name));
             }
             ChatCommand::ToggleShowPing => {
                 self.game.show_ping = !self.game.show_ping;

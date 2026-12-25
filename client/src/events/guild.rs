@@ -31,7 +31,6 @@ impl App {
             self.channel
                 .send_packet(ragnarok_network::build_req_guild_menu(
                     atype,
-                    self.active_packetver,
                 ));
         }
     }
@@ -87,7 +86,6 @@ impl App {
             self.channel
                 .send_packet(ragnarok_network::build_req_guild_emblem_img(
                     gdid,
-                    self.active_packetver,
                 ));
         }
     }
@@ -244,7 +242,6 @@ impl App {
         self.channel
             .send_packet(ragnarok_network::build_req_guild_emblem_img(
                 gdid,
-                self.active_packetver,
             ));
     }
 
@@ -598,13 +595,11 @@ impl App {
         self.channel
             .send_packet(ragnarok_network::build_register_guild_emblem(
                 compressed,
-                self.active_packetver,
             ));
         if let Some(guild) = &self.game.guild {
             self.channel
                 .send_packet(ragnarok_network::build_req_guild_emblem_img(
                     guild.gdid,
-                    self.active_packetver,
                 ));
         }
     }

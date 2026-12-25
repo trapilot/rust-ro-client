@@ -18,7 +18,6 @@ impl App {
             self.channel
                 .send_packet(ragnarok_network::build_solve_char_name_packet(
                     char_id,
-                    self.active_packetver,
                 ));
         }
     }

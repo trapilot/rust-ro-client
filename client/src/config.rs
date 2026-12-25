@@ -370,7 +370,15 @@ pub struct LoginServer {
     pub name: String,
     pub host: String,
     pub port: u16,
-    pub packetver: u32,
+    #[serde(default)]
+    pub packetver: Option<u32>,
+}
+
+impl LoginServer {
+    pub fn unsupported_packetver(&self) -> Option<u32> {
+        self.packetver
+            .filter(|v| *v != ragnarok_network::PACKETVER)
+    }
 }
 
 impl Default for LoginServer {
@@ -379,7 +387,7 @@ impl Default for LoginServer {
             name: "Local".to_string(),
             host: "127.0.0.1".to_string(),
             port: 6900,
-            packetver: 20111102,
+            packetver: None,
         }
     }
 }
@@ -629,7 +637,7 @@ mod tests {
         assert_eq!(parsed.login_servers.len(), 1);
         assert_eq!(parsed.login_servers[0].host, "127.0.0.1");
         assert_eq!(parsed.login_servers[0].port, 6900);
-        assert_eq!(parsed.login_servers[0].packetver, 20111102);
+        assert_eq!(parsed.login_servers[0].packetver, None);
         assert_eq!(parsed.screen_width, 1024);
         assert_eq!(parsed.grf_paths, vec!["data/data.grf"]);
         assert_eq!(parsed.account_backgrounds.len(), 3);
@@ -643,8 +651,21 @@ mod tests {
         ]}"#;
         let config: Config = serde_json::from_str(json).unwrap();
         assert_eq!(config.login_servers.len(), 2);
-        assert_eq!(config.login_servers[1].packetver, 20040101);
+        assert_eq!(config.login_servers[1].packetver, Some(20040101));
         assert_eq!(config.login_servers[1].host, "10.0.0.1");
+    }
+
+    #[test]
+    fn login_server_packetver_other_than_build_is_ignored() {
+        let json = r#"{"login_servers":[
+            {"name":"Same","host":"a","port":1,"packetver":20120307},
+            {"name":"Other","host":"b","port":2,"packetver":20040101},
+            {"name":"Unset","host":"c","port":3}
+        ]}"#;
+        let config: Config = serde_json::from_str(json).unwrap();
+        assert_eq!(config.login_servers[0].unsupported_packetver(), None);
+        assert_eq!(config.login_servers[1].unsupported_packetver(), Some(20040101));
+        assert_eq!(config.login_servers[2].unsupported_packetver(), None);
     }
 
     #[test]
@@ -834,11 +855,21 @@ mod tests {
         let config: Config = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
 
         assert_eq!(config.login_servers.len(), 1);
-        assert_eq!(config.login_servers[0].packetver, 20111102);
         assert_eq!(config.grf_paths, vec!["data/data.grf".to_string()]);
         assert!(config.saved_username.is_empty());
         assert!(config.admin_account_ids.is_empty());
         assert!(config.window_state.is_empty());
+    }
+
+    #[test]
+    fn sample_config_packetver_matches_build() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../config.sample.json");
+        let config: Config = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        assert_eq!(
+            config.login_servers[0].packetver,
+            Some(ragnarok_network::PACKETVER)
+        );
+        assert_eq!(config.login_servers[0].unsupported_packetver(), None);
     }
 
     #[test]

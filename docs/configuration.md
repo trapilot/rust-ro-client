@@ -20,7 +20,7 @@ are lost on the next save.
 
 | Config key | Description | Default value | Mandatory |
 | --- | --- | --- | --- |
-| `login_servers` | Selectable connection servers. The first is used by default; with more than one entry the client shows a server selection screen after login. See [Login server](#login-server). | `[{"name": "Local", "host": "127.0.0.1", "port": 6900, "packetver": 20111102}]` | Yes |
+| `login_servers` | Selectable connection servers. The first is used by default; with more than one entry the client shows a server selection screen after login. See [Login server](#login-server). | `[{"name": "Local", "host": "127.0.0.1", "port": 6900, "packetver": 20120307}]` | Yes |
 | `keep_login_id` | Store the last login ID in `saved_username` and pre-fill it on the login screen. The password is never stored. | `false` | No |
 | `saved_username` | Login ID written back by the login screen when `keep_login_id` is on. | `""` | No |
 | `screen_width` | Requested initial window width, in logical pixels. Multiplied by the OS scale factor, not by `dpi_scale`. Only a request, and rewritten on exit: see [Window size](#window-size). | `1024` | No |
@@ -69,7 +69,7 @@ Each entry of `login_servers`.
 | `name` | Label shown on the server selection screen. | `"Local"` | Yes |
 | `host` | Login server hostname or IP. | `"127.0.0.1"` | Yes |
 | `port` | Login server port. | `6900` | Yes |
-| `packetver` | Packet version spoken with this server. Drives packet layout selection for the whole session. | `20111102` | Yes |
+| `packetver` | Optional. The build only speaks 20120307; any other value is ignored with a warning. | unset | Yes |
 
 ## display
 

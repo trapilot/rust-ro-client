@@ -97,7 +97,7 @@ pub enum GameEvent {
         slot: u8,
         hair_style: u16,
         hair_color: u16,
-        /// STR, AGI, VIT, INT, DEX, LUK. Only sent for packetver < 20120307.
+        /// STR, AGI, VIT, INT, DEX, LUK. Not sent on the wire in 20120307.
         stats: [u8; 6],
     },
     CharacterCreated {

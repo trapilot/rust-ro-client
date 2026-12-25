@@ -70,7 +70,6 @@ impl App {
             self.channel
                 .send_packet(ragnarok_network::build_pet_act_packet(
                     emote as i32,
-                    self.active_packetver,
                 ));
         }
     }
@@ -96,7 +95,6 @@ impl App {
                 self.channel
                     .send_packet(ragnarok_network::build_trycapture_packet(
                         gid,
-                        self.active_packetver,
                     ));
             }
             return true;
@@ -252,7 +250,6 @@ impl App {
         self.channel
             .send_packet(ragnarok_network::build_command_pet_packet(
                 csub,
-                self.active_packetver,
             ));
         // The window opens on this explicit request, not on the
         // incoming property packet (which also arrives unsolicited).

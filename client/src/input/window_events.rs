@@ -651,7 +651,6 @@ impl App {
                     self.channel.send_packet(build_action_request_packet(
                         0,
                         action,
-                        self.active_packetver,
                     ));
                 }
             }

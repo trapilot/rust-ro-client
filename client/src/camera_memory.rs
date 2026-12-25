@@ -233,7 +233,7 @@ impl App {
 
     fn send_camera_view(&self, views: WireCameraViews) {
         self.channel
-            .send_packet(build_camera_view_save_packet(&views, self.active_packetver));
+            .send_packet(build_camera_view_save_packet(&views));
     }
 
     pub(crate) fn sync_camera_view(&mut self) {
