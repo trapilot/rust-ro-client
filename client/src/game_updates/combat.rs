@@ -5,7 +5,7 @@ use models::enums::effect_id::EffectId;
 use models::enums::skill_enums::SkillEnum;
 use ragnarok_game::effect::{derive_hit_effect, is_trail_effect};
 use ragnarok_game::entity::EntityState;
-use ragnarok_game::path::{in_attack_range, try_move_to};
+use ragnarok_game::path::try_move_to;
 use ragnarok_game::scheduled_hit::{DamageMessage, ScheduledHit};
 use ragnarok_game::skill::skill_needs_talkbox;
 use ragnarok_network::{
@@ -16,6 +16,7 @@ use ragnarok_ui_component::game::skill_talkbox_dialog::SkillTalkboxDialog;
 
 const EFST_KYRIE: i16 = 19;
 const EFST_PARRYING: i16 = 104;
+const LOCKED_ATTACK_WATCHDOG_SECS: f32 = 1.0;
 
 impl App {
     pub(crate) fn sync_target_status_request(&mut self) {
@@ -67,60 +68,40 @@ impl App {
             return;
         }
 
-        if self.game.combat.attack_request_cooldown > 0.0 {
-            return;
-        }
-
-        let target_pos = self.attack_target_cell(target_id).unwrap_or((0, 0));
-        let (px, py) = self
+        let player_state = self
             .game
             .world
             .entities
             .player()
-            .map(|e| e.movement.cell_position())
-            .unwrap_or((0, 0));
-
-        let range = self.game.combat.attack_range as i32;
-        if in_attack_range(
-            px as i32,
-            py as i32,
-            target_pos.0 as i32,
-            target_pos.1 as i32,
-            range,
-        ) {
-            let player_state = self
-                .game
-                .world
-                .entities
-                .player()
-                .map(|e| e.state())
-                .unwrap_or(EntityState::Standing);
-            // The damage motion and the walk are animation states, not action
-            // locks: the swing keeps being requested through both. Mid-swing
-            // only a fresh target gets through, so switching enemies does not
-            // cost a full attack motion.
-            if matches!(
+            .map(|e| e.state())
+            .unwrap_or(EntityState::Standing);
+        if self.game.combat.attack_is_locked {
+            self.resend_locked_attack(target_id, player_state, delta);
+        } else if self.game.combat.attack_request_cooldown <= 0.0
+            && matches!(
                 player_state,
-                EntityState::Standing
-                    | EntityState::ReadyFight
-                    | EntityState::Moving
-                    | EntityState::Hurt
-            ) || (player_state == EntityState::Casting && !self.game.casting_blocks_action())
-                || (player_state == EntityState::Attacking
-                    && self.game.combat.last_attacked_enemy != Some(target_id))
-            {
-                self.send_attack_packet(target_id);
-                self.game.combat.attack_request_cooldown = 0.3;
-            }
-        } else if !self.game.casting_blocks_action()
-            && let Some(player) = self.game.world.entities.player()
-            && !matches!(
-                player.state(),
-                EntityState::SkillExec | EntityState::Dead | EntityState::Sitting
+                EntityState::Standing | EntityState::ReadyFight | EntityState::Hurt
             )
         {
-            self.try_move_toward(target_pos.0 as i32, target_pos.1 as i32, px, py, range);
+            self.send_attack_packet(target_id, false);
+            self.game.combat.attack_request_cooldown = 0.3;
         }
+    }
+
+    /// The server keeps repeating a locked attack, so a resend only covers a
+    /// swing that never started: the character has stood idle for a full second.
+    fn resend_locked_attack(&mut self, target_id: u32, player_state: EntityState, delta: f32) {
+        let combat = &mut self.game.combat;
+        if matches!(player_state, EntityState::Standing | EntityState::ReadyFight) {
+            combat.attack_standing_secs += delta;
+        } else {
+            combat.attack_standing_secs = 0.0;
+        }
+        if combat.attack_request_sent && combat.attack_standing_secs < LOCKED_ATTACK_WATCHDOG_SECS {
+            return;
+        }
+        self.send_attack_packet(target_id, true);
+        self.game.combat.attack_request_cooldown = 0.3;
     }
 
     /// Advances the server-driven progress bar and reports back when it empties.

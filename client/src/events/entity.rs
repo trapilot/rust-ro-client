@@ -669,8 +669,9 @@ impl App {
         if let Some(player) = self.game.world.entities.player_mut() {
             player.movement.correct_to_cell(x as f32, y as f32);
         }
-        self.game.combat.attack_request_cooldown = 0.0;
-        self.resume_attack(target_id);
+        self.game.combat.attack_request_sent = false;
+        self.game.combat.attack_request_repeat = false;
+        self.game.combat.attack_target_id = None;
     }
 
     pub(super) fn handle_entity_stop_move(&mut self, gid: u32, x: u16, y: u16) {
