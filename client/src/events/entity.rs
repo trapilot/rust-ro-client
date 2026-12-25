@@ -283,7 +283,7 @@ impl App {
         if already_moving_to_dest && !latency_coupled {
             return;
         }
-        if let Some(gat) = &self.game.session.gat {
+        if let Some(grid) = &self.game.session.walk_grid {
             let (sx, sy) = self
                 .game
                 .world
@@ -291,7 +291,7 @@ impl App {
                 .get(gid)
                 .map(|e| e.movement.cell_position())
                 .unwrap_or((start_x, start_y));
-            let path = ragnarok_game::path::path_search(gat, sx, sy, dest_x, dest_y);
+            let path = ragnarok_game::path::path_search(grid, sx, sy, dest_x, dest_y);
             if !path.is_empty() {
                 let now = if latency_coupled {
                     self.game
@@ -2056,8 +2056,11 @@ impl App {
     }
 
     pub(super) fn handle_map_cell_changed(&mut self, x: i16, y: i16, cell_type: i32) {
-        if let Some(gat) = &mut self.game.session.gat {
-            gat.set_cell_type(x as i32, y as i32, cell_type);
+        if let Some(gat) = &mut self.game.session.gat
+            && gat.set_cell_type(x as i32, y as i32, cell_type)
+            && let Some(grid) = &mut self.game.session.walk_grid
+        {
+            grid.sync_cell(gat, x as i32, y as i32);
         }
     }
 

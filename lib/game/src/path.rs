@@ -1,3 +1,5 @@
+use models::enums::EnumWithMaskValueU16;
+use models::enums::cell::CellType;
 use ragnarok_formats::gat::GatFile;
 
 pub use movement::path::PathNode;
@@ -9,12 +11,28 @@ pub struct WalkGrid {
 }
 
 impl WalkGrid {
-    pub fn from_gat(_gat: &GatFile) -> Self {
-        todo!()
+    pub fn from_gat(gat: &GatFile) -> Self {
+        Self {
+            width: gat.width as u16,
+            height: gat.height as u16,
+            flags: gat.cells.iter().map(|cell| cell.cell_flags).collect(),
+        }
     }
 
-    pub fn is_walkable(&self, _x: i32, _y: i32) -> bool {
-        todo!()
+    pub fn is_walkable(&self, x: i32, y: i32) -> bool {
+        if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 {
+            return false;
+        }
+        self.flags[y as usize * self.width as usize + x as usize] & CellType::Walkable.as_flag()
+            != 0
+    }
+
+    pub fn sync_cell(&mut self, gat: &GatFile, x: i32, y: i32) {
+        if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 {
+            return;
+        }
+        let index = y as usize * self.width as usize + x as usize;
+        self.flags[index] = gat.cells[index].cell_flags;
     }
 }
 
@@ -60,7 +78,7 @@ pub fn compute_destination_within_range(
 }
 
 pub fn try_move_to_range(
-    gat: &GatFile,
+    grid: &WalkGrid,
     src_x: u16,
     src_y: u16,
     dest_x: i32,
@@ -70,7 +88,7 @@ pub fn try_move_to_range(
     let (dest_x, dest_y) =
         compute_destination_within_range(src_x as i32, src_y as i32, dest_x, dest_y, range);
 
-    if let Some(action) = try_move_to(gat, src_x, src_y, dest_x, dest_y) {
+    if let Some(action) = try_move_to(grid, src_x, src_y, dest_x, dest_y) {
         return Some(action);
     }
 
@@ -87,7 +105,7 @@ pub fn try_move_to_range(
     for (dx, dy) in offsets {
         let nx = dest_x + dx;
         let ny = dest_y + dy;
-        if let Some(action) = try_move_to(gat, src_x, src_y, nx, ny) {
+        if let Some(action) = try_move_to(grid, src_x, src_y, nx, ny) {
             return Some(action);
         }
     }
@@ -96,16 +114,16 @@ pub fn try_move_to_range(
 }
 
 pub fn try_move_to(
-    gat: &GatFile,
+    grid: &WalkGrid,
     src_x: u16,
     src_y: u16,
     dest_x: i32,
     dest_y: i32,
 ) -> Option<MoveAction> {
-    if !gat.is_walkable(dest_x, dest_y) {
+    if !grid.is_walkable(dest_x, dest_y) {
         return None;
     }
-    let path = path_search(gat, src_x, src_y, dest_x as u16, dest_y as u16);
+    let path = path_search(grid, src_x, src_y, dest_x as u16, dest_y as u16);
     if path.is_empty() {
         return None;
     }
@@ -117,17 +135,16 @@ pub fn try_move_to(
 }
 
 pub fn path_search(
-    gat: &GatFile,
+    grid: &WalkGrid,
     source_x: u16,
     source_y: u16,
     destination_x: u16,
     destination_y: u16,
 ) -> Vec<PathNode> {
-    let cells: Vec<u16> = gat.cells.iter().map(|c| c.cell_flags).collect();
     movement::path::path_search_client_side_algorithm(
-        gat.width as u16,
-        gat.height as u16,
-        &cells,
+        grid.width,
+        grid.height,
+        &grid.flags,
         source_x,
         source_y,
         destination_x,
@@ -177,7 +194,7 @@ mod tests {
         let walkable = vec![true; 9];
         let data = build_gat_bytes(3, 3, &walkable);
         let gat = GatFile::parse(&data).unwrap();
-        let action = try_move_to(&gat, 0, 0, 2, 2);
+        let action = try_move_to(&WalkGrid::from_gat(&gat), 0, 0, 2, 2);
         assert!(action.is_some());
         let action = action.unwrap();
         assert_eq!(action.dest_x, 2);
@@ -191,8 +208,8 @@ mod tests {
         walkable[3] = false;
         let data = build_gat_bytes(2, 2, &walkable);
         let gat = GatFile::parse(&data).unwrap();
-        assert!(try_move_to(&gat, 0, 0, 1, 1).is_none());
-        assert!(try_move_to(&gat, 0, 0, 5, 5).is_none());
+        assert!(try_move_to(&WalkGrid::from_gat(&gat), 0, 0, 1, 1).is_none());
+        assert!(try_move_to(&WalkGrid::from_gat(&gat), 0, 0, 5, 5).is_none());
     }
 
     #[test]
@@ -203,7 +220,7 @@ mod tests {
         let data = build_gat_bytes(4, 4, &walkable);
         let gat = GatFile::parse(&data).unwrap();
 
-        let path = path_search(&gat, 0, 0, 3, 0);
+        let path = path_search(&WalkGrid::from_gat(&gat), 0, 0, 3, 0);
         assert!(!path.is_empty());
         assert_eq!((path.last().unwrap().x, path.last().unwrap().y), (3, 0));
         for node in &path {
@@ -262,7 +279,7 @@ mod tests {
         let data = build_gat_bytes(5, 5, &walkable);
         let gat = GatFile::parse(&data).unwrap();
 
-        let action = try_move_to_range(&gat, 0, 0, 4, 4, 2);
+        let action = try_move_to_range(&WalkGrid::from_gat(&gat), 0, 0, 4, 4, 2);
         assert!(action.is_some());
         let action = action.unwrap();
         assert_eq!(action.dest_x, 3);

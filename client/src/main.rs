@@ -285,7 +285,7 @@ impl App {
             .as_ref()
             .zip(map_data.coordinates.as_ref())
             .map(|(gat, coords)| ragnarok_game::map_cloud::ground_sampler(gat, coords));
-        self.game.session.gat = map_data.gat;
+        self.game.session.set_gat(map_data.gat);
         self.game.session.actor_lightmap = map_data.actor_lightmap;
         let was_indoor = self.game.session.camera_locked;
         self.game.session.camera_locked = map_data.indoor;

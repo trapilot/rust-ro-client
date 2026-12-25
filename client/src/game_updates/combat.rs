@@ -384,10 +384,10 @@ impl App {
             self.game.pending_casts.pending_pickup_item_id = None;
             return;
         }
-        let Some(gat) = &self.game.session.gat else {
+        let Some(grid) = &self.game.session.walk_grid else {
             return;
         };
-        match try_move_to(gat, px, py, item_x, item_y) {
+        match try_move_to(grid, px, py, item_x, item_y) {
             Some(move_action) => {
                 self.request_move(move_action.dest_x, move_action.dest_y);
             }

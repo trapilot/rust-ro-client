@@ -352,7 +352,7 @@ impl App {
             self.game.combat.queued_move_state = Some(state);
             return;
         }
-        let gat = match &self.game.session.gat {
+        let grid = match &self.game.session.walk_grid {
             Some(g) => g,
             None => return,
         };
@@ -365,7 +365,7 @@ impl App {
             .map(|e| e.movement.cell_position())
             .unwrap_or((0, 0));
 
-        let move_action = match try_move_to(gat, src_x, src_y, dest_x, dest_y) {
+        let move_action = match try_move_to(grid, src_x, src_y, dest_x, dest_y) {
             Some(a) => a,
             None => return,
         };

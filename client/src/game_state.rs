@@ -353,6 +353,7 @@ impl Default for SessionState {
 
 impl SessionState {
     pub fn set_gat(&mut self, gat: Option<GatFile>) {
+        self.walk_grid = gat.as_ref().map(ragnarok_game::path::WalkGrid::from_gat);
         self.gat = gat;
     }
 

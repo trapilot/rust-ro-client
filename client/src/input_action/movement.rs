@@ -262,11 +262,11 @@ impl App {
             return false;
         }
         self.game.walk_prediction.reset();
-        let gat = match &self.game.session.gat {
+        let grid = match &self.game.session.walk_grid {
             Some(g) => g,
             None => return false,
         };
-        if let Some(move_action) = try_move_to_range(gat, px, py, target_x, target_y, range) {
+        if let Some(move_action) = try_move_to_range(grid, px, py, target_x, target_y, range) {
             let already_heading_there = self
                 .game
                 .world

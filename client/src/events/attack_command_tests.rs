@@ -277,3 +277,21 @@ fn walk_grid_follows_gat_lifecycle() {
     assert!(app.game.session.gat.is_none());
     assert!(app.game.session.walk_grid.is_none());
 }
+
+#[test]
+fn walk_grid_follows_map_cell_changes() {
+    let (mut app, _rx) = in_game(Config::default());
+    let grid = |app: &App| {
+        app.game
+            .session
+            .walk_grid
+            .as_ref()
+            .unwrap()
+            .is_walkable(9, 5)
+    };
+    assert!(grid(&app));
+
+    app.handle_map_cell_changed(9, 5, 1);
+
+    assert!(!grid(&app));
+}
