@@ -182,8 +182,10 @@ impl Connection {
                 Ok(packet) => {
                     if trace == PacketTrace::All && !is_muted_packet(packet.as_ref()) {
                         tracing::info!(
-                            "recv {} ({expected} bytes, remaining={})",
+                            "recv {} (0x{:02x}{:02x}, {expected} bytes, remaining={})",
                             packet.name(),
+                            parse_buf[1],
+                            parse_buf[0],
                             remaining.len()
                         );
                     }
