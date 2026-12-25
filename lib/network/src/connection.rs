@@ -1,7 +1,10 @@
 use std::io;
 
-use packets::packets::Packet;
 use packets::framing::{FrameLen, frame_len};
+use packets::packets::{
+    Packet, PacketCaLogin, PacketCzAckStorePassword, PacketCzPing, PacketCzRequestTime,
+    PacketZcNotifyTime,
+};
 use packets::{Direction, parse_server_packet};
 use ragnarok_profiling::debug::{self, PacketTrace};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -23,13 +26,15 @@ impl From<io::Error> for ConnectionError {
 }
 
 /// Periodic keepalive/time packets excluded from packet tracing regardless of mode.
-fn is_muted_packet(_packet: &dyn Packet) -> bool {
-    false
+fn is_muted_packet(packet: &dyn Packet) -> bool {
+    let any = packet.as_any();
+    any.is::<PacketCzRequestTime>() || any.is::<PacketCzPing>() || any.is::<PacketZcNotifyTime>()
 }
 
 /// Packets whose payload carries a password: traced by name and length only.
-fn carries_secret(_packet: &dyn Packet) -> bool {
-    false
+fn carries_secret(packet: &dyn Packet) -> bool {
+    let any = packet.as_any();
+    any.is::<PacketCaLogin>() || any.is::<PacketCzAckStorePassword>()
 }
 
 pub struct Connection {
@@ -204,13 +209,13 @@ impl Connection {
 mod tests {
     use super::*;
     use packets::packets::{
-        PacketHcNotifyZonesvr, PacketZcAcceptEnter2, PacketZcAid, PacketZcCameraView,
-        PacketZcMobStatus, PacketZcNotifyPlayerchat, PacketZcNotifyTime, PacketZcReqWearEquipAck2,
+        PacketHcNotifyZoneSvr, PacketZcAcceptEnter, PacketZcAid, PacketZcCameraView,
+        PacketZcMobStatus, PacketZcNotifyPlayerChat, PacketZcNotifyTime, PacketZcReqWearEquipAck,
     };
     use std::net::Ipv4Addr;
 
     fn greeting_stream(aid_bytes: &[u8]) -> Vec<u8> {
-        let mut enter = PacketZcAcceptEnter2::new();
+        let mut enter = PacketZcAcceptEnter::new();
         enter.set_x_size(5);
         enter.set_y_size(5);
         enter.fill_raw();
@@ -237,7 +242,7 @@ mod tests {
                 .aid,
             2000000
         );
-        assert!(framed[1].as_any().is::<PacketZcAcceptEnter2>());
+        assert!(framed[1].as_any().is::<PacketZcAcceptEnter>());
         assert!(buffer.is_empty());
 
         let mut buffer = greeting_stream(&2000000u32.to_le_bytes());
@@ -247,7 +252,7 @@ mod tests {
         );
         let framed = Connection::drain_packets(&mut buffer, PacketTrace::None);
         assert_eq!(framed.len(), 1);
-        assert!(framed[0].as_any().is::<PacketZcAcceptEnter2>());
+        assert!(framed[0].as_any().is::<PacketZcAcceptEnter>());
         assert!(buffer.is_empty());
     }
 
@@ -257,7 +262,7 @@ mod tests {
         fixed.set_time(1234);
         fixed.fill_raw();
 
-        let mut variable = PacketZcNotifyPlayerchat::new();
+        let mut variable = PacketZcNotifyPlayerChat::new();
         variable.set_msg("hello\0".to_string());
         variable.fill_raw();
 
@@ -326,7 +331,7 @@ mod tests {
 
     #[test]
     fn frame_len_matches_what_parsing_consumes() {
-        let mut ack = PacketZcReqWearEquipAck2::new();
+        let mut ack = PacketZcReqWearEquipAck::new();
         ack.set_index(3);
         ack.fill_raw();
 
@@ -335,7 +340,7 @@ mod tests {
             _ => panic!("no framing length"),
         };
         assert_eq!(expected, ack.raw.len());
-        assert_eq!(expected, PacketZcReqWearEquipAck2::BASE_LEN);
+        assert_eq!(expected, PacketZcReqWearEquipAck::BASE_LEN);
     }
 
     /// A packet ending in a nested struct is longer than the fields before it, and
@@ -362,7 +367,7 @@ mod tests {
         assert_eq!(framed.len(), 1);
         let zonesvr = framed[0]
             .as_any()
-            .downcast_ref::<PacketHcNotifyZonesvr>()
+            .downcast_ref::<PacketHcNotifyZoneSvr>()
             .unwrap();
         assert_eq!(zonesvr.gid, 150000);
         assert_eq!(zonesvr.addr.port, 6121);
