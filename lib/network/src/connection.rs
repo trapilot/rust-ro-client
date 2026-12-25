@@ -1,7 +1,10 @@
 use std::io;
 
-use packets::packets::Packet;
 use packets::framing::{FrameLen, frame_len};
+use packets::packets::{
+    Packet, PacketCaLogin, PacketCzAckStorePassword, PacketCzPing, PacketCzRequestTime,
+    PacketZcNotifyTime,
+};
 use packets::{Direction, parse_server_packet};
 use ragnarok_profiling::debug::{self, PacketTrace};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -23,16 +26,15 @@ impl From<io::Error> for ConnectionError {
 }
 
 /// Periodic keepalive/time packets excluded from packet tracing regardless of mode.
-fn is_muted_packet(name: &str) -> bool {
-    matches!(
-        name,
-        "PacketCzRequestTime" | "PacketCzPing" | "PacketZcNotifyTime"
-    )
+fn is_muted_packet(packet: &dyn Packet) -> bool {
+    let any = packet.as_any();
+    any.is::<PacketCzRequestTime>() || any.is::<PacketCzPing>() || any.is::<PacketZcNotifyTime>()
 }
 
 /// Packets whose payload carries a password: traced by name and length only.
-fn carries_secret(name: &str) -> bool {
-    matches!(name, "PacketCaLogin" | "PacketCzAckStorePassword")
+fn carries_secret(packet: &dyn Packet) -> bool {
+    let any = packet.as_any();
+    any.is::<PacketCaLogin>() || any.is::<PacketCzAckStorePassword>()
 }
 
 pub struct Connection {
@@ -56,21 +58,23 @@ impl Connection {
 
     pub async fn send_packet(&mut self, data: &[u8]) -> io::Result<()> {
         if debug::packet_trace() == PacketTrace::All {
-            let name = packets::parse_client_packet(data)
-                .map(|packet| packet.name().to_string())
-                .unwrap_or_else(|_| "<undecodable>".to_string());
-            if !is_muted_packet(&name) {
-                if carries_secret(&name) {
-                    tracing::info!("send packet: {} ({} bytes)", name, data.len());
-                } else {
+            match packets::parse_client_packet(data) {
+                Ok(packet) if is_muted_packet(packet.as_ref()) => {}
+                Ok(packet) if carries_secret(packet.as_ref()) => {
+                    tracing::info!("send packet: {} ({} bytes)", packet.name(), data.len());
+                }
+                Ok(packet) => {
                     let preview: Vec<String> =
                         data.iter().take(16).map(|b| format!("{b:02x}")).collect();
                     tracing::info!(
                         "send packet: {} ({} bytes) [{}]",
-                        name,
+                        packet.name(),
                         data.len(),
                         preview.join(" ")
                     );
+                }
+                Err(_) => {
+                    tracing::info!("send packet: <undecodable> ({} bytes)", data.len());
                 }
             }
         }
@@ -176,7 +180,7 @@ impl Connection {
             let parse_buf = &remaining[..expected];
             match parse_server_packet(parse_buf) {
                 Ok(packet) => {
-                    if trace == PacketTrace::All && !is_muted_packet(packet.name()) {
+                    if trace == PacketTrace::All && !is_muted_packet(packet.as_ref()) {
                         tracing::info!(
                             "recv {} ({expected} bytes, remaining={})",
                             packet.name(),
@@ -205,13 +209,13 @@ impl Connection {
 mod tests {
     use super::*;
     use packets::packets::{
-        PacketHcNotifyZonesvr, PacketZcAcceptEnter2, PacketZcAid, PacketZcCameraView,
-        PacketZcMobStatus, PacketZcNotifyPlayerchat, PacketZcNotifyTime, PacketZcReqWearEquipAck2,
+        PacketHcNotifyZoneSvr, PacketZcAcceptEnter, PacketZcAid, PacketZcCameraView,
+        PacketZcMobStatus, PacketZcNotifyPlayerChat, PacketZcNotifyTime, PacketZcReqWearEquipAck,
     };
     use std::net::Ipv4Addr;
 
     fn greeting_stream(aid_bytes: &[u8]) -> Vec<u8> {
-        let mut enter = PacketZcAcceptEnter2::new();
+        let mut enter = PacketZcAcceptEnter::new();
         enter.set_x_size(5);
         enter.set_y_size(5);
         enter.fill_raw();
@@ -238,7 +242,7 @@ mod tests {
                 .aid,
             2000000
         );
-        assert!(framed[1].as_any().is::<PacketZcAcceptEnter2>());
+        assert!(framed[1].as_any().is::<PacketZcAcceptEnter>());
         assert!(buffer.is_empty());
 
         let mut buffer = greeting_stream(&2000000u32.to_le_bytes());
@@ -248,7 +252,7 @@ mod tests {
         );
         let framed = Connection::drain_packets(&mut buffer, PacketTrace::None);
         assert_eq!(framed.len(), 1);
-        assert!(framed[0].as_any().is::<PacketZcAcceptEnter2>());
+        assert!(framed[0].as_any().is::<PacketZcAcceptEnter>());
         assert!(buffer.is_empty());
     }
 
@@ -258,7 +262,7 @@ mod tests {
         fixed.set_time(1234);
         fixed.fill_raw();
 
-        let mut variable = PacketZcNotifyPlayerchat::new();
+        let mut variable = PacketZcNotifyPlayerChat::new();
         variable.set_msg("hello\0".to_string());
         variable.fill_raw();
 
@@ -327,7 +331,7 @@ mod tests {
 
     #[test]
     fn frame_len_matches_what_parsing_consumes() {
-        let mut ack = PacketZcReqWearEquipAck2::new();
+        let mut ack = PacketZcReqWearEquipAck::new();
         ack.set_index(3);
         ack.fill_raw();
 
@@ -336,7 +340,7 @@ mod tests {
             _ => panic!("no framing length"),
         };
         assert_eq!(expected, ack.raw.len());
-        assert_eq!(expected, PacketZcReqWearEquipAck2::BASE_LEN);
+        assert_eq!(expected, PacketZcReqWearEquipAck::BASE_LEN);
     }
 
     /// A packet ending in a nested struct is longer than the fields before it, and
@@ -363,7 +367,7 @@ mod tests {
         assert_eq!(framed.len(), 1);
         let zonesvr = framed[0]
             .as_any()
-            .downcast_ref::<PacketHcNotifyZonesvr>()
+            .downcast_ref::<PacketHcNotifyZoneSvr>()
             .unwrap();
         assert_eq!(zonesvr.gid, 150000);
         assert_eq!(zonesvr.addr.port, 6121);
@@ -383,5 +387,22 @@ mod tests {
         let framed = Connection::drain_packets(&mut buffer, PacketTrace::None);
         assert_eq!(framed.len(), 1);
         assert_eq!(buffer, time.raw[..3]);
+    }
+
+    #[test]
+    fn carries_secret_matches_password_packets_by_type() {
+        use packets::packets::{PacketCaLogin, PacketCzAckStorePassword, PacketCzRequestMove};
+        assert!(carries_secret(&PacketCaLogin::new()));
+        assert!(carries_secret(&PacketCzAckStorePassword::new()));
+        assert!(!carries_secret(&PacketCzRequestMove::new()));
+    }
+
+    #[test]
+    fn is_muted_packet_matches_by_type() {
+        use packets::packets::{PacketCzPing, PacketCzRequestTime, PacketZcNotifyChat};
+        assert!(is_muted_packet(&PacketCzRequestTime::new()));
+        assert!(is_muted_packet(&PacketCzPing::new()));
+        assert!(is_muted_packet(&PacketZcNotifyTime::new()));
+        assert!(!is_muted_packet(&PacketZcNotifyChat::new()));
     }
 }

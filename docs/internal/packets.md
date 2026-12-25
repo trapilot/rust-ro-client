@@ -8,8 +8,9 @@ client models the whole thing.
 **Current state:** the build speaks one packetver, 20120307, resolved at code
 generation time, with no duplicate packets left in either direction. To change the
 version, change `TARGET_PACKETVER` in the packet generator, regenerate, and rerun
-the duplicate removal review (section E of the RPG-124 spec). The sections below
-describe the history that motivated this and may mention bands that no longer exist.
+the duplicate removal review (section E of the RPG-124 spec). The generator also
+rejects ambiguous names, see "Packet naming". The sections below describe the
+history that motivated this and may mention bands that no longer exist.
 
 It reflects the code as it stands. When the code and this document disagree, the
 code is right and this document is stale; fix it.
@@ -186,20 +187,20 @@ their rathena handlers:
 
 | packet                          | rathena handler                |
 | ------------------------------- | ------------------------------ |
-| CZ_ENTER2                       | clif_parse_WantToConnection    |
+| CZ_ENTER                        | clif_parse_WantToConnection    |
 | CZ_REQUEST_MOVE                 | clif_parse_WalkToXY            |
 | CZ_REQUEST_TIME                 | clif_parse_TickSend            |
 | CZ_CHANGE_DIRECTION             | clif_parse_ChangeDir           |
 | CZ_REQUEST_ACT                  | clif_parse_ActionRequest       |
-| CZ_REQNAME                      | clif_parse_GetCharNameRequest  |
-| CZ_REQNAME_BYGID                | clif_parse_SolveCharName       |
+| CZ_REQ_NAME                     | clif_parse_GetCharNameRequest  |
+| CZ_REQ_NAME_BY_GID              | clif_parse_SolveCharName       |
 | CZ_ITEM_PICKUP                  | clif_parse_TakeItem            |
 | CZ_ITEM_THROW                   | clif_parse_DropItem            |
 | CZ_USE_ITEM                     | clif_parse_UseItem             |
 | CZ_MOVE_ITEM_FROM_STORE_TO_BODY | clif_parse_MoveFromKafra       |
 | CZ_MOVE_ITEM_FROM_BODY_TO_STORE | clif_parse_MoveToKafra         |
 | CZ_USE_SKILL                    | clif_parse_UseSkillToId        |
-| CZ_USE_SKILL_TOGROUND           | clif_parse_UseSkillToPos       |
+| CZ_USE_SKILL_TO_GROUND          | clif_parse_UseSkillToPos       |
 
 The server-to-client (ZC) packets have the same structure and are not fully
 reconciled. A mismatch surfaces when the server sends a packet the client
@@ -237,6 +238,37 @@ offsets. Verify with the offset-map method, fix the `#V RANGE` bands in
 `packets_db`, regenerate, and confirm the sent length matches the server. Do not
 seed junk-era bands from Hercules `packets.hpp`; it tracks the RagexeRE line.
 Post-2010 bands are canonical and shared across implementations; leave them alone.
+
+## Packet naming
+
+Rust names come from the `struct PACKET_<NAME>` lines of `tools/packets/packets_db`
+(server repo): the name is lowercased, split on `_` and turned into PascalCase, so
+`ZC_SKILL_INFO_LIST` becomes `PacketZcSkillInfoList`. A name without `_` keeps its case.
+
+1. Words Gravity wrote as one (`SKILLINFO`, `ITEMLIST`, `STANDENTRY`, `REQNAME`) are split
+   with `_` so each word starts with a capital: `SKILL_INFO`, `ITEM_LIST`, `STAND_ENTRY`.
+2. A revision suffix (`2`, `3`, `5`, `7`, `V2`, `R2`, `301`) is dropped when only one
+   member of the family is alive at 20120307, and kept when two or more are
+   (`PacketZcNotifyEffect`, `PacketZcNotifyEffect2`, `PacketZcNotifyEffect3`).
+3. Nested structs are PascalCase too: `EQUIP_SLOT_INFO` is `EquipSlotInfo`,
+   `SHORTCUT_KEY` is `ShortcutKey`.
+4. Two names that differed only in case are now `CZ_REQ_MAKING_ITEM` (0x018e) and
+   `CZ_REQ_MAKING_ITEM2` (0x025b).
+5. `CA_SSO_LOGIN_REQa` is kept as is. `SRPACKETR2` became `SR_PACKET_R2` (`PacketZcSrPacketR2Init`).
+
+The original Gravity name stays in a trailing comment on the struct line
+(`struct PACKET_ZC_ITEM_PICKUP_ACK { // ZC_ITEM_PICKUP_ACK3`), so it can be searched in
+rathena and Hercules. The comment must not contain `struct` or `}`.
+
+The generator (`packet_struct_generator.rs`) panics, listing every offender, when:
+
+- `check_unique_names`: two names are equal ignoring case.
+- `check_revision_suffix`: a name ends in digits (after an optional `V` or `R`) and no
+  other name shares its base, such as `PacketZcItemPickupAck3` with no `PacketZcItemPickupAck`.
+
+The client trace filters (`is_muted_packet`, `carries_secret` in `lib/network/src/connection.rs`)
+match packets by type, not by name string, so a rename cannot silently stop hiding a
+password packet.
 
 ## Custom packets
 

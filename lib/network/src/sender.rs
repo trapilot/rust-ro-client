@@ -42,7 +42,7 @@ pub fn build_select_char_packet(slot: u8) -> Vec<u8> {
 }
 
 pub fn build_select_accessible_map_packet(slot: u8, map_index: u8) -> Vec<u8> {
-    let mut pkt = PacketChSelectAccessibleMapname::new();
+    let mut pkt = PacketChSelectAccessibleMapName::new();
     pkt.set_char_num(slot);
     pkt.set_map_list_num(map_index);
     pkt.fill_raw();
@@ -55,7 +55,7 @@ pub fn build_make_char_packet(
     hair_style: u16,
     hair_color: u16,
 ) -> Vec<u8> {
-    let mut pkt = PacketChMakeChar2::new();
+    let mut pkt = PacketChMakeChar::new();
     pkt.set_name(name_to_char24(name));
     pkt.set_char_num(slot);
     pkt.set_head_pal(hair_color as i16);
@@ -65,14 +65,14 @@ pub fn build_make_char_packet(
 }
 
 pub fn build_delete_char_reserve_packet(gid: u32) -> Vec<u8> {
-    let mut pkt = PacketChDeleteChar3Reserved::new();
+    let mut pkt = PacketChDeleteCharReserved::new();
     pkt.set_gid(gid);
     pkt.fill_raw();
     pkt.raw
 }
 
 pub fn build_delete_char_confirm_packet(gid: u32, birthdate: &str) -> Vec<u8> {
-    let mut pkt = PacketChDeleteChar3::new();
+    let mut pkt = PacketChDeleteChar::new();
     pkt.set_gid(gid);
     pkt.set_birth(birthdate_to_char6(birthdate));
     pkt.fill_raw();
@@ -80,7 +80,7 @@ pub fn build_delete_char_confirm_packet(gid: u32, birthdate: &str) -> Vec<u8> {
 }
 
 pub fn build_delete_char_cancel_packet(gid: u32) -> Vec<u8> {
-    let mut pkt = PacketChDeleteChar3Cancel::new();
+    let mut pkt = PacketChDeleteCharCancel::new();
     pkt.set_gid(gid);
     pkt.fill_raw();
     pkt.raw
@@ -94,7 +94,7 @@ pub fn build_request_move_packet(dest_x: u16, dest_y: u16) -> Vec<u8> {
 }
 
 pub fn build_map_loaded_packet() -> Vec<u8> {
-    let mut pkt = PacketCzNotifyActorinit::new();
+    let mut pkt = PacketCzNotifyActorInit::new();
     pkt.fill_raw();
     pkt.raw
 }
@@ -131,7 +131,7 @@ pub fn build_change_direction_packet(head_dir: u8, dir: u8) -> Vec<u8> {
 }
 
 pub fn build_zone_enter_packet(session: &Session) -> Vec<u8> {
-    let mut pkt = PacketCzEnter2::new();
+    let mut pkt = PacketCzEnter::new();
     pkt.set_aid(session.account_id);
     pkt.set_gid(session.char_id);
     pkt.set_auth_code(session.login_id1);
@@ -181,7 +181,7 @@ pub fn build_progress_done_packet() -> Vec<u8> {
 }
 
 pub fn build_cancel_lockon_packet() -> Vec<u8> {
-    let mut pkt = PacketCzCancelLockon::new();
+    let mut pkt = PacketCzCancelLockOn::new();
     pkt.fill_raw();
     pkt.raw
 }
@@ -207,14 +207,14 @@ pub fn build_request_time_packet(client_time: u32) -> Vec<u8> {
 }
 
 pub fn build_reqname_packet(entity_id: u32) -> Vec<u8> {
-    let mut pkt = PacketCzReqname::new();
+    let mut pkt = PacketCzReqName::new();
     pkt.set_aid(entity_id);
     pkt.fill_raw();
     pkt.raw
 }
 
 pub fn build_solve_char_name_packet(char_id: u32) -> Vec<u8> {
-    let mut pkt = PacketCzReqnameBygid::new();
+    let mut pkt = PacketCzReqNameByGid::new();
     pkt.set_gid(char_id);
     pkt.fill_raw();
     pkt.raw
@@ -228,7 +228,7 @@ pub fn build_char_ping_packet(account_id: u32) -> Vec<u8> {
 }
 
 pub fn build_contact_npc_packet(npc_id: u32) -> Vec<u8> {
-    let mut pkt = PacketCzContactnpc::new();
+    let mut pkt = PacketCzContactNpc::new();
     pkt.set_naid(npc_id);
     pkt.set_atype(1);
     pkt.fill_raw();
@@ -258,7 +258,7 @@ pub fn build_npc_menu_select_packet(npc_id: u32, choice: u8) -> Vec<u8> {
 }
 
 pub fn build_npc_input_number_packet(npc_id: u32, value: i32) -> Vec<u8> {
-    let mut pkt = PacketCzInputEditdlg::new();
+    let mut pkt = PacketCzInputEditDlg::new();
     pkt.set_naid(npc_id);
     pkt.set_value(value);
     pkt.fill_raw();
@@ -266,7 +266,7 @@ pub fn build_npc_input_number_packet(npc_id: u32, value: i32) -> Vec<u8> {
 }
 
 pub fn build_npc_input_string_packet(npc_id: u32, text: &str) -> Vec<u8> {
-    let mut pkt = PacketCzInputEditdlgstr::new();
+    let mut pkt = PacketCzInputEditDlgStr::new();
     let msg = format!("{text}\0");
     pkt.set_naid(npc_id);
     pkt.set_msg(msg);
@@ -275,7 +275,7 @@ pub fn build_npc_input_string_packet(npc_id: u32, text: &str) -> Vec<u8> {
 }
 
 pub fn build_npc_deal_type_packet(npc_id: u32, deal_type: u8) -> Vec<u8> {
-    let mut pkt = PacketCzAckSelectDealtype::new();
+    let mut pkt = PacketCzAckSelectDealType::new();
     pkt.set_naid(npc_id);
     pkt.set_atype(deal_type);
     pkt.fill_raw();
@@ -304,7 +304,7 @@ pub fn build_create_chatroom_packet(
     public: bool,
     password: &str,
 ) -> Vec<u8> {
-    let mut pkt = PacketCzCreateChatroom::new();
+    let mut pkt = PacketCzCreateChatRoom::new();
     pkt.set_size(limit);
     pkt.set_atype(public as u8);
     pkt.set_passwd(passwd_chars(password));
@@ -319,7 +319,7 @@ pub fn build_change_chatroom_packet(
     public: bool,
     password: &str,
 ) -> Vec<u8> {
-    let mut pkt = PacketCzChangeChatroom::new();
+    let mut pkt = PacketCzChangeChatRoom::new();
     pkt.set_size(limit);
     pkt.set_atype(public as u8);
     pkt.set_passwd(passwd_chars(password));
@@ -358,13 +358,13 @@ pub fn build_exit_room_packet() -> Vec<u8> {
 }
 
 pub fn build_remember_warppoint_packet() -> Vec<u8> {
-    let mut pkt = PacketCzRememberWarppoint::new();
+    let mut pkt = PacketCzRememberWarpPoint::new();
     pkt.fill_raw();
     pkt.raw
 }
 
 pub fn build_lesseffect_packet(is_less: bool) -> Vec<u8> {
-    let mut pkt = PacketCzLesseffect::new();
+    let mut pkt = PacketCzLessEffect::new();
     pkt.set_is_less(is_less as i32);
     pkt.fill_raw();
     pkt.raw
@@ -394,7 +394,7 @@ pub fn build_give_manner_point_packet(
 }
 
 pub fn build_give_manner_byname_packet(name: &str) -> Vec<u8> {
-    let mut pkt = PacketCzReqGiveMannerByname::new();
+    let mut pkt = PacketCzReqGiveMannerByName::new();
     pkt.set_char_name(name_to_char24(name));
     pkt.fill_raw();
     pkt.raw
@@ -408,7 +408,7 @@ pub fn build_status_gm_packet(name: &str) -> Vec<u8> {
 }
 
 pub fn build_account_name_packet(aid: u32) -> Vec<u8> {
-    let mut pkt = PacketCzReqAccountname::new();
+    let mut pkt = PacketCzReqAccountName::new();
     pkt.set_aid(aid);
     pkt.fill_raw();
     pkt.raw
@@ -469,7 +469,7 @@ pub fn build_setting_whisper_state_packet(block_all: bool) -> Vec<u8> {
 }
 
 pub fn build_purchase_item_list_packet(items: &[(i16, u16)]) -> Vec<u8> {
-    let mut pkt = PacketCzPcPurchaseItemlist::new();
+    let mut pkt = PacketCzPcPurchaseItemList::new();
     let item_list: Vec<CzPurchaseItem> = items
         .iter()
         .map(|(count, item_id)| {
@@ -486,7 +486,7 @@ pub fn build_purchase_item_list_packet(items: &[(i16, u16)]) -> Vec<u8> {
 }
 
 pub fn build_sell_item_list_packet(items: &[(i16, i16)]) -> Vec<u8> {
-    let mut pkt = PacketCzPcSellItemlist::new();
+    let mut pkt = PacketCzPcSellItemList::new();
     let item_list: Vec<CzSellItem> = items
         .iter()
         .map(|(index, count)| {
@@ -519,7 +519,7 @@ pub fn build_equip_item_packet(index: u16, location: u16) -> Vec<u8> {
 }
 
 pub fn build_unequip_item_packet(index: u16) -> Vec<u8> {
-    let mut pkt = PacketCzReqTakeoffEquip::new();
+    let mut pkt = PacketCzReqTakeOffEquip::new();
     pkt.set_index(index);
     pkt.fill_raw();
     pkt.raw
@@ -739,20 +739,20 @@ pub fn build_mail_send_packet(to: &str, title: &str, body: &str) -> Vec<u8> {
 }
 
 pub fn build_cartoff_packet() -> Vec<u8> {
-    let mut pkt = PacketCzReqCartoff::new();
+    let mut pkt = PacketCzReqCartOff::new();
     pkt.fill_raw();
     pkt.raw
 }
 
 pub fn build_change_cart_packet(num: i16) -> Vec<u8> {
-    let mut pkt = PacketCzReqChangecart::new();
+    let mut pkt = PacketCzReqChangeCart::new();
     pkt.set_num(num);
     pkt.fill_raw();
     pkt.raw
 }
 
 pub fn build_upgrade_skill_packet(skill: SkillEnum) -> Vec<u8> {
-    let mut pkt = PacketCzUpgradeSkilllevel::new();
+    let mut pkt = PacketCzUpgradeSkillLevel::new();
     pkt.set_skid(skill.id() as u16);
     pkt.fill_raw();
     pkt.raw
@@ -774,7 +774,7 @@ pub fn build_shortcut_key_change_packet(
 ) -> Vec<u8> {
     let mut pkt = PacketCzShortcutKeyChange::new();
     pkt.set_index(index);
-    let mut key = ShortCutKey::new();
+    let mut key = ShortcutKey::new();
     key.set_is_skill(is_skill);
     key.set_id(id);
     key.set_count(count);
@@ -785,14 +785,14 @@ pub fn build_shortcut_key_change_packet(
 }
 
 pub fn build_card_composition_list_packet(card_index: u16) -> Vec<u8> {
-    let mut pkt = PacketCzReqItemcompositionList::new();
+    let mut pkt = PacketCzReqItemCompositionList::new();
     pkt.set_card_index(card_index as i16);
     pkt.fill_raw();
     pkt.raw
 }
 
 pub fn build_card_composition_packet(card_index: u16, equip_index: u16) -> Vec<u8> {
-    let mut pkt = PacketCzReqItemcomposition::new();
+    let mut pkt = PacketCzReqItemComposition::new();
     pkt.set_card_index(card_index as i16);
     pkt.set_equip_index(equip_index as i16);
     pkt.fill_raw();
@@ -818,7 +818,7 @@ pub fn build_use_skill_to_ground_packet(
     x: i16,
     y: i16,
 ) -> Vec<u8> {
-    let mut pkt = PacketCzUseSkillToground::new();
+    let mut pkt = PacketCzUseSkillToGround::new();
     pkt.set_selected_level(level);
     pkt.set_skid(skill.id() as u16);
     pkt.set_x_pos(x);
@@ -834,7 +834,7 @@ pub fn build_use_skill_to_ground_with_talkbox_packet(
     y: i16,
     message: &str,
 ) -> Vec<u8> {
-    let mut pkt = PacketCzUseSkillTogroundWithtalkbox::new();
+    let mut pkt = PacketCzUseSkillToGroundWithTalkBox::new();
     pkt.set_selected_level(level);
     pkt.set_skid(skill.id() as u16);
     pkt.set_x_pos(x);
@@ -849,7 +849,7 @@ pub fn build_use_skill_to_ground_with_talkbox_packet(
 }
 
 pub fn build_select_warppoint_packet(skill: SkillEnum, map_name: &str) -> Vec<u8> {
-    let mut pkt = PacketCzSelectWarppoint::new();
+    let mut pkt = PacketCzSelectWarpPoint::new();
     pkt.set_skid(skill.id() as u16);
     let mut bytes = [0u8; 16];
     let src = map_name.as_bytes();
@@ -861,7 +861,7 @@ pub fn build_select_warppoint_packet(skill: SkillEnum, map_name: &str) -> Vec<u8
 }
 
 pub fn build_remove_option_packet() -> Vec<u8> {
-    let mut pkt = PacketCzReqCartoff::new();
+    let mut pkt = PacketCzReqCartOff::new();
     pkt.fill_raw();
     pkt.raw
 }
@@ -963,7 +963,7 @@ pub fn build_expel_party_member_packet(aid: u32, name: &str) -> Vec<u8> {
 }
 
 pub fn build_change_party_exp_option_packet(exp_option: u32) -> Vec<u8> {
-    let mut pkt = PacketCzChangeGroupexpoption::new();
+    let mut pkt = PacketCzChangeGroupExpOption::new();
     pkt.set_exp_option(exp_option);
     pkt.fill_raw();
     pkt.raw
@@ -974,7 +974,7 @@ pub fn build_make_party2_packet(
     item_pickup_rule: u8,
     item_division_rule: u8,
 ) -> Vec<u8> {
-    let mut pkt = PacketCzMakeGroup2::new();
+    let mut pkt = PacketCzMakeGroup::new();
     pkt.set_group_name(name_to_char24(name));
     pkt.set_item_pickup_rule(item_pickup_rule);
     pkt.set_item_division_rule(item_division_rule);
@@ -1017,7 +1017,7 @@ pub fn build_ack_add_friend_packet(
 }
 
 pub fn build_agree_star_place_packet(which: i8) -> Vec<u8> {
-    let mut pkt = PacketCzAgreeStarplace::new();
+    let mut pkt = PacketCzAgreeStarPlace::new();
     pkt.set_which(which);
     pkt.fill_raw();
     pkt.raw
@@ -1042,22 +1042,22 @@ pub fn build_party_chat_packet(msg: &str) -> Vec<u8> {
 // --- Skill-triggered production / selection windows ---
 
 pub fn build_req_itemidentify_packet(index: i16) -> Vec<u8> {
-    let mut pkt = PacketCzReqItemidentify::new();
+    let mut pkt = PacketCzReqItemIdentify::new();
     pkt.set_index(index);
     pkt.fill_raw();
     pkt.raw
 }
 
 pub fn build_req_makingarrow_packet(item_id: u16) -> Vec<u8> {
-    let mut pkt = PacketCzReqMakingarrow::new();
+    let mut pkt = PacketCzReqMakingArrow::new();
     pkt.set_id(item_id);
     pkt.fill_raw();
     pkt.raw
 }
 
 pub fn build_req_makingitem_packet(item_id: u16, materials: [u16; 3]) -> Vec<u8> {
-    let mut pkt = PacketCzReqmakingitem::new();
-    let mut info = MakableitemInfo::new();
+    let mut pkt = PacketCzReqMakingItem::new();
+    let mut info = MakableItemInfo::new();
     info.set_itid(item_id);
     info.set_material_id(materials);
     info.fill_raw();
@@ -1067,7 +1067,7 @@ pub fn build_req_makingitem_packet(item_id: u16, materials: [u16; 3]) -> Vec<u8>
 }
 
 pub fn build_req_weaponrefine_packet(index: i32) -> Vec<u8> {
-    let mut pkt = PacketCzReqWeaponrefine::new();
+    let mut pkt = PacketCzReqWeaponRefine::new();
     pkt.set_index(index);
     pkt.fill_raw();
     pkt.raw
@@ -1079,12 +1079,12 @@ pub fn build_req_itemrepair_packet(
     refine: u8,
     cards: [u16; 4],
 ) -> Vec<u8> {
-    let mut pkt = PacketCzReqItemrepair::new();
-    let mut info = RepairitemInfo::new();
+    let mut pkt = PacketCzReqItemRepair::new();
+    let mut info = RepairItemInfo::new();
     info.set_index(index);
     info.set_itid(item_id);
     info.set_refining_level(refine);
-    let mut slot = EQUIPSLOTINFO::new();
+    let mut slot = EquipSlotInfo::new();
     slot.set_card1(cards[0]);
     slot.set_card2(cards[1]);
     slot.set_card3(cards[2]);
@@ -1099,7 +1099,7 @@ pub fn build_req_itemrepair_packet(
 
 /// `None` is the list's cancel, which the server reads as skill id 0.
 pub fn build_select_autospell_packet(skill: Option<SkillEnum>) -> Vec<u8> {
-    let mut pkt = PacketCzSelectautospell::new();
+    let mut pkt = PacketCzSelectAutoSpell::new();
     pkt.set_skid(skill.map_or(0, |s| s.id() as i32));
     pkt.fill_raw();
     pkt.raw
@@ -1111,7 +1111,7 @@ pub fn build_req_openstore2_packet(
     shop_name: &str,
     items: &[(i16, i16, i32)],
 ) -> Vec<u8> {
-    let mut pkt = PacketCzReqOpenstore2::new();
+    let mut pkt = PacketCzReqOpenStore::new();
     let mut name = ['\0'; 80];
     for (i, c) in shop_name.chars().take(79).enumerate() {
         name[i] = c;
@@ -1135,7 +1135,7 @@ pub fn build_req_openstore2_packet(
 }
 
 pub fn build_req_cancel_openstore_packet() -> Vec<u8> {
-    let mut pkt = PacketCzReqOpenstore2::new();
+    let mut pkt = PacketCzReqOpenStore::new();
     pkt.set_store_name(['\0'; 80]);
     pkt.set_result(false);
     pkt.set_store_list(Vec::new());
@@ -1144,13 +1144,13 @@ pub fn build_req_cancel_openstore_packet() -> Vec<u8> {
 }
 
 pub fn build_req_closestore_packet() -> Vec<u8> {
-    let mut pkt = PacketCzReqClosestore::new();
+    let mut pkt = PacketCzReqCloseStore::new();
     pkt.fill_raw();
     pkt.raw
 }
 
 pub fn build_req_buy_frommc_packet(aid: u32) -> Vec<u8> {
-    let mut pkt = PacketCzReqBuyFrommc::new();
+    let mut pkt = PacketCzReqBuyFromMc::new();
     pkt.set_aid(aid);
     pkt.fill_raw();
     pkt.raw
@@ -1161,13 +1161,13 @@ pub fn build_purchase_frommc2_packet(
     unique_id: u32,
     items: &[(i16, i16)],
 ) -> Vec<u8> {
-    let mut pkt = PacketCzPcPurchaseItemlistFrommc2::new();
+    let mut pkt = PacketCzPcPurchaseItemListFromMc::new();
     pkt.set_aid(aid);
     pkt.set_unique_id(unique_id);
-    let item_list: Vec<CzPurchaseItemFrommc> = items
+    let item_list: Vec<CzPurchaseItemFromMc> = items
         .iter()
         .map(|(count, index)| {
-            let mut item = CzPurchaseItemFrommc::new();
+            let mut item = CzPurchaseItemFromMc::new();
             item.set_count(*count);
             item.set_index(*index);
             item.fill_raw();
@@ -1182,7 +1182,7 @@ pub fn build_purchase_frommc2_packet(
 // --- Homunculus / Mercenary ---
 
 pub fn build_companion_move_packet(gid: u32, x: u16, y: u16) -> Vec<u8> {
-    let mut pkt = PacketCzRequestMovenpc::new();
+    let mut pkt = PacketCzRequestMoveNpc::new();
     pkt.set_gid(gid);
     pkt.set_dest(crate::helpers::encode_pos(x, y, 0));
     pkt.fill_raw();
@@ -1190,7 +1190,7 @@ pub fn build_companion_move_packet(gid: u32, x: u16, y: u16) -> Vec<u8> {
 }
 
 pub fn build_companion_attack_packet(gid: u32, target_gid: u32) -> Vec<u8> {
-    let mut pkt = PacketCzRequestActnpc::new();
+    let mut pkt = PacketCzRequestActNpc::new();
     pkt.set_gid(gid);
     pkt.set_target_gid(target_gid);
     pkt.set_action(0);
@@ -1199,7 +1199,7 @@ pub fn build_companion_attack_packet(gid: u32, target_gid: u32) -> Vec<u8> {
 }
 
 pub fn build_companion_move_to_owner_packet(gid: u32) -> Vec<u8> {
-    let mut pkt = PacketCzRequestMovetoowner::new();
+    let mut pkt = PacketCzRequestMoveToOwner::new();
     pkt.set_gid(gid);
     pkt.fill_raw();
     pkt.raw
@@ -1236,7 +1236,7 @@ pub fn build_rename_homun_packet(name: &str) -> Vec<u8> {
 }
 
 pub fn build_trycapture_packet(gid: u32) -> Vec<u8> {
-    let mut pkt = PacketCzTrycaptureMonster::new();
+    let mut pkt = PacketCzTryCaptureMonster::new();
     pkt.set_target_aid(gid);
     pkt.fill_raw();
     pkt.raw
@@ -1257,7 +1257,7 @@ pub fn build_rename_pet_packet(name: &str) -> Vec<u8> {
 }
 
 pub fn build_select_petegg_packet(index: u16) -> Vec<u8> {
-    let mut pkt = PacketCzSelectPetegg::new();
+    let mut pkt = PacketCzSelectPetEgg::new();
     pkt.set_index(index as i16);
     pkt.fill_raw();
     pkt.raw
@@ -1334,7 +1334,7 @@ pub fn build_req_ban_guild(gdid: u32, aid: i32, gid: i32, reason: &str) -> Vec<u
 }
 
 pub fn build_req_change_memberpos(aid: i32, gid: i32, position_id: i32) -> Vec<u8> {
-    let mut pkt = PacketCzReqChangeMemberpos::new();
+    let mut pkt = PacketCzReqChangeMemberPos::new();
     let mut row = MemberPositionInfo::new();
     row.set_aid(aid);
     row.set_gid(gid);
@@ -1348,7 +1348,7 @@ pub fn build_req_change_memberpos(aid: i32, gid: i32, position_id: i32) -> Vec<u
 pub fn build_reg_change_guild_positioninfo(
     rows: &[ragnarok_game::guild::GuildPosition],
 ) -> Vec<u8> {
-    let mut pkt = PacketCzRegChangeGuildPositioninfo::new();
+    let mut pkt = PacketCzRegChangeGuildPositionInfo::new();
     let list: Vec<GuildRegPositionInfo> = rows
         .iter()
         .map(|p| {
@@ -1565,14 +1565,14 @@ mod tests {
         assert_eq!(raw.len(), 90);
         assert_eq!(
             u16::from_le_bytes([raw[0], raw[1]]),
-            PacketCzUseSkillTogroundWithtalkbox::PACKET_ID
+            PacketCzUseSkillToGroundWithTalkBox::PACKET_ID
         );
 
         let parsed = parse_client_packet(&raw).unwrap();
         let pkt = parsed
             .as_any()
-            .downcast_ref::<PacketCzUseSkillTogroundWithtalkbox>()
-            .expect("expected PacketCzUseSkillTogroundWithtalkbox");
+            .downcast_ref::<PacketCzUseSkillToGroundWithTalkBox>()
+            .expect("expected PacketCzUseSkillToGroundWithTalkBox");
         assert_eq!(pkt.skid, SkillEnum::RgGraffiti.id() as u16);
         assert_eq!(pkt.selected_level, 1);
         assert_eq!((pkt.x_pos, pkt.y_pos), (155, 182));
@@ -1587,8 +1587,8 @@ mod tests {
         let parsed = parse_client_packet(&raw).unwrap();
         let pkt = parsed
             .as_any()
-            .downcast_ref::<PacketCzMakeGroup2>()
-            .expect("expected PacketCzMakeGroup2");
+            .downcast_ref::<PacketCzMakeGroup>()
+            .expect("expected PacketCzMakeGroup");
         assert_eq!((pkt.item_pickup_rule, pkt.item_division_rule), (0, 0));
     }
 }

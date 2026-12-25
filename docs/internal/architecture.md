@@ -98,7 +98,7 @@ move packet is answered, and `WalkPrediction` (`lib/game/src/walk_prediction.rs`
 replays the server path on a shadow body, keeping the predicted body unless it
 drifts past `custom.walk_prediction`. The camera is snapped onto the body every
 frame in `update_movement`; rotation and zoom still glide.
-The server alone stops a walking player (hits included) through `ZC_STOPMOVE`, which
+The server alone stops a walking player (hits included) through `ZC_STOP_MOVE`, which
 addresses the player by char id: handlers resolve it with `entities.actor_key`.
 
 ```mermaid
