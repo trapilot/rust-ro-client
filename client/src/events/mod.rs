@@ -22,6 +22,8 @@ mod skill;
 mod storage;
 mod trade;
 #[cfg(test)]
+mod attack_command_tests;
+#[cfg(test)]
 mod walk_prediction_tests;
 
 use crate::App;

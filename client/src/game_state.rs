@@ -112,6 +112,15 @@ pub struct CombatState {
     pub queued_move: Option<(i32, i32)>,
     /// State the character was in when `queued_move` was taken.
     pub queued_move_state: Option<EntityState>,
+    pub pending_move: Option<PendingMove>,
+    pub attack_request_repeat: bool,
+    pub attack_standing_secs: f32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PendingMove {
+    pub dest: (u16, u16),
+    pub sent_at: f32,
 }
 
 impl Default for CombatState {
@@ -134,6 +143,9 @@ impl CombatState {
             damage_numbers: DamageNumberManager::new(),
             queued_move: None,
             queued_move_state: None,
+            pending_move: None,
+            attack_request_repeat: false,
+            attack_standing_secs: 0.0,
         }
     }
 }
@@ -311,6 +323,7 @@ pub struct SessionState {
     pub map_properties: MapProperties,
     pub map_coords: Option<MapCoordinates>,
     pub gat: Option<GatFile>,
+    pub walk_grid: Option<ragnarok_game::path::WalkGrid>,
     /// Per-cell ground-lightmap tint applied to sprites standing on the map.
     pub actor_lightmap: Option<ragnarok_game::lightmap::ActorLightmap>,
     pub player_dead: bool,
@@ -339,6 +352,10 @@ impl Default for SessionState {
 }
 
 impl SessionState {
+    pub fn set_gat(&mut self, gat: Option<GatFile>) {
+        self.gat = gat;
+    }
+
     pub fn new() -> Self {
         Self {
             app_state: AppState::Login,
@@ -348,6 +365,7 @@ impl SessionState {
             map_properties: MapProperties::default(),
             map_coords: None,
             gat: None,
+            walk_grid: None,
             actor_lightmap: None,
             player_dead: false,
             camera_locked: false,

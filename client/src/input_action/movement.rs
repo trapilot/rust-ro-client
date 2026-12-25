@@ -248,6 +248,10 @@ impl App {
             ));
     }
 
+    pub(crate) fn request_move(&mut self, _dest_x: u16, _dest_y: u16) -> bool {
+        todo!()
+    }
+
     pub(crate) fn try_move_toward(
         &mut self,
         target_x: i32,

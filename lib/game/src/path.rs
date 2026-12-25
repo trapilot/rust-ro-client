@@ -2,6 +2,22 @@ use ragnarok_formats::gat::GatFile;
 
 pub use movement::path::PathNode;
 
+pub struct WalkGrid {
+    width: u16,
+    height: u16,
+    flags: Vec<u16>,
+}
+
+impl WalkGrid {
+    pub fn from_gat(_gat: &GatFile) -> Self {
+        todo!()
+    }
+
+    pub fn is_walkable(&self, _x: i32, _y: i32) -> bool {
+        todo!()
+    }
+}
+
 pub struct MoveAction {
     pub dest_x: u16,
     pub dest_y: u16,
@@ -138,6 +154,22 @@ mod tests {
             data.extend_from_slice(&cell_type.to_le_bytes());
         }
         data
+    }
+
+    #[test]
+    fn walk_grid_matches_gat() {
+        let walkable: Vec<bool> = (0..12).map(|i| i % 3 != 1).collect();
+        let data = build_gat_bytes(4, 3, &walkable);
+        let gat = GatFile::parse(&data).unwrap();
+        let grid = WalkGrid::from_gat(&gat);
+
+        for y in -1..=3 {
+            for x in -1..=4 {
+                assert_eq!(grid.is_walkable(x, y), gat.is_walkable(x, y), "({x},{y})");
+            }
+        }
+        assert!(!grid.is_walkable(-1, 0));
+        assert!(!grid.is_walkable(4, 0));
     }
 
     #[test]

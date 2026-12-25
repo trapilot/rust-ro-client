@@ -11,8 +11,8 @@ use ragnarok_game::walk_prediction::Reconcile;
 use ragnarok_network::{NetworkCommand, build_request_move_packet};
 use tokio::sync::mpsc;
 
-const PLAYER_ID: u32 = 1000;
-const MONSTER_ID: u32 = 2000;
+pub(super) const PLAYER_ID: u32 = 1000;
+pub(super) const MONSTER_ID: u32 = 2000;
 const CHAR_ID: u32 = 150_000;
 
 fn open_field(size: i32) -> GatFile {
@@ -33,7 +33,7 @@ fn open_field(size: i32) -> GatFile {
     }
 }
 
-fn in_game(config: Config) -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
+pub(super) fn in_game(config: Config) -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
     let mut app = App::new(config);
     app.game.session.app_state = AppState::InGame;
     let (tx, rx) = mpsc::unbounded_channel();
@@ -45,7 +45,7 @@ fn in_game(config: Config) -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
     (app, rx)
 }
 
-fn sent_packets(rx: &mut mpsc::UnboundedReceiver<NetworkCommand>) -> Vec<Vec<u8>> {
+pub(super) fn sent_packets(rx: &mut mpsc::UnboundedReceiver<NetworkCommand>) -> Vec<Vec<u8>> {
     let mut packets = Vec::new();
     while let Ok(command) = rx.try_recv() {
         if let NetworkCommand::SendPacket(bytes) = command {
@@ -250,7 +250,7 @@ fn in_game_with_char_id() -> (App, mpsc::UnboundedReceiver<NetworkCommand>) {
     (app, rx)
 }
 
-fn insert_monster(app: &mut App, x: u16, y: u16) {
+pub(super) fn insert_monster(app: &mut App, x: u16, y: u16) {
     let monster = Entity::new(
         MONSTER_ID,
         EntityType::Monster,
