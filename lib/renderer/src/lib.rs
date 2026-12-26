@@ -71,15 +71,13 @@ use ragnarok_formats::rsm::RsmFile;
 use ragnarok_formats::rsw::{RswFile, RswObject};
 use std::sync::Arc;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[derive(Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum BackgroundMode {
     Clear,
     GroundProxy,
     #[default]
     RswMap,
 }
-
 
 pub enum UiTextureRef {
     FontAtlas,
@@ -528,6 +526,7 @@ impl Renderer {
             &point_lights,
         );
 
+        self.texture_cache.begin_map_load();
         let ground_renderer = GroundRenderer::from_gnd(
             gnd,
             grf,
@@ -576,6 +575,8 @@ impl Renderer {
             &mut self.texture_cache,
             self.device.scene_format,
         );
+
+        self.texture_cache.end_map_load();
 
         self.skill_unit_models.clear();
         self.gr2_models.clear();

@@ -747,7 +747,9 @@ impl EffectHolder {
                 && let Some(r) = b.body_recolor
             {
                 let frame = (e.age * 60.0) as u32;
-                if (r.window_frames.0..=r.window_frames.1).contains(&frame) && frame.is_multiple_of(2) {
+                if (r.window_frames.0..=r.window_frames.1).contains(&frame)
+                    && frame.is_multiple_of(2)
+                {
                     ch.tint = Some(r.rgb);
                 }
             }

@@ -399,7 +399,8 @@ fn model_path_from_registry_finds_backslash_entry() {
     let grf = GrfArchive::open(&path).unwrap();
 
     assert_eq!(
-        grf.read_file(&ragnarok_resources::model::rsm("a.rsm")).unwrap(),
+        grf.read_file(&ragnarok_resources::model::rsm("a.rsm"))
+            .unwrap(),
         b"rsm"
     );
 }

@@ -2,8 +2,10 @@ use ragnarok_formats::grf::GrfArchive;
 use std::collections::HashMap;
 
 mod emotion;
+mod generations;
 
 pub use emotion::EMOTION_ICON_PREFIX;
+use generations::{MapTexKind, MapTextureGenerations};
 
 pub struct TextureCache {
     textures: HashMap<String, wgpu::BindGroup>,
@@ -14,6 +16,7 @@ pub struct TextureCache {
     /// Ground textures, sampled without wrapping. A cell maps the whole texture,
     /// so a repeating sampler blends the far edge in at every cell boundary.
     ground: HashMap<String, wgpu::BindGroup>,
+    map_gens: MapTextureGenerations,
 }
 
 impl TextureCache {
@@ -47,7 +50,31 @@ impl TextureCache {
             filter_world: true,
             world_textures: Vec::new(),
             ground: HashMap::new(),
+            map_gens: MapTextureGenerations::default(),
         }
+    }
+
+    pub fn begin_map_load(&mut self) {
+        self.map_gens.begin();
+    }
+
+    pub fn end_map_load(&mut self) {
+        let evicted = self.map_gens.end();
+        for (kind, name) in &evicted {
+            match kind {
+                MapTexKind::World => {
+                    self.textures.remove(name);
+                    self.world_textures.retain(|n| n != name);
+                }
+                MapTexKind::Ground => {
+                    self.ground.remove(name);
+                }
+            }
+            if !self.textures.contains_key(name) && !self.ground.contains_key(name) {
+                self.sizes.remove(name);
+            }
+        }
+        tracing::debug!("evicted {} map textures", evicted.len());
     }
 
     /// Filters ground and model textures instead of point-sampling them.
@@ -95,7 +122,9 @@ impl TextureCache {
             }
             return self.textures.get(name);
         }
+        let mut inserted_now = false;
         if !self.textures.contains_key(name) {
+            inserted_now = true;
             let mut img = decode_texture(name, grf)?;
 
             let is_bmp = name.to_ascii_lowercase().ends_with(".bmp");
@@ -146,6 +175,9 @@ impl TextureCache {
             self.textures.insert(name.to_string(), bind_group);
             self.sizes.insert(name.to_string(), (logical_w, logical_h));
         }
+        if !dpi_upscale {
+            self.map_gens.touch(MapTexKind::World, name, inserted_now);
+        }
         self.textures.get(name)
     }
 
@@ -156,7 +188,9 @@ impl TextureCache {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
     ) -> Option<&wgpu::BindGroup> {
+        let mut inserted_now = false;
         if !self.ground.contains_key(name) {
+            inserted_now = true;
             let mut img = decode_texture(name, grf)?;
             apply_magenta_transparency(&mut img);
             let bind_group = if self.filter_world {
@@ -183,6 +217,7 @@ impl TextureCache {
                 .insert(name.to_string(), (img.width(), img.height()));
             self.ground.insert(name.to_string(), bind_group);
         }
+        self.map_gens.touch(MapTexKind::Ground, name, inserted_now);
         self.ground.get(name)
     }
 
@@ -209,10 +244,23 @@ impl TextureCache {
     }
 }
 
+const EMBLEM_MAX_BMP: usize = 1782;
+const EMBLEM_MAX_SIDE: u32 = 24;
+
 pub fn decode_emblem(blob: &[u8]) -> Option<image::RgbaImage> {
-    let bytes = ragnarok_formats::zlib_decompress(blob).unwrap_or_else(|| blob.to_vec());
-    let img = image::load_from_memory_with_format(&bytes, image::ImageFormat::Bmp).ok()?;
-    let mut rgba = img.to_rgba8();
+    let bytes = match ragnarok_formats::zlib_decompress_limited(blob, EMBLEM_MAX_BMP) {
+        Some(bytes) => bytes,
+        None if blob.len() <= EMBLEM_MAX_BMP => blob.to_vec(),
+        None => return None,
+    };
+    let mut reader =
+        image::ImageReader::with_format(std::io::Cursor::new(&bytes), image::ImageFormat::Bmp);
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(EMBLEM_MAX_SIDE);
+    limits.max_image_height = Some(EMBLEM_MAX_SIDE);
+    limits.max_alloc = Some(64 * 1024);
+    reader.limits(limits);
+    let mut rgba = reader.decode().ok()?.to_rgba8();
     ragnarok_formats::apply_magenta_transparency(rgba.as_mut());
     Some(rgba)
 }
@@ -230,6 +278,55 @@ mod emblem_tests {
             .write_to(&mut out, image::ImageFormat::Bmp)
             .unwrap();
         out.into_inner()
+    }
+
+    fn bmp24(w: u32, h: u32) -> Vec<u8> {
+        let row = (w * 3).div_ceil(4) * 4;
+        let data = row * h;
+        let mut out = Vec::with_capacity(54 + data as usize);
+        out.extend_from_slice(b"BM");
+        out.extend_from_slice(&(54 + data).to_le_bytes());
+        out.extend_from_slice(&[0; 4]);
+        out.extend_from_slice(&54u32.to_le_bytes());
+        out.extend_from_slice(&40u32.to_le_bytes());
+        out.extend_from_slice(&(w as i32).to_le_bytes());
+        out.extend_from_slice(&(h as i32).to_le_bytes());
+        out.extend_from_slice(&1u16.to_le_bytes());
+        out.extend_from_slice(&24u16.to_le_bytes());
+        out.extend_from_slice(&[0; 24]);
+        out.resize(54 + data as usize, 0x80);
+        out
+    }
+
+    #[test]
+    fn decode_emblem_rejects_wide_bmp() {
+        let blob = ragnarok_formats::zlib_compress(&bmp24(16385, 1));
+        assert!(decode_emblem(&blob).is_none());
+    }
+
+    #[test]
+    fn decode_emblem_rejects_zlib_bomb() {
+        let blob = ragnarok_formats::zlib_compress(&bmp24(4096, 4096));
+        let start = std::time::Instant::now();
+        assert!(decode_emblem(&blob).is_none());
+        assert!(start.elapsed() < std::time::Duration::from_millis(50));
+    }
+
+    #[test]
+    fn decode_emblem_accepts_up_to_24x24() {
+        let small = decode_emblem(&ragnarok_formats::zlib_compress(&bmp24(16, 16))).expect("16x16");
+        assert_eq!(small.dimensions(), (16, 16));
+        assert!(decode_emblem(&ragnarok_formats::zlib_compress(&bmp24(25, 24))).is_none());
+        assert!(decode_emblem(&ragnarok_formats::zlib_compress(&bmp24(24, 25))).is_none());
+    }
+
+    #[test]
+    fn decode_emblem_raw_bmp_fallback_is_bounded() {
+        let raw = decode_emblem(&bmp24(24, 24)).expect("raw 24x24");
+        assert_eq!(raw.dimensions(), (24, 24));
+        let oversized = bmp24(25, 24);
+        assert!(oversized.len() > 1782);
+        assert!(decode_emblem(&oversized).is_none());
     }
 
     #[test]
