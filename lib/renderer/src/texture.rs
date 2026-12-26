@@ -210,10 +210,23 @@ impl TextureCache {
     }
 }
 
+const EMBLEM_MAX_BMP: usize = 1782;
+const EMBLEM_MAX_SIDE: u32 = 24;
+
 pub fn decode_emblem(blob: &[u8]) -> Option<image::RgbaImage> {
-    let bytes = ragnarok_formats::zlib_decompress(blob).unwrap_or_else(|| blob.to_vec());
-    let img = image::load_from_memory_with_format(&bytes, image::ImageFormat::Bmp).ok()?;
-    let mut rgba = img.to_rgba8();
+    let bytes = match ragnarok_formats::zlib_decompress_limited(blob, EMBLEM_MAX_BMP) {
+        Some(bytes) => bytes,
+        None if blob.len() <= EMBLEM_MAX_BMP => blob.to_vec(),
+        None => return None,
+    };
+    let mut reader =
+        image::ImageReader::with_format(std::io::Cursor::new(&bytes), image::ImageFormat::Bmp);
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(EMBLEM_MAX_SIDE);
+    limits.max_image_height = Some(EMBLEM_MAX_SIDE);
+    limits.max_alloc = Some(64 * 1024);
+    reader.limits(limits);
+    let mut rgba = reader.decode().ok()?.to_rgba8();
     ragnarok_formats::apply_magenta_transparency(rgba.as_mut());
     Some(rgba)
 }

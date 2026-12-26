@@ -99,8 +99,12 @@ pub fn zlib_decompress(data: &[u8]) -> Option<Vec<u8>> {
 }
 
 pub fn zlib_decompress_limited(data: &[u8], max: usize) -> Option<Vec<u8>> {
-    let _ = (data, max);
-    todo!()
+    let mut out = Vec::new();
+    ZlibDecoder::new(data)
+        .take(max as u64 + 1)
+        .read_to_end(&mut out)
+        .ok()?;
+    (out.len() <= max).then_some(out)
 }
 
 pub(crate) fn read_string(cursor: &mut Cursor<&[u8]>, len: usize) -> Result<String, FormatError> {
