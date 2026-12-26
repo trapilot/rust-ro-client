@@ -164,7 +164,7 @@ impl App {
 
     /// The server walks the character to the target and swings, so only the order
     /// goes out here, never a move.
-    fn begin_attack(&mut self, target_id: u32, locked: bool) {
+    pub(crate) fn begin_attack(&mut self, target_id: u32, locked: bool) {
         if self.player_hidden() {
             return;
         }

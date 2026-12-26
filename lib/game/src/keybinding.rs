@@ -25,10 +25,11 @@ pub enum HotkeyAction {
     CycleMinimap,
     MercenaryFollow,
     ToggleWorldMap,
+    ToggleAutoAttack,
 }
 
 impl HotkeyAction {
-    pub const ALL: [HotkeyAction; 22] = [
+    pub const ALL: [HotkeyAction; 23] = [
         HotkeyAction::ToggleInventory,
         HotkeyAction::ToggleEquipment,
         HotkeyAction::ToggleSkillTree,
@@ -51,6 +52,7 @@ impl HotkeyAction {
         HotkeyAction::CycleMinimap,
         HotkeyAction::MercenaryFollow,
         HotkeyAction::ToggleWorldMap,
+        HotkeyAction::ToggleAutoAttack,
     ];
 
     pub fn label(self) -> &'static str {
@@ -77,6 +79,7 @@ impl HotkeyAction {
             HotkeyAction::CycleMinimap => "Minimap",
             HotkeyAction::MercenaryFollow => "Merc. Follow",
             HotkeyAction::ToggleWorldMap => "World Map",
+            HotkeyAction::ToggleAutoAttack => "Auto Attack",
         }
     }
 }
@@ -244,6 +247,7 @@ impl KeyBindings {
             (HotkeyAction::CycleMinimap, ctrl("Tab")),
             (HotkeyAction::MercenaryFollow, ctrl("KeyT")),
             (HotkeyAction::ToggleWorldMap, ctrl("Backquote")),
+            (HotkeyAction::ToggleAutoAttack, alt("KeyF")),
         ]);
         Self { map }
     }
@@ -310,6 +314,20 @@ impl EmotionKeys {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn alt_f_default_binding_is_unique() {
+        let bindings = KeyBindings::defaults();
+        let alt_f = KeyChord::new("KeyF", true, false, false);
+        assert_eq!(
+            bindings.action_for(&alt_f),
+            Some(HotkeyAction::ToggleAutoAttack)
+        );
+        assert_eq!(
+            bindings.conflict(&alt_f, HotkeyAction::ToggleAutoAttack),
+            None
+        );
+    }
 
     #[test]
     fn defaults_lookup_conflict_and_reserved() {
