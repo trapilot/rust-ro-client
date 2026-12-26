@@ -63,6 +63,7 @@ pub struct CustomConfig {
     pub latency_coupled_walk: bool,
     pub walk_prediction: CustomWalkPredictionConfig,
     pub auto_attack: CustomAutoAttackConfig,
+    pub auto_loot: CustomAutoLootConfig,
     /// Let the camera target glide behind the character, as before. Off pins
     /// the camera to the character every frame; rotation, pitch and zoom still glide.
     pub camera_follow_glide: bool,
@@ -82,6 +83,7 @@ impl Default for CustomConfig {
             latency_coupled_walk: false,
             walk_prediction: CustomWalkPredictionConfig::default(),
             auto_attack: CustomAutoAttackConfig::default(),
+            auto_loot: CustomAutoLootConfig::default(),
             camera_follow_glide: false,
             filtering: CustomFilteringConfig::default(),
             sound: CustomSoundConfig::default(),
@@ -107,6 +109,26 @@ impl Default for CustomAutoAttackConfig {
             radius_cells: 9,
             scan_interval_secs: 0.5,
             leash_cells: 2,
+        }
+    }
+}
+
+/// Alt+X looting: picks up floor items within `radius_cells` of the hunting
+/// anchor (or the player), once each, after waiting `loot_wait_secs` for drops.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CustomAutoLootConfig {
+    pub radius_cells: u16,
+    pub scan_interval_secs: f32,
+    pub loot_wait_secs: f32,
+}
+
+impl Default for CustomAutoLootConfig {
+    fn default() -> Self {
+        Self {
+            radius_cells: 9,
+            scan_interval_secs: 0.3,
+            loot_wait_secs: 0.8,
         }
     }
 }

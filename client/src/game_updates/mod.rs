@@ -1,5 +1,6 @@
 mod animation;
 pub(crate) mod auto_attack;
+pub(crate) mod auto_loot;
 mod combat;
 mod companion;
 mod items;
@@ -74,6 +75,7 @@ impl App {
         self.request_producer_names(now_ms);
         self.update_arrows(delta);
         self.check_pending_pickup();
+        self.update_auto_loot(delta);
         self.update_auto_attack(delta);
         self.check_pending_attack(delta);
         self.sync_target_status_request();

@@ -118,6 +118,10 @@ pub struct CombatState {
     pub auto_attack_anchor: Option<(u16, u16)>,
     pub auto_attack_scan_cooldown: f32,
     pub auto_attack_paused: bool,
+    pub auto_loot_enabled: bool,
+    pub auto_loot_scan_cooldown: f32,
+    pub auto_loot_hold: f32,
+    pub auto_loot_tried: HashSet<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -152,6 +156,10 @@ impl CombatState {
             auto_attack_anchor: None,
             auto_attack_scan_cooldown: 0.0,
             auto_attack_paused: false,
+            auto_loot_enabled: false,
+            auto_loot_scan_cooldown: 0.0,
+            auto_loot_hold: 0.0,
+            auto_loot_tried: HashSet::new(),
         }
     }
 }
