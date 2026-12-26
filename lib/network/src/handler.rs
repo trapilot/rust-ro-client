@@ -3061,9 +3061,59 @@ mod tests {
         ));
     }
 
+    fn broadcast_from_wire(msg: &[u8]) -> Vec<GameEvent> {
+        let mut raw = vec![0x9a, 0x00, 0, 0];
+        raw.extend_from_slice(msg);
+        raw.push(0);
+        let raw_len = raw.len() as u16;
+        raw[2..4].copy_from_slice(&raw_len.to_le_bytes());
+        let pkt = packets::parse_server_packet(&raw).unwrap();
+        dispatch_packet(pkt.as_ref())
+    }
+
+    fn assert_broadcast(events: &[GameEvent], expected_message: &str, expected_color: [f32; 4]) {
+        let [
+            GameEvent::BroadcastMessage {
+                message,
+                color,
+                banner: BannerKind::None,
+            },
+        ] = events
+        else {
+            panic!("expected one plain BroadcastMessage, got {events:?}");
+        };
+        assert_eq!(message, expected_message);
+        assert_eq!(*color, expected_color);
+    }
+
+    #[test]
+    fn broadcast_tool_prefix_with_invalid_utf8_does_not_panic() {
+        let events = broadcast_from_wire(b"toolab\xff\xffx");
+        assert_broadcast(&events, "toolab\u{fffd}\u{fffd}x", BROADCAST_YELLOW);
+    }
+
+    #[test]
+    fn broadcast_tool_prefix_with_multibyte_text_does_not_panic() {
+        let events = broadcast_from_wire("toolabcd가나".as_bytes());
+        assert_broadcast(&events, "toolabcd가나", BROADCAST_YELLOW);
+    }
+
+    #[test]
+    fn broadcast_tool_color_keeps_multibyte_message() {
+        let events = broadcast_from_wire("toolff0000가나".as_bytes());
+        assert_broadcast(&events, "가나", [1.0, 0.0, 0.0, 1.0]);
+    }
+
+    #[test]
+    fn broadcast_tool_prefix_invalid_hex_falls_back_to_yellow() {
+        for msg in ["tool가", "toolzzzzzzhi"] {
+            let events = broadcast_from_wire(msg.as_bytes());
+            assert_broadcast(&events, msg, BROADCAST_YELLOW);
+        }
+    }
+
     #[test]
     fn dispatch_channel_chat_packets_map_to_events() {
-
         let mut guild = PacketZcGuildChat::new();
         guild.set_msg("Leader : rally at emp".to_string());
         guild.fill_raw();
