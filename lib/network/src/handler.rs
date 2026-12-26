@@ -682,7 +682,7 @@ pub fn dispatch_packet(packet: &dyn Packet) -> Vec<GameEvent> {
         return vec![GameEvent::ExpGained {
             aid: p.aid,
             amount: p.amount,
-            is_base: p.var_id as usize == StatusTypes::Baseexp.value(),
+            is_base: p.var_id as usize == StatusTypes::BaseExp.value(),
             is_quest: p.exp_type == 1,
         }];
     }
@@ -703,7 +703,7 @@ pub fn dispatch_packet(packet: &dyn Packet) -> Vec<GameEvent> {
             (StatusTypes::LukNextLevelIncreaseCost, p.standard_luk),
         ];
         let mut events = vec![GameEvent::ParameterChanged {
-            var_id: StatusTypes::Statuspoint.value() as u16,
+            var_id: StatusTypes::StatusPoint.value() as u16,
             value: p.point as i32,
         }];
         events.extend(costs.map(|(status, cost)| GameEvent::ParameterChanged {
@@ -3665,7 +3665,7 @@ mod tests {
         let mut pkt = PacketZcNotifyExp::new();
         pkt.set_aid(2000000);
         pkt.set_amount(1500);
-        pkt.set_var_id(StatusTypes::Baseexp.value() as u16);
+        pkt.set_var_id(StatusTypes::BaseExp.value() as u16);
         pkt.set_exp_type(0);
         pkt.fill_raw();
         let result = dispatch_packet(&pkt);

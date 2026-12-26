@@ -33,7 +33,7 @@ impl App {
             entity.movement.set_speed(speed);
             self.game.walk_prediction.set_speed(speed);
         }
-        if let Ok(StatusTypes::Baselevel) = StatusTypes::try_from_value(var_id as usize)
+        if let Ok(StatusTypes::BaseLevel) = StatusTypes::try_from_value(var_id as usize)
             && let Some(gid) = self.game.world.entities.player_id()
         {
             self.refresh_level_aura(gid);

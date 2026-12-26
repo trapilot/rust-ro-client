@@ -157,11 +157,11 @@ impl App {
         };
         match status {
             StatusTypes::Hp => m.hp = value as u32,
-            StatusTypes::Maxhp => m.max_hp = value as u32,
+            StatusTypes::MaxHp => m.max_hp = value as u32,
             StatusTypes::Sp => m.sp = value as u32,
-            StatusTypes::Maxsp => m.max_sp = value as u32,
-            StatusTypes::Merckills => m.kills = value,
-            StatusTypes::Mercfaith => m.faith = value as i16,
+            StatusTypes::MaxSp => m.max_sp = value as u32,
+            StatusTypes::MercKills => m.kills = value,
+            StatusTypes::MercFaith => m.faith = value as i16,
             _ => {}
         }
     }
@@ -177,10 +177,10 @@ impl App {
         };
         match status {
             StatusTypes::Hp => h.hp = value.max(0) as u32,
-            StatusTypes::Maxhp => h.max_hp = value.max(0) as u32,
+            StatusTypes::MaxHp => h.max_hp = value.max(0) as u32,
             StatusTypes::Sp => h.sp = value.max(0) as u32,
-            StatusTypes::Maxsp => h.max_sp = value.max(0) as u32,
-            StatusTypes::Baseexp => h.exp = value,
+            StatusTypes::MaxSp => h.max_sp = value.max(0) as u32,
+            StatusTypes::BaseExp => h.exp = value,
             _ => {}
         }
     }
