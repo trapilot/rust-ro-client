@@ -338,26 +338,26 @@ impl Character {
         match status {
             StatusTypes::Speed => return Some(value as u16),
             StatusTypes::Hp => self.hp = value as u32,
-            StatusTypes::Maxhp => self.max_hp = value as u32,
+            StatusTypes::MaxHp => self.max_hp = value as u32,
             StatusTypes::Sp => self.sp = value as u16,
-            StatusTypes::Maxsp => self.max_sp = value as u16,
-            StatusTypes::Baseexp => self.base_exp = value as u32,
-            StatusTypes::Jobexp => self.job_exp = value as u32,
-            StatusTypes::Baselevel => self.base_level = value as u16,
+            StatusTypes::MaxSp => self.max_sp = value as u16,
+            StatusTypes::BaseExp => self.base_exp = value as u32,
+            StatusTypes::JobExp => self.job_exp = value as u32,
+            StatusTypes::BaseLevel => self.base_level = value as u16,
             StatusTypes::Str => self.str = value as u8,
             StatusTypes::Agi => self.agi = value as u8,
             StatusTypes::Vit => self.vit = value as u8,
             StatusTypes::Int => self.int = value as u8,
             StatusTypes::Dex => self.dex = value as u8,
             StatusTypes::Luk => self.luk = value as u8,
-            StatusTypes::Joblevel => self.job_level = value as u32,
+            StatusTypes::JobLevel => self.job_level = value as u32,
             StatusTypes::Weight => self.inventory.weight = value,
-            StatusTypes::Maxweight => self.inventory.max_weight = value,
+            StatusTypes::MaxWeight => self.inventory.max_weight = value,
             StatusTypes::Zeny => self.inventory.zeny = value,
-            StatusTypes::Skillpoint => self.skill_point = value as u32,
-            StatusTypes::Statuspoint => self.status_point = value as u32,
-            StatusTypes::Nextbaseexp => self.next_base_exp = value as u32,
-            StatusTypes::Nextjobexp => self.next_job_exp = value as u32,
+            StatusTypes::SkillPoint => self.skill_point = value as u32,
+            StatusTypes::StatusPoint => self.status_point = value as u32,
+            StatusTypes::NextBaseExp => self.next_base_exp = value as u32,
+            StatusTypes::NextJobExp => self.next_job_exp = value as u32,
             StatusTypes::StrNextLevelIncreaseCost => self.str_cost = value as u16,
             StatusTypes::AgiNextLevelIncreaseCost => self.agi_cost = value as u16,
             StatusTypes::VitNextLevelIncreaseCost => self.vit_cost = value as u16,
@@ -496,8 +496,8 @@ mod tests {
 
         assert_eq!(char.exp_gain_percentage(1500, true), 0.0);
 
-        char.apply_parameter_changed(StatusTypes::Nextbaseexp.value() as u16, 300_000);
-        char.apply_parameter_changed(StatusTypes::Nextjobexp.value() as u16, 100_000);
+        char.apply_parameter_changed(StatusTypes::NextBaseExp.value() as u16, 300_000);
+        char.apply_parameter_changed(StatusTypes::NextJobExp.value() as u16, 100_000);
 
         assert_eq!(char.exp_gain_percentage(1500, true), 0.5);
         assert_eq!(char.exp_gain_percentage(1500, false), 1.5);
