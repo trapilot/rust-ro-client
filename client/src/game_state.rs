@@ -115,6 +115,9 @@ pub struct CombatState {
     pub pending_move: Option<PendingMove>,
     pub attack_request_repeat: bool,
     pub attack_standing_secs: f32,
+    pub auto_attack_anchor: Option<(u16, u16)>,
+    pub auto_attack_scan_cooldown: f32,
+    pub auto_attack_paused: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -146,6 +149,9 @@ impl CombatState {
             pending_move: None,
             attack_request_repeat: false,
             attack_standing_secs: 0.0,
+            auto_attack_anchor: None,
+            auto_attack_scan_cooldown: 0.0,
+            auto_attack_paused: false,
         }
     }
 }

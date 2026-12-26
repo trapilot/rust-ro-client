@@ -581,7 +581,7 @@ impl App {
         }
     }
 
-    fn dispatch_action(&mut self, action: HotkeyAction) {
+    pub(crate) fn dispatch_action(&mut self, action: HotkeyAction) {
         match action {
             HotkeyAction::ToggleInventory => self.game.character.inventory.toggle(),
             HotkeyAction::ToggleEquipment => self.windows.equipment_window.toggle(),
@@ -626,6 +626,7 @@ impl App {
                     self.windows.pet_window.toggle();
                 }
             }
+            HotkeyAction::ToggleAutoAttack => self.toggle_auto_attack(),
             HotkeyAction::ToggleSoundOptions => self.open_sound_options(),
             HotkeyAction::ToggleGraphicOptions => self.open_graphic_options(),
             HotkeyAction::ToggleHomunculus => {

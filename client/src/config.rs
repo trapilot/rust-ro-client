@@ -62,6 +62,7 @@ pub struct CustomConfig {
     /// walk cycle stalls and jumps under lag. Off keeps the smooth local walk.
     pub latency_coupled_walk: bool,
     pub walk_prediction: CustomWalkPredictionConfig,
+    pub auto_attack: CustomAutoAttackConfig,
     /// Let the camera target glide behind the character, as before. Off pins
     /// the camera to the character every frame; rotation, pitch and zoom still glide.
     pub camera_follow_glide: bool,
@@ -80,11 +81,32 @@ impl Default for CustomConfig {
             accessibility: false,
             latency_coupled_walk: false,
             walk_prediction: CustomWalkPredictionConfig::default(),
+            auto_attack: CustomAutoAttackConfig::default(),
             camera_follow_glide: false,
             filtering: CustomFilteringConfig::default(),
             sound: CustomSoundConfig::default(),
             window: CustomWindowConfig::default(),
             skill: CustomSkillConfig::default(),
+        }
+    }
+}
+
+/// Alt+F hunting: attacks monsters within `radius_cells` of the spot where it
+/// was switched on and walks back once idle further than `leash_cells` away.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CustomAutoAttackConfig {
+    pub radius_cells: u16,
+    pub scan_interval_secs: f32,
+    pub leash_cells: u16,
+}
+
+impl Default for CustomAutoAttackConfig {
+    fn default() -> Self {
+        Self {
+            radius_cells: 9,
+            scan_interval_secs: 0.5,
+            leash_cells: 2,
         }
     }
 }

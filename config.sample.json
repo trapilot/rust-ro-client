@@ -65,6 +65,11 @@
     }
   },
   "custom": {
+    "auto_attack": {
+      "radius_cells": 9,
+      "scan_interval_secs": 0.5,
+      "leash_cells": 2
+    },
     "filtering": {
       "world": true,
       "effects": true,
