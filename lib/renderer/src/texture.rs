@@ -2,6 +2,7 @@ use ragnarok_formats::grf::GrfArchive;
 use std::collections::HashMap;
 
 mod emotion;
+mod generations;
 
 pub use emotion::EMOTION_ICON_PREFIX;
 
@@ -230,6 +231,55 @@ mod emblem_tests {
             .write_to(&mut out, image::ImageFormat::Bmp)
             .unwrap();
         out.into_inner()
+    }
+
+    fn bmp24(w: u32, h: u32) -> Vec<u8> {
+        let row = (w * 3).div_ceil(4) * 4;
+        let data = row * h;
+        let mut out = Vec::with_capacity(54 + data as usize);
+        out.extend_from_slice(b"BM");
+        out.extend_from_slice(&(54 + data).to_le_bytes());
+        out.extend_from_slice(&[0; 4]);
+        out.extend_from_slice(&54u32.to_le_bytes());
+        out.extend_from_slice(&40u32.to_le_bytes());
+        out.extend_from_slice(&(w as i32).to_le_bytes());
+        out.extend_from_slice(&(h as i32).to_le_bytes());
+        out.extend_from_slice(&1u16.to_le_bytes());
+        out.extend_from_slice(&24u16.to_le_bytes());
+        out.extend_from_slice(&[0; 24]);
+        out.resize(54 + data as usize, 0x80);
+        out
+    }
+
+    #[test]
+    fn decode_emblem_rejects_wide_bmp() {
+        let blob = ragnarok_formats::zlib_compress(&bmp24(16385, 1));
+        assert!(decode_emblem(&blob).is_none());
+    }
+
+    #[test]
+    fn decode_emblem_rejects_zlib_bomb() {
+        let blob = ragnarok_formats::zlib_compress(&bmp24(4096, 4096));
+        let start = std::time::Instant::now();
+        assert!(decode_emblem(&blob).is_none());
+        assert!(start.elapsed() < std::time::Duration::from_millis(50));
+    }
+
+    #[test]
+    fn decode_emblem_accepts_up_to_24x24() {
+        let small = decode_emblem(&ragnarok_formats::zlib_compress(&bmp24(16, 16))).expect("16x16");
+        assert_eq!(small.dimensions(), (16, 16));
+        assert!(decode_emblem(&ragnarok_formats::zlib_compress(&bmp24(25, 24))).is_none());
+        assert!(decode_emblem(&ragnarok_formats::zlib_compress(&bmp24(24, 25))).is_none());
+    }
+
+    #[test]
+    fn decode_emblem_raw_bmp_fallback_is_bounded() {
+        let raw = decode_emblem(&bmp24(24, 24)).expect("raw 24x24");
+        assert_eq!(raw.dimensions(), (24, 24));
+        let oversized = bmp24(25, 24);
+        assert!(oversized.len() > 1782);
+        assert!(decode_emblem(&oversized).is_none());
     }
 
     #[test]

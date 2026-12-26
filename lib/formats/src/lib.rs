@@ -98,6 +98,11 @@ pub fn zlib_decompress(data: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
+pub fn zlib_decompress_limited(data: &[u8], max: usize) -> Option<Vec<u8>> {
+    let _ = (data, max);
+    todo!()
+}
+
 pub(crate) fn read_string(cursor: &mut Cursor<&[u8]>, len: usize) -> Result<String, FormatError> {
     let mut buf = vec![0u8; len];
     cursor.read_exact(&mut buf)?;
@@ -141,6 +146,15 @@ pub(crate) fn version_at_least(version: (u8, u8), major: u8, minor: u8) -> bool 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zlib_decompress_limited_bounds_output() {
+        const N: usize = 4096;
+        let packed = zlib_compress(&[0u8; N]);
+        assert_eq!(zlib_decompress_limited(&packed, N).map(|v| v.len()), Some(N));
+        assert_eq!(zlib_decompress_limited(&packed, N - 1), None);
+        assert_eq!(zlib_decompress_limited(b"not zlib at all", 1024), None);
+    }
 
     #[test]
     fn near_magenta_keys_out_but_neighbouring_colours_stay() {
