@@ -768,6 +768,64 @@ mod tests {
     }
 
     #[test]
+    fn parse_color_codes_survives_multibyte_after_caret() {
+        let spans = parse_color_codes("^0000FF^a가나^000000's Sword", WHITE);
+        let joined: String = spans.iter().map(|s| s.text).collect();
+        assert_eq!(joined, "^a가나's Sword");
+        assert_eq!(spans[0].text, "^a가나");
+        assert_eq!(spans[0].color, [0.0, 0.0, 1.0, 1.0]);
+    }
+
+    #[test]
+    fn strip_color_codes_keeps_caret_emoticon_before_hangul() {
+        assert_eq!(strip_color_codes("^^좋아요"), "^^좋아요");
+    }
+
+    #[test]
+    fn colored_word_wrap_survives_multibyte_after_caret() {
+        let lines = colored_word_wrap("ab ^a가나", 1000.0, |t| t.chars().count() as f32, false);
+        assert_eq!(lines, vec!["ab ^a가나".to_string()]);
+    }
+
+    #[test]
+    fn color_codes_survive_latin1_name_bytes() {
+        let text = "^abcde\u{b0}";
+        let spans = parse_color_codes(text, WHITE);
+        let joined: String = spans.iter().map(|s| s.text).collect();
+        assert_eq!(joined, text);
+        assert_eq!(strip_color_codes(text), text);
+        assert_eq!(
+            colored_word_wrap(text, 1000.0, |t| t.chars().count() as f32, false),
+            vec![text.to_string()]
+        );
+    }
+
+    #[test]
+    fn strip_color_codes_preserves_non_ascii_text() {
+        assert_eq!(strip_color_codes("가^FF0000나"), "가나");
+    }
+
+    #[test]
+    fn parse_color_codes_double_caret_then_code() {
+        let spans = parse_color_codes("^^FF0000x", WHITE);
+        assert_eq!(spans.len(), 2);
+        assert_eq!(spans[0].text, "^");
+        assert_eq!(spans[0].color, WHITE);
+        assert_eq!(spans[1].text, "x");
+        assert_eq!(spans[1].color, [1.0, 0.0, 0.0, 1.0]);
+    }
+
+    #[test]
+    fn color_codes_short_tail_is_literal() {
+        for text in ["^", "x^12", "^12345"] {
+            let spans = parse_color_codes(text, WHITE);
+            assert_eq!(spans.len(), 1, "{text:?}");
+            assert_eq!(spans[0].text, text);
+            assert_eq!(strip_color_codes(text), text);
+        }
+    }
+
+    #[test]
     fn quad_vgrad_carries_top_and_bottom_colors() {
         let top = [1.0, 0.0, 0.0, 1.0];
         let bot = [0.0, 0.0, 1.0, 1.0];
