@@ -99,10 +99,24 @@ impl GameChannel {
     }
 
     fn drain_events(&mut self) -> Vec<GameEvent> {
-        self.event_rx
-            .as_mut()
-            .map(|rx| std::iter::from_fn(|| rx.try_recv().ok()).collect())
-            .unwrap_or_default()
+        let Some(rx) = self.event_rx.as_mut() else {
+            return Vec::new();
+        };
+        let mut events = Vec::new();
+        loop {
+            match rx.try_recv() {
+                Ok(event) => events.push(event),
+                Err(mpsc::error::TryRecvError::Empty) => break,
+                Err(mpsc::error::TryRecvError::Disconnected) => {
+                    tracing::error!("{NETWORK_STOPPED}");
+                    self.event_rx = None;
+                    self.cmd_tx = None;
+                    events.push(GameEvent::Disconnected(NETWORK_STOPPED.into()));
+                    break;
+                }
+            }
+        }
+        events
     }
 }
 
