@@ -26,10 +26,11 @@ pub enum HotkeyAction {
     MercenaryFollow,
     ToggleWorldMap,
     ToggleAutoAttack,
+    ToggleAutoLoot,
 }
 
 impl HotkeyAction {
-    pub const ALL: [HotkeyAction; 23] = [
+    pub const ALL: [HotkeyAction; 24] = [
         HotkeyAction::ToggleInventory,
         HotkeyAction::ToggleEquipment,
         HotkeyAction::ToggleSkillTree,
@@ -53,6 +54,7 @@ impl HotkeyAction {
         HotkeyAction::MercenaryFollow,
         HotkeyAction::ToggleWorldMap,
         HotkeyAction::ToggleAutoAttack,
+        HotkeyAction::ToggleAutoLoot,
     ];
 
     pub fn label(self) -> &'static str {
@@ -80,6 +82,7 @@ impl HotkeyAction {
             HotkeyAction::MercenaryFollow => "Merc. Follow",
             HotkeyAction::ToggleWorldMap => "World Map",
             HotkeyAction::ToggleAutoAttack => "Auto Attack",
+            HotkeyAction::ToggleAutoLoot => "Auto Loot",
         }
     }
 }
@@ -248,6 +251,7 @@ impl KeyBindings {
             (HotkeyAction::MercenaryFollow, ctrl("KeyT")),
             (HotkeyAction::ToggleWorldMap, ctrl("Backquote")),
             (HotkeyAction::ToggleAutoAttack, alt("KeyF")),
+            (HotkeyAction::ToggleAutoLoot, alt("KeyX")),
         ]);
         Self { map }
     }
@@ -325,6 +329,20 @@ mod tests {
         );
         assert_eq!(
             bindings.conflict(&alt_f, HotkeyAction::ToggleAutoAttack),
+            None
+        );
+    }
+
+    #[test]
+    fn alt_x_default_binding_is_unique() {
+        let bindings = KeyBindings::defaults();
+        let alt_x = KeyChord::new("KeyX", true, false, false);
+        assert_eq!(
+            bindings.action_for(&alt_x),
+            Some(HotkeyAction::ToggleAutoLoot)
+        );
+        assert_eq!(
+            bindings.conflict(&alt_x, HotkeyAction::ToggleAutoLoot),
             None
         );
     }

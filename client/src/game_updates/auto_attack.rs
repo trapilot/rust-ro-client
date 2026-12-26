@@ -82,6 +82,12 @@ impl App {
             self.game.combat.auto_attack_scan_cooldown = 0.0;
         }
 
+        let loot_on = self.game.combat.auto_loot_enabled;
+        if loot_on && self.game.combat.auto_loot_hold > 0.0 {
+            self.game.combat.auto_loot_hold = (self.game.combat.auto_loot_hold - delta).max(0.0);
+            return;
+        }
+
         self.game.combat.auto_attack_scan_cooldown -= delta;
         if self.game.combat.auto_attack_scan_cooldown > 0.0 {
             return;
@@ -96,19 +102,32 @@ impl App {
         {
             return;
         }
+        if loot_on && self.game.pending_casts.pending_pickup_item_id.is_some() {
+            return;
+        }
 
         if let Some(target_id) = self.game.combat.attack_target_id {
-            let target_in_zone = self
+            let target = self
                 .game
                 .world
                 .entities
                 .get(target_id)
-                .filter(|e| is_huntable(e))
-                .is_some_and(|e| chebyshev(e.movement.cell_position(), anchor) <= radius);
+                .filter(|e| is_huntable(e));
+            let target_in_zone =
+                target.is_some_and(|e| chebyshev(e.movement.cell_position(), anchor) <= radius);
             if target_in_zone {
                 return;
             }
+            let target_gone = target.is_none();
             self.stop_attacking();
+            if loot_on && target_gone {
+                self.game.combat.auto_loot_hold = self.config.custom.auto_loot.loot_wait_secs;
+                return;
+            }
+        }
+
+        if loot_on && self.next_loot_item(anchor, player_cell).is_some() {
+            return;
         }
 
         let target = pick_auto_target(self.game.world.entities.iter(), anchor, player_cell, radius);

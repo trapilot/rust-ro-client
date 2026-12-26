@@ -26,6 +26,8 @@ mod attack_command_tests;
 #[cfg(test)]
 mod auto_attack_tests;
 #[cfg(test)]
+mod auto_loot_tests;
+#[cfg(test)]
 mod walk_prediction_tests;
 
 use crate::App;

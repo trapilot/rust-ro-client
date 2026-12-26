@@ -627,6 +627,7 @@ impl App {
                 }
             }
             HotkeyAction::ToggleAutoAttack => self.toggle_auto_attack(),
+            HotkeyAction::ToggleAutoLoot => self.toggle_auto_loot(),
             HotkeyAction::ToggleSoundOptions => self.open_sound_options(),
             HotkeyAction::ToggleGraphicOptions => self.open_graphic_options(),
             HotkeyAction::ToggleHomunculus => {
