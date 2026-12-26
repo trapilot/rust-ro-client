@@ -5,6 +5,7 @@ mod emotion;
 mod generations;
 
 pub use emotion::EMOTION_ICON_PREFIX;
+use generations::{MapTexKind, MapTextureGenerations};
 
 pub struct TextureCache {
     textures: HashMap<String, wgpu::BindGroup>,
@@ -15,6 +16,7 @@ pub struct TextureCache {
     /// Ground textures, sampled without wrapping. A cell maps the whole texture,
     /// so a repeating sampler blends the far edge in at every cell boundary.
     ground: HashMap<String, wgpu::BindGroup>,
+    map_gens: MapTextureGenerations,
 }
 
 impl TextureCache {
@@ -48,7 +50,31 @@ impl TextureCache {
             filter_world: true,
             world_textures: Vec::new(),
             ground: HashMap::new(),
+            map_gens: MapTextureGenerations::default(),
         }
+    }
+
+    pub fn begin_map_load(&mut self) {
+        self.map_gens.begin();
+    }
+
+    pub fn end_map_load(&mut self) {
+        let evicted = self.map_gens.end();
+        for (kind, name) in &evicted {
+            match kind {
+                MapTexKind::World => {
+                    self.textures.remove(name);
+                    self.world_textures.retain(|n| n != name);
+                }
+                MapTexKind::Ground => {
+                    self.ground.remove(name);
+                }
+            }
+            if !self.textures.contains_key(name) && !self.ground.contains_key(name) {
+                self.sizes.remove(name);
+            }
+        }
+        tracing::debug!("evicted {} map textures", evicted.len());
     }
 
     /// Filters ground and model textures instead of point-sampling them.
@@ -96,7 +122,9 @@ impl TextureCache {
             }
             return self.textures.get(name);
         }
+        let mut inserted_now = false;
         if !self.textures.contains_key(name) {
+            inserted_now = true;
             let mut img = decode_texture(name, grf)?;
 
             let is_bmp = name.to_ascii_lowercase().ends_with(".bmp");
@@ -147,6 +175,9 @@ impl TextureCache {
             self.textures.insert(name.to_string(), bind_group);
             self.sizes.insert(name.to_string(), (logical_w, logical_h));
         }
+        if !dpi_upscale {
+            self.map_gens.touch(MapTexKind::World, name, inserted_now);
+        }
         self.textures.get(name)
     }
 
@@ -157,7 +188,9 @@ impl TextureCache {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
     ) -> Option<&wgpu::BindGroup> {
+        let mut inserted_now = false;
         if !self.ground.contains_key(name) {
+            inserted_now = true;
             let mut img = decode_texture(name, grf)?;
             apply_magenta_transparency(&mut img);
             let bind_group = if self.filter_world {
@@ -184,6 +217,7 @@ impl TextureCache {
                 .insert(name.to_string(), (img.width(), img.height()));
             self.ground.insert(name.to_string(), bind_group);
         }
+        self.map_gens.touch(MapTexKind::Ground, name, inserted_now);
         self.ground.get(name)
     }
 

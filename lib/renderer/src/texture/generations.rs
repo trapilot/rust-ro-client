@@ -15,16 +15,32 @@ pub(crate) struct MapTextureGenerations {
 
 impl MapTextureGenerations {
     pub(crate) fn begin(&mut self) {
-        todo!()
+        self.generation += 1;
+        self.recording = true;
     }
 
     pub(crate) fn touch(&mut self, kind: MapTexKind, name: &str, inserted_now: bool) {
-        let _ = (kind, name, inserted_now);
-        todo!()
+        if !self.recording {
+            return;
+        }
+        let key = (kind, name.to_string());
+        if inserted_now || self.tracked.contains_key(&key) {
+            self.tracked.insert(key, self.generation);
+        }
     }
 
     pub(crate) fn end(&mut self) -> Vec<(MapTexKind, String)> {
-        todo!()
+        self.recording = false;
+        let current = self.generation;
+        let mut evicted = Vec::new();
+        self.tracked.retain(|key, generation| {
+            let stale = *generation + 1 < current;
+            if stale {
+                evicted.push(key.clone());
+            }
+            !stale
+        });
+        evicted
     }
 }
 

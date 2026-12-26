@@ -155,7 +155,10 @@ mod tests {
     fn zlib_decompress_limited_bounds_output() {
         const N: usize = 4096;
         let packed = zlib_compress(&[0u8; N]);
-        assert_eq!(zlib_decompress_limited(&packed, N).map(|v| v.len()), Some(N));
+        assert_eq!(
+            zlib_decompress_limited(&packed, N).map(|v| v.len()),
+            Some(N)
+        );
         assert_eq!(zlib_decompress_limited(&packed, N - 1), None);
         assert_eq!(zlib_decompress_limited(b"not zlib at all", 1024), None);
     }

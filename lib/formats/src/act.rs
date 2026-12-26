@@ -441,7 +441,10 @@ impl SpriteAnimationState {
                 }
             }
         } else {
-            for m in motions[(old + 1)..motion_count].iter().chain(&motions[..=cur]) {
+            for m in motions[(old + 1)..motion_count]
+                .iter()
+                .chain(&motions[..=cur])
+            {
                 if m.event_id != -1 {
                     out.push(m.event_id);
                 }
