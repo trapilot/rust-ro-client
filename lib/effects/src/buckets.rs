@@ -3,21 +3,21 @@ use models::enums::effect_id::EffectId;
 pub fn is_custom_bucket(id: EffectId) -> bool {
     matches!(
         id,
-        EffectId::Ef05val
-            | EffectId::Absorbspirits
-            | EffectId::Aciddemon
-            | EffectId::Changedark
-            | EffectId::Changefire
-            | EffectId::Changecold
-            | EffectId::Changewind
-            | EffectId::Changeflame
-            | EffectId::Changeearth
+        EffectId::Ef05Val
+            | EffectId::AbsorbSpirits
+            | EffectId::AcidDemon
+            | EffectId::ChangeDark
+            | EffectId::ChangeFire
+            | EffectId::ChangeCold
+            | EffectId::ChangeWind
+            | EffectId::ChangeFlame
+            | EffectId::ChangeEarth
             | EffectId::Chaingeholy
-            | EffectId::Changepoison
-            | EffectId::Sightrasher
-            | EffectId::Firesplashhit
-            | EffectId::Coldhit
-            | EffectId::Venomdust2
+            | EffectId::ChangePoison
+            | EffectId::SightRasher
+            | EffectId::FireSplashHit
+            | EffectId::ColdHit
+            | EffectId::VenomDust2
             | EffectId::Damage1
             | EffectId::Damage12
             | EffectId::Damage13
@@ -30,21 +30,21 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::YellowNumber
             | EffectId::PinkNumber
             | EffectId::Agiup
-            | EffectId::Airtexture
-            | EffectId::Airtexture2
-            | EffectId::Airtexture3
-            | EffectId::Airtexture4
-            | EffectId::Alattack1
-            | EffectId::Alattack2
-            | EffectId::Alattack3
-            | EffectId::Alattack4
+            | EffectId::AirTexture
+            | EffectId::AirTexture2
+            | EffectId::AirTexture3
+            | EffectId::AirTexture4
+            | EffectId::AlAttack1
+            | EffectId::AlAttack2
+            | EffectId::AlAttack3
+            | EffectId::AlAttack4
             | EffectId::Angel2
             | EffectId::Angel3
             | EffectId::Aqua
-            | EffectId::Attackenergy
-            | EffectId::Attackenergy2
+            | EffectId::AttackEnergy
+            | EffectId::AttackEnergy2
             | EffectId::Baby
-            | EffectId::Backstap
+            | EffectId::BackStap
             | EffectId::Banjjakii
             | EffectId::Barrier
             | EffectId::Bash
@@ -55,86 +55,86 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Bash3d5
             | EffectId::Bat
             | EffectId::Bat2
-            | EffectId::Beginspell
-            | EffectId::Blackdevil
-            | EffectId::Giantbody
-            | EffectId::Giantbody2
-            | EffectId::Babybody
-            | EffectId::Babybody2
-            | EffectId::BabybodyBack
-            | EffectId::Jumpkick
-            | EffectId::Jumpbody
-            | EffectId::Landbody
-            | EffectId::Spinedbody
-            | EffectId::Spinedbody2
-            | EffectId::Asurabody
+            | EffectId::BeginSpell
+            | EffectId::BlackDevil
+            | EffectId::GiantBody
+            | EffectId::GiantBody2
+            | EffectId::BabyBody
+            | EffectId::BabyBody2
+            | EffectId::BabyBodyBack
+            | EffectId::JumpKick
+            | EffectId::JumpBody
+            | EffectId::LandBody
+            | EffectId::SpinedBody
+            | EffectId::SpinedBody2
+            | EffectId::AsuraBody
             | EffectId::TaeReady
-            | EffectId::Ef4waybody
-            | EffectId::Bluecasting
-            | EffectId::Darkcasting
+            | EffectId::Ef4WayBody
+            | EffectId::BlueCasting
+            | EffectId::DarkCasting
             | EffectId::Electric
             | EffectId::Electric2
-            | EffectId::Hitline
-            | EffectId::Hitline2
-            | EffectId::Hitline3
-            | EffectId::Hitline4
-            | EffectId::Hitline5
-            | EffectId::Hitline6
-            | EffectId::Hitline7
+            | EffectId::HitLine
+            | EffectId::HitLine2
+            | EffectId::HitLine3
+            | EffectId::HitLine4
+            | EffectId::HitLine5
+            | EffectId::HitLine6
+            | EffectId::HitLine7
             | EffectId::BigPortal
             | EffectId::BigPortal2
             | EffectId::Blessing
             | EffectId::Blind
             | EffectId::BlindS
-            | EffectId::Blitzbeat
-            | EffectId::Blooddrain
+            | EffectId::BlitzBeat
+            | EffectId::BloodDrain
             | EffectId::BlowLine
-            | EffectId::Bluefall
-            | EffectId::Bluefall90
+            | EffectId::BlueFall
+            | EffectId::BlueFall90
             | EffectId::Bottom
             | EffectId::Bottom2
-            | EffectId::BottomAppleidun
-            | EffectId::BottomAssassincross
+            | EffectId::BottomAppleIdun
+            | EffectId::BottomAssassinCross
             | EffectId::BottomBasilica
             | EffectId::BottomDe
             | EffectId::BottomDissonance
-            | EffectId::BottomDontforgetme
-            | EffectId::BottomDrumbattlefield
-            | EffectId::BottomEternalchaos
-            | EffectId::BottomEvilland
-            | EffectId::BottomFogwall
-            | EffectId::BottomFortunekiss
+            | EffectId::BottomDontForgetMe
+            | EffectId::BottomDrumBattlefield
+            | EffectId::BottomEternalChaos
+            | EffectId::BottomEvilLand
+            | EffectId::BottomFogWall
+            | EffectId::BottomFortuneKiss
             | EffectId::BottomGospel
             | EffectId::BottomHermode
             | EffectId::BottomHumming
-            | EffectId::BottomIntoabyss
+            | EffectId::BottomIntoAbyss
             | EffectId::BottomLa
             | EffectId::BottomLullaby
             | EffectId::BottomMag
-            | EffectId::BottomPoembragi
-            | EffectId::BottomRichmankim
+            | EffectId::BottomPoemBragi
+            | EffectId::BottomRichManKim
             | EffectId::BottomRingnibelungen
             | EffectId::BottomRokisweil
             | EffectId::BottomRunner
             | EffectId::BottomSanc
-            | EffectId::BottomServiceforyou
+            | EffectId::BottomServiceForYou
             | EffectId::BottomSiegfried
             | EffectId::BottomSpider
             | EffectId::BottomSuiton
             | EffectId::BottomTransfer
-            | EffectId::BottomUglydance
+            | EffectId::BottomUglyDance
             | EffectId::BottomVi
             | EffectId::BottomVo
             | EffectId::BottomWhistle
-            | EffectId::Bowlingbash
+            | EffectId::BowlingBash
             | EffectId::BubbleDrop
-            | EffectId::Callzone
+            | EffectId::CallZone
             | EffectId::Cartter
             | EffectId::Chemical2
-            | EffectId::Chemical2dash
+            | EffectId::Chemical2Dash
             | EffectId::Chemical3
             | EffectId::Chemical4
-            | EffectId::Chemicalprotection
+            | EffectId::ChemicalProtection
             | EffectId::Chimto
             | EffectId::Chookgi
             | EffectId::Cloud
@@ -145,14 +145,14 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Cloud6
             | EffectId::Cloud7
             | EffectId::Cloud8
-            | EffectId::Colorpaper
-            | EffectId::Couplecasting
+            | EffectId::ColorPaper
+            | EffectId::CoupleCasting
             | EffectId::Cone
             | EffectId::CrystalBlue
-            | EffectId::Curseattack
-            | EffectId::Darkattack
-            | EffectId::Darkbreath
-            | EffectId::Decagility
+            | EffectId::CurseAttack
+            | EffectId::DarkAttack
+            | EffectId::DarkBreath
+            | EffectId::DecAgility
             | EffectId::Defender
             | EffectId::Deluge
             | EffectId::Demonstration
@@ -170,49 +170,49 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Devil8
             | EffectId::Devil9
             | EffectId::DevilRed
-            | EffectId::Doublegumgang
-            | EffectId::Doublegumgang2
-            | EffectId::Doublegumgang3
-            | EffectId::Dragonsmoke
+            | EffectId::DoubleGumGang
+            | EffectId::DoubleGumGang2
+            | EffectId::DoubleGumGang3
+            | EffectId::DragonSmoke
             | EffectId::Dust
-            | EffectId::Earthspike
+            | EffectId::EarthSpike
             | EffectId::Edp
-            | EffectId::Enchantpoison
-            | EffectId::EnchantpoisonFlow
+            | EffectId::EnchantPoison
+            | EffectId::EnchantPoisonFlow
             | EffectId::Endure
-            | EffectId::Energydrain
-            | EffectId::Energydrain2
-            | EffectId::Energydrain3
+            | EffectId::EnergyDrain
+            | EffectId::EnergyDrain2
+            | EffectId::EnergyDrain3
             | EffectId::Enhance
             | EffectId::Entry
             | EffectId::Entry2
             | EffectId::Exit
             | EffectId::Exit2
-            | EffectId::Fastbluefall
-            | EffectId::Fastbluefall90
-            | EffectId::Firearrow
-            | EffectId::Fireball
+            | EffectId::FastBlueFall
+            | EffectId::FastBlueFall90
+            | EffectId::FireArrow
+            | EffectId::FireBall
             | EffectId::Firefly
-            | EffectId::Fireivy
-            | EffectId::Firepillaron
-            | EffectId::Firstaid
+            | EffectId::FireIvy
+            | EffectId::FirePillarOn
+            | EffectId::FirstAid
             | EffectId::FlareS
             | EffectId::Flasher
-            | EffectId::Flowercast
-            | EffectId::Flowercast3
+            | EffectId::FlowerCast
+            | EffectId::FlowerCast3
             | EffectId::Foot
             | EffectId::Foot2
             | EffectId::Foot3
             | EffectId::Foot4
             | EffectId::Foot5
             | EffectId::Foot6
-            | EffectId::Forestlight
-            | EffectId::Forestlight2
-            | EffectId::Forestlight3
-            | EffectId::Forestlight4
+            | EffectId::ForestLight
+            | EffectId::ForestLight2
+            | EffectId::ForestLight3
+            | EffectId::ForestLight4
             | EffectId::FreezingS
-            | EffectId::Frostdiver
-            | EffectId::Frostdiver2
+            | EffectId::FrostDiver
+            | EffectId::FrostDiver2
             | EffectId::Fvoice
             | EffectId::Ganbantein
             | EffectId::Ghost
@@ -222,59 +222,59 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Glow12
             | EffectId::Glow2
             | EffectId::Glow4
-            | EffectId::Grandcross
-            | EffectId::Grandcross2
+            | EffectId::GrandCross
+            | EffectId::GrandCross2
             | EffectId::Gravitation
             | EffectId::Grimtooth
-            | EffectId::Grimtoothatk
-            | EffectId::Groundsample
+            | EffectId::GrimtoothAtk
+            | EffectId::GroundSample
             | EffectId::Guard
             | EffectId::Guard2
             | EffectId::Guard3
-            | EffectId::Gumgang
-            | EffectId::Gumgang2
-            | EffectId::Gumgang3
-            | EffectId::Gumgangnpc
-            | EffectId::Halfsphere
-            | EffectId::Hamiblood
-            | EffectId::Hamicastle
-            | EffectId::Hasteup
+            | EffectId::GumGang
+            | EffectId::GumGang2
+            | EffectId::GumGang3
+            | EffectId::GumGangNpc
+            | EffectId::HalfSphere
+            | EffectId::HamiBlood
+            | EffectId::HamiCastle
+            | EffectId::HasteUp
             | EffectId::Hated
             | EffectId::Hated2
-            | EffectId::Healsp
-            | EffectId::Heartcasting
-            | EffectId::Heavensdrive
+            | EffectId::HealSp
+            | EffectId::HeartCasting
+            | EffectId::HeavensDrive
             | EffectId::Hit1
             | EffectId::Hit2
             | EffectId::Hit3
             | EffectId::Hit4
             | EffectId::Hit5
             | EffectId::Hit6
-            | EffectId::Hitdark
-            | EffectId::Hittexture
-            | EffectId::Tarotcard1
-            | EffectId::Tarotcard2
-            | EffectId::Tarotcard3
-            | EffectId::Tarotcard4
-            | EffectId::Tarotcard5
-            | EffectId::Tarotcard6
-            | EffectId::Tarotcard7
-            | EffectId::Tarotcard8
-            | EffectId::Tarotcard9
-            | EffectId::Tarotcard10
-            | EffectId::Tarotcard11
-            | EffectId::Tarotcard12
-            | EffectId::Tarotcard13
-            | EffectId::Tarotcard14
-            | EffectId::Hptime
+            | EffectId::HitDark
+            | EffectId::HitTexture
+            | EffectId::TarotCard1
+            | EffectId::TarotCard2
+            | EffectId::TarotCard3
+            | EffectId::TarotCard4
+            | EffectId::TarotCard5
+            | EffectId::TarotCard6
+            | EffectId::TarotCard7
+            | EffectId::TarotCard8
+            | EffectId::TarotCard9
+            | EffectId::TarotCard10
+            | EffectId::TarotCard11
+            | EffectId::TarotCard12
+            | EffectId::TarotCard13
+            | EffectId::TarotCard14
+            | EffectId::HpTime
             | EffectId::Hyousensou
-            | EffectId::Icearrow
-            | EffectId::Icewall
-            | EffectId::Incagidex
-            | EffectId::Incagility
+            | EffectId::IceArrow
+            | EffectId::IceWall
+            | EffectId::IncAgiDex
+            | EffectId::IncAgility
             | EffectId::Intimidate
             | EffectId::Issen
-            | EffectId::Itemfast
+            | EffectId::ItemFast
             | EffectId::ItemCloud
             | EffectId::ItemCurse
             | EffectId::ItemLight
@@ -285,7 +285,7 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Kasumikiri
             | EffectId::Kirikage
             | EffectId::Kouenka
-            | EffectId::Landprotector
+            | EffectId::LandProtector
             | EffectId::Level99
             | EffectId::Level992
             | EffectId::Level993
@@ -295,12 +295,12 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Green995
             | EffectId::Green996
             | EffectId::LightningS
-            | EffectId::Lightsphere
-            | EffectId::Lightsphere2
-            | EffectId::Linelink
-            | EffectId::Linelink2
-            | EffectId::Linelink3
-            | EffectId::Lockon
+            | EffectId::LightSphere
+            | EffectId::LightSphere2
+            | EffectId::LineLink
+            | EffectId::LineLink2
+            | EffectId::LineLink3
+            | EffectId::LockOn
             | EffectId::M01
             | EffectId::M02
             | EffectId::M03
@@ -308,34 +308,34 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::M05
             | EffectId::M06
             | EffectId::M07
-            | EffectId::Magicalbullet
+            | EffectId::MagicalBullet
             | EffectId::Magnum2
-            | EffectId::Magnumbreak
-            | EffectId::Makeblur
+            | EffectId::MagnumBreak
+            | EffectId::MakeBlur
             | EffectId::Maple
-            | EffectId::Mappillar
-            | EffectId::Mappillar2
-            | EffectId::Mappillar3
-            | EffectId::Mappillar4
-            | EffectId::Mapsphere
-            | EffectId::Mapsphere2
+            | EffectId::MapPillar
+            | EffectId::MapPillar2
+            | EffectId::MapPillar3
+            | EffectId::MapPillar4
+            | EffectId::MapSphere
+            | EffectId::MapSphere2
             | EffectId::MapGhost
-            | EffectId::MapMagiczone
-            | EffectId::MapMagiczone2
-            | EffectId::MapMagiczone3
-            | EffectId::MapMagiczone4
-            | EffectId::Mgattack2
+            | EffectId::MapMagicZone
+            | EffectId::MapMagicZone2
+            | EffectId::MapMagicZone3
+            | EffectId::MapMagicZone4
+            | EffectId::MgAttack2
             | EffectId::Mgdef1
             | EffectId::Mgdef2
             | EffectId::Mgdef3
             | EffectId::Mgdef4
-            | EffectId::Napalmbeat
+            | EffectId::NapalmBeat
             | EffectId::Napalmvalcan
             | EffectId::NpcEarthquake
-            | EffectId::NpcSlowcast
+            | EffectId::NpcSlowCast
             | EffectId::NpcStop
             | EffectId::NpcStop2
-            | EffectId::Overthrust
+            | EffectId::OverThrust
             | EffectId::Party
             | EffectId::Pattack
             | EffectId::Peong
@@ -353,25 +353,25 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Portal3
             | EffectId::Portal4
             | EffectId::Portal5
-            | EffectId::Potionpillar
+            | EffectId::PotionPillar
             | EffectId::Pressure
             | EffectId::Rainbow
-            | EffectId::Readyportal2
-            | EffectId::Rapidshower
-            | EffectId::Reflectshield
-            | EffectId::Removetrap
+            | EffectId::ReadyPortal2
+            | EffectId::RapidShower
+            | EffectId::ReflectShield
+            | EffectId::RemoveTrap
             | EffectId::Revive
             | EffectId::RgCoin
             | EffectId::RgCoin2
             | EffectId::RgCoin3
-            | EffectId::Ro2year
+            | EffectId::Ro2Year
             | EffectId::Ruwach
-            | EffectId::Saintwing
+            | EffectId::SaintWing
             | EffectId::Sakura
-            | EffectId::Sandwind
-            | EffectId::Shieldboomerang
-            | EffectId::Shieldboomerang2
-            | EffectId::Shieldboomerang3
+            | EffectId::SandWind
+            | EffectId::ShieldBoomerang
+            | EffectId::ShieldBoomerang2
+            | EffectId::ShieldBoomerang3
             | EffectId::Sight
             | EffectId::Sight2
             | EffectId::Slim
@@ -388,83 +388,83 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Smdef
             | EffectId::Smoke
             | EffectId::Snow
-            | EffectId::Sonicblow
-            | EffectId::Sonicblowhit
-            | EffectId::Soulbreaker
-            | EffectId::Soulbreaker2
-            | EffectId::Soulstrike
-            | EffectId::Soulstrike2
-            | EffectId::Spearbmr
+            | EffectId::SonicBlow
+            | EffectId::SonicBlowHit
+            | EffectId::SoulBreaker
+            | EffectId::SoulBreaker2
+            | EffectId::SoulStrike
+            | EffectId::SoulStrike2
+            | EffectId::SpearBmr
             | EffectId::Sphere
-            | EffectId::Spherewind
-            | EffectId::Spherewind2
-            | EffectId::Spraypond
-            | EffectId::Spreadattack
-            | EffectId::Sprinklesand
-            | EffectId::Sptime
+            | EffectId::SphereWind
+            | EffectId::SphereWind2
+            | EffectId::SprayPond
+            | EffectId::SpreadAttack
+            | EffectId::SprinkleSand
+            | EffectId::SpTime
             | EffectId::Steal
-            | EffectId::Steelbody
+            | EffectId::SteelBody
             | EffectId::Stin
             | EffectId::Stin2
             | EffectId::Stin3
             | EffectId::Stin4
             | EffectId::Stin5
-            | EffectId::Stopeffect
-            | EffectId::Stormkick
-            | EffectId::Stormkick1
-            | EffectId::Stormkick2
-            | EffectId::Stormkick3
-            | EffectId::Stormkick4
-            | EffectId::Stormkick5
-            | EffectId::Stormkick6
-            | EffectId::Stormkick7
-            | EffectId::Summonslave
+            | EffectId::StopEffect
+            | EffectId::StormKick
+            | EffectId::StormKick1
+            | EffectId::StormKick2
+            | EffectId::StormKick3
+            | EffectId::StormKick4
+            | EffectId::StormKick5
+            | EffectId::StormKick6
+            | EffectId::StormKick7
+            | EffectId::SummonSlave
             | EffectId::Tanji
             | EffectId::Tanji2
             | EffectId::Tatami
-            | EffectId::Teihit1
-            | EffectId::Teihit1x
-            | EffectId::Teihit2
-            | EffectId::Teihit3
+            | EffectId::TeiHit1
+            | EffectId::TeiHit1x
+            | EffectId::TeiHit2
+            | EffectId::TeiHit3
             | EffectId::Teleportation2
             | EffectId::TempFail
             | EffectId::TempOk
-            | EffectId::Testeffect
+            | EffectId::TestEffect
             | EffectId::TextureFalling
-            | EffectId::Throwitem
-            | EffectId::Throwitem10
-            | EffectId::Throwitem2
-            | EffectId::Throwitem3
-            | EffectId::Throwitem4
-            | EffectId::Throwitem5
-            | EffectId::Throwitem6
-            | EffectId::Throwitem7
-            | EffectId::Throwitem8
-            | EffectId::Throwitem9
-            | EffectId::Thunderstorm2
-            | EffectId::Toprank
+            | EffectId::ThrowItem
+            | EffectId::ThrowItem10
+            | EffectId::ThrowItem2
+            | EffectId::ThrowItem3
+            | EffectId::ThrowItem4
+            | EffectId::ThrowItem5
+            | EffectId::ThrowItem6
+            | EffectId::ThrowItem7
+            | EffectId::ThrowItem8
+            | EffectId::ThrowItem9
+            | EffectId::ThunderStorm2
+            | EffectId::TopRank
             | EffectId::Torch
             | EffectId::TorchGreen
             | EffectId::TorchPurple
             | EffectId::TorchRed
             | EffectId::Tracking
-            | EffectId::Tripleaction
-            | EffectId::Tripleattack
-            | EffectId::Tripleattack2
-            | EffectId::Tripleattack3
-            | EffectId::Truesight
-            | EffectId::Turnundead
+            | EffectId::TripleAction
+            | EffectId::TripleAttack
+            | EffectId::TripleAttack2
+            | EffectId::TripleAttack3
+            | EffectId::TrueSight
+            | EffectId::TurnUndead
             | EffectId::Twilight1
             | EffectId::Twilight2
             | EffectId::Twilight3
             | EffectId::Typing
             | EffectId::Vallentine
             | EffectId::Vallentine2
-            | EffectId::Violentgale
+            | EffectId::ViolentGale
             | EffectId::Volcano
             | EffectId::Warp
-            | EffectId::Waterball
-            | EffectId::Waterball2
+            | EffectId::WaterBall
+            | EffectId::WaterBall2
             | EffectId::Waterfall
             | EffectId::Waterfall90
             | EffectId::WaterfallSmall
@@ -480,14 +480,14 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Yufitel2
             | EffectId::Yufitelhit
             | EffectId::Coin
-            | EffectId::Glasswall
-            | EffectId::Thunderstorm
+            | EffectId::GlassWall
+            | EffectId::ThunderStorm
             | EffectId::Aspersio
-            | EffectId::Stormgust
-            | EffectId::Cartrevolution
+            | EffectId::StormGust
+            | EffectId::CartRevolution
             | EffectId::PotionBerserk
             | EffectId::Providence
-            | EffectId::Glasswall2
+            | EffectId::GlassWall2
             | EffectId::Joblvup50
             | EffectId::Hapgyeok
             | EffectId::Bleeding
@@ -501,14 +501,14 @@ pub fn is_hybrid(id: EffectId) -> bool {
     matches!(
         id,
         EffectId::Coin
-            | EffectId::Glasswall
-            | EffectId::Thunderstorm
+            | EffectId::GlassWall
+            | EffectId::ThunderStorm
             | EffectId::Aspersio
-            | EffectId::Stormgust
-            | EffectId::Cartrevolution
+            | EffectId::StormGust
+            | EffectId::CartRevolution
             | EffectId::PotionBerserk
             | EffectId::Providence
-            | EffectId::Glasswall2
+            | EffectId::GlassWall2
             | EffectId::Joblvup50
             | EffectId::Hapgyeok
             | EffectId::Bleeding
@@ -528,35 +528,35 @@ pub fn is_noop_bucket(id: EffectId) -> bool {
             | EffectId::ArrowRed
             | EffectId::ArrowYellow
             | EffectId::Assumptio
-            | EffectId::AsurabodyMonster
-            | EffectId::Aurablade
-            | EffectId::Aurablade2
-            | EffectId::Beginasura
-            | EffectId::Beginasura1
-            | EffectId::Beginasura11
-            | EffectId::Beginasura2
-            | EffectId::Beginasura3
-            | EffectId::Beginasura4
-            | EffectId::Beginasura5
-            | EffectId::Beginasura6
-            | EffectId::Beginasura7
-            | EffectId::Beginspell2
-            | EffectId::Beginspell3
-            | EffectId::Beginspell4
-            | EffectId::Beginspell5
-            | EffectId::Beginspell6
-            | EffectId::Beginspell7
-            | EffectId::Beginspell8
-            | EffectId::Beginspellred
-            | EffectId::Beginspellwhite
-            | EffectId::BeginspellN
-            | EffectId::Blastmine
+            | EffectId::AsuraBodyMonster
+            | EffectId::AuraBlade
+            | EffectId::AuraBlade2
+            | EffectId::BeginAsura
+            | EffectId::BeginAsura1
+            | EffectId::BeginAsura11
+            | EffectId::BeginAsura2
+            | EffectId::BeginAsura3
+            | EffectId::BeginAsura4
+            | EffectId::BeginAsura5
+            | EffectId::BeginAsura6
+            | EffectId::BeginAsura7
+            | EffectId::BeginSpell2
+            | EffectId::BeginSpell3
+            | EffectId::BeginSpell4
+            | EffectId::BeginSpell5
+            | EffectId::BeginSpell6
+            | EffectId::BeginSpell7
+            | EffectId::BeginSpell8
+            | EffectId::BeginSpellRed
+            | EffectId::BeginSpellWhite
+            | EffectId::BeginSpellN
+            | EffectId::BlastMine
             | EffectId::BloodFly
-            | EffectId::Bluebody
+            | EffectId::BlueBody
             | EffectId::BlueHit
             | EffectId::Bunsinjyutsu
-            | EffectId::Castflower
-            | EffectId::Castspin
+            | EffectId::CastFlower
+            | EffectId::CastSpin
             | EffectId::CastMagicBlue
             | EffectId::CastMagicBlue2
             | EffectId::CastMagicRed
@@ -565,7 +565,7 @@ pub fn is_noop_bucket(id: EffectId) -> bool {
             | EffectId::CastMagicWhite2
             | EffectId::CastMagicYellow
             | EffectId::CastMagicYellow2
-            | EffectId::Chemicalbody
+            | EffectId::ChemicalBody
             | EffectId::Chookgi2
             | EffectId::Chookgi3
             | EffectId::Cloaking
@@ -581,104 +581,104 @@ pub fn is_noop_bucket(id: EffectId) -> bool {
             | EffectId::ColorRide
             | EffectId::ColorSword
             | EffectId::DaSpace
-            | EffectId::Decagilitybuf
-            | EffectId::Doublecastbody
+            | EffectId::DecAgilityBuf
+            | EffectId::DoubleCastBody
             | EffectId::EndureJing
             | EffectId::EndureShan
             | EffectId::EndureSou
             | EffectId::EndureZhan
-            | EffectId::Falconassault
-            | EffectId::Fastmove
+            | EffectId::FalconAssault
+            | EffectId::FastMove
             | EffectId::FileEffectBegin
             | EffectId::Flammule
-            | EffectId::Flowercast2
-            | EffectId::Flyup
+            | EffectId::FlowerCast2
+            | EffectId::FlyUp
             | EffectId::GetItem
-            | EffectId::Greenbody
-            | EffectId::Groundimage
-            | EffectId::Groundimage3
-            | EffectId::Groundimage5
-            | EffectId::Groundimage7
-            | EffectId::Groundimage9
+            | EffectId::GreenBody
+            | EffectId::GroundImage
+            | EffectId::GroundImage3
+            | EffectId::GroundImage5
+            | EffectId::GroundImage7
+            | EffectId::GroundImage9
             | EffectId::Heal
             | EffectId::Heal2
             | EffectId::Heal3
             | EffectId::Heal4
             | EffectId::Hiding
             | EffectId::Hit7
-            | EffectId::Hitbody
+            | EffectId::HitBody
             | EffectId::Kaahi
             | EffectId::Kaizel
-            | EffectId::Kickedbody
-            | EffectId::Lightblade
+            | EffectId::KickedBody
+            | EffectId::LightBlade
             | EffectId::LightBody
             | EffectId::LightHead1
             | EffectId::LightHead2
             | EffectId::LightHead3
             | EffectId::LightRide
-            | EffectId::LightRoleshield
+            | EffectId::LightRoleShield
             | EffectId::LightShield
             | EffectId::LightSword
-            | EffectId::Linklight
+            | EffectId::LinkLight
             | EffectId::MadnessBlue
             | EffectId::MadnessRed
-            | EffectId::Magiccrasher
-            | EffectId::Magiccrasher2
-            | EffectId::Makeblur3
-            | EffectId::Makeblur4
-            | EffectId::Makeblur5
+            | EffectId::MagicCrasher
+            | EffectId::MagicCrasher2
+            | EffectId::MakeBlur3
+            | EffectId::MakeBlur4
+            | EffectId::MakeBlur5
             | EffectId::Memorize
-            | EffectId::Mgattack1
+            | EffectId::MgAttack1
             | EffectId::MiniTetris
             | EffectId::MoveToSprite
             | EffectId::Night
             | EffectId::NpcStop2Del
-            | EffectId::Piercebody
-            | EffectId::Pinkbody
-            | EffectId::Pressedbody
+            | EffectId::PierceBody
+            | EffectId::PinkBody
+            | EffectId::PressedBody
             | EffectId::PrintFoot
             | EffectId::Process2Begin
             | EffectId::Process2End
-            | EffectId::Quakebody
-            | EffectId::Quakebody2
-            | EffectId::Quakebody3
-            | EffectId::Quakebody4
+            | EffectId::QuakeBody
+            | EffectId::QuakeBody2
+            | EffectId::QuakeBody3
+            | EffectId::QuakeBody4
             | EffectId::Rain
-            | EffectId::Readyportal
-            | EffectId::Redbody
-            | EffectId::Redlightbody
+            | EffectId::ReadyPortal
+            | EffectId::RedBody
+            | EffectId::RedLightBody
             | EffectId::RedHit
-            | EffectId::Reflectbody
+            | EffectId::ReflectBody
             | EffectId::RippleBlackk
             | EffectId::RipplePurple
             | EffectId::RippleRed
             | EffectId::RippleWhite
             | EffectId::RippleYellow
-            | EffectId::Rotateflower
+            | EffectId::RotateFlower
             | EffectId::Run
             | EffectId::ScreenQuake
             | EffectId::Shake
             | EffectId::Shrink
             | EffectId::Sight3
-            | EffectId::Soullight
-            | EffectId::Soullink
-            | EffectId::Spherewind3
+            | EffectId::SoulLight
+            | EffectId::SoulLink
+            | EffectId::SphereWind3
             | EffectId::StatusState
-            | EffectId::Stoprun
-            | EffectId::TalkFrostjoke
+            | EffectId::StopRun
+            | EffectId::TalkFrostJoke
             | EffectId::TalkScream
-            | EffectId::Teihit1reverse
-            | EffectId::Teihit2reverse
-            | EffectId::Teihit3reverse
+            | EffectId::TeiHit1Reverse
+            | EffectId::TeiHit2Reverse
+            | EffectId::TeiHit3Reverse
             | EffectId::Telekhit
             | EffectId::Teleportation
-            | EffectId::Testbodylight
+            | EffectId::TestBodyLight
             | EffectId::TestEffectBegin
-            | EffectId::Transbluebody
-            | EffectId::Undeadbody
-            | EffectId::UndeadbodyDel
-            | EffectId::Warpzone
-            | EffectId::Warpzone2
+            | EffectId::TransBlueBody
+            | EffectId::UndeadBody
+            | EffectId::UndeadBodyDel
+            | EffectId::WarpZone
+            | EffectId::WarpZone2
             | EffectId::ZoomIn
             | EffectId::ZoomOut
     )
@@ -711,14 +711,14 @@ mod tests {
     #[test]
     fn classifies_known_examples() {
         assert!(is_custom_bucket(EffectId::Warp));
-        assert!(is_custom_bucket(EffectId::Aciddemon));
-        assert!(is_custom_bucket(EffectId::Stormgust));
-        assert!(is_hybrid(EffectId::Stormgust));
+        assert!(is_custom_bucket(EffectId::AcidDemon));
+        assert!(is_custom_bucket(EffectId::StormGust));
+        assert!(is_hybrid(EffectId::StormGust));
         assert!(is_hybrid(EffectId::Coin));
         assert!(!is_hybrid(EffectId::Warp));
         assert!(is_noop_bucket(EffectId::Hiding));
-        assert!(is_noop_bucket(EffectId::Beginasura));
-        assert!(is_noop_bucket(EffectId::Warpzone));
+        assert!(is_noop_bucket(EffectId::BeginAsura));
+        assert!(is_noop_bucket(EffectId::WarpZone));
         assert!(!is_noop_bucket(EffectId::Warp));
         assert!(!is_custom_bucket(EffectId::Hiding));
     }

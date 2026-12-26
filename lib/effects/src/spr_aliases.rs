@@ -77,7 +77,7 @@ pub fn spr_def(id: EffectId) -> Option<SprDef> {
             .with_anim_speed(2.0)
             .one_shot()
             .with_action(1),
-        EffectId::Itemfast => SprDef::new(ragnarok_resources::sprite::effect::FAST)
+        EffectId::ItemFast => SprDef::new(ragnarok_resources::sprite::effect::FAST)
             .with_anim_speed(4.0)
             .one_shot(),
         EffectId::Blessing => SprDef::new(ragnarok_resources::sprite::effect::BLESSING).one_shot(),
@@ -89,7 +89,7 @@ pub fn spr_def(id: EffectId) -> Option<SprDef> {
             .with_anim_speed(12.0)
             .one_shot()
             .with_tint([1.0, 1.0, 1.0, 100.0 / 255.0]),
-        EffectId::Hamicastle => SprDef::new(ragnarok_resources::sprite::effect::CASTLING)
+        EffectId::HamiCastle => SprDef::new(ragnarok_resources::sprite::effect::CASTLING)
             .with_anim_speed(2.0)
             .one_shot()
             .no_depth(),
@@ -113,7 +113,7 @@ pub fn spr_def(id: EffectId) -> Option<SprDef> {
             .with_anim_speed(2.0)
             .one_shot()
             .no_depth(),
-        EffectId::Hamiblood => SprDef::new(ragnarok_resources::sprite::effect::BLOODLUST)
+        EffectId::HamiBlood => SprDef::new(ragnarok_resources::sprite::effect::BLOODLUST)
             .with_anim_speed(2.0)
             .one_shot()
             .no_depth(),
@@ -154,21 +154,21 @@ pub fn spr_def(id: EffectId) -> Option<SprDef> {
         EffectId::FlareS => SprDef::new(ragnarok_resources::sprite::item::FLARE_SPEAR)
             .with_anim_speed(2.0)
             .with_pos_y(-1.0),
-        EffectId::Rapidshower => SprDef::new(ragnarok_resources::sprite::effect::RAPID_SHOWER)
+        EffectId::RapidShower => SprDef::new(ragnarok_resources::sprite::effect::RAPID_SHOWER)
             .one_shot()
             .no_depth(),
-        EffectId::Magicalbullet => SprDef::new(ragnarok_resources::sprite::effect::MAGICAL_BULLET)
+        EffectId::MagicalBullet => SprDef::new(ragnarok_resources::sprite::effect::MAGICAL_BULLET)
             .with_anim_speed(2.0)
             .one_shot()
             .no_depth(),
-        EffectId::Spreadattack => SprDef::new(ragnarok_resources::sprite::effect::SPREAD_ATTACK)
+        EffectId::SpreadAttack => SprDef::new(ragnarok_resources::sprite::effect::SPREAD_ATTACK)
             .one_shot()
             .no_depth(),
         EffectId::Tracking => SprDef::new(ragnarok_resources::sprite::effect::TRACKING)
             .with_anim_speed(2.0)
             .one_shot()
             .no_depth(),
-        EffectId::Tripleaction => SprDef::new(ragnarok_resources::sprite::effect::TRIPLE_ACTION)
+        EffectId::TripleAction => SprDef::new(ragnarok_resources::sprite::effect::TRIPLE_ACTION)
             .with_anim_speed(2.0)
             .one_shot()
             .no_depth(),
@@ -190,11 +190,11 @@ pub fn spr_def(id: EffectId) -> Option<SprDef> {
         EffectId::PokValen => {
             SprDef::new(ragnarok_resources::sprite::effect::FIREWORK_VALENTINE).one_shot()
         }
-        EffectId::Poisonhit => SprDef::new(ragnarok_resources::sprite::effect::POISONHIT)
+        EffectId::PoisonHit => SprDef::new(ragnarok_resources::sprite::effect::POISONHIT)
             .with_size(1.5)
             .with_anim_speed(2.0)
             .one_shot(),
-        EffectId::Darkbreath => SprDef::new(ragnarok_resources::sprite::effect::DARKBREATH)
+        EffectId::DarkBreath => SprDef::new(ragnarok_resources::sprite::effect::DARKBREATH)
             .with_size(0.8)
             .with_anim_speed(1.0)
             .with_pos_y(-20.0)

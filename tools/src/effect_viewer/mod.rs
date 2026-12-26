@@ -992,7 +992,7 @@ impl App {
             let to = self
                 .trail_target_override
                 .unwrap_or_else(|| demo_trail_endpoints(world).1);
-            if effect_id == EffectId::Soulstrike {
+            if effect_id == EffectId::SoulStrike {
                 self.effect_queue
                     .spawn_trail_with_count(effect_id, world, to, self.demo_hit_count);
             } else {
@@ -1001,7 +1001,7 @@ impl App {
         } else if is_count_point_effect(effect_id) {
             self.effect_queue
                 .spawn_at_with_count(effect_id, world, self.demo_hit_count);
-        } else if effect_id == EffectId::Lockon {
+        } else if effect_id == EffectId::LockOn {
             // No entity table in the viewer; stand in a representative target
             // sprite footprint so the reticle scales to it (the in-game path
             // will pass the real target size).
@@ -1207,7 +1207,7 @@ impl App {
             let to = self
                 .trail_target_override
                 .unwrap_or_else(|| demo_trail_endpoints(origin).1);
-            if effect_id == EffectId::Soulstrike {
+            if effect_id == EffectId::SoulStrike {
                 self.effect_queue.spawn_trail_with_count(
                     effect_id,
                     origin,
@@ -1220,7 +1220,7 @@ impl App {
         } else if is_count_point_effect(effect_id) {
             self.effect_queue
                 .spawn_at_with_count(effect_id, [0.0, 0.0, 0.0], self.demo_hit_count);
-        } else if effect_id == EffectId::Lockon {
+        } else if effect_id == EffectId::LockOn {
             self.effect_queue
                 .spawn_at_with_size(effect_id, [0.0, 0.0, 0.0], DEMO_TARGET_SIZE);
         } else {

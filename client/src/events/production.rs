@@ -212,7 +212,7 @@ impl App {
                 self.add_msg_string_line(MSI_ITEM_REFINING_SUCCEESS, &[], CYAN);
             }
             1 => {
-                self.spawn_effect_on_player(EffectId::Refinefail);
+                self.spawn_effect_on_player(EffectId::RefineFail);
                 self.add_msg_string_line(MSI_ITEM_REFINING_FAIL, &[], CYAN);
             }
             _ => {}
@@ -267,7 +267,7 @@ impl App {
     pub(crate) fn handle_making_item_result(&mut self, result: i16) {
         self.spawn_effect_on_player(match result {
             0 => EffectId::Refineok,
-            1 => EffectId::Refinefail,
+            1 => EffectId::RefineFail,
             2 => EffectId::PharmacyOk,
             _ => EffectId::PharmacyFail,
         });

@@ -10,8 +10,8 @@ impl App {
             return;
         };
         let (color, effect) = match StatusTypes::try_from_value(var_id as usize) {
-            Ok(StatusTypes::Sp) => ([0.0, 0.0, 1.0], EffectId::Sptime),
-            _ => ([0.0, 1.0, 0.0], EffectId::Hptime),
+            Ok(StatusTypes::Sp) => ([0.0, 0.0, 1.0], EffectId::SpTime),
+            _ => ([0.0, 1.0, 0.0], EffectId::HpTime),
         };
         self.game
             .combat

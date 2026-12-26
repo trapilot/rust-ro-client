@@ -143,34 +143,34 @@ pub fn status_reaction(efst: ClientEffectIcon) -> Option<StatusReaction> {
     use ClientEffectIcon as I;
     use EffectId as E;
     let reaction = match efst {
-        I::Berserk => StatusReaction::aura(&[E::Redbody]),
-        I::Steelbody => StatusReaction::aura(&[E::Steelbody]),
-        I::Energycoat => StatusReaction::aura(&[E::Energycoat]),
+        I::Berserk => StatusReaction::aura(&[E::RedBody]),
+        I::SteelBody => StatusReaction::aura(&[E::SteelBody]),
+        I::EnergyCoat => StatusReaction::aura(&[E::EnergyCoat]),
         I::Assumptio => StatusReaction::aura(&[E::Assumptio]),
-        I::Propertyundead => StatusReaction::aura(&[E::Undeadbody]),
+        I::PropertyUndead => StatusReaction::aura(&[E::UndeadBody]),
         I::Lkconcentration => StatusReaction::aura(&[E::Lkconcentration]),
         I::NjBunsinjyutsu => StatusReaction::aura(&[E::Bunsinjyutsu]),
-        I::Twohandquicken | I::Onehandquicken => StatusReaction::aura(&[E::Twohandquicken]),
-        I::Spearquicken => StatusReaction::aura(&[E::Spearquicken]),
-        I::Overthrust | I::Overthrustmax => StatusReaction::aura(&[E::Makeblur]),
-        I::Magicpower => StatusReaction::aura(&[E::Lightblade]),
-        I::Aurablade => StatusReaction::aura(&[E::Aurablade2]),
-        I::Kaite => StatusReaction::aura(&[E::Reflectbody]),
-        I::Marionette | I::MarionetteMaster => StatusReaction::aura(&[E::Pinkbody]),
-        I::Soullink => StatusReaction::aura(&[E::Asurabody]).with_night_filter(),
-        I::Explosionspirits => StatusReaction::aura_with_count(
-            &[E::Gumgang, E::Makeblur],
+        I::TwoHandQuicken | I::OneHandQuicken => StatusReaction::aura(&[E::TwoHandQuicken]),
+        I::SpearQuicken => StatusReaction::aura(&[E::SpearQuicken]),
+        I::OverThrust | I::OverThrustMax => StatusReaction::aura(&[E::MakeBlur]),
+        I::MagicPower => StatusReaction::aura(&[E::LightBlade]),
+        I::AuraBlade => StatusReaction::aura(&[E::AuraBlade2]),
+        I::Kaite => StatusReaction::aura(&[E::ReflectBody]),
+        I::Marionette | I::MarionetteMaster => StatusReaction::aura(&[E::PinkBody]),
+        I::SoulLink => StatusReaction::aura(&[E::AsuraBody]).with_night_filter(),
+        I::ExplosionSpirits => StatusReaction::aura_with_count(
+            &[E::GumGang, E::MakeBlur],
             body_buff::BLUR_EXPLOSION_SPIRITS,
         ),
-        I::SgSunWarm => StatusReaction::aura(&[E::Doublegumgang, E::Redlightbody]),
-        I::Mindbreaker => StatusReaction::on_activate(&[E::Magiccrasher2]),
-        I::Ting => StatusReaction::on_activate(&[E::Quakebody]).with_sound(
+        I::SgSunWarm => StatusReaction::aura(&[E::DoubleGumGang, E::RedLightBody]),
+        I::MindBreaker => StatusReaction::on_activate(&[E::MagicCrasher2]),
+        I::Ting => StatusReaction::on_activate(&[E::QuakeBody]).with_sound(
             "effect\\t_벽튕김.wav",
             SfxPos::World,
             false,
         ),
-        I::Chasewalk2 => StatusReaction::sound("lava_golem_move.wav", SfxPos::Ui(0.0), true),
-        I::Run => StatusReaction::on_deactivate(&[E::Stopeffect]),
+        I::ChaseWalk2 => StatusReaction::sound("lava_golem_move.wav", SfxPos::Ui(0.0), true),
+        I::Run => StatusReaction::on_deactivate(&[E::StopEffect]),
         I::Illusion => StatusReaction::screen_ripple(),
         I::OnPushCart => StatusReaction::kind(StatusKind::PushCart),
         _ => return None,
@@ -211,7 +211,7 @@ pub fn reaction_for_efst(efst: i16) -> Option<StatusReaction> {
 pub fn status_reaction_by_efst(efst: i16) -> Option<StatusReaction> {
     use EffectId as E;
     match efst {
-        EFST_MOON => Some(StatusReaction::aura(&[E::Spherewind2])),
+        EFST_MOON => Some(StatusReaction::aura(&[E::SphereWind2])),
         EFST_DEVIL1 => Some(StatusReaction::kind(StatusKind::DevilBlind).with_sound(
             "effect\\_blind.wav",
             SfxPos::Ui(-100.0),
@@ -219,7 +219,7 @@ pub fn status_reaction_by_efst(efst: i16) -> Option<StatusReaction> {
         )),
         EFST_SKE => Some(StatusReaction::night_filter()),
         EFST_SG_MOON_WARM | EFST_SG_STAR_WARM => {
-            Some(StatusReaction::aura(&[E::Doublegumgang, E::Redlightbody]))
+            Some(StatusReaction::aura(&[E::DoubleGumGang, E::RedLightBody]))
         }
         _ => None,
     }
@@ -271,7 +271,7 @@ mod tests {
         use ClientEffectIcon as I;
 
         let from_opt3 = player_opt3_reaction(OPT3_MARIONETTE).unwrap().aura;
-        assert_eq!(from_opt3, &[EffectId::Pinkbody]);
+        assert_eq!(from_opt3, &[EffectId::PinkBody]);
         for icon in [I::Marionette, I::MarionetteMaster] {
             assert_eq!(status_reaction(icon).unwrap().aura, from_opt3);
         }
@@ -282,16 +282,16 @@ mod tests {
         use ClientEffectIcon as I;
         use EffectId as E;
 
-        let fury = status_reaction(I::Explosionspirits).unwrap();
-        assert_eq!(fury.aura, &[E::Gumgang, E::Makeblur]);
+        let fury = status_reaction(I::ExplosionSpirits).unwrap();
+        assert_eq!(fury.aura, &[E::GumGang, E::MakeBlur]);
         assert_eq!(fury.aura_count, Some(body_buff::BLUR_EXPLOSION_SPIRITS));
         assert_eq!(
             status_reaction_by_efst(EFST_MOON).unwrap().aura,
-            &[E::Spherewind2]
+            &[E::SphereWind2]
         );
         // The three warmth auras look the same, whichever heavenly body it is.
         let sun = status_reaction(I::SgSunWarm).unwrap().aura;
-        assert_eq!(sun, &[E::Doublegumgang, E::Redlightbody]);
+        assert_eq!(sun, &[E::DoubleGumGang, E::RedLightBody]);
         for efst in [EFST_SG_MOON_WARM, EFST_SG_STAR_WARM] {
             assert_eq!(status_reaction_by_efst(efst).unwrap().aura, sun);
         }
@@ -302,9 +302,9 @@ mod tests {
     fn only_ske_and_soul_link_darken_the_world() {
         use ClientEffectIcon as I;
 
-        let soullink = status_reaction(I::Soullink).unwrap();
+        let soullink = status_reaction(I::SoulLink).unwrap();
         assert!(soullink.night_filter);
-        assert_eq!(soullink.aura, &[EffectId::Asurabody]);
+        assert_eq!(soullink.aura, &[EffectId::AsuraBody]);
 
         let ske = status_reaction_by_efst(EFST_SKE).unwrap();
         assert!(ske.night_filter);
@@ -323,7 +323,7 @@ mod tests {
         assert!(illusion.aura.is_empty());
         assert!(!illusion.night_filter);
 
-        assert!(!status_reaction(I::Soullink).unwrap().screen_ripple);
+        assert!(!status_reaction(I::SoulLink).unwrap().screen_ripple);
     }
 
     #[test]
@@ -331,14 +331,14 @@ mod tests {
         use ClientEffectIcon as I;
 
         let persistent: &[(I, &[EffectId])] = &[
-            (I::Berserk, &[EffectId::Redbody]),
-            (I::Steelbody, &[EffectId::Steelbody]),
-            (I::Overthrust, &[EffectId::Makeblur]),
-            (I::Spearquicken, &[EffectId::Spearquicken]),
-            (I::Onehandquicken, &[EffectId::Twohandquicken]),
-            (I::Twohandquicken, &[EffectId::Twohandquicken]),
-            (I::Magicpower, &[EffectId::Lightblade]),
-            (I::Soullink, &[EffectId::Asurabody]),
+            (I::Berserk, &[EffectId::RedBody]),
+            (I::SteelBody, &[EffectId::SteelBody]),
+            (I::OverThrust, &[EffectId::MakeBlur]),
+            (I::SpearQuicken, &[EffectId::SpearQuicken]),
+            (I::OneHandQuicken, &[EffectId::TwoHandQuicken]),
+            (I::TwoHandQuicken, &[EffectId::TwoHandQuicken]),
+            (I::MagicPower, &[EffectId::LightBlade]),
+            (I::SoulLink, &[EffectId::AsuraBody]),
         ];
         for &(efst, aura) in persistent {
             assert_eq!(status_reaction(efst).unwrap().aura, aura);
@@ -346,18 +346,18 @@ mod tests {
 
         // Split buffs keep only the persistent half; the burst is a one-shot at cast.
         assert_eq!(
-            status_reaction(I::Aurablade).unwrap().aura,
-            &[EffectId::Aurablade2]
+            status_reaction(I::AuraBlade).unwrap().aura,
+            &[EffectId::AuraBlade2]
         );
         assert_eq!(
             status_reaction(I::SgSunWarm).unwrap().aura,
-            &[EffectId::Doublegumgang, EffectId::Redlightbody]
+            &[EffectId::DoubleGumGang, EffectId::RedLightBody]
         );
 
         // One-shot-at-cast buffs (icon persists, no world aura): no reaction here.
         for efst in [
-            I::Autoguard,
-            I::Reflectshield,
+            I::AutoGuard,
+            I::ReflectShield,
             I::Defender,
             I::CrShrink,
             I::Adrenaline,
@@ -377,15 +377,15 @@ mod tests {
 
         assert_eq!(
             persistent_aura(I::Berserk.value() as i16),
-            Some((&[EffectId::Redbody][..], None))
+            Some((&[EffectId::RedBody][..], None))
         );
         assert_eq!(
-            persistent_aura(I::Twohandquicken.value() as i16),
-            Some((&[EffectId::Twohandquicken][..], None))
+            persistent_aura(I::TwoHandQuicken.value() as i16),
+            Some((&[EffectId::TwoHandQuicken][..], None))
         );
         assert_eq!(
             persistent_aura(EFST_MOON),
-            Some((&[EffectId::Spherewind2][..], None))
+            Some((&[EffectId::SphereWind2][..], None))
         );
         assert_eq!(persistent_aura(EFST_SKE), None);
         assert_eq!(persistent_aura(I::Adrenaline.value() as i16), None);
@@ -395,16 +395,16 @@ mod tests {
     fn transition_bursts_and_subsystems_are_declared_not_auras() {
         use ClientEffectIcon as I;
 
-        let mindbreaker = status_reaction(I::Mindbreaker).unwrap();
-        assert_eq!(mindbreaker.on_activate, &[EffectId::Magiccrasher2]);
+        let mindbreaker = status_reaction(I::MindBreaker).unwrap();
+        assert_eq!(mindbreaker.on_activate, &[EffectId::MagicCrasher2]);
         assert!(mindbreaker.aura.is_empty());
 
         assert_eq!(
             status_reaction(I::Ting).unwrap().on_activate,
-            &[EffectId::Quakebody]
+            &[EffectId::QuakeBody]
         );
         assert_eq!(
-            status_reaction(I::Chasewalk2).unwrap().on_activate_sound,
+            status_reaction(I::ChaseWalk2).unwrap().on_activate_sound,
             Some(StatusSound {
                 wave: "lava_golem_move.wav",
                 pos: SfxPos::Ui(0.0),
@@ -419,7 +419,7 @@ mod tests {
         );
         assert_eq!(
             status_reaction(I::Run).unwrap().on_deactivate,
-            &[EffectId::Stopeffect]
+            &[EffectId::StopEffect]
         );
         assert_eq!(
             status_reaction(I::OnPushCart).unwrap().kind,

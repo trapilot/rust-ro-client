@@ -93,15 +93,15 @@ pub const TOTAL_DURATION_MS: u32 = (MAX_TOTAL_FRAMES / FPS * 1000.0) as u32;
 pub fn projectile_flight(id: EffectId) -> crate::effect_queue::ProjectileFlight {
     use crate::effect_queue::ProjectileFlight;
     let p = match id {
-        EffectId::Throwitem => THROW_BOTTLES,
-        EffectId::Throwitem2 => THROW_ITEM2,
-        EffectId::Throwitem3 => THROW_STONE,
-        EffectId::Throwitem4 => THROW_MOLOTOV,
-        EffectId::Throwitem5 => THROW_ITEM4,
-        EffectId::Throwitem6 => THROW_ITEM6,
-        EffectId::Throwitem7 => THROW_ITEM7,
-        EffectId::Throwitem8 => THROW_ITEM8,
-        EffectId::Throwitem9 => THROW_ITEM9,
+        EffectId::ThrowItem => THROW_BOTTLES,
+        EffectId::ThrowItem2 => THROW_ITEM2,
+        EffectId::ThrowItem3 => THROW_STONE,
+        EffectId::ThrowItem4 => THROW_MOLOTOV,
+        EffectId::ThrowItem5 => THROW_ITEM4,
+        EffectId::ThrowItem6 => THROW_ITEM6,
+        EffectId::ThrowItem7 => THROW_ITEM7,
+        EffectId::ThrowItem8 => THROW_ITEM8,
+        EffectId::ThrowItem9 => THROW_ITEM9,
         _ => THROW_COIN,
     };
     match p.fixed_step {
@@ -517,17 +517,17 @@ mod tests {
         use crate::effect_queue::ProjectileFlight;
         // Stone is a fixed-step variant → ConstantSpeed (reach scales with range).
         assert!(matches!(
-            projectile_flight(EffectId::Throwitem3),
+            projectile_flight(EffectId::ThrowItem3),
             ProjectileFlight::ConstantSpeed { units_per_frame, .. } if (units_per_frame - 2.0).abs() < 1e-6
         ));
         // Venom Knife / coin throws use the coin step (3.0).
         assert!(matches!(
-            projectile_flight(EffectId::Throwitem6),
+            projectile_flight(EffectId::ThrowItem6),
             ProjectileFlight::ConstantSpeed { units_per_frame, .. } if (units_per_frame - 3.0).abs() < 1e-6
         ));
         // The default bottle arc reaches in a fixed frame count.
         assert!(matches!(
-            projectile_flight(EffectId::Throwitem),
+            projectile_flight(EffectId::ThrowItem),
             ProjectileFlight::FixedFrames(_)
         ));
     }

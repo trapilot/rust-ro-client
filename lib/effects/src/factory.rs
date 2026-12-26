@@ -15,15 +15,15 @@ pub fn make_effect(
     Some(match id {
         EffectId::Warp => Box::new(effects::warp::WarpEffect::new(anchor.point())),
         EffectId::Bash => Box::new(effects::bash::BashEffect::new(anchor.point())),
-        EffectId::Hasteup => Box::new(effects::hasteup::HasteUpEffect::new(anchor.point())),
+        EffectId::HasteUp => Box::new(effects::hasteup::HasteUpEffect::new(anchor.point())),
         EffectId::Flasher => Box::new(effects::flasher::FlasherEffect::new(anchor.point())),
         EffectId::Blessing => Box::new(effects::blessing::BlessingEffect::new(anchor.point())),
         EffectId::Endure => Box::new(effects::endure::EndureEffect::new(anchor.point())),
         EffectId::Enhance => Box::new(effects::enhance::EnhanceEffect::new(anchor.point())),
         EffectId::Entry => Box::new(effects::entry::EntryEffect::new(anchor.point())),
         EffectId::Exit => Box::new(effects::exit::ExitEffect::new(anchor.point())),
-        EffectId::Glasswall => Box::new(effects::glasswall::GlasswallEffect::new(anchor.point())),
-        EffectId::Healsp => Box::new(effects::healsp::HealSpEffect::new(anchor.point())),
+        EffectId::GlassWall => Box::new(effects::glasswall::GlasswallEffect::new(anchor.point())),
+        EffectId::HealSp => Box::new(effects::healsp::HealSpEffect::new(anchor.point())),
         EffectId::Guard => Box::new(effects::guard::GuardEffect::new(
             anchor.point(),
             effects::guard::GUARD,
@@ -45,7 +45,7 @@ pub fn make_effect(
             anchor.point(),
             effects::portal2::PORTAL3,
         )),
-        EffectId::Readyportal2 => {
+        EffectId::ReadyPortal2 => {
             Box::new(effects::portal2::ReadyPortal2Effect::new(anchor.point()))
         }
         EffectId::Portal4 => Box::new(effects::portal_wind::PortalWindEffect::new(
@@ -67,71 +67,71 @@ pub fn make_effect(
             };
             Box::new(pw::PortalWindEffect::new(anchor.point(), cfg))
         }
-        EffectId::Halfsphere => Box::new(effects::attack_energy::HalfSphereEffect::new(
+        EffectId::HalfSphere => Box::new(effects::attack_energy::HalfSphereEffect::new(
             anchor.point(),
         )),
-        EffectId::Attackenergy => Box::new(effects::attack_energy::AttackEnergyEffect::new(
+        EffectId::AttackEnergy => Box::new(effects::attack_energy::AttackEnergyEffect::new(
             anchor.point(),
         )),
-        EffectId::Attackenergy2 => Box::new(effects::attack_energy::AttackEnergy2Effect::new(
+        EffectId::AttackEnergy2 => Box::new(effects::attack_energy::AttackEnergy2Effect::new(
             anchor.point(),
         )),
         EffectId::BigPortal => Box::new(effects::big_portal::BigPortalEffect::new(anchor.point())),
         EffectId::BigPortal2 => Box::new(effects::big_portal::BigPortalEffect::new_persistent(
             anchor.point(),
         )),
-        EffectId::Stormkick => Box::new(effects::storm_kick::StormKickEffect::new(
+        EffectId::StormKick => Box::new(effects::storm_kick::StormKickEffect::new(
             anchor.point(),
             effects::storm_kick::STORMKICK0,
         )),
-        EffectId::Stormkick1 => Box::new(effects::storm_kick::StormKickEffect::new(
+        EffectId::StormKick1 => Box::new(effects::storm_kick::StormKickEffect::new(
             anchor.point(),
             effects::storm_kick::STORMKICK1,
         )),
-        EffectId::Stormkick2 => Box::new(effects::storm_kick::StormKickEffect::new(
+        EffectId::StormKick2 => Box::new(effects::storm_kick::StormKickEffect::new(
             anchor.point(),
             effects::storm_kick::STORMKICK2,
         )),
-        EffectId::Stormkick3 => Box::new(effects::storm_kick::StormKickEffect::new(
+        EffectId::StormKick3 => Box::new(effects::storm_kick::StormKickEffect::new(
             anchor.point(),
             effects::storm_kick::STORMKICK3,
         )),
-        EffectId::Stormkick6 => Box::new(effects::storm_kick::StormKickEffect::new(
+        EffectId::StormKick6 => Box::new(effects::storm_kick::StormKickEffect::new(
             anchor.point(),
             effects::storm_kick::STORMKICK6,
         )),
-        EffectId::Stormkick7 => Box::new(effects::storm_kick::StormKickEffect::new(
+        EffectId::StormKick7 => Box::new(effects::storm_kick::StormKickEffect::new(
             anchor.point(),
             effects::storm_kick::STORMKICK7,
         )),
-        EffectId::Stormkick4 | EffectId::Stormkick5 => Box::new(
+        EffectId::StormKick4 | EffectId::StormKick5 => Box::new(
             effects::peong_up::PeongUpEffect::new(anchor.point(), effects::peong_up::PEONGUP),
         ),
         EffectId::Peong => Box::new(effects::peong::PeongEffect::new(anchor.point())),
-        EffectId::Heartcasting => Box::new(effects::heartcasting::HeartcastingEffect::new(
+        EffectId::HeartCasting => Box::new(effects::heartcasting::HeartcastingEffect::new(
             anchor.point(),
         )),
 
-        EffectId::Colorpaper => {
+        EffectId::ColorPaper => {
             Box::new(effects::colorpaper::ColorpaperEffect::new(anchor.point()))
         }
 
         EffectId::Gravitation => {
             Box::new(effects::gravitation::GravitationEffect::new(anchor.point()))
         }
-        EffectId::Readyportal => Box::new(effects::ready_portal::ReadyPortalEffect::new(
+        EffectId::ReadyPortal => Box::new(effects::ready_portal::ReadyPortalEffect::new(
             anchor.point(),
         )),
         EffectId::Teleportation => Box::new(effects::teleportation::TeleportationEffect::new(
             anchor.point(),
         )),
-        EffectId::Spraypond => Box::new(effects::spraypond::SpraypondEffect::new(anchor.point())),
-        EffectId::Firearrow => Box::new(effects::magic_bolt::MagicBoltEffect::new(
+        EffectId::SprayPond => Box::new(effects::spraypond::SpraypondEffect::new(anchor.point())),
+        EffectId::FireArrow => Box::new(effects::magic_bolt::MagicBoltEffect::new(
             anchor.point(),
             hit_count.unwrap_or(1),
             effects::magic_bolt::FIRE_ARROW,
         )),
-        EffectId::Fireball => {
+        EffectId::FireBall => {
             let (from, to) = anchor.trail();
             Box::new(effects::fireball::FireballEffect::new(from, to))
         }
@@ -139,8 +139,8 @@ pub fn make_effect(
             let (from, to) = anchor.trail();
             Box::new(effects::yupitel::YupitelEffect::new(from, to))
         }
-        EffectId::Blitzbeat => Box::new(effects::blitzbeat::BlitzbeatEffect::new(anchor.point())),
-        EffectId::Waterball => Box::new(effects::waterball::WaterballEffect::new(anchor.point())),
+        EffectId::BlitzBeat => Box::new(effects::blitzbeat::BlitzbeatEffect::new(anchor.point())),
+        EffectId::WaterBall => Box::new(effects::waterball::WaterballEffect::new(anchor.point())),
         EffectId::Waterfall => Box::new(effects::waterfall::WaterfallEffect::new(
             anchor.point(),
             effects::waterfall::WATERFALL,
@@ -174,14 +174,14 @@ pub fn make_effect(
             effects::waterfall::WATERFALL_SMALL_T2_90,
         )),
 
-        EffectId::Bluefall
-        | EffectId::Bluefall90
-        | EffectId::Fastbluefall
-        | EffectId::Fastbluefall90 => {
+        EffectId::BlueFall
+        | EffectId::BlueFall90
+        | EffectId::FastBlueFall
+        | EffectId::FastBlueFall90 => {
             let params = match id {
-                EffectId::Bluefall => effects::waterfall::BLUEFALL,
-                EffectId::Bluefall90 => effects::waterfall::BLUEFALL_90,
-                EffectId::Fastbluefall => effects::waterfall::FASTBLUEFALL,
+                EffectId::BlueFall => effects::waterfall::BLUEFALL,
+                EffectId::BlueFall90 => effects::waterfall::BLUEFALL_90,
+                EffectId::FastBlueFall => effects::waterfall::FASTBLUEFALL,
                 _ => effects::waterfall::FASTBLUEFALL_90,
             };
             Box::new(effects::waterfall::WaterfallEffect::new(
@@ -222,29 +222,29 @@ pub fn make_effect(
             anchor.point(),
             effects::cloud::CLOUD8,
         )),
-        EffectId::Fireivy => {
+        EffectId::FireIvy => {
             let (from, to) = anchor.trail();
             Box::new(effects::fireivy::FireivyEffect::new(from, to))
         }
         EffectId::Detecting => Box::new(effects::detecting::DetectingEffect::new(anchor.point())),
-        EffectId::Toprank => Box::new(effects::toprank::ToprankEffect::new(
+        EffectId::TopRank => Box::new(effects::toprank::ToprankEffect::new(
             anchor.point(),
             hit_count.unwrap_or(1),
         )),
-        EffectId::Lockon => Box::new(effects::lockon::LockonEffect::new(
+        EffectId::LockOn => Box::new(effects::lockon::LockonEffect::new(
             anchor.point(),
             target_size,
         )),
         EffectId::Party => Box::new(effects::party::PartyEffect::new(anchor.point())),
-        EffectId::Curseattack => {
+        EffectId::CurseAttack => {
             Box::new(effects::curseattack::CurseattackEffect::new(anchor.point()))
         }
-        EffectId::Napalmbeat => {
+        EffectId::NapalmBeat => {
             Box::new(effects::napalmbeat::NapalmBeatEffect::new(anchor.point()))
         }
-        EffectId::Sandwind => Box::new(effects::sandwind::SandwindEffect::new(anchor.point())),
+        EffectId::SandWind => Box::new(effects::sandwind::SandwindEffect::new(anchor.point())),
 
-        EffectId::Heavensdrive => Box::new(effects::heavensdrive::HeavensDriveEffect::new(
+        EffectId::HeavensDrive => Box::new(effects::heavensdrive::HeavensDriveEffect::new(
             anchor.point(),
         )),
         EffectId::Bottom => Box::new(effects::bottom_box::BottomBoxEffect::bottom(anchor.point())),
@@ -252,15 +252,15 @@ pub fn make_effect(
             anchor.point(),
         )),
         EffectId::Cone => Box::new(effects::cone::ConeEffect::new(anchor.point())),
-        EffectId::Flowercast => {
+        EffectId::FlowerCast => {
             Box::new(effects::flowercast::FlowerCastEffect::new(anchor.point()))
         }
 
-        EffectId::Twohandquicken => Box::new(
+        EffectId::TwoHandQuicken => Box::new(
             effects::body_buff::BodyBuffEffect::new(effects::body_buff::TWOHAND_QUICKEN)
                 .with_life_ms(duration_ms),
         ),
-        EffectId::Spearquicken => Box::new(
+        EffectId::SpearQuicken => Box::new(
             effects::body_buff::BodyBuffEffect::new(effects::body_buff::SPEAR_QUICKEN)
                 .with_life_ms(duration_ms),
         ),
@@ -272,94 +272,94 @@ pub fn make_effect(
             effects::body_buff::BodyBuffEffect::new(effects::body_buff::BUNSINJYUTSU)
                 .with_life_ms(duration_ms),
         ),
-        EffectId::Energycoat => Box::new(
+        EffectId::EnergyCoat => Box::new(
             effects::body_buff::BodyBuffEffect::new(effects::body_buff::ENERGY_COAT)
                 .with_life_ms(duration_ms),
         ),
-        EffectId::Makeblur => Box::new(
+        EffectId::MakeBlur => Box::new(
             effects::body_buff::BodyBuffEffect::new(effects::body_buff::blur_params(hit_count))
                 .with_life_ms(duration_ms),
         ),
 
-        EffectId::Quakebody => Box::new(effects::quakebody::QuakeBodyEffect::new(
+        EffectId::QuakeBody => Box::new(effects::quakebody::QuakeBodyEffect::new(
             effects::quakebody::QUAKEBODY,
         )),
-        EffectId::Quakebody2 => Box::new(effects::quakebody::QuakeBodyEffect::new(
+        EffectId::QuakeBody2 => Box::new(effects::quakebody::QuakeBodyEffect::new(
             effects::quakebody::QUAKEBODY2,
         )),
-        EffectId::Quakebody3 => Box::new(effects::quakebody::QuakeBodyEffect::new(
+        EffectId::QuakeBody3 => Box::new(effects::quakebody::QuakeBodyEffect::new(
             effects::quakebody::QUAKEBODY3,
         )),
-        EffectId::Quakebody4 => Box::new(effects::quakebody::QuakeBodyEffect::new(
+        EffectId::QuakeBody4 => Box::new(effects::quakebody::QuakeBodyEffect::new(
             effects::quakebody::QUAKEBODY4,
         )),
 
-        EffectId::Giantbody => Box::new(effects::body_scale::BodyScaleEffect::giant_ramped()),
-        EffectId::Giantbody2 => Box::new(effects::body_scale::BodyScaleEffect::giant_instant()),
-        EffectId::Babybody => Box::new(effects::body_scale::BodyScaleEffect::baby_ramped()),
-        EffectId::Babybody2 => Box::new(effects::body_scale::BodyScaleEffect::baby_instant()),
-        EffectId::BabybodyBack => Box::new(effects::body_scale::BodyScaleEffect::baby_back()),
+        EffectId::GiantBody => Box::new(effects::body_scale::BodyScaleEffect::giant_ramped()),
+        EffectId::GiantBody2 => Box::new(effects::body_scale::BodyScaleEffect::giant_instant()),
+        EffectId::BabyBody => Box::new(effects::body_scale::BodyScaleEffect::baby_ramped()),
+        EffectId::BabyBody2 => Box::new(effects::body_scale::BodyScaleEffect::baby_instant()),
+        EffectId::BabyBodyBack => Box::new(effects::body_scale::BodyScaleEffect::baby_back()),
 
-        EffectId::Jumpkick => Box::new(effects::jumpkick::JumpkickEffect::new()),
-        EffectId::Jumpbody => Box::new(effects::jumpbody::JumpBodyEffect::high()),
-        EffectId::Landbody => Box::new(effects::jumpbody::JumpBodyEffect::land()),
-        EffectId::Spinedbody => Box::new(effects::spinedbody::SpinedBodyEffect::spinedbody()),
-        EffectId::Spinedbody2 => Box::new(effects::spinedbody::SpinedBodyEffect::spinedbody2()),
+        EffectId::JumpKick => Box::new(effects::jumpkick::JumpkickEffect::new()),
+        EffectId::JumpBody => Box::new(effects::jumpbody::JumpBodyEffect::high()),
+        EffectId::LandBody => Box::new(effects::jumpbody::JumpBodyEffect::land()),
+        EffectId::SpinedBody => Box::new(effects::spinedbody::SpinedBodyEffect::spinedbody()),
+        EffectId::SpinedBody2 => Box::new(effects::spinedbody::SpinedBodyEffect::spinedbody2()),
 
-        EffectId::Redbody => Box::new(
+        EffectId::RedBody => Box::new(
             effects::body_tint::BodyTintEffect::new(effects::body_tint::REDBODY)
                 .with_life_ms(duration_ms),
         ),
-        EffectId::Transbluebody => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::TransBlueBody => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::TRANSBLUEBODY,
         )),
-        EffectId::Pinkbody => Box::new(
+        EffectId::PinkBody => Box::new(
             effects::body_tint::BodyTintEffect::new(effects::body_tint::PINKBODY)
                 .with_life_ms(duration_ms),
         ),
-        EffectId::Linklight => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::LinkLight => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::LINKLIGHT,
         )),
-        EffectId::Magiccrasher => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::MagicCrasher => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::MAGICCRASHER,
         )),
-        EffectId::Magiccrasher2 => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::MagicCrasher2 => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::MAGICCRASHER2,
         )),
-        EffectId::Hitbody => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::HitBody => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::HITBODY,
         )),
-        EffectId::Falconassault => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::FalconAssault => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::FALCONASSAULT,
         )),
 
-        EffectId::Chemicalbody => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::ChemicalBody => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::CHEMICALBODY,
         )),
-        EffectId::Piercebody => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::PierceBody => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::PIERCEBODY,
         )),
         EffectId::Memorize => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::MEMORIZE,
         )),
-        EffectId::Doublecastbody => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::DoubleCastBody => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::DOUBLECASTBODY,
         )),
-        EffectId::Greenbody => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::GreenBody => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::GREENBODY,
         )),
         EffectId::Shrink => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::SHRINK,
         )),
-        EffectId::Rejectsword => Box::new(
+        EffectId::RejectSword => Box::new(
             effects::body_tint::BodyTintEffect::new(effects::body_tint::REJECTSWORD)
                 .with_str_overlay("sword"),
         ),
 
-        EffectId::Bluebody => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::BlueBody => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::BLUEBODY,
         )),
-        EffectId::Redlightbody => Box::new(effects::body_tint::BodyTintEffect::new(
+        EffectId::RedLightBody => Box::new(effects::body_tint::BodyTintEffect::new(
             effects::body_tint::REDLIGHTBODY,
         )),
         EffectId::RedHit => Box::new(effects::body_tint::BodyTintEffect::new(
@@ -376,20 +376,20 @@ pub fn make_effect(
             effects::body_tint::MADNESSRED,
         )),
 
-        EffectId::Pressedbody => Box::new(effects::squarebody::SquareBodyEffect::pressed()),
-        EffectId::Kickedbody => Box::new(effects::squarebody::SquareBodyEffect::kicked()),
+        EffectId::PressedBody => Box::new(effects::squarebody::SquareBodyEffect::pressed()),
+        EffectId::KickedBody => Box::new(effects::squarebody::SquareBodyEffect::kicked()),
 
-        EffectId::Reflectbody => Box::new(effects::multibody::MultiBodyEffect::new(
+        EffectId::ReflectBody => Box::new(effects::multibody::MultiBodyEffect::new(
             effects::multibody::REFLECTBODY,
         )),
         EffectId::Assumptio => Box::new(
             effects::multibody::MultiBodyEffect::new(effects::multibody::ASSUMPTIO)
                 .with_life_ms(duration_ms),
         ),
-        EffectId::Lightblade => Box::new(effects::multibody::MultiBodyEffect::new(
+        EffectId::LightBlade => Box::new(effects::multibody::MultiBodyEffect::new(
             effects::multibody::LIGHTBLADE,
         )),
-        EffectId::Aurablade2 => Box::new(
+        EffectId::AuraBlade2 => Box::new(
             effects::multibody::MultiBodyEffect::new(effects::multibody::LIGHTSWORD)
                 .with_life_ms(duration_ms),
         ),
@@ -397,43 +397,43 @@ pub fn make_effect(
             effects::multibody::MultiBodyEffect::new(effects::multibody::LIGHTSWORD)
                 .with_life_ms(duration_ms),
         ),
-        EffectId::Undeadbody => Box::new(
+        EffectId::UndeadBody => Box::new(
             effects::multibody::MultiBodyEffect::new(effects::multibody::UNDEADBODY)
                 .with_life_ms(duration_ms),
         ),
 
-        EffectId::Asurabody => Box::new(effects::asurabody::AsuraBodyEffect::new()),
+        EffectId::AsuraBody => Box::new(effects::asurabody::AsuraBodyEffect::new()),
         EffectId::TaeReady => Box::new(effects::taeready::TaeReadyEffect::new()),
-        EffectId::Ef4waybody => Box::new(effects::ef4waybody::Ef4wayBodyEffect::new()),
+        EffectId::Ef4WayBody => Box::new(effects::ef4waybody::Ef4wayBodyEffect::new()),
 
-        EffectId::Aciddemon => Box::new(effects::aciddemon::AcidDemonEffect::new(anchor.point())),
+        EffectId::AcidDemon => Box::new(effects::aciddemon::AcidDemonEffect::new(anchor.point())),
         EffectId::Rainbow => Box::new(effects::rainbow::RainbowEffect::new(anchor.point())),
         EffectId::Agiup => Box::new(effects::agiup::AgiUpEffect::new(anchor.point())),
-        EffectId::Lightsphere => Box::new(effects::light_sphere::LightSphereEffect::new(
+        EffectId::LightSphere => Box::new(effects::light_sphere::LightSphereEffect::new(
             anchor.point(),
         )),
-        EffectId::Lightsphere2 => Box::new(
+        EffectId::LightSphere2 => Box::new(
             effects::light_sphere::LightSphereEffect::new_persistent(anchor.point()),
         ),
 
-        EffectId::Linelink => Box::new(effects::linelink::LinelinkEffect::new(
+        EffectId::LineLink => Box::new(effects::linelink::LinelinkEffect::new(
             anchor,
             &effects::linelink::LINELINK,
         )),
-        EffectId::Linelink2 => Box::new(effects::linelink::LinelinkEffect::new(
+        EffectId::LineLink2 => Box::new(effects::linelink::LinelinkEffect::new(
             anchor,
             &effects::linelink::LINELINK2,
         )),
-        EffectId::Linelink3 => Box::new(effects::linelink::LinelinkEffect::new(
+        EffectId::LineLink3 => Box::new(effects::linelink::LinelinkEffect::new(
             anchor,
             &effects::linelink::LINELINK3,
         )),
 
-        EffectId::MapMagiczone => Box::new(effects::mapzone::MapZoneEffect::new(
+        EffectId::MapMagicZone => Box::new(effects::mapzone::MapZoneEffect::new(
             anchor.point(),
             effects::mapzone::MAP_MAGICZONE,
         )),
-        EffectId::MapMagiczone2 => Box::new(effects::mapzone::MapZoneEffect::new(
+        EffectId::MapMagicZone2 => Box::new(effects::mapzone::MapZoneEffect::new(
             anchor.point(),
             effects::mapzone::MAP_MAGICZONE2,
         )),
@@ -473,19 +473,19 @@ pub fn make_effect(
             Box::new(effects::foot::FootEffect::new(from, to, params))
         }
 
-        EffectId::Teihit1 => Box::new(effects::teihit::TeihitEffect::new(
+        EffectId::TeiHit1 => Box::new(effects::teihit::TeihitEffect::new(
             anchor.point(),
             effects::teihit::TEIHIT1,
         )),
-        EffectId::Teihit1x => Box::new(effects::teihit::TeihitEffect::new(
+        EffectId::TeiHit1x => Box::new(effects::teihit::TeihitEffect::new(
             anchor.point(),
             effects::teihit::TEIHIT1X,
         )),
-        EffectId::Teihit3 => Box::new(effects::teihit::TeihitEffect::new(
+        EffectId::TeiHit3 => Box::new(effects::teihit::TeihitEffect::new(
             anchor.point(),
             effects::teihit::TEIHIT3,
         )),
-        EffectId::Teihit2 => {
+        EffectId::TeiHit2 => {
             let (from, to) = anchor.trail();
             Box::new(effects::teihit::TeiHit2Effect::new(
                 from,
@@ -493,7 +493,7 @@ pub fn make_effect(
                 effects::teihit::TEIHIT2,
             ))
         }
-        EffectId::Backstap => {
+        EffectId::BackStap => {
             let (from, to) = anchor.trail();
             Box::new(effects::teihit::TeiHit2Effect::new(
                 from,
@@ -502,11 +502,11 @@ pub fn make_effect(
             ))
         }
 
-        EffectId::Hptime => Box::new(effects::particle_up::ParticleUpEffect::new(
+        EffectId::HpTime => Box::new(effects::particle_up::ParticleUpEffect::new(
             anchor.point(),
             effects::particle_up::HPTIME,
         )),
-        EffectId::Sptime => Box::new(effects::particle_up::ParticleUpEffect::new(
+        EffectId::SpTime => Box::new(effects::particle_up::ParticleUpEffect::new(
             anchor.point(),
             effects::particle_up::SPTIME,
         )),
@@ -522,73 +522,73 @@ pub fn make_effect(
             anchor.point(),
             effects::particle_up::SMAREADY,
         )),
-        EffectId::Sprinklesand => Box::new(effects::particle_up::ParticleUpEffect::new(
+        EffectId::SprinkleSand => Box::new(effects::particle_up::ParticleUpEffect::new(
             anchor.point(),
             effects::particle_up::SPRINKLESAND,
         )),
 
-        EffectId::Hittexture => Box::new(effects::effect_texture::EffectTextureEffect::new(
+        EffectId::HitTexture => Box::new(effects::effect_texture::EffectTextureEffect::new(
             anchor.point(),
             effects::effect_texture::HITTEXTURE,
         )),
 
-        EffectId::Tarotcard1 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard1 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(0),
         )),
-        EffectId::Tarotcard2 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard2 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(1),
         )),
-        EffectId::Tarotcard3 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard3 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(2),
         )),
-        EffectId::Tarotcard4 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard4 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(3),
         )),
-        EffectId::Tarotcard5 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard5 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(4),
         )),
-        EffectId::Tarotcard6 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard6 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(5),
         )),
-        EffectId::Tarotcard7 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard7 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(6),
         )),
-        EffectId::Tarotcard8 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard8 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(7),
         )),
-        EffectId::Tarotcard9 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard9 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(8),
         )),
-        EffectId::Tarotcard10 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard10 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(9),
         )),
-        EffectId::Tarotcard11 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard11 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(10),
         )),
-        EffectId::Tarotcard12 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard12 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(11),
         )),
-        EffectId::Tarotcard13 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard13 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(12),
         )),
-        EffectId::Tarotcard14 => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::TarotCard14 => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::tarot_params(13),
         )),
-        EffectId::NpcSlowcast => Box::new(effects::tarot_card::TarotCardEffect::new(
+        EffectId::NpcSlowCast => Box::new(effects::tarot_card::TarotCardEffect::new(
             anchor.point(),
             effects::tarot_card::NPC_SLOWCAST,
         )),
@@ -669,19 +669,19 @@ pub fn make_effect(
             anchor.point(),
             effects::forest_light::ITEM_LIGHT,
         )),
-        EffectId::Forestlight => Box::new(effects::forest_light::ForestLightEffect::new(
+        EffectId::ForestLight => Box::new(effects::forest_light::ForestLightEffect::new(
             anchor.point(),
             effects::forest_light::FORESTLIGHT,
         )),
-        EffectId::Forestlight2 => Box::new(effects::forest_light::ForestLightEffect::new(
+        EffectId::ForestLight2 => Box::new(effects::forest_light::ForestLightEffect::new(
             anchor.point(),
             effects::forest_light::FORESTLIGHT2,
         )),
-        EffectId::Forestlight3 => Box::new(effects::forest_light::ForestLightEffect::new(
+        EffectId::ForestLight3 => Box::new(effects::forest_light::ForestLightEffect::new(
             anchor.point(),
             effects::forest_light::FORESTLIGHT3,
         )),
-        EffectId::Forestlight4 => Box::new(effects::forest_light::ForestLightEffect::new(
+        EffectId::ForestLight4 => Box::new(effects::forest_light::ForestLightEffect::new(
             anchor.point(),
             effects::forest_light::FORESTLIGHT4,
         )),
@@ -726,11 +726,11 @@ pub fn make_effect(
             Box::new(tw::TwilightEffect::new(anchor.point(), params))
         }
 
-        EffectId::Tripleattack | EffectId::Tripleattack2 | EffectId::Tripleattack3 => {
+        EffectId::TripleAttack | EffectId::TripleAttack2 | EffectId::TripleAttack3 => {
             let (from, to) = anchor.trail();
             let params = match id {
-                EffectId::Tripleattack => effects::tripleattack::TRIPLEATTACK,
-                EffectId::Tripleattack2 => effects::tripleattack::TRIPLEATTACK2,
+                EffectId::TripleAttack => effects::tripleattack::TRIPLEATTACK,
+                EffectId::TripleAttack2 => effects::tripleattack::TRIPLEATTACK2,
                 _ => effects::tripleattack::TRIPLEATTACK3,
             };
             Box::new(effects::tripleattack::TripleAttackEffect::new(
@@ -738,11 +738,11 @@ pub fn make_effect(
             ))
         }
 
-        EffectId::Spherewind | EffectId::Spherewind2 | EffectId::Spherewind3 | EffectId::Baby => {
+        EffectId::SphereWind | EffectId::SphereWind2 | EffectId::SphereWind3 | EffectId::Baby => {
             let params = match id {
-                EffectId::Spherewind => effects::spherewind::SPHEREWIND,
-                EffectId::Spherewind2 => effects::spherewind::SPHEREWIND2,
-                EffectId::Spherewind3 => effects::spherewind::SPHEREWIND3,
+                EffectId::SphereWind => effects::spherewind::SPHEREWIND,
+                EffectId::SphereWind2 => effects::spherewind::SPHEREWIND2,
+                EffectId::SphereWind3 => effects::spherewind::SPHEREWIND3,
                 _ => effects::spherewind::BABY,
             };
             Box::new(effects::spherewind::SpherewindEffect::new(
@@ -756,7 +756,7 @@ pub fn make_effect(
             anchor.point(),
             effects::slash::KAIZEL,
         )),
-        EffectId::Stopeffect => Box::new(effects::slash::SlashEffect::new(
+        EffectId::StopEffect => Box::new(effects::slash::SlashEffect::new(
             anchor.point(),
             effects::slash::STOPEFFECT,
         )),
@@ -770,7 +770,7 @@ pub fn make_effect(
             Box::new(sa::SuperAngelEffect::new(anchor.point(), params))
         }
 
-        EffectId::Frostdiver => {
+        EffectId::FrostDiver => {
             let (from, to) = anchor.trail();
             Box::new(effects::frost_diver::FrostDiverEffect::new(
                 from,
@@ -778,7 +778,7 @@ pub fn make_effect(
                 effects::frost_diver::FROSTDIVER,
             ))
         }
-        EffectId::Frostdiver2 => {
+        EffectId::FrostDiver2 => {
             let p = anchor.point();
             Box::new(effects::frost_diver::FrostDiverEffect::new(
                 p,
@@ -790,10 +790,10 @@ pub fn make_effect(
             let (from, to) = anchor.trail();
             Box::new(effects::grimtooth::GrimToothEffect::new(from, to))
         }
-        EffectId::Grimtoothatk => Box::new(effects::grimtooth_atk::GrimToothAtkEffect::new(
+        EffectId::GrimtoothAtk => Box::new(effects::grimtooth_atk::GrimToothAtkEffect::new(
             anchor.point(),
         )),
-        EffectId::Earthspike => Box::new(effects::earthspike::EarthSpikeEffect::new(
+        EffectId::EarthSpike => Box::new(effects::earthspike::EarthSpikeEffect::new(
             anchor.point(),
             effects::earthspike::EARTHSPIKE,
         )),
@@ -802,8 +802,8 @@ pub fn make_effect(
             let (from, to) = anchor.trail();
             Box::new(effects::electric::ElectricEffect::new_aimed(from, to))
         }
-        EffectId::Hitline | EffectId::Hitline2 => {
-            let tint = if id == EffectId::Hitline2 {
+        EffectId::HitLine | EffectId::HitLine2 => {
+            let tint = if id == EffectId::HitLine2 {
                 effects::hit_line::BounceTint::RedTail
             } else {
                 effects::hit_line::BounceTint::Warm
@@ -811,20 +811,20 @@ pub fn make_effect(
             Box::new(effects::hit_line::HitLineBounceEffect::new(
                 anchor.point(),
                 tint,
-                id == EffectId::Hitline2,
+                id == EffectId::HitLine2,
             ))
         }
-        EffectId::Hitline3
-        | EffectId::Hitline4
-        | EffectId::Hitline5
-        | EffectId::Hitline6
-        | EffectId::Hitline7 => {
+        EffectId::HitLine3
+        | EffectId::HitLine4
+        | EffectId::HitLine5
+        | EffectId::HitLine6
+        | EffectId::HitLine7 => {
             let (anchor_pos, aim) = anchor.trail();
             let params = match id {
-                EffectId::Hitline3 => effects::hit_line::HITLINE3,
-                EffectId::Hitline4 => effects::hit_line::HITLINE4,
-                EffectId::Hitline5 => effects::hit_line::HITLINE5,
-                EffectId::Hitline6 => effects::hit_line::HITLINE6,
+                EffectId::HitLine3 => effects::hit_line::HITLINE3,
+                EffectId::HitLine4 => effects::hit_line::HITLINE4,
+                EffectId::HitLine5 => effects::hit_line::HITLINE5,
+                EffectId::HitLine6 => effects::hit_line::HITLINE6,
                 _ => effects::hit_line::HITLINE7,
             };
             Box::new(effects::hit_line::HitLineEffect::new(
@@ -835,8 +835,8 @@ pub fn make_effect(
             anchor.point(),
             effects::earthspike::HYOUSENSOU,
         )),
-        EffectId::Icewall => Box::new(effects::icewall::IceWallEffect::new(anchor.point())),
-        EffectId::Soulstrike => {
+        EffectId::IceWall => Box::new(effects::icewall::IceWallEffect::new(anchor.point())),
+        EffectId::SoulStrike => {
             let (from, to) = anchor.trail();
             Box::new(effects::soul_strike::SoulStrikeEffect::new(
                 from,
@@ -844,7 +844,7 @@ pub fn make_effect(
                 hit_count.unwrap_or(1),
             ))
         }
-        EffectId::Soulstrike2 => {
+        EffectId::SoulStrike2 => {
             let (from, to) = anchor.trail();
             Box::new(effects::soul_strike::SoulStrikeEffect::with_sprite(
                 from,
@@ -853,16 +853,16 @@ pub fn make_effect(
                 effects::soul_strike::SOUL_STRIKE2_SPRITE,
             ))
         }
-        EffectId::Soulbreaker => {
+        EffectId::SoulBreaker => {
             let (from, to) = anchor.trail();
             Box::new(effects::soul_breaker::SoulBreakerEffect::new_directed(
                 from, to,
             ))
         }
-        EffectId::Soulbreaker2 => Box::new(effects::soul_breaker::SoulBreakerEffect::new_radial(
+        EffectId::SoulBreaker2 => Box::new(effects::soul_breaker::SoulBreakerEffect::new_radial(
             anchor.point(),
         )),
-        EffectId::Blooddrain => {
+        EffectId::BloodDrain => {
             let (from, to) = anchor.trail();
             Box::new(effects::energy_drain::DrainEffect::new(
                 from,
@@ -870,7 +870,7 @@ pub fn make_effect(
                 effects::energy_drain::BLOOD_DRAIN,
             ))
         }
-        EffectId::Energydrain => {
+        EffectId::EnergyDrain => {
             let (from, to) = anchor.trail();
             Box::new(effects::energy_drain::DrainEffect::new(
                 from,
@@ -878,7 +878,7 @@ pub fn make_effect(
                 effects::energy_drain::ENERGY_DRAIN,
             ))
         }
-        EffectId::Energydrain2 => {
+        EffectId::EnergyDrain2 => {
             let (from, to) = anchor.trail();
             Box::new(effects::energy_drain::DrainEffect::new(
                 from,
@@ -886,7 +886,7 @@ pub fn make_effect(
                 effects::energy_drain::ENERGY_DRAIN2,
             ))
         }
-        EffectId::Energydrain3 => {
+        EffectId::EnergyDrain3 => {
             let (from, to) = anchor.trail();
             Box::new(effects::energy_drain::DrainEffect::new(
                 from,
@@ -894,7 +894,7 @@ pub fn make_effect(
                 effects::energy_drain::ENERGY_DRAIN3,
             ))
         }
-        EffectId::Magnumbreak => Box::new(effects::magnum_break::MagnumBreakEffect::new(
+        EffectId::MagnumBreak => Box::new(effects::magnum_break::MagnumBreakEffect::new(
             anchor.point(),
         )),
         EffectId::Magnum2 => Box::new(effects::dome_ring::MagnumSpiralEffect::new(anchor.point())),
@@ -902,39 +902,39 @@ pub fn make_effect(
             Box::new(effects::dome_ring::GiExplosionEffect::new(anchor.point()))
         }
 
-        EffectId::Thunderstorm2 => Box::new(effects::thunderstorm2::Thunderstorm2Effect::new(
+        EffectId::ThunderStorm2 => Box::new(effects::thunderstorm2::Thunderstorm2Effect::new(
             anchor.point(),
         )),
 
         // Potion / Slim Potion Pitcher throw a level-dependent potion icon; the
         // caller passes the potion index through `hit_count`.
-        EffectId::Throwitem2 => {
+        EffectId::ThrowItem2 => {
             let (from, to) = anchor.trail();
             use effects::throw_item as ti;
             let params = ti::potion_throw_params(hit_count.unwrap_or(1));
             Box::new(ti::ThrowItemEffect::new(from, to, &[params]))
         }
 
-        EffectId::Throwitem
-        | EffectId::Throwitem3
-        | EffectId::Throwitem4
-        | EffectId::Throwitem5
-        | EffectId::Throwitem6
-        | EffectId::Throwitem7
-        | EffectId::Throwitem8
-        | EffectId::Throwitem9
-        | EffectId::Throwitem10 => {
+        EffectId::ThrowItem
+        | EffectId::ThrowItem3
+        | EffectId::ThrowItem4
+        | EffectId::ThrowItem5
+        | EffectId::ThrowItem6
+        | EffectId::ThrowItem7
+        | EffectId::ThrowItem8
+        | EffectId::ThrowItem9
+        | EffectId::ThrowItem10 => {
             let (from, to) = anchor.trail();
             use effects::throw_item as ti;
             let variants: &[ti::ThrowItemParams] = match id {
-                EffectId::Throwitem => &[ti::THROW_BOTTLES],
-                EffectId::Throwitem3 => &[ti::THROW_STONE],
-                EffectId::Throwitem4 => &[ti::THROW_MOLOTOV],
-                EffectId::Throwitem5 => &[ti::THROW_ITEM4],
-                EffectId::Throwitem6 => &[ti::THROW_ITEM6],
-                EffectId::Throwitem7 => &[ti::THROW_ITEM7],
-                EffectId::Throwitem8 => &[ti::THROW_ITEM8],
-                EffectId::Throwitem9 => &[ti::THROW_ITEM9],
+                EffectId::ThrowItem => &[ti::THROW_BOTTLES],
+                EffectId::ThrowItem3 => &[ti::THROW_STONE],
+                EffectId::ThrowItem4 => &[ti::THROW_MOLOTOV],
+                EffectId::ThrowItem5 => &[ti::THROW_ITEM4],
+                EffectId::ThrowItem6 => &[ti::THROW_ITEM6],
+                EffectId::ThrowItem7 => &[ti::THROW_ITEM7],
+                EffectId::ThrowItem8 => &[ti::THROW_ITEM8],
+                EffectId::ThrowItem9 => &[ti::THROW_ITEM9],
                 _ => &[ti::THROW_COIN],
             };
             Box::new(ti::ThrowItemEffect::new(from, to, variants))
@@ -953,16 +953,16 @@ pub fn make_effect(
 
         EffectId::Tanji
         | EffectId::Tanji2
-        | EffectId::Alattack1
-        | EffectId::Alattack2
-        | EffectId::Alattack3
-        | EffectId::Alattack4
-        | EffectId::Shieldboomerang
-        | EffectId::Shieldboomerang2
-        | EffectId::Shieldboomerang3 => {
+        | EffectId::AlAttack1
+        | EffectId::AlAttack2
+        | EffectId::AlAttack3
+        | EffectId::AlAttack4
+        | EffectId::ShieldBoomerang
+        | EffectId::ShieldBoomerang2
+        | EffectId::ShieldBoomerang3 => {
             let (from, to) = anchor.trail();
             use effects::cloud_projectile as cp;
-            if id == EffectId::Shieldboomerang3 {
+            if id == EffectId::ShieldBoomerang3 {
                 return Some(Box::new(cp::CloudProjectileEffect::new_spray(
                     to,
                     cp::SHIELDBOOMERANG3,
@@ -971,11 +971,11 @@ pub fn make_effect(
             let params = match id {
                 EffectId::Tanji => cp::TANJI,
                 EffectId::Tanji2 => cp::TANJI2,
-                EffectId::Alattack1 => cp::ALATTACK1,
-                EffectId::Alattack2 => cp::ALATTACK2,
-                EffectId::Alattack3 => cp::ALATTACK3,
-                EffectId::Alattack4 => cp::ALATTACK4,
-                EffectId::Shieldboomerang => cp::SHIELDBOOMERANG,
+                EffectId::AlAttack1 => cp::ALATTACK1,
+                EffectId::AlAttack2 => cp::ALATTACK2,
+                EffectId::AlAttack3 => cp::ALATTACK3,
+                EffectId::AlAttack4 => cp::ALATTACK4,
+                EffectId::ShieldBoomerang => cp::SHIELDBOOMERANG,
                 _ => cp::SHIELDBOOMERANG2,
             };
             Box::new(cp::CloudProjectileEffect::new(
@@ -1001,16 +1001,16 @@ pub fn make_effect(
             Box::new(pr::PressureEffect::new(impact, params))
         }
 
-        EffectId::Chemicalprotection => Box::new(effects::chemical::ChemicalEffect::new(
+        EffectId::ChemicalProtection => Box::new(effects::chemical::ChemicalEffect::new(
             anchor.point(),
             effects::chemical::CHEMICALPROTECTION,
         )),
-        EffectId::Mgattack2 => Box::new(effects::chemical::ChemicalEffect::new(
+        EffectId::MgAttack2 => Box::new(effects::chemical::ChemicalEffect::new(
             anchor.point(),
             effects::chemical::MGATTACK2,
         )),
         EffectId::Chemical2
-        | EffectId::Chemical2dash
+        | EffectId::Chemical2Dash
         | EffectId::Chemical3
         | EffectId::Chemical4
         | EffectId::Smatk1
@@ -1021,7 +1021,7 @@ pub fn make_effect(
             use effects::chemical as ch;
             let params = match id {
                 EffectId::Chemical2 => ch::CHEMICAL2,
-                EffectId::Chemical2dash => ch::CHEMICAL2DASH,
+                EffectId::Chemical2Dash => ch::CHEMICAL2DASH,
                 EffectId::Chemical3 => ch::CHEMICAL3,
                 EffectId::Chemical4 => ch::CHEMICAL4,
                 EffectId::Smatk1 => ch::SMATK1,
@@ -1072,15 +1072,15 @@ pub fn make_effect(
             effects::sight::SIGHT2,
         )),
 
-        EffectId::Incagility => Box::new(effects::status_up::StatusUpEffect::new(
+        EffectId::IncAgility => Box::new(effects::status_up::StatusUpEffect::new(
             anchor.point(),
             effects::status_up::INCAGILITY,
         )),
-        EffectId::Decagility => Box::new(effects::status_up::StatusUpEffect::new(
+        EffectId::DecAgility => Box::new(effects::status_up::StatusUpEffect::new(
             anchor.point(),
             effects::status_up::DECAGILITY,
         )),
-        EffectId::Incagidex => Box::new(effects::status_up::StatusUpEffect::new(
+        EffectId::IncAgiDex => Box::new(effects::status_up::StatusUpEffect::new(
             anchor.point(),
             effects::status_up::INCAGIDEX,
         )),
@@ -1118,58 +1118,58 @@ pub fn make_effect(
             anchor.point(),
             effects::hit5_6::HIT6,
         )),
-        EffectId::Sonicblowhit => {
+        EffectId::SonicBlowHit => {
             let (from, to) = anchor.trail();
             Box::new(effects::sonicblowhit::SonicBlowHitEffect::new_with_trail(
                 from, to,
             ))
         }
-        EffectId::Cartrevolution => Box::new(effects::cartrevolution::CartRevolutionEffect::new(
+        EffectId::CartRevolution => Box::new(effects::cartrevolution::CartRevolutionEffect::new(
             anchor.point(),
         )),
         EffectId::Barrier => Box::new(effects::barrier::BarrierEffect::new(anchor.point())),
         EffectId::Banjjakii => Box::new(effects::banjjakii::BanjjakiiEffect::new(anchor.point())),
         EffectId::Sphere => Box::new(effects::orbit_burst::SphereEffect::new(anchor.point())),
-        EffectId::Removetrap => {
+        EffectId::RemoveTrap => {
             Box::new(effects::orbit_burst::RemoveTrapEffect::new(anchor.point()))
         }
-        EffectId::Turnundead => {
+        EffectId::TurnUndead => {
             Box::new(effects::turnundead::TurnUndeadEffect::new(anchor.point()))
         }
-        EffectId::Firepillaron => Box::new(effects::firepillaron::FirePillarOnEffect::new(
+        EffectId::FirePillarOn => Box::new(effects::firepillaron::FirePillarOnEffect::new(
             anchor.point(),
         )),
-        EffectId::Hitdark | EffectId::Darkattack => {
+        EffectId::HitDark | EffectId::DarkAttack => {
             Box::new(effects::hitdark::HitDarkEffect::new(anchor.point()))
         }
-        EffectId::Spearbmr => {
+        EffectId::SpearBmr => {
             let (from, to) = anchor.trail();
             Box::new(effects::spearbmr::SpearBmrEffect::new(from, to))
         }
-        EffectId::Waterball2 => {
+        EffectId::WaterBall2 => {
             let (from, to) = anchor.trail();
             Box::new(effects::waterball2::WaterBall2Effect::new(from, to))
         }
 
-        EffectId::Glasswall2 => {
+        EffectId::GlassWall2 => {
             Box::new(effects::glasswall2::Glasswall2Effect::new(anchor.point()))
         }
         EffectId::Providence => {
             Box::new(effects::providence::ProvidenceEffect::new(anchor.point()))
         }
-        EffectId::Mappillar => Box::new(effects::mappillar::MappillarEffect::new(
+        EffectId::MapPillar => Box::new(effects::mappillar::MappillarEffect::new(
             anchor.point(),
             effects::mappillar::MAPPILLAR,
         )),
-        EffectId::Mappillar2 => Box::new(effects::mappillar::MappillarEffect::new(
+        EffectId::MapPillar2 => Box::new(effects::mappillar::MappillarEffect::new(
             anchor.point(),
             effects::mappillar::MAPPILLAR2,
         )),
-        EffectId::Mappillar3 => Box::new(effects::mappillar::MappillarEffect::new(
+        EffectId::MapPillar3 => Box::new(effects::mappillar::MappillarEffect::new(
             anchor.point(),
             effects::mappillar::MAPPILLAR3,
         )),
-        EffectId::Mappillar4 => Box::new(effects::mappillar::MappillarEffect::new(
+        EffectId::MapPillar4 => Box::new(effects::mappillar::MappillarEffect::new(
             anchor.point(),
             effects::mappillar::MAPPILLAR4,
         )),
@@ -1177,19 +1177,19 @@ pub fn make_effect(
         EffectId::Napalmvalcan => Box::new(effects::napalmvalcan::NapalmValcanEffect::new(
             anchor.point(),
         )),
-        EffectId::Stormgust => Box::new(effects::stormgust::StormgustEffect::new(anchor.point())),
+        EffectId::StormGust => Box::new(effects::stormgust::StormgustEffect::new(anchor.point())),
         EffectId::BottomSanc => Box::new(
             effects::bottom_sanctuary_pillar::BottomSanctuaryPillarEffect::new(anchor.point()),
         ),
-        EffectId::Warpzone => Box::new(effects::warp_zone::WarpZoneEffect::new(
+        EffectId::WarpZone => Box::new(effects::warp_zone::WarpZoneEffect::new(
             anchor.point(),
             effects::warp_zone::PARAMS_BURST,
         )),
-        EffectId::Warpzone2 => Box::new(effects::warp_zone::WarpZoneEffect::new(
+        EffectId::WarpZone2 => Box::new(effects::warp_zone::WarpZoneEffect::new(
             anchor.point(),
             effects::warp_zone::PARAMS_SUSTAINED,
         )),
-        EffectId::Landprotector => Box::new(effects::volcano::VolcanoEffect::new(
+        EffectId::LandProtector => Box::new(effects::volcano::VolcanoEffect::new(
             anchor.point(),
             effects::volcano::LANDPROTECTOR,
         )),
@@ -1201,7 +1201,7 @@ pub fn make_effect(
             anchor.point(),
             effects::volcano::DELUGE,
         )),
-        EffectId::Violentgale => Box::new(effects::volcano::VolcanoEffect::new(
+        EffectId::ViolentGale => Box::new(effects::volcano::VolcanoEffect::new(
             anchor.point(),
             effects::volcano::VIOLENTGALE,
         )),
@@ -1209,32 +1209,32 @@ pub fn make_effect(
             anchor.point(),
             effects::volcano::GANBANTEIN,
         )),
-        EffectId::Gumgang3 => Box::new(effects::volcano::VolcanoEffect::new(
+        EffectId::GumGang3 => Box::new(effects::volcano::VolcanoEffect::new(
             anchor.point(),
             effects::volcano::GUMGANG3,
         )),
-        EffectId::Gumgang2 => Box::new(effects::gumgang2::Gumgang2Effect::new(anchor.point())),
-        EffectId::Gumgang => Box::new(effects::gumgang::GumGangEffect::new(
+        EffectId::GumGang2 => Box::new(effects::gumgang2::Gumgang2Effect::new(anchor.point())),
+        EffectId::GumGang => Box::new(effects::gumgang::GumGangEffect::new(
             anchor.point(),
             effects::gumgang::GUMGANG,
         )),
-        EffectId::Steelbody => Box::new(effects::gumgang::GumGangEffect::new(
+        EffectId::SteelBody => Box::new(effects::gumgang::GumGangEffect::new(
             anchor.point(),
             effects::gumgang::STEELBODY,
         )),
-        EffectId::Gumgangnpc => Box::new(effects::gumgang::GumGangEffect::new(
+        EffectId::GumGangNpc => Box::new(effects::gumgang::GumGangEffect::new(
             anchor.point(),
             effects::gumgang::GUMGANGNPC,
         )),
-        EffectId::Doublegumgang => Box::new(effects::gumgang::GumGangEffect::new(
+        EffectId::DoubleGumGang => Box::new(effects::gumgang::GumGangEffect::new(
             anchor.point(),
             effects::gumgang::DOUBLE_RED,
         )),
-        EffectId::Doublegumgang2 => Box::new(effects::gumgang::GumGangEffect::new(
+        EffectId::DoubleGumGang2 => Box::new(effects::gumgang::GumGangEffect::new(
             anchor.point(),
             effects::gumgang::DOUBLE_WHITE,
         )),
-        EffectId::Doublegumgang3 => Box::new(effects::gumgang::GumGangEffect::new(
+        EffectId::DoubleGumGang3 => Box::new(effects::gumgang::GumGangEffect::new(
             anchor.point(),
             effects::gumgang::DOUBLE_BLUE,
         )),
@@ -1243,7 +1243,7 @@ pub fn make_effect(
             anchor.point(),
             effects::defender::DEFENDER,
         )),
-        EffectId::Reflectshield => Box::new(effects::defender::DefenderEffect::new(
+        EffectId::ReflectShield => Box::new(effects::defender::DefenderEffect::new(
             anchor.point(),
             effects::defender::REFLECTSHIELD,
         )),
@@ -1299,7 +1299,7 @@ pub fn make_effect(
             &effects::heal::HEAL4,
         )),
 
-        EffectId::Absorbspirits => Box::new(effects::heal::HealEffect::new(
+        EffectId::AbsorbSpirits => Box::new(effects::heal::HealEffect::new(
             anchor.point(),
             &effects::heal::ABSORBSPIRITS,
         )),
@@ -1346,7 +1346,7 @@ pub fn make_effect(
             anchor.point(),
             effects::bash3d::BASH3D5,
         )),
-        EffectId::Truesight => Box::new(effects::bash3d::Bash3dEffect::new(
+        EffectId::TrueSight => Box::new(effects::bash3d::Bash3dEffect::new(
             anchor.point(),
             effects::bash3d::TRUESIGHT,
         )),
@@ -1390,115 +1390,115 @@ pub fn make_effect(
             effects::sparkle_column::GHOST,
         )),
 
-        EffectId::Beginspell => Box::new(
+        EffectId::BeginSpell => Box::new(
             effects::begin_spell::BeginSpellEffect::new(anchor.point()).with_life_ms(duration_ms),
         ),
-        EffectId::Couplecasting | EffectId::Homuncasting => Box::new(
+        EffectId::CoupleCasting | EffectId::HomunCasting => Box::new(
             effects::couple_casting::CoupleCastingEffect::new(anchor.point()),
         ),
-        EffectId::Aurablade => Box::new(effects::aura_blade::AuraBladeEffect::new(anchor.point())),
-        EffectId::Blackdevil => {
+        EffectId::AuraBlade => Box::new(effects::aura_blade::AuraBladeEffect::new(anchor.point())),
+        EffectId::BlackDevil => {
             Box::new(effects::black_devil::BlackDevilEffect::new(anchor.point()))
         }
-        EffectId::Bluecasting => Box::new(
+        EffectId::BlueCasting => Box::new(
             effects::color_casting::ColorCastingEffect::new(
                 anchor.point(),
                 effects::color_casting::BLUE,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::Darkcasting => Box::new(
+        EffectId::DarkCasting => Box::new(
             effects::color_casting::ColorCastingEffect::new(
                 anchor.point(),
                 effects::color_casting::DARK,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::Beginspell2 => Box::new(
+        EffectId::BeginSpell2 => Box::new(
             effects::cast_circle::CastCircleEffect::new(
                 anchor.point(),
                 effects::cast_circle::BEGINSPELL2,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::Beginspell3 => Box::new(
+        EffectId::BeginSpell3 => Box::new(
             effects::cast_circle::CastCircleEffect::new(
                 anchor.point(),
                 effects::cast_circle::BEGINSPELL3,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::Beginspell4 => Box::new(
+        EffectId::BeginSpell4 => Box::new(
             effects::cast_circle::CastCircleEffect::new(
                 anchor.point(),
                 effects::cast_circle::BEGINSPELL4,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::Beginspell5 => Box::new(
+        EffectId::BeginSpell5 => Box::new(
             effects::cast_circle::CastCircleEffect::new(
                 anchor.point(),
                 effects::cast_circle::BEGINSPELL5,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::Beginspell6 => Box::new(
+        EffectId::BeginSpell6 => Box::new(
             effects::begin_spell_6::BeginSpell6Effect::new(anchor.point())
                 .with_life_ms(duration_ms),
         ),
-        EffectId::Beginspell7 => Box::new(
+        EffectId::BeginSpell7 => Box::new(
             effects::cast_circle::CastCircleEffect::new(
                 anchor.point(),
                 effects::cast_circle::BEGINSPELL7,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::Beginspell8 => Box::new(
+        EffectId::BeginSpell8 => Box::new(
             effects::cast_circle::CastCircleEffect::new(
                 anchor.point(),
                 effects::cast_circle::BEGINSPELL8,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::Beginspellred => Box::new(
+        EffectId::BeginSpellRed => Box::new(
             effects::color_casting::ColorCastingEffect::new(
                 anchor.point(),
                 effects::color_casting::SPELL_RED,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::Beginspellwhite => Box::new(
+        EffectId::BeginSpellWhite => Box::new(
             effects::color_casting::ColorCastingEffect::new(
                 anchor.point(),
                 effects::color_casting::SPELL_WHITE,
             )
             .with_life_ms(duration_ms),
         ),
-        EffectId::BeginspellN => Box::new(
+        EffectId::BeginSpellN => Box::new(
             effects::beginspell_n::BeginspellNEffect::new(anchor.point()).with_life_ms(duration_ms),
         ),
 
-        EffectId::Changefire => Box::new(effects::cast_circle::CastCircleEffect::new(
+        EffectId::ChangeFire => Box::new(effects::cast_circle::CastCircleEffect::new(
             anchor.point(),
             effects::cast_circle::CHANGE_FIRE,
         )),
-        EffectId::Changecold => Box::new(effects::cast_circle::CastCircleEffect::new(
+        EffectId::ChangeCold => Box::new(effects::cast_circle::CastCircleEffect::new(
             anchor.point(),
             effects::cast_circle::CHANGE_COLD,
         )),
-        EffectId::Changedark => Box::new(effects::cast_circle::CastCircleEffect::new(
+        EffectId::ChangeDark => Box::new(effects::cast_circle::CastCircleEffect::new(
             anchor.point(),
             effects::cast_circle::CHANGE_DARK,
         )),
-        EffectId::Changewind => Box::new(effects::cast_circle::CastCircleEffect::new(
+        EffectId::ChangeWind => Box::new(effects::cast_circle::CastCircleEffect::new(
             anchor.point(),
             effects::cast_circle::CHANGE_WIND,
         )),
-        EffectId::Changeflame => Box::new(effects::cast_circle::CastCircleEffect::new(
+        EffectId::ChangeFlame => Box::new(effects::cast_circle::CastCircleEffect::new(
             anchor.point(),
             effects::cast_circle::CHANGE_FLAME,
         )),
-        EffectId::Changeearth => Box::new(effects::cast_circle::CastCircleEffect::new(
+        EffectId::ChangeEarth => Box::new(effects::cast_circle::CastCircleEffect::new(
             anchor.point(),
             effects::cast_circle::CHANGE_EARTH,
         )),
@@ -1506,68 +1506,68 @@ pub fn make_effect(
             anchor.point(),
             effects::cast_circle::CHANGE_HOLY,
         )),
-        EffectId::Changepoison => Box::new(effects::cast_circle::CastCircleEffect::new(
+        EffectId::ChangePoison => Box::new(effects::cast_circle::CastCircleEffect::new(
             anchor.point(),
             effects::cast_circle::CHANGE_POISON,
         )),
 
-        EffectId::Sightrasher => {
+        EffectId::SightRasher => {
             Box::new(effects::sightrasher::SightrasherEffect::new(anchor.point()))
         }
-        EffectId::Firesplashhit => Box::new(effects::firesplashhit::FireSplashHitEffect::new(
+        EffectId::FireSplashHit => Box::new(effects::firesplashhit::FireSplashHitEffect::new(
             anchor.point(),
         )),
-        EffectId::Coldhit => Box::new(effects::coldhit::ColdHitEffect::new(anchor.point())),
-        EffectId::Venomdust2 => {
+        EffectId::ColdHit => Box::new(effects::coldhit::ColdHitEffect::new(anchor.point())),
+        EffectId::VenomDust2 => {
             Box::new(effects::venomdust2::VenomDust2Effect::new(anchor.point()))
         }
 
-        EffectId::Beginasura => {
+        EffectId::BeginAsura => {
             Box::new(effects::begin_asura::BeginAsuraEffect::base(anchor.point()))
         }
-        EffectId::Beginasura1 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
+        EffectId::BeginAsura1 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
             anchor.point(),
             0,
         )),
-        EffectId::Beginasura2 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
+        EffectId::BeginAsura2 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
             anchor.point(),
             1,
         )),
-        EffectId::Beginasura3 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
+        EffectId::BeginAsura3 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
             anchor.point(),
             2,
         )),
-        EffectId::Beginasura4 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
+        EffectId::BeginAsura4 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
             anchor.point(),
             3,
         )),
-        EffectId::Beginasura5 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
+        EffectId::BeginAsura5 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
             anchor.point(),
             4,
         )),
-        EffectId::Beginasura6 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
+        EffectId::BeginAsura6 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
             anchor.point(),
             5,
         )),
-        EffectId::Beginasura7 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
+        EffectId::BeginAsura7 => Box::new(effects::begin_asura::BeginAsuraEffect::elemental(
             anchor.point(),
             6,
         )),
-        EffectId::Beginasura11 => Box::new(effects::begin_asura::BeginAsuraEffect::champion(
+        EffectId::BeginAsura11 => Box::new(effects::begin_asura::BeginAsuraEffect::champion(
             anchor.point(),
         )),
 
-        EffectId::Soullink => Box::new(effects::soullink::SoullinkEffect::new(anchor.point())),
-        EffectId::Grandcross => Box::new(effects::grandcross::GrandcrossEffect::new(
+        EffectId::SoulLink => Box::new(effects::soullink::SoullinkEffect::new(anchor.point())),
+        EffectId::GrandCross => Box::new(effects::grandcross::GrandcrossEffect::new(
             anchor.point(),
             effects::grandcross::GRANDCROSS,
         )),
-        EffectId::Grandcross2 => Box::new(effects::grandcross::GrandcrossEffect::new(
+        EffectId::GrandCross2 => Box::new(effects::grandcross::GrandcrossEffect::new(
             anchor.point(),
             effects::grandcross::GRANDCROSS2,
         )),
 
-        EffectId::Saintwing => Box::new(effects::saintwing::SaintwingEffect::new(anchor.point())),
+        EffectId::SaintWing => Box::new(effects::saintwing::SaintwingEffect::new(anchor.point())),
         EffectId::Chookgi => Box::new(effects::chookgi::ChookgiEffect::new(
             anchor.point(),
             effects::chookgi::CHOOKGI,
@@ -1594,7 +1594,7 @@ pub fn make_effect(
         )),
         EffectId::Pokjuk => Box::new(effects::pokjuk::PokjukEffect::new(anchor.point())),
         EffectId::PokjukSound => Box::new(effects::pokjuk::PokjukSoundEffect::new()),
-        EffectId::Firstaid => Box::new(effects::firstaid::FirstaidEffect::new(anchor.point())),
+        EffectId::FirstAid => Box::new(effects::firstaid::FirstaidEffect::new(anchor.point())),
         EffectId::TorchRed => Box::new(
             effects::animated_texture_billboard::AnimatedTextureBillboardEffect::new(
                 anchor.point(),
@@ -1649,11 +1649,11 @@ pub fn make_effect(
             anchor.point(),
             effects::bottom_song::GOSPEL,
         )),
-        EffectId::BottomEvilland => Box::new(effects::bottom_song::BottomSongEffect::new(
+        EffectId::BottomEvilLand => Box::new(effects::bottom_song::BottomSongEffect::new(
             anchor.point(),
             effects::bottom_song::EVILLAND,
         )),
-        EffectId::BottomFortunekiss => Box::new(effects::bottom_song::BottomSongEffect::new(
+        EffectId::BottomFortuneKiss => Box::new(effects::bottom_song::BottomSongEffect::new(
             anchor.point(),
             effects::bottom_song::FORTUNEKISS,
         )),
@@ -1661,11 +1661,11 @@ pub fn make_effect(
             anchor.point(),
             effects::bottom_song::LULLABY,
         )),
-        EffectId::BottomRichmankim => Box::new(effects::bottom_song::BottomSongEffect::new(
+        EffectId::BottomRichManKim => Box::new(effects::bottom_song::BottomSongEffect::new(
             anchor.point(),
             effects::bottom_song::RICHMANKIM,
         )),
-        EffectId::BottomDrumbattlefield => Box::new(effects::bottom_song::BottomSongEffect::new(
+        EffectId::BottomDrumBattlefield => Box::new(effects::bottom_song::BottomSongEffect::new(
             anchor.point(),
             effects::bottom_song::DRUMBATTLEFIELD,
         )),
@@ -1673,7 +1673,7 @@ pub fn make_effect(
             anchor.point(),
             effects::bottom_song::RINGNIBELUNGEN,
         )),
-        EffectId::BottomIntoabyss => Box::new(effects::bottom_song::BottomSongEffect::new(
+        EffectId::BottomIntoAbyss => Box::new(effects::bottom_song::BottomSongEffect::new(
             anchor.point(),
             effects::bottom_song::INTOABYSS,
         )),
@@ -1681,11 +1681,11 @@ pub fn make_effect(
             anchor.point(),
             effects::bottom_song::WHISTLE,
         )),
-        EffectId::BottomPoembragi => Box::new(effects::bottom_song::BottomSongEffect::new(
+        EffectId::BottomPoemBragi => Box::new(effects::bottom_song::BottomSongEffect::new(
             anchor.point(),
             effects::bottom_song::POEMBRAGI,
         )),
-        EffectId::BottomAppleidun => Box::new(effects::bottom_song::BottomSongEffect::new(
+        EffectId::BottomAppleIdun => Box::new(effects::bottom_song::BottomSongEffect::new(
             anchor.point(),
             effects::bottom_song::APPLEIDUN,
         )),
@@ -1719,7 +1719,7 @@ pub fn make_effect(
             anchor.point(),
             effects::bottom_magnus::MAGNUS,
         )),
-        EffectId::BottomFogwall => Box::new(effects::bottom_magnus::BottomMagnusEffect::new(
+        EffectId::BottomFogWall => Box::new(effects::bottom_magnus::BottomMagnusEffect::new(
             anchor.point(),
             effects::bottom_magnus::FOGWALL,
         )),
@@ -1758,7 +1758,7 @@ pub fn make_effect(
             ),
         ),
 
-        EffectId::BottomEternalchaos => Box::new(effects::bottom_light::BottomLightEffect::new(
+        EffectId::BottomEternalChaos => Box::new(effects::bottom_light::BottomLightEffect::new(
             anchor.point(),
             effects::bottom_light::ETERNALCHAOS,
         )),
@@ -1773,30 +1773,30 @@ pub fn make_effect(
                 effects::bottom_vertical::DISSONANCE,
             ))
         }
-        EffectId::BottomUglydance => Box::new(effects::bottom_vertical::BottomVerticalEffect::new(
+        EffectId::BottomUglyDance => Box::new(effects::bottom_vertical::BottomVerticalEffect::new(
             anchor.point(),
             effects::bottom_vertical::UGLYDANCE,
         )),
-        EffectId::BottomAssassincross => {
+        EffectId::BottomAssassinCross => {
             Box::new(effects::bottom_vertical::BottomVerticalEffect::new(
                 anchor.point(),
                 effects::bottom_vertical::ASSASSINCROSS,
             ))
         }
-        EffectId::BottomDontforgetme => {
+        EffectId::BottomDontForgetMe => {
             Box::new(effects::bottom_vertical::BottomVerticalEffect::new(
                 anchor.point(),
                 effects::bottom_vertical::DONTFORGETME,
             ))
         }
-        EffectId::BottomServiceforyou => {
+        EffectId::BottomServiceForYou => {
             Box::new(effects::bottom_vertical::BottomVerticalEffect::new(
                 anchor.point(),
                 effects::bottom_vertical::SERVICEFORYOU,
             ))
         }
 
-        EffectId::Potionpillar => Box::new(effects::potion_pillar::PotionPillarEffect::new(
+        EffectId::PotionPillar => Box::new(effects::potion_pillar::PotionPillarEffect::new(
             anchor.point(),
             effects::potion_pillar::DEFAULT,
         )),
@@ -1823,33 +1823,33 @@ pub fn make_effect(
             effects::potion_con::AWAKENING,
         )),
 
-        EffectId::Bowlingbash => {
+        EffectId::BowlingBash => {
             let (from, to) = anchor.trail();
             Box::new(effects::bowling_bash::BowlingBashEffect::new_with_direction(from, to))
         }
-        EffectId::Dragonsmoke => {
+        EffectId::DragonSmoke => {
             let (from, to) = anchor.trail();
             Box::new(effects::dragonsmoke::DragonsmokeEffect::new(from, to))
         }
 
-        EffectId::Summonslave => Box::new(effects::summon_slave::SummonSlaveEffect::new(
+        EffectId::SummonSlave => Box::new(effects::summon_slave::SummonSlaveEffect::new(
             anchor.point(),
         )),
         EffectId::BubbleDrop => {
             Box::new(effects::bubble_drop::BubbleDropEffect::new(anchor.point()))
         }
         EffectId::Cartter => Box::new(effects::cartter::CartterEffect::new(anchor.point())),
-        EffectId::Icearrow => Box::new(effects::magic_bolt::MagicBoltEffect::new(
+        EffectId::IceArrow => Box::new(effects::magic_bolt::MagicBoltEffect::new(
             anchor.point(),
             hit_count.unwrap_or(1),
             effects::magic_bolt::ICE_ARROW,
         )),
 
-        EffectId::Sonicblow | EffectId::Overthrust => {
+        EffectId::SonicBlow | EffectId::OverThrust => {
             Box::new(effects::overthrust::OverthrustEffect::new(anchor.point()))
         }
-        EffectId::Callzone => Box::new(effects::callzone::CallzoneEffect::new(anchor.point())),
-        EffectId::Groundsample => Box::new(effects::ground_sample::GroundSampleEffect::new(
+        EffectId::CallZone => Box::new(effects::callzone::CallzoneEffect::new(anchor.point())),
+        EffectId::GroundSample => Box::new(effects::ground_sample::GroundSampleEffect::new(
             anchor.point(),
         )),
 
@@ -1925,7 +1925,7 @@ mod tests {
 
         let anchor_pos = [10.0, 0.0, 20.0];
         let mut effect = make_effect(
-            EffectId::Magnumbreak,
+            EffectId::MagnumBreak,
             EffectAnchor::Point(anchor_pos),
             None,
             None,
@@ -2019,10 +2019,10 @@ mod tests {
     fn bottom_vertical_variants_dispatch_to_world_quad_strips() {
         for id in [
             EffectId::BottomDissonance,
-            EffectId::BottomUglydance,
-            EffectId::BottomAssassincross,
-            EffectId::BottomDontforgetme,
-            EffectId::BottomServiceforyou,
+            EffectId::BottomUglyDance,
+            EffectId::BottomAssassinCross,
+            EffectId::BottomDontForgetMe,
+            EffectId::BottomServiceForYou,
         ] {
             assert!(has_real_impl(id), "{:?} must have a real impl", id);
             let e = make_effect(id, EffectAnchor::Point([0.0; 3]), None, None, None).unwrap();
@@ -2074,7 +2074,7 @@ mod tests {
 
     #[test]
     fn bottom_light_variants_dispatch_to_world_quad_curtain() {
-        for id in [EffectId::BottomEternalchaos, EffectId::BottomSiegfried] {
+        for id in [EffectId::BottomEternalChaos, EffectId::BottomSiegfried] {
             assert!(has_real_impl(id), "{:?} must have a real impl", id);
             let e = make_effect(id, EffectAnchor::Point([0.0; 3]), None, None, None).unwrap();
             assert_eq!(e.str_overlay(), None);
@@ -2083,7 +2083,7 @@ mod tests {
 
     #[test]
     fn bottom_magnus_variants_dispatch_to_frustum_pillar() {
-        for id in [EffectId::BottomMag, EffectId::BottomFogwall] {
+        for id in [EffectId::BottomMag, EffectId::BottomFogWall] {
             assert!(has_real_impl(id), "{:?} must have a real impl", id);
             let e = make_effect(id, EffectAnchor::Point([0.0; 3]), None, None, None).unwrap();
             assert_eq!(e.str_overlay(), None);
@@ -2094,16 +2094,16 @@ mod tests {
     fn bottom_songs_dispatch_to_real_impl() {
         for id in [
             EffectId::BottomGospel,
-            EffectId::BottomEvilland,
-            EffectId::BottomFortunekiss,
+            EffectId::BottomEvilLand,
+            EffectId::BottomFortuneKiss,
             EffectId::BottomLullaby,
-            EffectId::BottomRichmankim,
-            EffectId::BottomDrumbattlefield,
+            EffectId::BottomRichManKim,
+            EffectId::BottomDrumBattlefield,
             EffectId::BottomRingnibelungen,
-            EffectId::BottomIntoabyss,
+            EffectId::BottomIntoAbyss,
             EffectId::BottomWhistle,
-            EffectId::BottomPoembragi,
-            EffectId::BottomAppleidun,
+            EffectId::BottomPoemBragi,
+            EffectId::BottomAppleIdun,
             EffectId::BottomHumming,
         ] {
             assert!(has_real_impl(id), "{:?} must have a real factory impl", id);
@@ -2150,9 +2150,9 @@ mod tests {
         use super::super::spec::{EffectAnchor, EffectSpec};
         use super::super::table::effect_spec;
         for id in [
-            EffectId::Tarotcard1,
-            EffectId::Tarotcard14,
-            EffectId::NpcSlowcast,
+            EffectId::TarotCard1,
+            EffectId::TarotCard14,
+            EffectId::NpcSlowCast,
         ] {
             assert!(has_real_impl(id), "{:?} must have a real factory impl", id);
             let e = make_effect(id, EffectAnchor::Point([0.0; 3]), None, None, None).unwrap();
@@ -2171,10 +2171,10 @@ mod tests {
         use super::super::spec::{EffectAnchor, EffectSpec};
         use super::super::table::effect_spec;
         for id in [
-            EffectId::Mappillar,
-            EffectId::Mappillar2,
-            EffectId::Mappillar3,
-            EffectId::Mappillar4,
+            EffectId::MapPillar,
+            EffectId::MapPillar2,
+            EffectId::MapPillar3,
+            EffectId::MapPillar4,
         ] {
             assert!(has_real_impl(id), "{:?} must have a real factory impl", id);
             let e = make_effect(id, EffectAnchor::Point([0.0; 3]), None, None, None).unwrap();
@@ -2192,16 +2192,16 @@ mod tests {
     fn batch_fh_dispatches_to_real_impls() {
         use super::super::spec::EffectAnchor;
         for id in [
-            EffectId::Sonicblowhit,
-            EffectId::Cartrevolution,
-            EffectId::Gumgang2,
+            EffectId::SonicBlowHit,
+            EffectId::CartRevolution,
+            EffectId::GumGang2,
             EffectId::Napalmvalcan,
         ] {
             assert!(has_real_impl(id), "{:?} must have a real factory impl", id);
             let _ = make_effect(id, EffectAnchor::Point([0.0; 3]), None, None, None).unwrap();
         }
         let cart = make_effect(
-            EffectId::Cartrevolution,
+            EffectId::CartRevolution,
             EffectAnchor::Point([0.0; 3]),
             None,
             None,
@@ -2212,7 +2212,7 @@ mod tests {
         use super::super::spec::EffectSpec;
         use super::super::table::effect_spec;
         assert!(matches!(
-            effect_spec(EffectId::Hamicastle),
+            effect_spec(EffectId::HamiCastle),
             Some(EffectSpec::Spr { .. })
         ));
     }
@@ -2232,9 +2232,9 @@ mod tests {
 
     #[test]
     fn soulstrike_dispatches_with_trail_and_hit_count() {
-        assert!(has_real_impl(EffectId::Soulstrike));
+        assert!(has_real_impl(EffectId::SoulStrike));
         let e = make_effect(
-            EffectId::Soulstrike,
+            EffectId::SoulStrike,
             EffectAnchor::Trail {
                 from: [0.0, 0.0, 0.0],
                 to: [0.0, 0.0, 60.0],
@@ -2254,13 +2254,13 @@ mod tests {
         for id in [
             EffectId::Tanji,
             EffectId::Tanji2,
-            EffectId::Alattack1,
-            EffectId::Alattack2,
-            EffectId::Alattack3,
-            EffectId::Alattack4,
-            EffectId::Shieldboomerang,
-            EffectId::Shieldboomerang2,
-            EffectId::Shieldboomerang3,
+            EffectId::AlAttack1,
+            EffectId::AlAttack2,
+            EffectId::AlAttack3,
+            EffectId::AlAttack4,
+            EffectId::ShieldBoomerang,
+            EffectId::ShieldBoomerang2,
+            EffectId::ShieldBoomerang3,
             EffectId::Slim,
             EffectId::Slim2,
             EffectId::Slim3,

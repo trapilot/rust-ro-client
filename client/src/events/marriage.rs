@@ -11,7 +11,7 @@ pub(crate) fn cutin_texture_path(image: &str) -> String {
 impl App {
     pub(super) fn handle_wedding_celebration(&mut self, account_id: u32) {
         let key = self.game.world.entities.resolve_key(account_id);
-        self.effect_queue.spawn_on(EffectId::Colorpaper, key);
+        self.effect_queue.spawn_on(EffectId::ColorPaper, key);
     }
 
     pub(super) fn handle_marriage_proposed(&mut self, aid: u32, gid: u32, name: String) {

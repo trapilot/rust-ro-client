@@ -75,19 +75,19 @@ const UNT_DARK_TRANSFER: u8 = 0xc9;
 pub fn skill_unit_effect(unit_id: u8, effects_on: bool) -> Option<EffectId> {
     use EffectId as E;
     Some(match unit_id {
-        UNT_SAFETYWALL => E::Glasswall2,
-        UNT_FIREWALL => E::Firewall,
+        UNT_SAFETYWALL => E::GlassWall2,
+        UNT_FIREWALL => E::FireWall,
         UNT_WARP_WAITING if effects_on => E::Portal2,
         UNT_WARP_WAITING => E::Portal,
-        UNT_WARP_ACTIVE => E::Readyportal2,
+        UNT_WARP_ACTIVE => E::ReadyPortal2,
         UNT_BENEDICTIO => E::Benedictio,
         UNT_SANCTUARY => E::BottomSanc,
         UNT_MAGNUS => E::BottomMag,
-        UNT_FIREPILLAR_WAITING => E::Firepillaron,
-        UNT_FIREPILLAR_ACTIVE => E::Firepillarbomb,
-        UNT_ICEWALL => E::Icewall,
+        UNT_FIREPILLAR_WAITING => E::FirePillarOn,
+        UNT_FIREPILLAR_ACTIVE => E::FirePillarBomb,
+        UNT_ICEWALL => E::IceWall,
         UNT_QUAGMIRE => E::Quagmire,
-        UNT_VENOMDUST => E::Venomdust2,
+        UNT_VENOMDUST => E::VenomDust2,
         UNT_VOLCANO => E::BottomVo,
         UNT_DELUGE => E::BottomDe,
         UNT_VIOLENTGALE => E::BottomVi,
@@ -96,7 +96,7 @@ pub fn skill_unit_effect(unit_id: u8, effects_on: bool) -> Option<EffectId> {
         UNT_CALLFAMILY => E::Portal3,
         UNT_GOSPEL => E::BottomGospel,
         UNT_BASILICA => E::BottomBasilica,
-        UNT_FOGWALL => E::BottomFogwall,
+        UNT_FOGWALL => E::BottomFogWall,
         UNT_SPIDERWEB => E::BottomSpider,
         UNT_GRAVITATION => E::Gravitation,
         UNT_HERMODE => E::BottomHermode,
@@ -108,30 +108,30 @@ pub fn skill_unit_effect(unit_id: u8, effects_on: bool) -> Option<EffectId> {
         UNT_GROUNDDRIFT_POISON => E::PoisonS,
         UNT_GROUNDDRIFT_WATER => E::FreezingS,
         UNT_GROUNDDRIFT_FIRE => E::FlareS,
-        UNT_DEATHWAVE | UNT_WATERATTACK => E::Icewall,
-        UNT_WINDATTACK => E::Firepillaron,
-        UNT_EVILLAND => E::BottomEvilland,
+        UNT_DEATHWAVE | UNT_WATERATTACK => E::IceWall,
+        UNT_WINDATTACK => E::FirePillarOn,
+        UNT_EVILLAND => E::BottomEvilLand,
         UNT_DARK_RUNNER => E::BottomRunner,
         UNT_DARK_TRANSFER => E::BottomTransfer,
 
         UNT_LULLABY => E::BottomLullaby,
-        UNT_RICHMANKIM => E::BottomRichmankim,
-        UNT_ETERNALCHAOS => E::BottomEternalchaos,
-        UNT_DRUMBATTLEFIELD => E::BottomDrumbattlefield,
+        UNT_RICHMANKIM => E::BottomRichManKim,
+        UNT_ETERNALCHAOS => E::BottomEternalChaos,
+        UNT_DRUMBATTLEFIELD => E::BottomDrumBattlefield,
         UNT_RINGNIBELUNGEN => E::BottomRingnibelungen,
         UNT_ROKISWEIL => E::BottomRokisweil,
-        UNT_INTOABYSS => E::BottomIntoabyss,
+        UNT_INTOABYSS => E::BottomIntoAbyss,
         UNT_SIEGFRIED => E::BottomSiegfried,
         UNT_DISSONANCE => E::BottomDissonance,
         UNT_WHISTLE => E::BottomWhistle,
-        UNT_ASSASSINCROSS => E::BottomAssassincross,
-        UNT_POEMBRAGI => E::BottomPoembragi,
-        UNT_APPLEIDUN => E::BottomAppleidun,
-        UNT_UGLYDANCE => E::BottomUglydance,
+        UNT_ASSASSINCROSS => E::BottomAssassinCross,
+        UNT_POEMBRAGI => E::BottomPoemBragi,
+        UNT_APPLEIDUN => E::BottomAppleIdun,
+        UNT_UGLYDANCE => E::BottomUglyDance,
         UNT_HUMMING => E::BottomHumming,
-        UNT_DONTFORGETME => E::BottomDontforgetme,
-        UNT_FORTUNEKISS => E::BottomFortunekiss,
-        UNT_SERVICEFORYOU => E::BottomServiceforyou,
+        UNT_DONTFORGETME => E::BottomDontForgetMe,
+        UNT_FORTUNEKISS => E::BottomFortuneKiss,
+        UNT_SERVICEFORYOU => E::BottomServiceForYou,
 
         _ => return None,
     })
@@ -192,7 +192,7 @@ pub fn is_attackable_skill_unit(unit_id: u8) -> bool {
 /// Trap is the only trap that has one.
 pub fn trap_idle_effect(unit_id: u8) -> Option<EffectId> {
     match unit_id {
-        UNT_SHOCKWAVE => Some(EffectId::Shockwave),
+        UNT_SHOCKWAVE => Some(EffectId::ShockWave),
         _ => None,
     }
 }
@@ -203,7 +203,7 @@ pub fn trap_idle_effect(unit_id: u8) -> Option<EffectId> {
 pub fn trap_trigger_effect(unit_id: u8) -> Option<EffectId> {
     use EffectId as E;
     Some(match unit_id {
-        UNT_BLASTMINE => E::Blastminebomb,
+        UNT_BLASTMINE => E::BlastMineBomb,
         UNT_FREEZINGTRAP => E::Freezing,
         UNT_SANDMAN => E::Sandman,
         UNT_FLASHER => E::Flasher,
@@ -250,11 +250,11 @@ mod tests {
     fn representative_units_map_and_unknowns_are_none() {
         assert_eq!(
             skill_unit_effect(UNT_FIREWALL, true),
-            Some(EffectId::Firewall)
+            Some(EffectId::FireWall)
         );
         assert_eq!(
             skill_unit_effect(UNT_ICEWALL, true),
-            Some(EffectId::Icewall)
+            Some(EffectId::IceWall)
         );
         assert_eq!(
             skill_unit_effect(UNT_SANCTUARY, true),
@@ -266,7 +266,7 @@ mod tests {
         );
         assert_eq!(
             skill_unit_effect(UNT_POEMBRAGI, true),
-            Some(EffectId::BottomPoembragi)
+            Some(EffectId::BottomPoemBragi)
         );
         assert_eq!(
             skill_unit_effect(UNT_CALLFAMILY, true),
@@ -292,19 +292,19 @@ mod tests {
         );
         assert_eq!(
             skill_unit_effect(UNT_WARP_ACTIVE, true),
-            Some(EffectId::Readyportal2)
+            Some(EffectId::ReadyPortal2)
         );
         assert_eq!(
             skill_unit_effect(UNT_WARP_ACTIVE, false),
-            Some(EffectId::Readyportal2)
+            Some(EffectId::ReadyPortal2)
         );
         assert_eq!(
             skill_unit_effect(UNT_FIREPILLAR_WAITING, true),
-            Some(EffectId::Firepillaron)
+            Some(EffectId::FirePillarOn)
         );
         assert_eq!(
             skill_unit_effect(UNT_FIREPILLAR_ACTIVE, true),
-            Some(EffectId::Firepillarbomb)
+            Some(EffectId::FirePillarBomb)
         );
     }
 
@@ -329,12 +329,12 @@ mod tests {
         );
         assert_eq!(
             trap_trigger_effect(UNT_BLASTMINE),
-            Some(EffectId::Blastminebomb)
+            Some(EffectId::BlastMineBomb)
         );
         assert_eq!(trap_trigger_effect(UNT_ANKLESNARE), None);
         assert_eq!(trap_trigger_effect(UNT_SKIDTRAP), None);
         // Idle: only Shock Wave Trap animates while it waits.
-        assert_eq!(trap_idle_effect(UNT_SHOCKWAVE), Some(EffectId::Shockwave));
+        assert_eq!(trap_idle_effect(UNT_SHOCKWAVE), Some(EffectId::ShockWave));
         assert_eq!(trap_trigger_effect(UNT_SHOCKWAVE), None);
         assert_eq!(trap_idle_effect(UNT_BLASTMINE), None);
         assert_eq!(trap_idle_effect(UNT_ANKLESNARE), None);

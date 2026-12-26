@@ -189,12 +189,12 @@ pub fn ground_placed_effect(skill: SkillEnum, level: i16) -> &'static [EffectId]
     use EffectId as E;
     use SkillEnum as S;
     match skill {
-        S::WzStormgust => &[E::Stormgust],
-        S::WzMeteor => &[E::Meteorstorm],
+        S::WzStormgust => &[E::StormGust],
+        S::WzMeteor => &[E::MeteorStorm],
         S::WzVermilion => &[E::Lord],
-        S::WzHeavendrive => &[E::Heavensdrive],
-        S::MgThunderstorm => &[E::Thunderstorm],
-        S::BsHammerfall => &[E::Crashearth],
+        S::WzHeavendrive => &[E::HeavensDrive],
+        S::MgThunderstorm => &[E::ThunderStorm],
+        S::BsHammerfall => &[E::CrashEarth],
         S::HwGanbantein => &[E::Ganbantein],
         S::HtDetecting => &[E::Detecting],
         S::PrBenedictio => &[E::Benedictio],
@@ -202,7 +202,7 @@ pub fn ground_placed_effect(skill: SkillEnum, level: i16) -> &'static [EffectId]
         S::CrSlimpitcher if level < 6 => &[E::Slim],
         S::CrSlimpitcher if level < 10 => &[E::Slim2],
         S::CrSlimpitcher => &[E::Slim3],
-        S::CrCultivation => &[E::Beginspell6],
+        S::CrCultivation => &[E::BeginSpell6],
         _ => &[],
     }
 }
@@ -240,7 +240,7 @@ pub fn begin_cast_effect(skill: SkillEnum) -> &'static [EffectId] {
         | S::RgStriparmor
         | S::RgStriphelm => &[E::Bash],
 
-        S::StChasewalk => &[E::Castspin],
+        S::StChasewalk => &[E::CastSpin],
 
         S::MgNapalmbeat
         | S::MgSoulstrike
@@ -340,12 +340,12 @@ pub fn begin_cast_effect(skill: SkillEnum) -> &'static [EffectId] {
         | S::AmCpArmor
         | S::AmCpHelm
         | S::SaSpellbreaker
-        | S::SaDispell => &[E::Beginspell],
+        | S::SaDispell => &[E::BeginSpell],
 
-        S::SaElementwater | S::NjHyousensou | S::NjHyousyouraku | S::NjSuiton => &[E::Beginspell2],
-        S::SaElementfire | S::NjKouenka | S::NjBakuenryu | S::NjKaensin => &[E::Beginspell3],
-        S::SaElementground => &[E::Beginspell4],
-        S::SaElementwind | S::NjHuujin | S::NjKamaitachi | S::NjRaigekisai => &[E::Beginspell5],
+        S::SaElementwater | S::NjHyousensou | S::NjHyousyouraku | S::NjSuiton => &[E::BeginSpell2],
+        S::SaElementfire | S::NjKouenka | S::NjBakuenryu | S::NjKaensin => &[E::BeginSpell3],
+        S::SaElementground => &[E::BeginSpell4],
+        S::SaElementwind | S::NjHuujin | S::NjKamaitachi | S::NjRaigekisai => &[E::BeginSpell5],
 
         S::PaPressure
         | S::HpAssumptio
@@ -358,13 +358,13 @@ pub fn begin_cast_effect(skill: SkillEnum) -> &'static [EffectId] {
         | S::KnChargeatk
         | S::PrRedemptio
         | S::HwGanbantein
-        | S::BaPangvoice => &[E::Beginspell6],
+        | S::BaPangvoice => &[E::BeginSpell6],
 
-        S::AsSplasher | S::StPreserve | S::AscBreaker | S::AscMeteorassault => &[E::Beginspell7],
+        S::AsSplasher | S::StPreserve | S::AscBreaker | S::AscMeteorassault => &[E::BeginSpell7],
 
-        S::AlDemonbane => &[E::Beginspellwhite],
-        S::AcConcentration => &[E::Incagidex],
-        S::MoExtremityfist => &[E::Beginasura],
+        S::AlDemonbane => &[E::BeginSpellWhite],
+        S::AcConcentration => &[E::IncAgiDex],
+        S::MoExtremityfist => &[E::BeginAsura],
 
         S::AmCallhomun
         | S::AmRest
@@ -372,16 +372,16 @@ pub fn begin_cast_effect(skill: SkillEnum) -> &'static [EffectId] {
         | S::WeMale
         | S::WeBaby
         | S::WeCallparent
-        | S::WeCallbaby => &[E::Couplecasting],
-        S::WeFemale => &[E::Heartcasting],
+        | S::WeCallbaby => &[E::CoupleCasting],
+        S::WeFemale => &[E::HeartCasting],
 
         S::AmTwilight1 => &[E::Twilight1],
         S::AmTwilight2 => &[E::Twilight2],
         S::AmTwilight3 => &[E::Twilight3],
 
-        S::LkSpiralpierce => &[E::Piercebody],
+        S::LkSpiralpierce => &[E::PierceBody],
 
-        S::TkHighjump => &[E::Jumpbody, E::Peong],
+        S::TkHighjump => &[E::JumpBody, E::Peong],
 
         S::TkRun
         | S::SgFeel
@@ -424,9 +424,9 @@ pub fn begin_cast_effect(skill: SkillEnum) -> &'static [EffectId] {
         | S::SlBlacksmith
         | S::SlHunter
         | S::SlSoullinker
-        | S::SlHigh => &[E::Bluecasting],
+        | S::SlHigh => &[E::BlueCasting],
 
-        S::NpcUndeadattack => &[E::Darkcasting],
+        S::NpcUndeadattack => &[E::DarkCasting],
 
         _ => &[],
     }
@@ -478,45 +478,45 @@ pub fn is_cast_circle(id: EffectId) -> bool {
     use EffectId as E;
     matches!(
         id,
-        E::Beginspell
-            | E::Beginspell2
-            | E::Beginspell3
-            | E::Beginspell4
-            | E::Beginspell5
-            | E::Beginspell6
-            | E::Beginspell7
-            | E::Beginspellwhite
-            | E::Bluecasting
-            | E::Beginasura
-            | E::Couplecasting
-            | E::Heartcasting
-            | E::Castspin
-            | E::Incagidex
+        E::BeginSpell
+            | E::BeginSpell2
+            | E::BeginSpell3
+            | E::BeginSpell4
+            | E::BeginSpell5
+            | E::BeginSpell6
+            | E::BeginSpell7
+            | E::BeginSpellWhite
+            | E::BlueCasting
+            | E::BeginAsura
+            | E::CoupleCasting
+            | E::HeartCasting
+            | E::CastSpin
+            | E::IncAgiDex
             | E::Brandish2
     )
 }
 
 pub fn beginspell_for_element(property: u32) -> EffectId {
     match property {
-        1 => EffectId::Beginspell2,
-        3 => EffectId::Beginspell3,
-        2 => EffectId::Beginspell4,
-        4 => EffectId::Beginspell5,
-        6 => EffectId::Beginspell6,
-        5 => EffectId::Beginspell7,
-        _ => EffectId::Beginspell,
+        1 => EffectId::BeginSpell2,
+        3 => EffectId::BeginSpell3,
+        2 => EffectId::BeginSpell4,
+        4 => EffectId::BeginSpell5,
+        6 => EffectId::BeginSpell6,
+        5 => EffectId::BeginSpell7,
+        _ => EffectId::BeginSpell,
     }
 }
 
 pub fn sevenwind_aura(level: i16) -> EffectId {
     const AURAS: [EffectId; 7] = [
-        EffectId::Beginasura1,
-        EffectId::Beginasura2,
-        EffectId::Beginasura3,
-        EffectId::Beginasura4,
-        EffectId::Beginasura5,
-        EffectId::Beginasura6,
-        EffectId::Beginasura7,
+        EffectId::BeginAsura1,
+        EffectId::BeginAsura2,
+        EffectId::BeginAsura3,
+        EffectId::BeginAsura4,
+        EffectId::BeginAsura5,
+        EffectId::BeginAsura6,
+        EffectId::BeginAsura7,
     ];
     AURAS[(level.clamp(1, 7) - 1) as usize]
 }
@@ -528,44 +528,44 @@ pub fn caster_skill_effects(skill: SkillEnum) -> CasterSkillEffects {
     type C = CasterSkillEffects;
 
     match skill {
-        S::SmMagnum => C::cast(&[E::Magnumbreak]),
+        S::SmMagnum => C::cast(&[E::MagnumBreak]),
         S::AlHolywater => C::cast(&[E::Aqua]),
         S::AlCrucis => C::cast(&[E::Signum]),
         S::AlAngelus => C::cast(&[E::Angelus]),
         S::AcConcentration => C::cast(&[E::Concentration]),
-        S::NvFirstaid => C::cast(&[E::Firstaid]),
-        S::WeCallpartner => C::cast(&[E::Couplecasting]),
+        S::NvFirstaid => C::cast(&[E::FirstAid]),
+        S::WeCallpartner => C::cast(&[E::CoupleCasting]),
 
-        S::KnPierce => C::cast(&[E::Pierceself]),
-        S::KnSpearstab => C::cast(&[E::Spearstabself]),
-        S::KnSpearboomerang => C::cast(&[E::Spearbmrself]),
-        S::KnBowlingbash => C::cast(&[E::Bowlingself]),
+        S::KnPierce => C::cast(&[E::PierceSelf]),
+        S::KnSpearstab => C::cast(&[E::SpearStabSelf]),
+        S::KnSpearboomerang => C::cast(&[E::SpearBmrSelf]),
+        S::KnBowlingbash => C::cast(&[E::BowlingSelf]),
         S::KnBrandishspear => C::cast(&[]),
         S::SmEndure => C::cast(&[E::Endure]),
-        S::KnTwohandquicken | S::KnOnehand => C::cast(&[E::Twohandquicken]),
+        S::KnTwohandquicken | S::KnOnehand => C::cast(&[E::TwoHandQuicken]),
         S::PrMagnificat | S::MerMagnificat => C::cast(&[E::Magnificat]),
         S::PrGloria => C::cast(&[E::Gloria]),
         S::PrKyrie => C::cast(&[E::Kyrie]),
-        S::PrTurnundead => C::cast(&[E::Turnundead]),
-        S::WzFirepillar => C::cast(&[E::Firepillar]),
-        S::WzSightrasher => C::cast(&[E::Sightrasher]),
-        S::WzStormgust => C::cast(&[E::Stormgust]),
-        S::HtSpringtrap => C::cast(&[E::Springtrap]),
-        S::HtRemovetrap => C::cast(&[E::Removetrap]),
-        S::AsSonicblow => C::cast(&[E::Sonicblow2]),
+        S::PrTurnundead => C::cast(&[E::TurnUndead]),
+        S::WzFirepillar => C::cast(&[E::FirePillar]),
+        S::WzSightrasher => C::cast(&[E::SightRasher]),
+        S::WzStormgust => C::cast(&[E::StormGust]),
+        S::HtSpringtrap => C::cast(&[E::SpringTrap]),
+        S::HtRemovetrap => C::cast(&[E::RemoveTrap]),
+        S::AsSonicblow => C::cast(&[E::SonicBlow2]),
 
-        S::MoAbsorbspirits => C::cast(&[E::Absorbspirits]),
-        S::MoExplosionspirits => C::cast(&[E::Gumgang, E::Gumgang2]),
-        S::MoSteelbody => C::cast(&[E::Steelbody, E::Gumgang2]),
-        S::MoChaincombo => C::cast(&[E::Gumgang3]),
-        S::MoCombofinish => C::cast(&[E::Gumgang3, E::Hitline]),
-        S::ChTigerfist => C::cast(&[E::Bash3d2, E::Gumgang3]),
-        S::ChChaincrush => C::cast(&[E::Gumgang3]),
+        S::MoAbsorbspirits => C::cast(&[E::AbsorbSpirits]),
+        S::MoExplosionspirits => C::cast(&[E::GumGang, E::GumGang2]),
+        S::MoSteelbody => C::cast(&[E::SteelBody, E::GumGang2]),
+        S::MoChaincombo => C::cast(&[E::GumGang3]),
+        S::MoCombofinish => C::cast(&[E::GumGang3, E::HitLine]),
+        S::ChTigerfist => C::cast(&[E::Bash3d2, E::GumGang3]),
+        S::ChChaincrush => C::cast(&[E::GumGang3]),
 
-        S::CrGrandcross => C::cast(&[E::Grandcross]),
+        S::CrGrandcross => C::cast(&[E::GrandCross]),
         S::CrDevotion => C::cast(&[E::Devotion]),
-        S::CrSpearquicken => C::cast(&[E::Spearquicken]),
-        S::CrReflectshield => C::cast(&[E::Reflectshield]),
+        S::CrSpearquicken => C::cast(&[E::SpearQuicken]),
+        S::CrReflectshield => C::cast(&[E::ReflectShield]),
         S::CrDefender => C::cast(&[E::Defender]),
         S::CrShrink => C::cast(&[E::Shrink]),
         S::CrAutoguard => C::cast(&[E::Guard]),
@@ -574,96 +574,96 @@ pub fn caster_skill_effects(skill: SkillEnum) -> CasterSkillEffects {
         S::LkParrying => C::cast(&[E::Guard]),
         S::LkHeadcrush => C::cast(&[E::Bash3d3]),
         S::LkJointbeat => C::cast(&[E::Bash3d4]),
-        S::LkAurablade => C::cast(&[E::Aurablade, E::Aurablade2]),
-        S::LkBerserk | S::LkFury | S::MsBerserk => C::cast(&[E::Redbody]),
+        S::LkAurablade => C::cast(&[E::AuraBlade, E::AuraBlade2]),
+        S::LkBerserk | S::LkFury | S::MsBerserk => C::cast(&[E::RedBody]),
 
-        S::MgEnergycoat => C::cast(&[E::Energycoat]),
-        S::BsAdrenaline | S::BsAdrenaline2 => C::cast(&[E::Hasteup]),
-        S::BsMaximize => C::cast(&[E::Maxpower]),
-        S::BsOverthrust | S::WsOverthrustmax => C::cast(&[E::Overthrust]),
+        S::MgEnergycoat => C::cast(&[E::EnergyCoat]),
+        S::BsAdrenaline | S::BsAdrenaline2 => C::cast(&[E::HasteUp]),
+        S::BsMaximize => C::cast(&[E::MaxPower]),
+        S::BsOverthrust | S::WsOverthrustmax => C::cast(&[E::OverThrust]),
         S::McLoud => C::cast(&[E::Loud]),
         S::WsMeltdown => C::cast(&[E::Meltdown]),
-        S::WsCartboost => C::cast(&[E::Cartboost]),
+        S::WsCartboost => C::cast(&[E::CartBoost]),
 
         S::SgSunComfort | S::SgMoonComfort | S::SgStarComfort => {
-            C::cast(&[E::Flowercast, E::Hated])
+            C::cast(&[E::FlowerCast, E::Hated])
         }
-        S::TkSevenwind => C::cast(&[E::Stormkick3, E::Beginasura1]),
+        S::TkSevenwind => C::cast(&[E::StormKick3, E::BeginAsura1]),
 
         S::RgIntimidate => C::cast(&[E::Intimidate]),
-        S::RgRaid => C::cast(&[E::Teihit3]),
+        S::RgRaid => C::cast(&[E::TeiHit3]),
         S::StPreserve => C::cast(&[E::Guard2]),
-        S::StRejectsword => C::cast(&[E::Rejectsword]),
+        S::StRejectsword => C::cast(&[E::RejectSword]),
 
-        S::SnSight => C::cast(&[E::Truesight]),
+        S::SnSight => C::cast(&[E::TrueSight]),
         S::SnWindwalk => C::cast(&[E::Portal4]),
-        S::CgLongingfreedom => C::cast(&[E::Chemicalbody]),
-        S::CgMoonlit => C::cast(&[E::Spherewind2]),
-        S::CgMarionette => C::cast(&[E::Linelink3, E::Pinkbody]),
-        S::BaFrostjoker => C::cast(&[E::TalkFrostjoke]),
+        S::CgLongingfreedom => C::cast(&[E::ChemicalBody]),
+        S::CgMoonlit => C::cast(&[E::SphereWind2]),
+        S::CgMarionette => C::cast(&[E::LineLink3, E::PinkBody]),
+        S::BaFrostjoker => C::cast(&[E::TalkFrostJoke]),
         S::BaPangvoice => C::cast(&[E::Fvoice]),
         S::DcScream => C::cast(&[E::TalkScream]),
         S::DcWinkcharm => C::cast(&[E::Wink]),
 
-        S::SaMagicrod => C::cast(&[E::Magicrod]),
-        S::HwSouldrain => C::cast(&[E::Energydrain2]),
-        S::PfHpconversion => C::cast(&[E::Energydrain3]),
-        S::PfSoulchange => C::cast(&[E::Linelink2, E::Linklight, E::Soulchange]),
+        S::SaMagicrod => C::cast(&[E::MagicRod]),
+        S::HwSouldrain => C::cast(&[E::EnergyDrain2]),
+        S::PfHpconversion => C::cast(&[E::EnergyDrain3]),
+        S::PfSoulchange => C::cast(&[E::LineLink2, E::LinkLight, E::SoulChange]),
         S::PfMemorize => C::cast(&[E::Memorize]),
 
-        S::AscMeteorassault => C::cast(&[E::Soulbreaker2]),
+        S::AscMeteorassault => C::cast(&[E::SoulBreaker2]),
         S::AscEdp => C::cast(&[E::Edp]),
-        S::AmPotionpitcher => C::cast(&[E::Throwitem2]),
-        S::AmBerserkpitcher => C::cast(&[E::Throwitem5]),
-        S::ItmTomahawk => C::cast(&[E::Shieldboomerang2]),
+        S::AmPotionpitcher => C::cast(&[E::ThrowItem2]),
+        S::AmBerserkpitcher => C::cast(&[E::ThrowItem5]),
+        S::ItmTomahawk => C::cast(&[E::ShieldBoomerang2]),
 
         S::TkReadystorm | S::TkReadydown | S::TkReadyturn | S::TkReadycounter | S::TkDodge => {
             C::cast(&[E::TaeReady])
         }
-        S::TkStormkick => C::cast(&[E::Stormkick]),
-        S::TkCounter => C::cast(&[E::Hitline5]),
-        S::TkJumpkick => C::cast(&[E::Jumpkick]),
-        S::TkHighjump => C::cast(&[E::Landbody]),
+        S::TkStormkick => C::cast(&[E::StormKick]),
+        S::TkCounter => C::cast(&[E::HitLine5]),
+        S::TkJumpkick => C::cast(&[E::JumpKick]),
+        S::TkHighjump => C::cast(&[E::LandBody]),
         S::TkRun => C::cast(&[E::Run]),
 
         S::GsMadnesscancel => C::cast(&[E::MadnessBlue]),
         S::GsAdjustment | S::GsGatlingfever => C::cast(&[E::MadnessRed]),
         S::GsIncreasing => C::cast(&[E::Agiup]),
         S::GsDesperado => C::cast(&[E::Desperado]),
-        S::NjRaigekisai => C::cast(&[E::Thunderstorm2]),
+        S::NjRaigekisai => C::cast(&[E::ThunderStorm2]),
         S::NjHyousyouraku => C::cast(&[E::Hyousyouraku]),
 
-        S::HfliSpeed | S::HfliFleet => C::cast(&[E::Homuncasting]),
+        S::HfliSpeed | S::HfliFleet => C::cast(&[E::HomunCasting]),
         S::HlifChange => C::cast(&[E::Memorize]),
         S::HvanExplosion => C::cast(&[E::SuiExplosion]),
-        S::HamiDefence => C::cast(&[E::Hamidefence]),
-        S::HamiCastle => C::cast(&[E::Hamicastle]),
-        S::HamiBloodlust => C::cast(&[E::Hamiblood]),
+        S::HamiDefence => C::cast(&[E::HamiDefence]),
+        S::HamiCastle => C::cast(&[E::HamiCastle]),
+        S::HamiBloodlust => C::cast(&[E::HamiBlood]),
         S::HlifAvoid => C::cast(&[E::Agiup]),
 
-        S::NpcChangewater => C::cast(&[E::Changecold]),
-        S::NpcChangeground => C::cast(&[E::Changeearth]),
-        S::NpcChangefire => C::cast(&[E::Changefire]),
-        S::NpcChangewind => C::cast(&[E::Changewind]),
-        S::NpcChangepoison => C::cast(&[E::Changepoison]),
+        S::NpcChangewater => C::cast(&[E::ChangeCold]),
+        S::NpcChangeground => C::cast(&[E::ChangeEarth]),
+        S::NpcChangefire => C::cast(&[E::ChangeFire]),
+        S::NpcChangewind => C::cast(&[E::ChangeWind]),
+        S::NpcChangepoison => C::cast(&[E::ChangePoison]),
         S::NpcChangeholy => C::cast(&[E::Chaingeholy]),
-        S::NpcChangedarkness => C::cast(&[E::Changedark]),
-        S::NpcChangetelekinesis => C::cast(&[E::Changeflame]),
+        S::NpcChangedarkness => C::cast(&[E::ChangeDark]),
+        S::NpcChangetelekinesis => C::cast(&[E::ChangeFlame]),
         S::NpcSelfdestruction => C::cast(&[E::SuiExplosion]),
-        S::NpcSummonslave => C::cast(&[E::Summonslave]),
+        S::NpcSummonslave => C::cast(&[E::SummonSlave]),
         S::NpcKeeping => C::cast(&[E::Keeping]),
         S::NpcDefender => C::cast(&[E::Deffender]),
-        S::NpcPowerup => C::cast(&[E::Gumgangnpc]),
+        S::NpcPowerup => C::cast(&[E::GumGangNpc]),
         S::NpcAgiup => C::cast(&[E::Agiup]),
         S::NpcSuicide => C::cast(&[E::Suicide]),
         S::NpcStoneskin => C::cast(&[E::Keeping]),
         S::NpcAntimagic => C::cast(&[E::Guard3]),
         S::NpcWidesight => C::cast(&[E::Sight]),
-        S::NpcWideconfuse => C::cast(&[E::Wideconfuse]),
-        S::NpcDragonfear => C::cast(&[E::Dragonfear]),
+        S::NpcWideconfuse => C::cast(&[E::WideConfuse]),
+        S::NpcDragonfear => C::cast(&[E::DragonFear]),
         S::NpcWidebleeding => C::cast(&[E::Bleeding]),
-        S::NpcPulsestrike => C::cast(&[E::Soulbreaker2]),
-        S::NpcGranddarkness => C::cast(&[E::Grandcross2]),
+        S::NpcPulsestrike => C::cast(&[E::SoulBreaker2]),
+        S::NpcGranddarkness => C::cast(&[E::GrandCross2]),
         S::NpcEarthquake => C::cast(&[E::NpcEarthquake]),
 
         _ => C::default(),
@@ -700,43 +700,43 @@ pub fn target_skill_effects(skill: SkillEnum) -> TargetSkillEffects {
         },
         S::MgNapalmbeat => T::hit(&[E::Hit2]),
         S::MgSoulstrike => T {
-            before_hit: &[E::Soulstrike],
+            before_hit: &[E::SoulStrike],
             hit: &[E::Hit2],
             ..Default::default()
         },
-        S::MgFirebolt => T::on_target(&[E::Firearrow]),
+        S::MgFirebolt => T::on_target(&[E::FireArrow]),
         S::MgFireball => T {
-            on_target: &[E::Fireball],
+            on_target: &[E::FireBall],
             hit: &[E::Hit2],
             ..Default::default()
         },
-        S::MgColdbolt => T::on_target(&[E::Icearrow]),
-        S::MgLightningbolt => T::on_target(&[E::Lightbolt]),
+        S::MgColdbolt => T::on_target(&[E::IceArrow]),
+        S::MgLightningbolt => T::on_target(&[E::LightBolt]),
         S::MgFrostdiver => T {
-            before_hit: &[E::Frostdiver],
-            hit: &[E::Frostdiver2],
+            before_hit: &[E::FrostDiver],
+            hit: &[E::FrostDiver2],
             ..Default::default()
         },
         S::MgStonecurse => T {
-            on_target: &[E::Stonecurse],
-            hit: &[E::Stonecurse],
+            on_target: &[E::StoneCurse],
+            hit: &[E::StoneCurse],
             ..Default::default()
         },
-        S::MgThunderstorm => T::on_target(&[E::Thunderstorm]),
+        S::MgThunderstorm => T::on_target(&[E::ThunderStorm]),
         S::AlDemonbane => T::on_target(&[E::Tanji2]),
         S::AlHeal => T::on_target(&[E::Heal]),
-        S::AlHolylight => T::hit(&[E::Holyhit]),
+        S::AlHolylight => T::hit(&[E::HolyHit]),
         S::AlCure => T::on_target(&[E::Cure]),
-        S::AlIncagi | S::CashIncagi => T::on_target(&[E::Incagility]),
+        S::AlIncagi | S::CashIncagi => T::on_target(&[E::IncAgility]),
         S::AlDecagi => T {
-            on_target: &[E::Decagility],
+            on_target: &[E::DecAgility],
             hit: &[E::Hit2],
             ..Default::default()
         },
         S::AlBlessing | S::CashBlessing => T::on_target(&[E::Blessing]),
         S::AcDouble | S::AcShower | S::HtPower => T::hit(&[E::Hit2]),
         S::McMammonite => T::hit(&[E::Coin]),
-        S::McCartrevolution => T::hit(&[E::Cartrevolution]),
+        S::McCartrevolution => T::hit(&[E::CartRevolution]),
         S::TfSteal => T {
             on_target: &[E::Steal],
             hit: &[E::Hit2],
@@ -744,17 +744,17 @@ pub fn target_skill_effects(skill: SkillEnum) -> TargetSkillEffects {
         },
         S::TfPoison => T::hit(&[E::Hit2]),
         S::TfDetoxify => T::on_target(&[E::Detoxication]),
-        S::TfSprinklesand => T::on_target(&[E::Sprinklesand]),
-        S::TfThrowstone => T::on_target(&[E::Throwitem3]),
+        S::TfSprinklesand => T::on_target(&[E::SprinkleSand]),
+        S::TfThrowstone => T::on_target(&[E::ThrowItem3]),
 
         S::KnPierce | S::KnSpearstab => T::hit(&[E::Pierce]),
         S::KnSpearboomerang => T {
-            on_target: &[E::Spearbmr],
+            on_target: &[E::SpearBmr],
             hit: &[E::Hit4],
             ..Default::default()
         },
-        S::KnBowlingbash => T::hit(&[E::Bowlingbash]),
-        S::KnBrandishspear => T::on_target(&[E::Brandishspear]),
+        S::KnBowlingbash => T::hit(&[E::BowlingBash]),
+        S::KnBrandishspear => T::on_target(&[E::BrandishSpear]),
         S::PrImpositio => T {
             on_target: &[E::Impositio],
             hit: &[E::Impositio],
@@ -767,33 +767,33 @@ pub fn target_skill_effects(skill: SkillEnum) -> TargetSkillEffects {
         },
         S::PrAspersio => T {
             on_target: &[E::Aspersio],
-            hit: &[E::Holyhit],
+            hit: &[E::HolyHit],
             ..Default::default()
         },
         S::PrTurnundead => T {
-            hit: &[E::Holyhit],
+            hit: &[E::HolyHit],
             hit_extra_delay_secs: 50.0 / 60.0,
             ..Default::default()
         },
-        S::PrMagnus => T::hit(&[E::Holyhit]),
+        S::PrMagnus => T::hit(&[E::HolyHit]),
         S::PrMagnificat | S::MerMagnificat => T::hit(&[E::Magnificat]),
         S::PrGloria => T::hit(&[E::Gloria]),
         S::PrLexdivina => T {
-            on_target: &[E::Lexdivina],
-            hit: &[E::Lexdivina],
+            on_target: &[E::LexDivina],
+            hit: &[E::LexDivina],
             ..Default::default()
         },
         S::PrLexaeterna => T {
-            on_target: &[E::Lexaeterna],
-            hit: &[E::Lexaeterna],
+            on_target: &[E::LexAeterna],
+            hit: &[E::LexAeterna],
             ..Default::default()
         },
-        S::PrSlowpoison => T::on_target(&[E::Slowpoison]),
+        S::PrSlowpoison => T::on_target(&[E::SlowPoison]),
         S::PrStrecovery => T::on_target(&[E::Recovery]),
         S::HpAssumptio | S::CashAssumptio => T::on_target(&[E::Assumptio, E::Assumptio2]),
-        S::WzFirepillar => T::hit(&[E::Firehit]),
+        S::WzFirepillar => T::hit(&[E::FireHit]),
         S::WzSightrasher => T {
-            hit: &[E::Firehit],
+            hit: &[E::FireHit],
             hit_extra_delay_secs: 10.0 / 60.0,
             ..Default::default()
         },
@@ -802,51 +802,51 @@ pub fn target_skill_effects(skill: SkillEnum) -> TargetSkillEffects {
             hit: &[E::Yufitelhit],
             ..Default::default()
         },
-        S::WzStormgust => T::hit(&[E::Coldhit]),
-        S::WzMeteor => T::hit(&[E::Firehit]),
-        S::WzVermilion => T::hit(&[E::Windhit]),
+        S::WzStormgust => T::hit(&[E::ColdHit]),
+        S::WzMeteor => T::hit(&[E::FireHit]),
+        S::WzVermilion => T::hit(&[E::WindHit]),
         S::WzFrostnova => T {
-            on_target: &[E::Frostdiver2],
-            hit: &[E::Frostdiver2],
+            on_target: &[E::FrostDiver2],
+            hit: &[E::FrostDiver2],
             ..Default::default()
         },
-        S::WzEarthspike => T::on_target(&[E::Earthspike]),
+        S::WzEarthspike => T::on_target(&[E::EarthSpike]),
         S::WzHeavendrive => T::default(),
-        S::WzQuagmire => T::hit(&[E::Earthhit]),
-        S::WzWaterball => T::on_target(&[E::Waterball2]),
-        S::WzEstimation => T::hit(&[E::Lockon]),
-        S::BsRepairweapon => T::on_target(&[E::Repairweapon]),
+        S::WzQuagmire => T::hit(&[E::EarthHit]),
+        S::WzWaterball => T::on_target(&[E::WaterBall2]),
+        S::WzEstimation => T::hit(&[E::LockOn]),
+        S::BsRepairweapon => T::on_target(&[E::RepairWeapon]),
         S::BsWeaponperfect => T::on_target(&[E::Perfection]),
-        S::HtSkidtrap => T::hit(&[E::Bowlingbash]),
-        S::HtBlitzbeat => T::hit(&[E::Blitzbeat]),
+        S::HtSkidtrap => T::hit(&[E::BowlingBash]),
+        S::HtBlitzbeat => T::hit(&[E::BlitzBeat]),
         S::AsSonicblow => T {
-            on_target: &[E::Sonicblow],
-            hit: &[E::Sonicblowhit],
+            on_target: &[E::SonicBlow],
+            hit: &[E::SonicBlowHit],
             ..Default::default()
         },
         S::AsGrimtooth => T {
             on_target: &[E::Grimtooth],
-            hit: &[E::Grimtoothatk],
+            hit: &[E::GrimtoothAtk],
             ..Default::default()
         },
-        S::AsVenomdust => T::hit(&[E::Venomdust]),
-        S::AsEnchantpoison => T::on_target(&[E::EnchantpoisonFlow]),
-        S::AsPoisonreact => T::on_target(&[E::Poisonreact]),
-        S::AsSplasher => T::on_target(&[E::Enchantpoison, E::Splasher]),
-        S::AsVenomknife => T::on_target(&[E::Throwitem6]),
-        S::AscBreaker => T::on_target(&[E::Soulbreaker]),
+        S::AsVenomdust => T::hit(&[E::VenomDust]),
+        S::AsEnchantpoison => T::on_target(&[E::EnchantPoisonFlow]),
+        S::AsPoisonreact => T::on_target(&[E::PoisonReact]),
+        S::AsSplasher => T::on_target(&[E::EnchantPoison, E::Splasher]),
+        S::AsVenomknife => T::on_target(&[E::ThrowItem6]),
+        S::AscBreaker => T::on_target(&[E::SoulBreaker]),
 
         S::MoChaincombo => T {
-            on_target: &[E::Teihit1, E::Chaincombo],
-            hit: &[E::Sonicblowhit],
+            on_target: &[E::TeiHit1, E::ChainCombo],
+            hit: &[E::SonicBlowHit],
             ..Default::default()
         },
         S::MoBalkyoung => T::hit(&[E::Hit3]),
         S::MoCombofinish | S::ChTigerfist => T::hit(&[E::Hit2]),
-        S::MoExtremityfist => T::on_target(&[E::Teihit1x]),
-        S::MoTripleattack => T::on_target(&[E::Tripleattack]),
-        S::MoInvestigate => T::on_target(&[E::Teihit2, E::Chimto]),
-        S::ChPalmstrike => T::on_target(&[E::Hitline2]),
+        S::MoExtremityfist => T::on_target(&[E::TeiHit1x]),
+        S::MoTripleattack => T::on_target(&[E::TripleAttack]),
+        S::MoInvestigate => T::on_target(&[E::TeiHit2, E::Chimto]),
+        S::ChPalmstrike => T::on_target(&[E::HitLine2]),
         S::ChChaincrush => T {
             on_target: &[E::Chemical2],
             hit: &[E::Hit2],
@@ -858,13 +858,13 @@ pub fn target_skill_effects(skill: SkillEnum) -> TargetSkillEffects {
             ..Default::default()
         },
 
-        S::CrHolycross => T::on_target(&[E::Holycross]),
-        S::CrShieldboomerang => T::on_target(&[E::Shieldboomerang]),
-        S::CrAciddemonstration => T::on_target(&[E::Throwitem4, E::Aciddemon]),
-        S::CrShieldcharge => T::on_target(&[E::Shieldcharge]),
+        S::CrHolycross => T::on_target(&[E::HolyCross]),
+        S::CrShieldboomerang => T::on_target(&[E::ShieldBoomerang]),
+        S::CrAciddemonstration => T::on_target(&[E::ThrowItem4, E::AcidDemon]),
+        S::CrShieldcharge => T::on_target(&[E::ShieldCharge]),
         S::CrProvidence => T::on_target(&[E::Providence]),
-        S::CrFullprotection => T::on_target(&[E::Chemicalprotection, E::Chemicalbody]),
-        S::PaShieldchain => T::on_target(&[E::Shieldboomerang3]),
+        S::CrFullprotection => T::on_target(&[E::ChemicalProtection, E::ChemicalBody]),
+        S::PaShieldchain => T::on_target(&[E::ShieldBoomerang3]),
         S::PaPressure => T {
             on_target: &[E::Pressure],
             hit: &[E::Hit2],
@@ -878,69 +878,69 @@ pub fn target_skill_effects(skill: SkillEnum) -> TargetSkillEffects {
         },
         S::WsCarttermination => T::on_target(&[E::Cartter]),
 
-        S::RgBackstap => T::on_target(&[E::Backstap]),
-        S::RgStealcoin => T::on_target(&[E::RgCoin, E::Stealcoin]),
-        S::RgStripweapon => T::on_target(&[E::Stripweapon]),
-        S::RgStripshield => T::on_target(&[E::Stripshield]),
-        S::RgStriparmor => T::on_target(&[E::Striparmor]),
-        S::RgStriphelm => T::on_target(&[E::Striphelm]),
-        S::RgCloseconfine => T::on_target(&[E::Quakebody4]),
+        S::RgBackstap => T::on_target(&[E::BackStap]),
+        S::RgStealcoin => T::on_target(&[E::RgCoin, E::StealCoin]),
+        S::RgStripweapon => T::on_target(&[E::StripWeapon]),
+        S::RgStripshield => T::on_target(&[E::StripShield]),
+        S::RgStriparmor => T::on_target(&[E::StripArmor]),
+        S::RgStriphelm => T::on_target(&[E::StripHelm]),
+        S::RgCloseconfine => T::on_target(&[E::QuakeBody4]),
         S::StFullstrip => T::on_target(&[E::RgCoin2]),
 
         S::SnFalconassault => T {
-            on_target: &[E::Falconassault],
-            hit: &[E::Blitzbeat],
+            on_target: &[E::FalconAssault],
+            hit: &[E::BlitzBeat],
             ..Default::default()
         },
-        S::CgTarotcard => T::on_target(&[E::Chemicalbody]),
+        S::CgTarotcard => T::on_target(&[E::ChemicalBody]),
         S::SnSharpshooting => T {
-            on_target: &[E::Tripleattack2],
+            on_target: &[E::TripleAttack2],
             hit: &[E::Hit2],
             ..Default::default()
         },
         S::CgArrowvulcan => T {
-            on_target: &[E::Tripleattack3],
+            on_target: &[E::TripleAttack3],
             hit: &[E::Hit2],
             ..Default::default()
         },
 
-        S::SaSpellbreaker => T::on_target(&[E::Spellbreaker]),
+        S::SaSpellbreaker => T::on_target(&[E::SpellBreaker]),
         S::SaDispell => T::on_target(&[E::Dispell]),
-        S::SaFlamelauncher | S::SaElementfire => T::on_target(&[E::Flamelauncher]),
-        S::SaFrostweapon | S::SaElementwater => T::on_target(&[E::Frostweapon]),
-        S::SaLightningloader | S::SaElementwind => T::on_target(&[E::Lightningloader]),
-        S::SaSeismicweapon | S::SaElementground => T::on_target(&[E::Seismicweapon]),
-        S::HwMagiccrasher => T::on_target(&[E::Magiccrasher]),
-        S::HwMagicpower => T::on_target(&[E::Lightblade]),
+        S::SaFlamelauncher | S::SaElementfire => T::on_target(&[E::FlameLauncher]),
+        S::SaFrostweapon | S::SaElementwater => T::on_target(&[E::FrostWeapon]),
+        S::SaLightningloader | S::SaElementwind => T::on_target(&[E::LightningLoader]),
+        S::SaSeismicweapon | S::SaElementground => T::on_target(&[E::SeismicWeapon]),
+        S::HwMagiccrasher => T::on_target(&[E::MagicCrasher]),
+        S::HwMagicpower => T::on_target(&[E::LightBlade]),
         S::HwNapalmvulcan => T::on_target(&[E::Napalmvalcan]),
-        S::HwSouldrain => T::on_target(&[E::Transbluebody]),
-        S::PfSoulchange => T::on_target(&[E::Linklight, E::Soulchange]),
-        S::PfDoublecasting => T::on_target(&[E::Doublecastbody]),
-        S::PfSoulburn => T::on_target(&[E::Soulburn, E::Magiccrasher]),
+        S::HwSouldrain => T::on_target(&[E::TransBlueBody]),
+        S::PfSoulchange => T::on_target(&[E::LinkLight, E::SoulChange]),
+        S::PfDoublecasting => T::on_target(&[E::DoubleCastBody]),
+        S::PfSoulburn => T::on_target(&[E::SoulBurn, E::MagicCrasher]),
 
-        S::AmAcidterror => T::on_target(&[E::Throwitem]),
+        S::AmAcidterror => T::on_target(&[E::ThrowItem]),
         S::AmBerserkpitcher => T::on_target(&[E::PotionBerserk]),
         S::AmCpWeapon | S::AmCpShield | S::AmCpArmor | S::AmCpHelm => {
-            T::on_target(&[E::Chemicalprotection])
+            T::on_target(&[E::ChemicalProtection])
         }
 
-        S::TkDownkick => T::on_target(&[E::Pressedbody, E::Hitline6]),
-        S::TkTurnkick => T::on_target(&[E::Spinedbody2, E::Hitline4]),
-        S::TkCounter => T::on_target(&[E::Kickedbody]),
-        S::TkJumpkick => T::on_target(&[E::Chemical3, E::Quakebody2]),
-        S::SlStin => T::on_target(&[E::Stin, E::Quakebody3]),
-        S::SlStun => T::on_target(&[E::Stin3, E::Hitline4]),
-        S::SlSma => T::on_target(&[E::Ef4waybody, E::Stin2, E::Hitline6, E::Hittexture]),
+        S::TkDownkick => T::on_target(&[E::PressedBody, E::HitLine6]),
+        S::TkTurnkick => T::on_target(&[E::SpinedBody2, E::HitLine4]),
+        S::TkCounter => T::on_target(&[E::KickedBody]),
+        S::TkJumpkick => T::on_target(&[E::Chemical3, E::QuakeBody2]),
+        S::SlStin => T::on_target(&[E::Stin, E::QuakeBody3]),
+        S::SlStun => T::on_target(&[E::Stin3, E::HitLine4]),
+        S::SlSma => T::on_target(&[E::Ef4WayBody, E::Stin2, E::HitLine6, E::HitTexture]),
         S::SgHate => T::on_target(&[E::Hated]),
 
         S::SlKaahi => T::on_target(&[E::Hated]),
-        S::SlKaupe => T::on_target(&[E::Bluebody]),
+        S::SlKaupe => T::on_target(&[E::BlueBody]),
         S::SlKaizel => T::on_target(&[E::Hated, E::Kaizel]),
-        S::SlKaite => T::on_target(&[E::Reflectbody, E::Bluebody]),
-        S::CgMarionette => T::on_target(&[E::Pinkbody]),
-        S::SlSwoo => T::on_target(&[E::Babybody, E::M07]),
-        S::SlSke => T::on_target(&[E::AsurabodyMonster]),
-        S::SlSka => T::on_target(&[E::Steelbody, E::Gumgang2]),
+        S::SlKaite => T::on_target(&[E::ReflectBody, E::BlueBody]),
+        S::CgMarionette => T::on_target(&[E::PinkBody]),
+        S::SlSwoo => T::on_target(&[E::BabyBody, E::M07]),
+        S::SlSke => T::on_target(&[E::AsuraBodyMonster]),
+        S::SlSka => T::on_target(&[E::SteelBody, E::GumGang2]),
         S::SlAlchemist
         | S::SlMonk
         | S::SlStar
@@ -960,33 +960,33 @@ pub fn target_skill_effects(skill: SkillEnum) -> TargetSkillEffects {
         | S::SlDeathknight
         | S::SlCollector
         | S::SlNinja
-        | S::SlGunner => T::on_target(&[E::Soullink, E::Asurabody]),
+        | S::SlGunner => T::on_target(&[E::SoulLink, E::AsuraBody]),
 
         S::GsPiercingshot => T::on_target(&[E::Chemical4]),
-        S::NjSyuriken => T::on_target(&[E::Throwitem7]),
-        S::NjKunai => T::on_target(&[E::Throwitem8]),
-        S::NjHuuma => T::on_target(&[E::Throwitem9]),
-        S::NjZenynage => T::on_target(&[E::Throwitem10]),
+        S::NjSyuriken => T::on_target(&[E::ThrowItem7]),
+        S::NjKunai => T::on_target(&[E::ThrowItem8]),
+        S::NjHuuma => T::on_target(&[E::ThrowItem9]),
+        S::NjZenynage => T::on_target(&[E::ThrowItem10]),
         S::NjHuujin => T::on_target(&[E::Stin4]),
         S::NjKamaitachi => T::on_target(&[E::Stin5]),
         S::GsFling => T::on_target(&[E::RedHit]),
         S::GsFullbuster => T::on_target(&[E::M02]),
-        S::GsSpreadattack => T::on_target(&[E::Spreadattack]),
+        S::GsSpreadattack => T::on_target(&[E::SpreadAttack]),
         S::GsDust => T::on_target(&[E::Bash3d5]),
-        S::GsRapidshower => T::on_target(&[E::Rapidshower]),
-        S::GsMagicalbullet => T::on_target(&[E::Magicalbullet]),
+        S::GsRapidshower => T::on_target(&[E::RapidShower]),
+        S::GsMagicalbullet => T::on_target(&[E::MagicalBullet]),
         S::GsTracking => T::on_target(&[E::Tracking]),
-        S::GsTripleaction => T::on_target(&[E::Tripleaction]),
+        S::GsTripleaction => T::on_target(&[E::TripleAction]),
         S::GsBullseye => T::on_target(&[E::Bullseye]),
         S::GsDisarm => T::on_target(&[E::RgCoin3]),
         S::NjKouenka => T {
             on_target: &[E::Kouenka],
-            hit: &[E::Firehit],
+            hit: &[E::FireHit],
             ..Default::default()
         },
         S::NjHyousensou => T {
             on_target: &[E::Hyousensou],
-            hit: &[E::Coldhit],
+            hit: &[E::ColdHit],
             ..Default::default()
         },
         S::NjKirikage => T::on_target(&[E::Kirikage]),
@@ -995,18 +995,18 @@ pub fn target_skill_effects(skill: SkillEnum) -> TargetSkillEffects {
         S::NjBakuenryu => T::on_target(&[E::Baku]),
 
         S::HfliMoon => T::on_target(&[E::Hflimoon1]),
-        S::HfliSbr44 => T::on_target(&[E::Hflimoon3, E::Ef4waybody]),
-        S::WeFemale => T::on_target(&[E::Absorbspirits]),
+        S::HfliSbr44 => T::on_target(&[E::Hflimoon3, E::Ef4WayBody]),
+        S::WeFemale => T::on_target(&[E::AbsorbSpirits]),
         S::WeMale => T::on_target(&[E::Heal]),
         S::HlifHeal => T::on_target(&[E::Heal4]),
         S::WeBaby => T::on_target(&[E::Baby]),
         S::AllResurrection => T::on_target(&[E::Resurrection, E::Revive]),
-        S::AllPartyflee => T::on_target(&[E::Flowerleaf]),
+        S::AllPartyflee => T::on_target(&[E::FlowerLeaf]),
 
         S::NpcStop => T::on_target(&[E::NpcStop]),
-        S::NpcWeaponbraker => T::on_target(&[E::Stripweapon]),
+        S::NpcWeaponbraker => T::on_target(&[E::StripWeapon]),
         S::NpcDarkstrike => T {
-            before_hit: &[E::Soulstrike2],
+            before_hit: &[E::SoulStrike2],
             ..Default::default()
         },
         S::NpcDarkthunder => T {
@@ -1014,42 +1014,42 @@ pub fn target_skill_effects(skill: SkillEnum) -> TargetSkillEffects {
             hit: &[E::Yufitel2],
             ..Default::default()
         },
-        S::NpcWidefreeze => T::on_target(&[E::Stormgust]),
+        S::NpcWidefreeze => T::on_target(&[E::StormGust]),
         S::NpcWidesilence
         | S::NpcWidestun
         | S::NpcWidestone
         | S::NpcWidesleep
-        | S::NpcWideconfuse => T::on_target(&[E::Darkcasting]),
-        S::NpcRangeattack => T::on_target(&[E::Spearbmr]),
-        S::NpcDarkcross => T::on_target(&[E::Holycross]),
-        S::NpcShieldbrake => T::on_target(&[E::Stripshield]),
-        S::NpcArmorbrake => T::on_target(&[E::Striparmor]),
-        S::NpcHelmbrake => T::on_target(&[E::Striphelm]),
-        S::NpcCriticalwound => T::on_target(&[E::Criticalwound]),
-        S::NpcSlowcast => T::on_target(&[E::NpcSlowcast]),
+        | S::NpcWideconfuse => T::on_target(&[E::DarkCasting]),
+        S::NpcRangeattack => T::on_target(&[E::SpearBmr]),
+        S::NpcDarkcross => T::on_target(&[E::HolyCross]),
+        S::NpcShieldbrake => T::on_target(&[E::StripShield]),
+        S::NpcArmorbrake => T::on_target(&[E::StripArmor]),
+        S::NpcHelmbrake => T::on_target(&[E::StripHelm]),
+        S::NpcCriticalwound => T::on_target(&[E::CriticalWound]),
+        S::NpcSlowcast => T::on_target(&[E::NpcSlowCast]),
         S::NpcExpulsion => T::on_target(&[E::Intimidate]),
         S::NpcHelljudgement => T::hit(&[E::Devil]),
-        S::NpcMentalbreaker => T::hit(&[E::Mentalbreak]),
-        S::NpcMagicalattack => T::hit(&[E::Magicalatthit]),
-        S::NpcComboattack => T::hit(&[E::Comboattack1]),
-        S::NpcGuidedattack => T::hit(&[E::Guidedattack]),
-        S::NpcPoison => T::hit(&[E::Enchantpoison]),
-        S::NpcSilenceattack => T::hit(&[E::Silenceattack]),
-        S::NpcStunattack => T::hit(&[E::Stunattack]),
-        S::NpcPetrifyattack => T::hit(&[E::Petrifyattack]),
-        S::NpcCurseattack => T::hit(&[E::Curseattack]),
-        S::NpcSleepattack => T::hit(&[E::Sleepattack]),
-        S::NpcWaterattack => T::hit(&[E::Coldhit]),
-        S::NpcGroundattack => T::hit(&[E::Earthhit]),
-        S::NpcFireattack | S::NpcFirebreath => T::hit(&[E::Firehit]),
-        S::NpcWindattack => T::hit(&[E::Windhit]),
-        S::NpcPoisonattack => T::hit(&[E::Poisonattack]),
-        S::NpcHolyattack => T::hit(&[E::Holyhit]),
-        S::NpcDarknessattack => T::hit(&[E::Darkattack]),
+        S::NpcMentalbreaker => T::hit(&[E::MentalBreak]),
+        S::NpcMagicalattack => T::hit(&[E::MagicalAttHit]),
+        S::NpcComboattack => T::hit(&[E::ComboAttack1]),
+        S::NpcGuidedattack => T::hit(&[E::GuidedAttack]),
+        S::NpcPoison => T::hit(&[E::EnchantPoison]),
+        S::NpcSilenceattack => T::hit(&[E::SilenceAttack]),
+        S::NpcStunattack => T::hit(&[E::StunAttack]),
+        S::NpcPetrifyattack => T::hit(&[E::PetrifyAttack]),
+        S::NpcCurseattack => T::hit(&[E::CurseAttack]),
+        S::NpcSleepattack => T::hit(&[E::SleepAttack]),
+        S::NpcWaterattack => T::hit(&[E::ColdHit]),
+        S::NpcGroundattack => T::hit(&[E::EarthHit]),
+        S::NpcFireattack | S::NpcFirebreath => T::hit(&[E::FireHit]),
+        S::NpcWindattack => T::hit(&[E::WindHit]),
+        S::NpcPoisonattack => T::hit(&[E::PoisonAttack]),
+        S::NpcHolyattack => T::hit(&[E::HolyHit]),
+        S::NpcDarknessattack => T::hit(&[E::DarkAttack]),
         S::NpcTelekinesisattack => T::hit(&[E::Telekhit]),
-        S::NpcBlooddrain => T::hit(&[E::Blooddrain]),
-        S::NpcEnergydrain => T::hit(&[E::Energydrain]),
-        S::NpcDarkbreath => T::hit(&[E::Darkbreath]),
+        S::NpcBlooddrain => T::hit(&[E::BloodDrain]),
+        S::NpcEnergydrain => T::hit(&[E::EnergyDrain]),
+        S::NpcDarkbreath => T::hit(&[E::DarkBreath]),
 
         _ => T::default(),
     }
@@ -1074,17 +1074,17 @@ fn generic_hit_effect(
     let Some(skill) = skill else {
         return match () {
             _ if is_crit => &[E::Hit2, E::Hit1],
-            _ if attacker_job.is_taekwon() => &[E::Hitline7],
+            _ if attacker_job.is_taekwon() => &[E::HitLine7],
             _ => &[E::Hit1],
         };
     };
     match merc_skill_base(skill) {
-        S::MgFirebolt | S::MgFireball | S::SmMagnum => &[E::Firehit],
-        S::MgColdbolt | S::MgFrostdiver => &[E::Coldhit],
-        S::MgLightningbolt => &[E::Windhit],
-        S::WzEarthspike | S::WzHeavendrive => &[E::Earthhit],
-        S::AllResurrection => &[E::Holyhit],
-        S::NpcDarknessattack => &[E::Hitdark],
+        S::MgFirebolt | S::MgFireball | S::SmMagnum => &[E::FireHit],
+        S::MgColdbolt | S::MgFrostdiver => &[E::ColdHit],
+        S::MgLightningbolt => &[E::WindHit],
+        S::WzEarthspike | S::WzHeavendrive => &[E::EarthHit],
+        S::AllResurrection => &[E::HolyHit],
+        S::NpcDarknessattack => &[E::HitDark],
         S::SlStin | S::SlStun => &[E::BlueHit],
         S::KnPierce
         | S::KnBrandishspear
@@ -1119,7 +1119,7 @@ pub fn derive_hit_effect(
         return HitEffects::default();
     }
     let table = skill.map_or(&[][..], |s| target_skill_effects(s).hit);
-    let spins_target = table.contains(&EffectId::Sonicblowhit);
+    let spins_target = table.contains(&EffectId::SonicBlowHit);
     HitEffects {
         generic: generic_hit_effect(skill, is_crit, attacker_job),
         skill: if spins_target || hit_index > 0 {
@@ -1138,12 +1138,12 @@ mod tests {
     #[test]
     fn bowling_bash_splits_cast_onto_caster_and_hit_onto_target() {
         let caster = caster_skill_effects(SkillEnum::KnBowlingbash);
-        assert_eq!(caster.cast, &[EffectId::Bowlingself]);
+        assert_eq!(caster.cast, &[EffectId::BowlingSelf]);
         let casting = casting_skill(SkillEnum::KnBowlingbash);
         assert!(casting.hide_cast_bar && casting.hide_cast_aura);
         assert_eq!(
             target_skill_effects(SkillEnum::KnBowlingbash).hit,
-            &[EffectId::Bowlingbash]
+            &[EffectId::BowlingBash]
         );
     }
 
@@ -1159,14 +1159,14 @@ mod tests {
         assert!(!suppresses_visuals_on_damage(S::PrKyrie, 1200));
 
         let hit = derive_hit_effect(Some(S::AllResurrection), false, JobName::Priest, false, 0);
-        assert_eq!(hit.generic, &[EffectId::Holyhit]);
+        assert_eq!(hit.generic, &[EffectId::HolyHit]);
     }
 
     #[test]
     fn same_slot_stack_keeps_every_effect() {
         assert_eq!(
             caster_skill_effects(SkillEnum::MoExplosionspirits).cast,
-            &[EffectId::Gumgang, EffectId::Gumgang2]
+            &[EffectId::GumGang, EffectId::GumGang2]
         );
     }
 
@@ -1185,7 +1185,7 @@ mod tests {
         }
         assert_eq!(
             caster_skill_effects(S::MsMagnum).cast,
-            &[EffectId::Magnumbreak]
+            &[EffectId::MagnumBreak]
         );
         // Support buffs have no dedicated effect in the original game.
         assert_eq!(merc_skill_base(S::MerQuicken), S::MerQuicken);
@@ -1199,11 +1199,11 @@ mod tests {
         use EffectId as E;
         use SkillEnum as S;
         for (skill, effect) in [
-            (S::NpcChangewater, E::Changecold),
-            (S::NpcChangefire, E::Changefire),
+            (S::NpcChangewater, E::ChangeCold),
+            (S::NpcChangefire, E::ChangeFire),
             (S::NpcSelfdestruction, E::SuiExplosion),
-            (S::NpcSummonslave, E::Summonslave),
-            (S::NpcPowerup, E::Gumgangnpc),
+            (S::NpcSummonslave, E::SummonSlave),
+            (S::NpcPowerup, E::GumGangNpc),
         ] {
             assert_eq!(caster_skill_effects(skill).cast, &[effect], "{skill:?}");
             assert!(
@@ -1213,7 +1213,7 @@ mod tests {
         }
         for (skill, effect) in [
             (S::NpcStop, E::NpcStop),
-            (S::NpcWeaponbraker, E::Stripweapon),
+            (S::NpcWeaponbraker, E::StripWeapon),
             (S::HlifHeal, E::Heal4),
         ] {
             assert_eq!(
@@ -1230,7 +1230,7 @@ mod tests {
     /// aura (which is the persistent status path's job).
     /// Body-light effects that still resolve to `Noop`: they recolour or overlay
     /// the actor's own sprite layers, which the effect channel cannot express yet.
-    const UNRENDERED_BODY_LIGHT: &[EffectId] = &[EffectId::AsurabodyMonster];
+    const UNRENDERED_BODY_LIGHT: &[EffectId] = &[EffectId::AsuraBodyMonster];
 
     fn plays_once(id: EffectId) -> bool {
         use crate::spec::EffectSpec::*;
@@ -1277,35 +1277,35 @@ mod tests {
         use SkillEnum as S;
         let cases: &[(S, &[EffectId])] = &[
             (S::SmEndure, &[E::Endure]),
-            (S::KnTwohandquicken, &[E::Twohandquicken]),
-            (S::KnOnehand, &[E::Twohandquicken]),
+            (S::KnTwohandquicken, &[E::TwoHandQuicken]),
+            (S::KnOnehand, &[E::TwoHandQuicken]),
             // A. previously wrongly-persistent self buffs — flashed once at cast.
-            (S::CrReflectshield, &[E::Reflectshield]),
+            (S::CrReflectshield, &[E::ReflectShield]),
             (S::CrDefender, &[E::Defender]),
             (S::CrShrink, &[E::Shrink]),
-            (S::BsAdrenaline, &[E::Hasteup]),
-            (S::BsAdrenaline2, &[E::Hasteup]),
-            (S::BsMaximize, &[E::Maxpower]),
+            (S::BsAdrenaline, &[E::HasteUp]),
+            (S::BsAdrenaline2, &[E::HasteUp]),
+            (S::BsMaximize, &[E::MaxPower]),
             (S::McLoud, &[E::Loud]),
             (S::WsMeltdown, &[E::Meltdown]),
-            (S::WsCartboost, &[E::Cartboost]),
+            (S::WsCartboost, &[E::CartBoost]),
             // D. split — the burst rides the cast, the persistent half the status.
-            (S::LkAurablade, &[E::Aurablade, E::Aurablade2]),
+            (S::LkAurablade, &[E::AuraBlade, E::AuraBlade2]),
             // E. genuinely-persistent buffs also flash their body once at cast.
-            (S::MgEnergycoat, &[E::Energycoat]),
-            (S::BsOverthrust, &[E::Overthrust]),
-            (S::WsOverthrustmax, &[E::Overthrust]),
-            (S::CrSpearquicken, &[E::Spearquicken]),
-            (S::MoSteelbody, &[E::Steelbody, E::Gumgang2]),
+            (S::MgEnergycoat, &[E::EnergyCoat]),
+            (S::BsOverthrust, &[E::OverThrust]),
+            (S::WsOverthrustmax, &[E::OverThrust]),
+            (S::CrSpearquicken, &[E::SpearQuicken]),
+            (S::MoSteelbody, &[E::SteelBody, E::GumGang2]),
             // F. Star Gladiator comfort + Taekwon seven-wind.
-            (S::SgSunComfort, &[E::Flowercast, E::Hated]),
-            (S::TkSevenwind, &[E::Stormkick3, E::Beginasura1]),
+            (S::SgSunComfort, &[E::FlowerCast, E::Hated]),
+            (S::TkSevenwind, &[E::StormKick3, E::BeginAsura1]),
         ];
-        assert_eq!(sevenwind_aura(1), E::Beginasura1);
-        assert_eq!(sevenwind_aura(4), E::Beginasura4);
-        assert_eq!(sevenwind_aura(7), E::Beginasura7);
-        assert_eq!(sevenwind_aura(99), E::Beginasura7);
-        assert_eq!(sevenwind_aura(0), E::Beginasura1);
+        assert_eq!(sevenwind_aura(1), E::BeginAsura1);
+        assert_eq!(sevenwind_aura(4), E::BeginAsura4);
+        assert_eq!(sevenwind_aura(7), E::BeginAsura7);
+        assert_eq!(sevenwind_aura(99), E::BeginAsura7);
+        assert_eq!(sevenwind_aura(0), E::BeginAsura1);
         for &(skill, expected) in cases {
             assert_eq!(caster_skill_effects(skill).cast, expected, "{skill:?}");
             for &id in expected {
@@ -1324,20 +1324,20 @@ mod tests {
         let cases: &[(S, &[EffectId])] = &[
             // B. per-target status grants — flashed once on the recipient.
             (S::SlKaahi, &[E::Hated]),
-            (S::SlKaupe, &[E::Bluebody]),
+            (S::SlKaupe, &[E::BlueBody]),
             (S::SlKaizel, &[E::Hated, E::Kaizel]),
-            (S::CgMarionette, &[E::Pinkbody]),
+            (S::CgMarionette, &[E::PinkBody]),
             // D. split — the burst on cast, the persistent half on the status.
-            (S::SlKaite, &[E::Reflectbody, E::Bluebody]),
+            (S::SlKaite, &[E::ReflectBody, E::BlueBody]),
             // E. Magic Power / Assumptio also flash their body once at cast.
-            (S::HwMagicpower, &[E::Lightblade]),
+            (S::HwMagicpower, &[E::LightBlade]),
             (S::HpAssumptio, &[E::Assumptio, E::Assumptio2]),
             // F. Soul Linker job links, transforms, and Splasher's poison.
-            (S::SlHigh, &[E::Soullink, E::Asurabody]),
-            (S::SlSwoo, &[E::Babybody, E::M07]),
-            (S::SlSke, &[E::AsurabodyMonster]),
-            (S::SlSka, &[E::Steelbody, E::Gumgang2]),
-            (S::AsSplasher, &[E::Enchantpoison, E::Splasher]),
+            (S::SlHigh, &[E::SoulLink, E::AsuraBody]),
+            (S::SlSwoo, &[E::BabyBody, E::M07]),
+            (S::SlSke, &[E::AsuraBodyMonster]),
+            (S::SlSka, &[E::SteelBody, E::GumGang2]),
+            (S::AsSplasher, &[E::EnchantPoison, E::Splasher]),
         ];
         for &(skill, expected) in cases {
             assert_eq!(target_skill_effects(skill).on_target, expected, "{skill:?}");
@@ -1351,7 +1351,7 @@ mod tests {
         // Marionette's caster line + pink body flash on the caster too.
         assert_eq!(
             caster_skill_effects(S::CgMarionette).cast,
-            &[E::Linelink3, E::Pinkbody]
+            &[E::LineLink3, E::PinkBody]
         );
     }
 
@@ -1359,19 +1359,19 @@ mod tests {
     fn begin_cast_circle_is_per_skill_neutral_colored_and_special() {
         assert_eq!(
             begin_cast_effect(SkillEnum::MgFirebolt),
-            &[EffectId::Beginspell]
+            &[EffectId::BeginSpell]
         );
         assert_eq!(
             begin_cast_effect(SkillEnum::SaElementwater),
-            &[EffectId::Beginspell2]
+            &[EffectId::BeginSpell2]
         );
         assert_eq!(
             begin_cast_effect(SkillEnum::HpAssumptio),
-            &[EffectId::Beginspell6]
+            &[EffectId::BeginSpell6]
         );
         assert_eq!(
             begin_cast_effect(SkillEnum::MoExtremityfist),
-            &[EffectId::Beginasura]
+            &[EffectId::BeginAsura]
         );
         assert!(begin_cast_effect(SkillEnum::MoBodyrelocation).is_empty());
         assert!(casting_skill(SkillEnum::KnBowlingbash).hide_cast_aura);
@@ -1381,26 +1381,26 @@ mod tests {
     fn spiral_pierce_begin_is_a_body_flash_that_survives_a_hidden_cast_aura() {
         assert_eq!(
             begin_cast_effect(SkillEnum::LkSpiralpierce),
-            &[EffectId::Piercebody]
+            &[EffectId::PierceBody]
         );
         assert!(casting_skill(SkillEnum::LkSpiralpierce).hide_cast_aura);
         assert!(
-            !is_cast_circle(EffectId::Piercebody),
+            !is_cast_circle(EffectId::PierceBody),
             "body flash is not a circle"
         );
-        assert!(is_cast_circle(EffectId::Beginspell));
-        assert!(is_cast_circle(EffectId::Beginspell6));
-        assert!(is_cast_circle(EffectId::Bluecasting));
+        assert!(is_cast_circle(EffectId::BeginSpell));
+        assert!(is_cast_circle(EffectId::BeginSpell6));
+        assert!(is_cast_circle(EffectId::BlueCasting));
     }
 
     #[test]
     fn high_jump_leap_is_a_begin_effect_landing_is_a_cast_effect_with_no_cast_bar() {
         let casting = casting_skill(SkillEnum::TkHighjump);
-        assert_eq!(casting.begin, &[EffectId::Jumpbody, EffectId::Peong]);
+        assert_eq!(casting.begin, &[EffectId::JumpBody, EffectId::Peong]);
         assert!(casting.hide_cast_bar);
         assert_eq!(
             caster_skill_effects(SkillEnum::TkHighjump).cast,
-            &[EffectId::Landbody]
+            &[EffectId::LandBody]
         );
     }
 
@@ -1446,7 +1446,7 @@ mod tests {
         // no-damage packet).
         assert_eq!(
             caster_skill_effects(SkillEnum::TkStormkick).cast,
-            &[EffectId::Stormkick]
+            &[EffectId::StormKick]
         );
     }
 
@@ -1454,15 +1454,15 @@ mod tests {
     fn champion_combo_skills_route_their_body_recolors() {
         assert_eq!(
             caster_skill_effects(SkillEnum::ChTigerfist).cast,
-            &[EffectId::Bash3d2, EffectId::Gumgang3]
+            &[EffectId::Bash3d2, EffectId::GumGang3]
         );
         assert_eq!(
             target_skill_effects(SkillEnum::ChPalmstrike).on_target,
-            &[EffectId::Hitline2]
+            &[EffectId::HitLine2]
         );
         assert_eq!(
             caster_skill_effects(SkillEnum::ChChaincrush).cast,
-            &[EffectId::Gumgang3]
+            &[EffectId::GumGang3]
         );
         assert_eq!(
             target_skill_effects(SkillEnum::ChChaincrush).on_target,
@@ -1472,31 +1472,31 @@ mod tests {
 
     #[test]
     fn neutral_begin_circle_recolors_by_skill_element() {
-        assert_eq!(beginspell_for_element(3), EffectId::Beginspell3);
-        assert_eq!(beginspell_for_element(1), EffectId::Beginspell2);
-        assert_eq!(beginspell_for_element(4), EffectId::Beginspell5);
-        assert_eq!(beginspell_for_element(0), EffectId::Beginspell);
-        assert_eq!(beginspell_for_element(99), EffectId::Beginspell);
+        assert_eq!(beginspell_for_element(3), EffectId::BeginSpell3);
+        assert_eq!(beginspell_for_element(1), EffectId::BeginSpell2);
+        assert_eq!(beginspell_for_element(4), EffectId::BeginSpell5);
+        assert_eq!(beginspell_for_element(0), EffectId::BeginSpell);
+        assert_eq!(beginspell_for_element(99), EffectId::BeginSpell);
     }
 
     #[test]
     fn cast_glyphs_cover_the_cast_time_skills_missing_them() {
         use EffectId as E;
         use SkillEnum as S;
-        assert_eq!(begin_cast_effect(S::GsBullseye), &[E::Bluecasting]);
-        assert_eq!(begin_cast_effect(S::SlPriest), &[E::Bluecasting]);
-        assert_eq!(begin_cast_effect(S::NjKouenka), &[E::Beginspell3]);
-        assert_eq!(begin_cast_effect(S::NjHyousensou), &[E::Beginspell2]);
-        assert_eq!(begin_cast_effect(S::NjHuujin), &[E::Beginspell5]);
-        assert_eq!(begin_cast_effect(S::AlWarp), &[E::Beginspell]);
-        assert_eq!(begin_cast_effect(S::KnChargeatk), &[E::Beginspell6]);
+        assert_eq!(begin_cast_effect(S::GsBullseye), &[E::BlueCasting]);
+        assert_eq!(begin_cast_effect(S::SlPriest), &[E::BlueCasting]);
+        assert_eq!(begin_cast_effect(S::NjKouenka), &[E::BeginSpell3]);
+        assert_eq!(begin_cast_effect(S::NjHyousensou), &[E::BeginSpell2]);
+        assert_eq!(begin_cast_effect(S::NjHuujin), &[E::BeginSpell5]);
+        assert_eq!(begin_cast_effect(S::AlWarp), &[E::BeginSpell]);
+        assert_eq!(begin_cast_effect(S::KnChargeatk), &[E::BeginSpell6]);
         assert_eq!(begin_cast_effect(S::HtBlitzbeat), &[E::Bash]);
         assert_eq!(begin_cast_effect(S::AmDemonstration), &[E::Bash]);
         assert_eq!(begin_cast_effect(S::AmSpheremine), &[E::Bash]);
-        assert_eq!(begin_cast_effect(S::AmCannibalize), &[E::Beginspell]);
+        assert_eq!(begin_cast_effect(S::AmCannibalize), &[E::BeginSpell]);
         assert_eq!(begin_cast_effect(S::BaMusicalstrike), &[E::Bash]);
         assert_eq!(begin_cast_effect(S::DcThrowarrow), &[E::Bash]);
-        assert_eq!(begin_cast_effect(S::StChasewalk), &[E::Castspin]);
+        assert_eq!(begin_cast_effect(S::StChasewalk), &[E::CastSpin]);
         assert_eq!(begin_cast_effect(S::AmTwilight2), &[E::Twilight2]);
     }
 
@@ -1504,18 +1504,18 @@ mod tests {
     fn wedding_skills_cast_couple_and_heart_circles() {
         use EffectId as E;
         use SkillEnum as S;
-        assert_eq!(begin_cast_effect(S::WeMale), &[E::Couplecasting]);
-        assert_eq!(begin_cast_effect(S::WeFemale), &[E::Heartcasting]);
+        assert_eq!(begin_cast_effect(S::WeMale), &[E::CoupleCasting]);
+        assert_eq!(begin_cast_effect(S::WeFemale), &[E::HeartCasting]);
         assert_eq!(
             caster_skill_effects(S::WeCallpartner).cast,
-            &[E::Couplecasting]
+            &[E::CoupleCasting]
         );
-        assert!(is_cast_circle(E::Couplecasting));
-        assert!(is_cast_circle(E::Heartcasting));
+        assert!(is_cast_circle(E::CoupleCasting));
+        assert!(is_cast_circle(E::HeartCasting));
         assert_eq!(target_skill_effects(S::WeMale).on_target, &[E::Heal]);
         assert_eq!(
             target_skill_effects(S::WeFemale).on_target,
-            &[E::Absorbspirits]
+            &[E::AbsorbSpirits]
         );
     }
 
@@ -1525,17 +1525,17 @@ mod tests {
         use SkillEnum as S;
 
         for (skill, effect) in [
-            (S::SnSharpshooting, E::Tripleattack2),
-            (S::CgArrowvulcan, E::Tripleattack3),
+            (S::SnSharpshooting, E::TripleAttack2),
+            (S::CgArrowvulcan, E::TripleAttack3),
             (S::AsGrimtooth, E::Grimtooth),
-            (S::AscBreaker, E::Soulbreaker),
-            (S::CrShieldboomerang, E::Shieldboomerang),
+            (S::AscBreaker, E::SoulBreaker),
+            (S::CrShieldboomerang, E::ShieldBoomerang),
             (S::MoFingeroffensive, E::Tanji),
-            (S::RgBackstap, E::Backstap),
-            (S::RgStealcoin, E::Stealcoin),
+            (S::RgBackstap, E::BackStap),
+            (S::RgStealcoin, E::StealCoin),
             (S::GsPiercingshot, E::Chemical4),
-            (S::NjSyuriken, E::Throwitem7),
-            (S::NjHuuma, E::Throwitem9),
+            (S::NjSyuriken, E::ThrowItem7),
+            (S::NjHuuma, E::ThrowItem9),
             (S::NjHuujin, E::Stin4),
             (S::SlStin, E::Stin),
             (S::SlStun, E::Stin3),
@@ -1555,12 +1555,12 @@ mod tests {
         assert!(
             caster_skill_effects(S::ChChaincrush)
                 .cast
-                .contains(&E::Gumgang3)
+                .contains(&E::GumGang3)
         );
         assert!(
             !target_skill_effects(S::ChChaincrush)
                 .on_target
-                .contains(&E::Gumgang3)
+                .contains(&E::GumGang3)
         );
         assert!(
             target_skill_effects(S::ChChaincrush)
@@ -1571,7 +1571,7 @@ mod tests {
         assert!(
             caster_skill_effects(S::TkJumpkick)
                 .cast
-                .contains(&E::Jumpkick)
+                .contains(&E::JumpKick)
         );
     }
     #[test]
@@ -1579,11 +1579,11 @@ mod tests {
         use EffectId as E;
         use SkillEnum as S;
 
-        assert_eq!(begin_cast_effect(S::AscMeteorassault), &[E::Beginspell7]);
+        assert_eq!(begin_cast_effect(S::AscMeteorassault), &[E::BeginSpell7]);
         assert!(
             caster_skill_effects(S::AscMeteorassault)
                 .cast
-                .contains(&E::Soulbreaker2)
+                .contains(&E::SoulBreaker2)
         );
         assert!(
             target_skill_effects(S::AscMeteorassault)
@@ -1638,16 +1638,16 @@ mod tests {
         use EffectId as E;
         assert_eq!(
             ground_placed_effect(SkillEnum::WzStormgust, 10),
-            &[E::Stormgust]
+            &[E::StormGust]
         );
         assert_eq!(
             ground_placed_effect(SkillEnum::WzMeteor, 10),
-            &[E::Meteorstorm]
+            &[E::MeteorStorm]
         );
         assert_eq!(ground_placed_effect(SkillEnum::WzVermilion, 10), &[E::Lord]);
         assert_eq!(
             ground_placed_effect(SkillEnum::MgThunderstorm, 10),
-            &[E::Thunderstorm]
+            &[E::ThunderStorm]
         );
         assert_eq!(
             ground_placed_effect(SkillEnum::CrSlimpitcher, 1),
@@ -1674,7 +1674,7 @@ mod tests {
         use SkillEnum as S;
         assert_eq!(hit_markers(None, false, Novice), [E::Hit1]);
         assert_eq!(hit_markers(None, true, Novice), [E::Hit2, E::Hit1]);
-        assert_eq!(hit_markers(None, false, Taekwon), [E::Hitline7]);
+        assert_eq!(hit_markers(None, false, Taekwon), [E::HitLine7]);
         assert!(
             derive_hit_effect(None, true, Novice, true, 0).is_empty(),
             "a self-inflicted hit shows no spark"
@@ -1682,7 +1682,7 @@ mod tests {
 
         assert_eq!(
             hit_markers(Some(S::MgColdbolt), false, Novice),
-            [E::Coldhit]
+            [E::ColdHit]
         );
         assert_eq!(
             hit_markers(Some(S::MoBodyrelocation), false, Novice),
@@ -1697,28 +1697,28 @@ mod tests {
         use JobName::Novice;
         use SkillEnum as S;
 
-        assert_eq!(begin_cast_effect(S::NpcDarkstrike), &[E::Beginspell]);
+        assert_eq!(begin_cast_effect(S::NpcDarkstrike), &[E::BeginSpell]);
         assert_eq!(
             target_skill_effects(S::NpcDarkstrike).before_hit,
-            &[E::Soulstrike2]
+            &[E::SoulStrike2]
         );
         assert_eq!(
             hit_markers(Some(S::NpcDarkstrike), false, Novice),
             [E::Hit1]
         );
 
-        assert_eq!(begin_cast_effect(S::NpcUndeadattack), &[E::Darkcasting]);
+        assert_eq!(begin_cast_effect(S::NpcUndeadattack), &[E::DarkCasting]);
         assert!(hit_markers(Some(S::NpcUndeadattack), false, Novice).is_empty());
 
         // The elemental mob attacks drop the plain spark and keep only the
         // elemental one; Darkness Attack shows both.
         assert_eq!(
             hit_markers(Some(S::NpcFireattack), false, Novice),
-            [E::Firehit]
+            [E::FireHit]
         );
         assert_eq!(
             hit_markers(Some(S::NpcDarknessattack), false, Novice),
-            [E::Hitdark, E::Darkattack]
+            [E::HitDark, E::DarkAttack]
         );
 
         let darkthunder = target_skill_effects(S::NpcDarkthunder);
@@ -1727,11 +1727,11 @@ mod tests {
 
         assert_eq!(
             target_skill_effects(S::NpcShieldbrake).on_target,
-            &[E::Stripshield]
+            &[E::StripShield]
         );
         assert_eq!(
             caster_skill_effects(S::NpcPulsestrike).cast,
-            &[E::Soulbreaker2]
+            &[E::SoulBreaker2]
         );
     }
 
@@ -1745,7 +1745,7 @@ mod tests {
         );
         assert_eq!(
             hit_markers(Some(S::WzStormgust), false, JobName::Novice),
-            [E::Hit1, E::Coldhit]
+            [E::Hit1, E::ColdHit]
         );
         // Pierce is one of the skills whose spark the original switches off.
         assert_eq!(
@@ -1775,16 +1775,16 @@ mod tests {
     #[test]
     fn damage_skill_slots_drive_projectile_landing_and_cast() {
         let soulstrike = target_skill_effects(SkillEnum::MgSoulstrike);
-        assert_eq!(soulstrike.before_hit, &[EffectId::Soulstrike]);
+        assert_eq!(soulstrike.before_hit, &[EffectId::SoulStrike]);
         assert!(soulstrike.on_target.is_empty());
 
         let coldbolt = target_skill_effects(SkillEnum::MgColdbolt);
-        assert_eq!(coldbolt.on_target, &[EffectId::Icearrow]);
+        assert_eq!(coldbolt.on_target, &[EffectId::IceArrow]);
         assert!(coldbolt.before_hit.is_empty());
 
         assert_eq!(
             caster_skill_effects(SkillEnum::WzStormgust).cast,
-            &[EffectId::Stormgust]
+            &[EffectId::StormGust]
         );
     }
 
@@ -1798,7 +1798,7 @@ mod tests {
         );
 
         let frostdiver = target_skill_effects(SkillEnum::MgFrostdiver);
-        assert_eq!(frostdiver.before_hit, &[EffectId::Frostdiver]);
+        assert_eq!(frostdiver.before_hit, &[EffectId::FrostDiver]);
         assert!(frostdiver.on_target.is_empty());
 
         assert_eq!(
@@ -1810,26 +1810,26 @@ mod tests {
         // Acid Terror's plain bottles (Throwitem), then bursts on the target.
         assert_eq!(
             target_skill_effects(SkillEnum::CrAciddemonstration).on_target,
-            &[EffectId::Throwitem4, EffectId::Aciddemon]
+            &[EffectId::ThrowItem4, EffectId::AcidDemon]
         );
         assert_eq!(
             target_skill_effects(SkillEnum::AmAcidterror).on_target,
-            &[EffectId::Throwitem]
+            &[EffectId::ThrowItem]
         );
 
         // Both agility buffs tag the target, and both still play the generic
         // cast glyph.
         assert_eq!(
             target_skill_effects(SkillEnum::AlIncagi).on_target,
-            &[EffectId::Incagility]
+            &[EffectId::IncAgility]
         );
         assert_eq!(
             target_skill_effects(SkillEnum::AlDecagi).on_target,
-            &[EffectId::Decagility]
+            &[EffectId::DecAgility]
         );
         assert_eq!(
             begin_cast_effect(SkillEnum::AlDecagi),
-            &[EffectId::Beginspell]
+            &[EffectId::BeginSpell]
         );
     }
 
@@ -1837,8 +1837,8 @@ mod tests {
     fn caster_launched_at_target_effects_land_on_the_target() {
         for (skill, effect) in [
             (SkillEnum::GsFullbuster, EffectId::M02),
-            (SkillEnum::GsSpreadattack, EffectId::Spreadattack),
-            (SkillEnum::AsSonicblow, EffectId::Sonicblow),
+            (SkillEnum::GsSpreadattack, EffectId::SpreadAttack),
+            (SkillEnum::AsSonicblow, EffectId::SonicBlow),
         ] {
             assert!(
                 target_skill_effects(skill).on_target.contains(&effect),
@@ -1852,7 +1852,7 @@ mod tests {
         assert!(
             caster_skill_effects(SkillEnum::AsSonicblow)
                 .cast
-                .contains(&EffectId::Sonicblow2)
+                .contains(&EffectId::SonicBlow2)
         );
     }
 
@@ -1862,14 +1862,14 @@ mod tests {
         assert!(
             caster_skill_effects(tu)
                 .cast
-                .contains(&EffectId::Turnundead)
+                .contains(&EffectId::TurnUndead)
         );
         assert!(
             !target_skill_effects(tu)
                 .on_target
-                .contains(&EffectId::Turnundead)
+                .contains(&EffectId::TurnUndead)
         );
-        assert_eq!(target_skill_effects(tu).hit, &[EffectId::Holyhit]);
+        assert_eq!(target_skill_effects(tu).hit, &[EffectId::HolyHit]);
     }
 
     #[test]
@@ -1889,7 +1889,7 @@ mod tests {
                 );
             }
         }
-        assert!(!is_trail_effect(EffectId::Icearrow));
+        assert!(!is_trail_effect(EffectId::IceArrow));
     }
 
     #[test]
@@ -1943,9 +1943,9 @@ mod tests {
         use SkillEnum as S;
         for (skill, effect) in [
             (S::MgNapalmbeat, E::Hit2),
-            (S::MgFrostdiver, E::Frostdiver2),
-            (S::HtBlitzbeat, E::Blitzbeat),
-            (S::SnFalconassault, E::Blitzbeat),
+            (S::MgFrostdiver, E::FrostDiver2),
+            (S::HtBlitzbeat, E::BlitzBeat),
+            (S::SnFalconassault, E::BlitzBeat),
         ] {
             let t = target_skill_effects(skill);
             assert_eq!(t.hit, &[effect], "{skill:?}");
@@ -1953,11 +1953,11 @@ mod tests {
         }
         assert_eq!(
             target_skill_effects(S::MgFrostdiver).before_hit,
-            &[E::Frostdiver]
+            &[E::FrostDiver]
         );
         assert_eq!(
             target_skill_effects(S::SnFalconassault).on_target,
-            &[E::Falconassault]
+            &[E::FalconAssault]
         );
 
         for (skill, effect) in [

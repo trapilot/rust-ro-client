@@ -1206,7 +1206,7 @@ impl App {
         let key = self.next_entity_effect_key();
         self.effect_queue.spawn_on_keyed(overlay, gid, key);
         self.game.effect_keys.status_buff_keys.insert(map_key, key);
-        self.effect_queue.spawn_on(EffectId::Blackdevil, gid);
+        self.effect_queue.spawn_on(EffectId::BlackDevil, gid);
         if let Some(sound) = sound {
             self.play_status_sound(gid, sound);
         }
@@ -1420,7 +1420,7 @@ impl App {
         }
         let key = self.next_entity_effect_key();
         self.effect_queue
-            .spawn_on_keyed(EffectId::Warpzone2, gid, key);
+            .spawn_on_keyed(EffectId::WarpZone2, gid, key);
         self.game.effect_keys.warp_portal_keys.insert(gid, key);
     }
 
@@ -1532,7 +1532,7 @@ impl App {
                 self.despawn_pk_rank_aura(gid);
                 let key = self.next_entity_effect_key();
                 self.effect_queue.spawn_on_keyed_with_count(
-                    EffectId::Toprank,
+                    EffectId::TopRank,
                     gid,
                     key,
                     rank as u8,
@@ -1743,7 +1743,7 @@ impl App {
         let id = match code {
             0 => EffectId::Angel,
             1 => EffectId::Joblvup,
-            2 => EffectId::Refinefail,
+            2 => EffectId::RefineFail,
             3 => EffectId::Refineok,
             5 => EffectId::PharmacyOk,
             6 => EffectId::PharmacyFail,
@@ -2114,7 +2114,7 @@ mod tests {
             assert!(is_weather_effect(id), "{id:?} should be keyed weather");
         }
         assert!(
-            !is_weather_effect(EffectId::Throwitem2),
+            !is_weather_effect(EffectId::ThrowItem2),
             "the fireworks item-toss is a normal one-shot, not deduped weather"
         );
     }
