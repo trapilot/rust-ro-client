@@ -13,7 +13,20 @@ pub(crate) fn pick_loot_item<'a>(
 }
 
 impl App {
-    pub(crate) fn toggle_auto_loot(&mut self) {}
+    pub(crate) fn toggle_auto_loot(&mut self) {
+        let combat = &mut self.game.combat;
+        combat.auto_loot_enabled = !combat.auto_loot_enabled;
+        combat.auto_loot_scan_cooldown = 0.0;
+        combat.auto_loot_hold = 0.0;
+        combat.auto_loot_tried.clear();
+        let message = if combat.auto_loot_enabled {
+            let radius = self.config.custom.auto_loot.radius_cells;
+            format!("Auto loot: ON (radius {radius} cells)")
+        } else {
+            "Auto loot: OFF".to_string()
+        };
+        self.windows.chat_window.add_system(message);
+    }
 
     pub(crate) fn update_auto_loot(&mut self, _delta: f32) {}
 }

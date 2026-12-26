@@ -251,6 +251,7 @@ impl KeyBindings {
             (HotkeyAction::MercenaryFollow, ctrl("KeyT")),
             (HotkeyAction::ToggleWorldMap, ctrl("Backquote")),
             (HotkeyAction::ToggleAutoAttack, alt("KeyF")),
+            (HotkeyAction::ToggleAutoLoot, alt("KeyX")),
         ]);
         Self { map }
     }

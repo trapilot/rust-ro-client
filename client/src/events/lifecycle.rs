@@ -19,6 +19,9 @@ impl App {
         self.game.combat.pending_move = None;
         self.game.combat.auto_attack_anchor = None;
         self.game.combat.auto_attack_paused = false;
+        self.game.combat.auto_loot_enabled = false;
+        self.game.combat.auto_loot_tried.clear();
+        self.game.combat.auto_loot_hold = 0.0;
         match change {
             SessionChange::MapChange => {
                 self.game.reset_effects(&mut self.effect_queue);
