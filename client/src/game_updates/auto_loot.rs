@@ -35,15 +35,15 @@ impl App {
         combat.auto_loot_tried.clear();
         let message = if combat.auto_loot_enabled {
             let radius = self.config.custom.auto_loot.radius_cells;
-            format!("Auto loot: ON (radius {radius} cells)")
+            if combat.auto_attack_anchor.is_none() {
+                format!("Auto loot: ON (radius {radius} cells, waits for Auto attack)")
+            } else {
+                format!("Auto loot: ON (radius {radius} cells)")
+            }
         } else {
             "Auto loot: OFF".to_string()
         };
         self.windows.chat_window.add_system(message);
-    }
-
-    pub(crate) fn auto_loot_center(&self, player_cell: (u16, u16)) -> (u16, u16) {
-        self.game.combat.auto_attack_anchor.unwrap_or(player_cell)
     }
 
     pub(crate) fn next_loot_item(
@@ -64,6 +64,9 @@ impl App {
         if !self.game.combat.auto_loot_enabled {
             return;
         }
+        let Some(anchor) = self.game.combat.auto_attack_anchor else {
+            return;
+        };
         self.game.combat.auto_loot_scan_cooldown -= delta;
         if self.game.combat.auto_loot_scan_cooldown > 0.0 {
             return;
@@ -104,8 +107,7 @@ impl App {
             .auto_loot_tried
             .retain(|id| floor_items.contains_key(id));
 
-        let center = self.auto_loot_center(player_cell);
-        let Some(item_id) = self.next_loot_item(center, player_cell) else {
+        let Some(item_id) = self.next_loot_item(anchor, player_cell) else {
             return;
         };
         if self.game.combat.attack_target_id.is_some() {

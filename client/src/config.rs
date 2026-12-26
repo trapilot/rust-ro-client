@@ -113,8 +113,8 @@ impl Default for CustomAutoAttackConfig {
     }
 }
 
-/// Alt+X looting: picks up floor items within `radius_cells` of the hunting
-/// anchor (or the player), once each, after waiting `loot_wait_secs` for drops.
+/// Alt+X looting: picks up floor items within `radius_cells` of the Alt+F hunting
+/// anchor, once each, after waiting `loot_wait_secs` for drops; only while Auto attack is on.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CustomAutoLootConfig {

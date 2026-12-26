@@ -44,6 +44,9 @@ impl App {
         self.game.combat.auto_attack_anchor = Some(cell);
         self.game.combat.auto_attack_scan_cooldown = 0.0;
         self.game.combat.auto_attack_paused = false;
+        self.game.combat.auto_loot_tried.clear();
+        self.game.combat.auto_loot_hold = 0.0;
+        self.game.combat.auto_loot_scan_cooldown = 0.0;
         let radius = self.config.custom.auto_attack.radius_cells;
         self.windows
             .chat_window
