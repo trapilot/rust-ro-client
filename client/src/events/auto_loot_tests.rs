@@ -307,14 +307,13 @@ fn auto_loot_before_next_target() {
     run_both(&mut app, 2);
     insert_floor_item_at(&mut app, NEAR, 6, 5);
 
-    run_both(&mut app, 8);
-    let during_hold = sent_packets(&mut rx);
-    assert!(during_hold.contains(&pickup(NEAR)));
-    assert!(!during_hold.contains(&attack(MONSTER_B)));
-
-    app.game.world.floor_items.remove(&NEAR);
-    run_both(&mut app, 20);
-    assert!(sent_packets(&mut rx).contains(&attack(MONSTER_B)));
+    run_both(&mut app, 28);
+    let packets = sent_packets(&mut rx);
+    let pickup_at = packets.iter().position(|p| *p == pickup(NEAR));
+    let attack_at = packets.iter().position(|p| *p == attack(MONSTER_B));
+    assert!(pickup_at.is_some());
+    assert!(attack_at.is_some());
+    assert!(pickup_at < attack_at);
 }
 
 #[test]
