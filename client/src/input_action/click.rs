@@ -315,6 +315,9 @@ impl App {
             return;
         }
         self.stop_attacking();
+        if self.game.combat.auto_attack_anchor.is_some() {
+            self.game.combat.auto_attack_paused = true;
+        }
         self.game.pending_casts.pending_pickup_item_id = None;
         self.game.pending_casts.pending_ground_cast = None;
         self.game.pending_casts.pending_skill_unit_cast = None;

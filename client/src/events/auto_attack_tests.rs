@@ -329,9 +329,6 @@ fn auto_drops_target_that_left_radius() {
     app.update_auto_attack(FRAME);
 
     let packets = sent_packets(&mut rx);
-    assert_eq!(
-        packets,
-        vec![build_cancel_lockon_packet(), attack(NEAR)]
-    );
+    assert_eq!(packets, vec![build_cancel_lockon_packet(), attack(NEAR)]);
     assert_eq!(app.game.combat.attack_target_id, Some(NEAR));
 }
