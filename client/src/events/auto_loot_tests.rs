@@ -172,7 +172,7 @@ fn second_toggle_turns_auto_loot_off() {
 
 #[test]
 fn auto_loot_picks_adjacent_item() {
-    let (mut app, mut rx) = loot_on();
+    let (mut app, mut rx) = both_on();
     insert_floor_item_at(&mut app, NEAR, 6, 5);
 
     app.update_auto_loot(FRAME);
@@ -183,7 +183,7 @@ fn auto_loot_picks_adjacent_item() {
 
 #[test]
 fn auto_loot_walks_to_far_item() {
-    let (mut app, mut rx) = loot_on();
+    let (mut app, mut rx) = both_on();
     insert_floor_item_at(&mut app, NEAR, 9, 5);
 
     app.update_auto_loot(FRAME);
@@ -196,7 +196,7 @@ fn auto_loot_walks_to_far_item() {
 
 #[test]
 fn auto_loot_does_not_retry_failed_item() {
-    let (mut app, mut rx) = loot_on();
+    let (mut app, mut rx) = both_on();
     insert_floor_item_at(&mut app, NEAR, 6, 5);
     insert_floor_item_at(&mut app, FAR, 4, 5);
     app.game.combat.auto_loot_tried.insert(NEAR);
@@ -210,7 +210,7 @@ fn auto_loot_does_not_retry_failed_item() {
 
 #[test]
 fn auto_loot_waits_while_fighting() {
-    let (mut app, mut rx) = loot_on();
+    let (mut app, mut rx) = both_on();
     insert_monster_at(&mut app, MONSTER_A, 8, 5);
     app.begin_attack(MONSTER_A, true);
     sent_packets(&mut rx);
@@ -230,7 +230,7 @@ fn auto_loot_waits_while_fighting() {
 
 #[test]
 fn auto_loot_paused_while_mouse_held() {
-    let (mut app, mut rx) = loot_on();
+    let (mut app, mut rx) = both_on();
     insert_floor_item_at(&mut app, NEAR, 6, 5);
     app.input.left_mouse_down = true;
 
@@ -248,7 +248,7 @@ fn auto_loot_paused_while_mouse_held() {
 
 #[test]
 fn auto_loot_prunes_tried_set() {
-    let (mut app, _rx) = loot_on();
+    let (mut app, _rx) = both_on();
     app.game.combat.auto_loot_tried.insert(NEAR);
 
     app.update_auto_loot(FRAME);
@@ -258,7 +258,7 @@ fn auto_loot_prunes_tried_set() {
 
 #[test]
 fn auto_loot_scans_only_every_interval() {
-    let (mut app, mut rx) = loot_on();
+    let (mut app, mut rx) = both_on();
     app.update_auto_loot(FRAME);
     insert_floor_item_at(&mut app, NEAR, 6, 5);
 
@@ -359,7 +359,7 @@ fn auto_loot_off_on_map_change() {
 
 #[test]
 fn auto_loot_skips_when_dead() {
-    let (mut app, mut rx) = loot_on();
+    let (mut app, mut rx) = both_on();
     insert_floor_item_at(&mut app, NEAR, 6, 5);
     app.game
         .world
@@ -384,4 +384,95 @@ fn auto_loot_skips_when_dead() {
         app.update_auto_loot(FRAME);
     }
     assert_eq!(sent_packets(&mut rx), vec![pickup(NEAR)]);
+}
+
+fn move_player_to(app: &mut App, x: u16, y: u16) {
+    app.handle_entity_stop_move(PLAYER_ID, x, y);
+}
+
+#[test]
+fn auto_loot_idle_without_auto_attack() {
+    let (mut app, mut rx) = loot_on();
+    insert_floor_item_at(&mut app, NEAR, 6, 5);
+
+    for _ in 0..20 {
+        app.update_auto_loot(FRAME);
+    }
+
+    assert!(sent_packets(&mut rx).is_empty());
+    assert!(app.game.combat.auto_loot_tried.is_empty());
+}
+
+#[test]
+fn auto_loot_starts_when_auto_attack_turns_on() {
+    let (mut app, mut rx) = loot_on();
+    insert_floor_item_at(&mut app, NEAR, 6, 5);
+    app.update_auto_loot(FRAME);
+    assert!(sent_packets(&mut rx).is_empty());
+
+    app.toggle_auto_attack();
+    app.update_auto_loot(FRAME);
+
+    assert_eq!(sent_packets(&mut rx), vec![pickup(NEAR)]);
+}
+
+#[test]
+fn auto_loot_stops_when_auto_attack_off_keeps_flag() {
+    let (mut app, mut rx) = both_on();
+
+    app.toggle_auto_attack();
+    insert_floor_item_at(&mut app, NEAR, 6, 5);
+    for _ in 0..20 {
+        app.update_auto_loot(FRAME);
+    }
+
+    assert!(sent_packets(&mut rx).is_empty());
+    assert!(app.game.combat.auto_loot_enabled);
+}
+
+#[test]
+fn alt_x_without_auto_says_waits() {
+    let (mut app, _rx) = in_game(Config::default());
+
+    app.dispatch_action(HotkeyAction::ToggleAutoLoot);
+
+    assert!(chat_has(&app, "waits for Auto attack"));
+}
+
+#[test]
+fn alt_x_with_auto_does_not_say_waits() {
+    let (mut app, _rx) = both_on();
+    app.toggle_auto_loot();
+
+    app.toggle_auto_loot();
+
+    assert!(chat_has(&app, "Auto loot: ON"));
+    assert!(!chat_has(&app, "waits for Auto attack"));
+}
+
+#[test]
+fn auto_loot_center_is_anchor_not_player() {
+    let (mut app, mut rx) = both_on();
+    move_player_to(&mut app, 15, 5);
+    insert_floor_item_at(&mut app, NEAR, 17, 5);
+
+    for _ in 0..20 {
+        app.update_auto_loot(FRAME);
+    }
+
+    assert!(sent_packets(&mut rx).is_empty());
+    assert!(app.game.combat.auto_loot_tried.is_empty());
+}
+
+#[test]
+fn auto_loot_uses_anchor_after_player_moves() {
+    let (mut app, _rx) = both_on();
+    move_player_to(&mut app, 15, 5);
+    insert_floor_item_at(&mut app, NEAR, 17, 5);
+    insert_floor_item_at(&mut app, FAR, 10, 5);
+
+    app.update_auto_loot(FRAME);
+
+    assert!(app.game.combat.auto_loot_tried.contains(&FAR));
+    assert!(!app.game.combat.auto_loot_tried.contains(&NEAR));
 }

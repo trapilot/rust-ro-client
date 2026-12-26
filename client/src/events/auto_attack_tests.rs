@@ -332,3 +332,31 @@ fn auto_drops_target_that_left_radius() {
     assert_eq!(packets, vec![build_cancel_lockon_packet(), attack(NEAR)]);
     assert_eq!(app.game.combat.attack_target_id, Some(NEAR));
 }
+
+#[test]
+fn auto_anchor_fixed_while_hunting() {
+    let (mut app, mut rx) = auto_on();
+    move_player_to(&mut app, 10, 5);
+    insert_monster_at(&mut app, NEAR, 12, 5);
+    sent_packets(&mut rx);
+
+    run_frames(&mut app, 12);
+
+    assert!(sent_packets(&mut rx).contains(&attack(NEAR)));
+    assert_eq!(app.game.combat.auto_attack_anchor, Some((5, 5)));
+}
+
+#[test]
+fn auto_reenable_resets_anchor_and_tried() {
+    let (mut app, _rx) = auto_on();
+    app.game.combat.auto_loot_tried.insert(NEAR);
+    app.game.combat.auto_loot_hold = 1.0;
+    app.toggle_auto_attack();
+    move_player_to(&mut app, 20, 8);
+
+    app.toggle_auto_attack();
+
+    assert_eq!(app.game.combat.auto_attack_anchor, Some((20, 8)));
+    assert!(app.game.combat.auto_loot_tried.is_empty());
+    assert_eq!(app.game.combat.auto_loot_hold, 0.0);
+}
