@@ -100,6 +100,9 @@ impl App {
     pub(crate) fn handle_game_events(&mut self, event_loop: &ActiveEventLoop) {
         profile_function!("handle_game_events");
         let events = self.channel.drain_events();
+        if self.channel.event_rx.is_none() {
+            self.spawn_network();
+        }
         for event in events {
             match event {
                 GameEvent::LoginAccepted {

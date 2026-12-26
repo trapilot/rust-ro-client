@@ -71,6 +71,7 @@ use winit::window::{Window, WindowAttributes, WindowId};
 type ClipData = (Vec<SpriteVertex>, Vec<u32>, usize);
 
 const FRAME_INTERVAL: Duration = Duration::from_micros(16_667);
+const NETWORK_STOPPED: &str = "network thread stopped";
 
 struct GameChannel {
     cmd_tx: Option<mpsc::UnboundedSender<NetworkCommand>>,
@@ -98,10 +99,24 @@ impl GameChannel {
     }
 
     fn drain_events(&mut self) -> Vec<GameEvent> {
-        self.event_rx
-            .as_mut()
-            .map(|rx| std::iter::from_fn(|| rx.try_recv().ok()).collect())
-            .unwrap_or_default()
+        let Some(rx) = self.event_rx.as_mut() else {
+            return Vec::new();
+        };
+        let mut events = Vec::new();
+        loop {
+            match rx.try_recv() {
+                Ok(event) => events.push(event),
+                Err(mpsc::error::TryRecvError::Empty) => break,
+                Err(mpsc::error::TryRecvError::Disconnected) => {
+                    tracing::error!("{NETWORK_STOPPED}");
+                    self.event_rx = None;
+                    self.cmd_tx = None;
+                    events.push(GameEvent::Disconnected(NETWORK_STOPPED.into()));
+                    break;
+                }
+            }
+        }
+        events
     }
 }
 
@@ -1110,5 +1125,58 @@ mod frame_pacing_tests {
                 "vsync={vsync} minimized={minimized} past the deadline"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod game_channel_tests {
+    use super::*;
+
+    fn closed_channel_with_two_events() -> GameChannel {
+        let (cmd_tx, _cmd_rx) = mpsc::unbounded_channel();
+        let (event_tx, event_rx) = mpsc::unbounded_channel();
+        event_tx
+            .send(GameEvent::Disconnected("first".into()))
+            .unwrap();
+        event_tx
+            .send(GameEvent::Disconnected("second".into()))
+            .unwrap();
+        drop(event_tx);
+        GameChannel {
+            cmd_tx: Some(cmd_tx),
+            event_rx: Some(event_rx),
+        }
+    }
+
+    fn reasons(events: &[GameEvent]) -> Vec<&str> {
+        events
+            .iter()
+            .map(|e| match e {
+                GameEvent::Disconnected(reason) => reason.as_str(),
+                other => panic!("unexpected event {other:?}"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn drain_events_reports_closed_network_once() {
+        let mut channel = closed_channel_with_two_events();
+        let events = channel.drain_events();
+        assert_eq!(reasons(&events), ["first", "second", NETWORK_STOPPED]);
+        assert!(channel.event_rx.is_none());
+        assert!(channel.cmd_tx.is_none());
+    }
+
+    #[test]
+    fn drain_events_after_close_is_empty() {
+        let mut channel = closed_channel_with_two_events();
+        let mut events = channel.drain_events();
+        events.extend(channel.drain_events());
+        let stopped = reasons(&events)
+            .into_iter()
+            .filter(|reason| *reason == NETWORK_STOPPED)
+            .count();
+        assert_eq!(stopped, 1);
+        assert!(channel.drain_events().is_empty());
     }
 }
