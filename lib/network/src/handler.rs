@@ -2745,7 +2745,8 @@ const BROADCAST_BLUE: [f32; 4] = [0.0, 1.0, 1.0, 1.0];
 
 fn parse_broadcast(msg: &str) -> (String, [f32; 4]) {
     if let Some(rest) = msg.strip_prefix("tool")
-        && rest.len() >= 6
+        && let Some(hex) = rest.as_bytes().get(..6)
+        && hex.iter().all(u8::is_ascii_hexdigit)
         && let Ok(rgb) = u32::from_str_radix(&rest[..6], 16)
     {
         return (rest[6..].to_string(), rgb_u32_to_rgba(rgb));
