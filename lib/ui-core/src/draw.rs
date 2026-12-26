@@ -321,41 +321,48 @@ pub struct ColoredSpan<'a> {
     pub color: [f32; 4],
 }
 
+fn color_code_at(text: &str, i: usize) -> Option<[u8; 3]> {
+    let bytes = text.as_bytes();
+    if bytes.get(i) != Some(&b'^') {
+        return None;
+    }
+    let hex = bytes.get(i + 1..i + 7)?;
+    let nibble = |b: u8| (b as char).to_digit(16).map(|d| d as u8);
+    let mut rgb = [0u8; 3];
+    for (channel, pair) in rgb.iter_mut().zip(hex.chunks_exact(2)) {
+        *channel = nibble(pair[0])? << 4 | nibble(pair[1])?;
+    }
+    Some(rgb)
+}
+
 pub fn parse_color_codes<'a>(text: &'a str, default_color: [f32; 4]) -> Vec<ColoredSpan<'a>> {
     let mut spans = Vec::new();
     let mut current_color = default_color;
-    let bytes = text.as_bytes();
     let mut seg_start = 0;
     let mut i = 0;
 
-    while i < bytes.len() {
-        if bytes[i] == b'^' && i + 6 < bytes.len() {
-            let hex = &text[i + 1..i + 7];
-            if hex.bytes().all(|b| b.is_ascii_hexdigit()) {
-                if i > seg_start {
-                    spans.push(ColoredSpan {
-                        text: &text[seg_start..i],
-                        color: current_color,
-                    });
-                }
-                let r = u8::from_str_radix(&hex[0..2], 16).unwrap();
-                let g = u8::from_str_radix(&hex[2..4], 16).unwrap();
-                let b = u8::from_str_radix(&hex[4..6], 16).unwrap();
-                current_color = [
-                    r as f32 / 255.0,
-                    g as f32 / 255.0,
-                    b as f32 / 255.0,
-                    default_color[3],
-                ];
-                i += 7;
-                seg_start = i;
-                continue;
+    while i < text.len() {
+        if let Some([r, g, b]) = color_code_at(text, i) {
+            if i > seg_start {
+                spans.push(ColoredSpan {
+                    text: &text[seg_start..i],
+                    color: current_color,
+                });
             }
+            current_color = [
+                r as f32 / 255.0,
+                g as f32 / 255.0,
+                b as f32 / 255.0,
+                default_color[3],
+            ];
+            i += 7;
+            seg_start = i;
+        } else {
+            i += 1;
         }
-        i += 1;
     }
 
-    if seg_start < bytes.len() {
+    if seg_start < text.len() {
         spans.push(ColoredSpan {
             text: &text[seg_start..],
             color: current_color,
@@ -386,9 +393,8 @@ pub fn colored_word_wrap(
             line.insert_str(0, code);
         }
         if let Some(pos) = line.rfind('^') {
-            let code = &line[pos..];
-            if code.len() >= 7 && code[1..7].bytes().all(|b| b.is_ascii_hexdigit()) {
-                active = Some(code[..7].to_string());
+            if color_code_at(line, pos).is_some() {
+                active = Some(line[pos..pos + 7].to_string());
             }
         }
     }
@@ -397,20 +403,19 @@ pub fn colored_word_wrap(
 
 pub fn strip_color_codes(text: &str) -> String {
     let mut result = String::with_capacity(text.len());
-    let bytes = text.as_bytes();
+    let mut seg_start = 0;
     let mut i = 0;
 
-    while i < bytes.len() {
-        if bytes[i] == b'^' && i + 6 < bytes.len() {
-            let hex = &text[i + 1..i + 7];
-            if hex.bytes().all(|b| b.is_ascii_hexdigit()) {
-                i += 7;
-                continue;
-            }
+    while i < text.len() {
+        if color_code_at(text, i).is_some() {
+            result.push_str(&text[seg_start..i]);
+            i += 7;
+            seg_start = i;
+        } else {
+            i += 1;
         }
-        result.push(bytes[i] as char);
-        i += 1;
     }
+    result.push_str(&text[seg_start..]);
 
     result
 }
