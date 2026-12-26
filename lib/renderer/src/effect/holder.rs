@@ -804,7 +804,7 @@ impl EffectHolder {
             e.attach == Attach::Entity(entity_id)
                 && matches!(
                     e.effect_id,
-                    EffectId::RedHit | EffectId::Redlightbody | EffectId::MadnessRed
+                    EffectId::RedHit | EffectId::RedLightBody | EffectId::MadnessRed
                 )
         })
     }
@@ -1322,7 +1322,7 @@ mod tests {
         let mut h = EffectHolder::new();
         h.effects.push(HeldEffect {
             handle: EffectHandle(1),
-            effect_id: EffectId::Beginspell,
+            effect_id: EffectId::BeginSpell,
             payload: HeldPayload::Custom(Box::new(FollowFake { seen: seen.clone() })),
             attach: Attach::Entity(7),
             age: 0.0,
@@ -1392,7 +1392,7 @@ mod tests {
         let mut push_keyed = |handle: u64, key: Option<u32>| {
             h.effects.push(HeldEffect {
                 handle: EffectHandle(handle),
-                effect_id: EffectId::Beginspell,
+                effect_id: EffectId::BeginSpell,
                 payload: HeldPayload::Str {
                     name: "x".to_string(),
                     repeat: false,
@@ -1437,7 +1437,7 @@ mod tests {
         let mut h = EffectHolder::new();
         h.effects.push(HeldEffect {
             handle: EffectHandle(1),
-            effect_id: EffectId::Beginspell,
+            effect_id: EffectId::BeginSpell,
             payload: HeldPayload::Custom(Box::new(MoveFake { seen: seen.clone() })),
             attach: Attach::WorldPos([105.0, 0.0, 154.0]),
             age: 0.0,
@@ -1458,7 +1458,7 @@ mod tests {
     #[test]
     fn quakebody_attached_to_entity_jitters_and_tints_only_that_entity() {
         let mut h = EffectHolder::new();
-        h.spawn(EffectId::Quakebody4, Attach::Entity(7), None)
+        h.spawn(EffectId::QuakeBody4, Attach::Entity(7), None)
             .expect("spawn");
         h.update(&ctx(25.0 / 60.0), &|_| None, &|_| None);
 
@@ -1473,7 +1473,7 @@ mod tests {
     #[test]
     fn twohand_quicken_emits_and_decays_afterimage_for_attached_entity() {
         let mut h = EffectHolder::new();
-        h.spawn(EffectId::Twohandquicken, Attach::Entity(7), None)
+        h.spawn(EffectId::TwoHandQuicken, Attach::Entity(7), None)
             .expect("spawn");
 
         let ai = h
@@ -1526,7 +1526,7 @@ mod tests {
     fn factory_unimplemented_custom_falls_back_to_placeholder() {
         let mut h = EffectHolder::new();
         let handle = h.spawn(
-            EffectId::Icewall,
+            EffectId::IceWall,
             Attach::WorldPos([0.0, 0.0, 0.0]),
             Some(500),
         );
@@ -1565,7 +1565,7 @@ mod tests {
         let mut h = EffectHolder::new();
         h.effects.push(HeldEffect {
             handle: EffectHandle(1),
-            effect_id: EffectId::Beginspell,
+            effect_id: EffectId::BeginSpell,
             payload: HeldPayload::Custom(Box::new(HybridFake)),
             attach: Attach::WorldPos([1.0, 2.0, 3.0]),
             age: 0.5,
@@ -1804,7 +1804,7 @@ mod tests {
         let mut h = EffectHolder::new();
         let mut q = EffectQueue::new();
         q.spawn_at(EffectId::Bubble, [1.0, 2.0, 3.0]);
-        q.spawn_at(EffectId::Gaspush, [0.0, 0.0, 0.0]);
+        q.spawn_at(EffectId::GasPush, [0.0, 0.0, 0.0]);
         h.drain_queue(&mut q, &|_| None);
         assert_eq!(h.len(), 2);
         assert!(q.pending.is_empty());

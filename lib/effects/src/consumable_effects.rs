@@ -45,7 +45,7 @@ pub fn consumable_use_effect(item_id: u32) -> Option<EffectId> {
         12118 | 12119 | 12120 | 12121 | 12299 => EffectId::Mochi,
         662 | 12262 => EffectId::Mapae,
         12018 => EffectId::Itempokjuk,
-        12016 | 22545 => EffectId::Itemfast,
+        12016 | 22545 => EffectId::ItemFast,
         12028 => EffectId::ItemThunder,
         12030 => EffectId::ItemCloud,
         12031 => EffectId::ItemZzz,
@@ -98,7 +98,7 @@ mod tests {
         assert_eq!(consumable_use_effect(517), Some(EffectId::Potion7));
         assert_eq!(consumable_use_effect(645), Some(EffectId::PotionCon));
         assert_eq!(consumable_use_effect(657), Some(EffectId::PotionBerserk));
-        assert_eq!(consumable_use_effect(12016), Some(EffectId::Itemfast));
+        assert_eq!(consumable_use_effect(12016), Some(EffectId::ItemFast));
         assert_eq!(consumable_use_effect(558), Some(EffectId::Vallentine));
         assert_eq!(consumable_use_effect(12041), Some(EffectId::Food01));
         assert_eq!(consumable_use_effect(12018), Some(EffectId::Itempokjuk));

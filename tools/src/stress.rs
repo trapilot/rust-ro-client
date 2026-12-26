@@ -72,15 +72,15 @@ pub fn stress_sets() -> Vec<StressSet> {
         StressSet {
             name: "Caster AoE mix".to_string(),
             entries: vec![
-                (EffectId::Warpzone2, 10),
-                (EffectId::Stormgust, 10),
-                (EffectId::Meteorstorm, 10),
-                (EffectId::BottomPoembragi, 20),
+                (EffectId::WarpZone2, 10),
+                (EffectId::StormGust, 10),
+                (EffectId::MeteorStorm, 10),
+                (EffectId::BottomPoemBragi, 20),
                 (EffectId::Magnificat, 10),
                 (EffectId::Blessing, 10),
-                (EffectId::Firearrow, 10), // Fire Bolt
-                (EffectId::Soulbreaker, 10),
-                (EffectId::Icearrow, 10), // Cold Bolt
+                (EffectId::FireArrow, 10), // Fire Bolt
+                (EffectId::SoulBreaker, 10),
+                (EffectId::IceArrow, 10), // Cold Bolt
             ],
         },
     ]
@@ -266,12 +266,12 @@ mod tests {
         }
         // Named "Caster AoE mix" carries the exact bolts and counts requested.
         let aoe = sets.iter().find(|s| s.name == "Caster AoE mix").unwrap();
-        assert!(aoe.entries.contains(&(EffectId::Icearrow, 10))); // Cold Bolt
-        assert!(aoe.entries.contains(&(EffectId::Firearrow, 10))); // Fire Bolt
+        assert!(aoe.entries.contains(&(EffectId::IceArrow, 10))); // Cold Bolt
+        assert!(aoe.entries.contains(&(EffectId::FireArrow, 10))); // Fire Bolt
         assert_eq!(
             aoe.entries
                 .iter()
-                .find(|(id, _)| *id == EffectId::BottomPoembragi)
+                .find(|(id, _)| *id == EffectId::BottomPoemBragi)
                 .unwrap()
                 .1,
             20

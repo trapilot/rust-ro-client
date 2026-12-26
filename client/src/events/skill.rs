@@ -483,7 +483,7 @@ impl App {
         id: EffectId,
         (mut from, mut to): ([f32; 3], [f32; 3]),
     ) -> ([f32; 3], [f32; 3]) {
-        if matches!(id, EffectId::Frostdiver | EffectId::Grimtooth) {
+        if matches!(id, EffectId::FrostDiver | EffectId::Grimtooth) {
             from[1] += Self::PROJECTILE_CHEST_LIFT;
             to[1] += Self::PROJECTILE_CHEST_LIFT;
         }
@@ -523,7 +523,7 @@ impl App {
                 if cast_ms == 0 || hide_aura {
                     continue;
                 }
-                let e = if *e == EffectId::Beginspell {
+                let e = if *e == EffectId::BeginSpell {
                     beginspell_for_element(property)
                 } else {
                     *e
@@ -576,7 +576,7 @@ impl App {
                 return;
             }
             self.effect_queue
-                .spawn_on_for(EffectId::Lockon, target_gid, cast_ms);
+                .spawn_on_for(EffectId::LockOn, target_gid, cast_ms);
             self.game.world.cast_marks.insert(
                 caster_gid,
                 CastMark::Lockon {
@@ -637,7 +637,7 @@ impl App {
             self.game.world.cast_marks.remove(&caster_gid)
         {
             self.effect_holder
-                .despawn_effect_on_entity(EffectId::Lockon, target_gid);
+                .despawn_effect_on_entity(EffectId::LockOn, target_gid);
         }
     }
 
@@ -668,23 +668,23 @@ impl App {
         let trail = self.skill_trail_endpoints(src_gid, target_gid);
         let is_sevenwind = skill == SkillEnum::TkSevenwind;
         for e in caster_skill_effects(skill).cast {
-            let e = if is_sevenwind && *e == EffectId::Beginasura1 {
+            let e = if is_sevenwind && *e == EffectId::BeginAsura1 {
                 sevenwind_aura(level)
             } else {
                 *e
             };
             // High Jump's landing takes over from the leap: delete the airborne
             // Jumpbody so the caster drops in from above at the landing cell.
-            if e == EffectId::Landbody {
+            if e == EffectId::LandBody {
                 self.effect_holder
-                    .despawn_effect_on_entity(EffectId::Jumpbody, src_gid);
+                    .despawn_effect_on_entity(EffectId::JumpBody, src_gid);
             }
             if is_sevenwind {
                 self.effect_holder.despawn_effect_on_entity(e, src_gid);
             }
             match trail {
                 // Potion Pitcher throws the potion icon for its level.
-                Some((from, to)) if e == EffectId::Throwitem2 => {
+                Some((from, to)) if e == EffectId::ThrowItem2 => {
                     let potion = potion_throw_index(skill, level).unwrap_or(1);
                     self.effect_queue
                         .spawn_trail_with_count(e, from, to, potion);
@@ -855,7 +855,7 @@ impl App {
             return;
         }
         self.effect_queue
-            .spawn_on(EffectId::Autocounter, player_gid);
+            .spawn_on(EffectId::AutoCounter, player_gid);
     }
 
     pub(super) fn spawn_ground_skill_effects(
@@ -892,7 +892,7 @@ impl App {
                 fz,
             ];
             self.effect_queue
-                .spawn_trail_with_count(EffectId::Throwitem2, from, world, potion);
+                .spawn_trail_with_count(EffectId::ThrowItem2, from, world, potion);
         }
         for e in effects {
             self.effect_queue.spawn_at(*e, world);

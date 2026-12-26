@@ -32,37 +32,37 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
 
         EffectId::Damage1 | EffectId::Damage12 | EffectId::Damage13 => EffectSpec::Custom,
 
-        EffectId::Magnumbreak => EffectSpec::Custom,
+        EffectId::MagnumBreak => EffectSpec::Custom,
         EffectId::Magnum2 => EffectSpec::Custom,
         EffectId::GiExplosion => EffectSpec::Custom,
 
-        EffectId::Thunderstorm2 => EffectSpec::Custom,
+        EffectId::ThunderStorm2 => EffectSpec::Custom,
 
         EffectId::M02 => EffectSpec::Custom,
 
         EffectId::Kaizel => EffectSpec::Custom,
 
-        EffectId::Stopeffect => EffectSpec::Custom,
+        EffectId::StopEffect => EffectSpec::Custom,
 
         EffectId::Angel2 | EffectId::Angel3 => EffectSpec::Custom,
 
         EffectId::Guard | EffectId::Guard2 | EffectId::Guard3 => EffectSpec::Custom,
 
-        EffectId::Stormkick
-        | EffectId::Stormkick1
-        | EffectId::Stormkick2
-        | EffectId::Stormkick3
-        | EffectId::Stormkick6
-        | EffectId::Stormkick7 => EffectSpec::Custom,
+        EffectId::StormKick
+        | EffectId::StormKick1
+        | EffectId::StormKick2
+        | EffectId::StormKick3
+        | EffectId::StormKick6
+        | EffectId::StormKick7 => EffectSpec::Custom,
 
         EffectId::Peong => EffectSpec::Custom,
 
-        EffectId::Stormkick4 | EffectId::Stormkick5 => EffectSpec::Custom,
+        EffectId::StormKick4 | EffectId::StormKick5 => EffectSpec::Custom,
 
-        EffectId::Chemicalprotection => EffectSpec::Custom,
-        EffectId::Mgattack2 => EffectSpec::Custom,
+        EffectId::ChemicalProtection => EffectSpec::Custom,
+        EffectId::MgAttack2 => EffectSpec::Custom,
         EffectId::Chemical2 => EffectSpec::Custom,
-        EffectId::Chemical2dash => EffectSpec::Custom,
+        EffectId::Chemical2Dash => EffectSpec::Custom,
         EffectId::Chemical3 => EffectSpec::Custom,
         EffectId::Chemical4 => EffectSpec::Custom,
         EffectId::Smatk1 => EffectSpec::Custom,
@@ -71,16 +71,16 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         EffectId::Smatk4 => EffectSpec::Custom,
 
         EffectId::Stin => EffectSpec::Custom,
-        EffectId::Soulbreaker | EffectId::Soulbreaker2 => EffectSpec::Custom,
-        EffectId::Teihit2 | EffectId::Backstap => EffectSpec::Custom,
+        EffectId::SoulBreaker | EffectId::SoulBreaker2 => EffectSpec::Custom,
+        EffectId::TeiHit2 | EffectId::BackStap => EffectSpec::Custom,
 
-        EffectId::Tripleattack => EffectSpec::Custom,
-        EffectId::Tripleattack2 => EffectSpec::Custom,
-        EffectId::Tripleattack3 => EffectSpec::Custom,
+        EffectId::TripleAttack => EffectSpec::Custom,
+        EffectId::TripleAttack2 => EffectSpec::Custom,
+        EffectId::TripleAttack3 => EffectSpec::Custom,
 
-        EffectId::Spherewind => EffectSpec::Custom,
-        EffectId::Spherewind2 => EffectSpec::Custom,
-        EffectId::Spherewind3 => EffectSpec::Custom,
+        EffectId::SphereWind => EffectSpec::Custom,
+        EffectId::SphereWind2 => EffectSpec::Custom,
+        EffectId::SphereWind3 => EffectSpec::Custom,
         EffectId::Baby => EffectSpec::Custom,
         EffectId::Stin2 => EffectSpec::Custom,
         EffectId::Stin4 => EffectSpec::Custom,
@@ -90,16 +90,16 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         EffectId::Sma2 => EffectSpec::Custom,
         EffectId::Sma3 => EffectSpec::Custom,
 
-        EffectId::Throwitem
-        | EffectId::Throwitem2
-        | EffectId::Throwitem3
-        | EffectId::Throwitem4
-        | EffectId::Throwitem5
-        | EffectId::Throwitem6
-        | EffectId::Throwitem7
-        | EffectId::Throwitem8
-        | EffectId::Throwitem9
-        | EffectId::Throwitem10 => EffectSpec::Custom,
+        EffectId::ThrowItem
+        | EffectId::ThrowItem2
+        | EffectId::ThrowItem3
+        | EffectId::ThrowItem4
+        | EffectId::ThrowItem5
+        | EffectId::ThrowItem6
+        | EffectId::ThrowItem7
+        | EffectId::ThrowItem8
+        | EffectId::ThrowItem9
+        | EffectId::ThrowItem10 => EffectSpec::Custom,
 
         EffectId::RgCoin => EffectSpec::Custom,
         EffectId::RgCoin2 => EffectSpec::Custom,
@@ -107,20 +107,20 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
 
         EffectId::Intimidate => EffectSpec::Custom,
 
-        EffectId::Summonslave => EffectSpec::Custom,
+        EffectId::SummonSlave => EffectSpec::Custom,
         EffectId::BubbleDrop => EffectSpec::Custom,
         EffectId::Cartter => EffectSpec::Custom,
-        EffectId::Icearrow => EffectSpec::Custom,
+        EffectId::IceArrow => EffectSpec::Custom,
 
         EffectId::Tanji
         | EffectId::Tanji2
-        | EffectId::Alattack1
-        | EffectId::Alattack2
-        | EffectId::Alattack3
-        | EffectId::Alattack4
-        | EffectId::Shieldboomerang
-        | EffectId::Shieldboomerang2
-        | EffectId::Shieldboomerang3 => EffectSpec::Custom,
+        | EffectId::AlAttack1
+        | EffectId::AlAttack2
+        | EffectId::AlAttack3
+        | EffectId::AlAttack4
+        | EffectId::ShieldBoomerang
+        | EffectId::ShieldBoomerang2
+        | EffectId::ShieldBoomerang3 => EffectSpec::Custom,
 
         EffectId::Twilight1 | EffectId::Twilight2 | EffectId::Twilight3 => EffectSpec::Custom,
 
@@ -135,22 +135,22 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         EffectId::Hit5 => EffectSpec::Custom,
         EffectId::Hit6 => EffectSpec::Custom,
 
-        EffectId::Sonicblowhit => EffectSpec::Custom,
-        EffectId::Cartrevolution => EffectSpec::Custom,
+        EffectId::SonicBlowHit => EffectSpec::Custom,
+        EffectId::CartRevolution => EffectSpec::Custom,
         EffectId::Napalmvalcan => EffectSpec::Custom,
 
-        EffectId::Stormgust => EffectSpec::Custom,
+        EffectId::StormGust => EffectSpec::Custom,
 
         EffectId::BottomSanc => EffectSpec::Custom,
 
         EffectId::Bash => EffectSpec::Custom,
 
-        EffectId::Hasteup => EffectSpec::Custom,
+        EffectId::HasteUp => EffectSpec::Custom,
         EffectId::Flasher => EffectSpec::Custom,
 
         EffectId::Blessing => EffectSpec::Custom,
 
-        EffectId::Healsp => EffectSpec::Custom,
+        EffectId::HealSp => EffectSpec::Custom,
 
         EffectId::Portal => EffectSpec::Custom,
 
@@ -162,20 +162,20 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
             EffectSpec::Custom
         }
 
-        EffectId::Halfsphere => EffectSpec::Custom,
-        EffectId::Attackenergy => EffectSpec::Custom,
-        EffectId::Attackenergy2 => EffectSpec::Custom,
+        EffectId::HalfSphere => EffectSpec::Custom,
+        EffectId::AttackEnergy => EffectSpec::Custom,
+        EffectId::AttackEnergy2 => EffectSpec::Custom,
 
         EffectId::BigPortal => EffectSpec::Custom,
         EffectId::BigPortal2 => EffectSpec::Custom,
 
-        EffectId::Readyportal => EffectSpec::Custom,
+        EffectId::ReadyPortal => EffectSpec::Custom,
 
         EffectId::Teleportation => EffectSpec::Custom,
 
-        EffectId::Spraypond => EffectSpec::Custom,
+        EffectId::SprayPond => EffectSpec::Custom,
 
-        EffectId::Glasswall => EffectSpec::Custom,
+        EffectId::GlassWall => EffectSpec::Custom,
 
         EffectId::Endure => EffectSpec::Custom,
 
@@ -185,25 +185,25 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
 
         EffectId::Exit => EffectSpec::Custom,
 
-        EffectId::Firearrow => EffectSpec::Custom,
-        EffectId::Fireball => EffectSpec::Custom,
-        EffectId::Soulstrike => EffectSpec::Custom,
-        EffectId::Soulstrike2 => EffectSpec::Custom,
-        EffectId::Blooddrain => EffectSpec::Custom,
-        EffectId::Energydrain => EffectSpec::Custom,
-        EffectId::Energydrain2 => EffectSpec::Custom,
-        EffectId::Energydrain3 => EffectSpec::Custom,
+        EffectId::FireArrow => EffectSpec::Custom,
+        EffectId::FireBall => EffectSpec::Custom,
+        EffectId::SoulStrike => EffectSpec::Custom,
+        EffectId::SoulStrike2 => EffectSpec::Custom,
+        EffectId::BloodDrain => EffectSpec::Custom,
+        EffectId::EnergyDrain => EffectSpec::Custom,
+        EffectId::EnergyDrain2 => EffectSpec::Custom,
+        EffectId::EnergyDrain3 => EffectSpec::Custom,
         EffectId::Yufitel => EffectSpec::Custom,
 
-        EffectId::Blitzbeat => EffectSpec::Custom,
-        EffectId::Waterball => EffectSpec::Custom,
-        EffectId::Fireivy => EffectSpec::Custom,
+        EffectId::BlitzBeat => EffectSpec::Custom,
+        EffectId::WaterBall => EffectSpec::Custom,
+        EffectId::FireIvy => EffectSpec::Custom,
         EffectId::Detecting => EffectSpec::Custom,
-        EffectId::Toprank => EffectSpec::Custom,
+        EffectId::TopRank => EffectSpec::Custom,
         EffectId::Party => EffectSpec::Custom,
-        EffectId::Curseattack => EffectSpec::Custom,
+        EffectId::CurseAttack => EffectSpec::Custom,
 
-        EffectId::MapMagiczone | EffectId::MapMagiczone2 | EffectId::Glow4 => EffectSpec::Custom,
+        EffectId::MapMagicZone | EffectId::MapMagicZone2 | EffectId::Glow4 => EffectSpec::Custom,
 
         EffectId::Waterfall
         | EffectId::Waterfall90
@@ -213,10 +213,10 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         | EffectId::WaterfallT290
         | EffectId::WaterfallSmallT2
         | EffectId::WaterfallSmallT290
-        | EffectId::Bluefall
-        | EffectId::Bluefall90
-        | EffectId::Fastbluefall
-        | EffectId::Fastbluefall90 => EffectSpec::Custom,
+        | EffectId::BlueFall
+        | EffectId::BlueFall90
+        | EffectId::FastBlueFall
+        | EffectId::FastBlueFall90 => EffectSpec::Custom,
 
         EffectId::Cloud
         | EffectId::Cloud2
@@ -226,108 +226,108 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         | EffectId::Cloud6
         | EffectId::Cloud7
         | EffectId::Cloud8 => EffectSpec::Custom,
-        EffectId::Napalmbeat => EffectSpec::Custom,
-        EffectId::Sandwind => EffectSpec::Custom,
+        EffectId::NapalmBeat => EffectSpec::Custom,
+        EffectId::SandWind => EffectSpec::Custom,
 
-        EffectId::Heavensdrive => EffectSpec::Custom,
+        EffectId::HeavensDrive => EffectSpec::Custom,
         EffectId::Bottom | EffectId::Bottom2 => EffectSpec::Custom,
         EffectId::Cone => EffectSpec::Custom,
-        EffectId::Flowercast => EffectSpec::Custom,
+        EffectId::FlowerCast => EffectSpec::Custom,
 
         EffectId::Yufitelhit | EffectId::Yufitel2 => EffectSpec::Custom,
         EffectId::TextureFalling => EffectSpec::Custom,
 
-        EffectId::Twohandquicken | EffectId::Spearquicken | EffectId::Lkconcentration => {
+        EffectId::TwoHandQuicken | EffectId::SpearQuicken | EffectId::Lkconcentration => {
             EffectSpec::Custom
         }
         EffectId::Bunsinjyutsu => EffectSpec::Custom,
 
-        EffectId::Quakebody => EffectSpec::Custom,
-        EffectId::Quakebody2 => EffectSpec::Custom,
-        EffectId::Quakebody3 => EffectSpec::Custom,
-        EffectId::Quakebody4 => EffectSpec::Custom,
+        EffectId::QuakeBody => EffectSpec::Custom,
+        EffectId::QuakeBody2 => EffectSpec::Custom,
+        EffectId::QuakeBody3 => EffectSpec::Custom,
+        EffectId::QuakeBody4 => EffectSpec::Custom,
 
-        EffectId::Redbody => EffectSpec::Custom,
-        EffectId::Transbluebody => EffectSpec::Custom,
-        EffectId::Pinkbody => EffectSpec::Custom,
-        EffectId::Linklight => EffectSpec::Custom,
-        EffectId::Magiccrasher => EffectSpec::Custom,
-        EffectId::Magiccrasher2 => EffectSpec::Custom,
-        EffectId::Hitbody => EffectSpec::Custom,
-        EffectId::Falconassault => EffectSpec::Custom,
+        EffectId::RedBody => EffectSpec::Custom,
+        EffectId::TransBlueBody => EffectSpec::Custom,
+        EffectId::PinkBody => EffectSpec::Custom,
+        EffectId::LinkLight => EffectSpec::Custom,
+        EffectId::MagicCrasher => EffectSpec::Custom,
+        EffectId::MagicCrasher2 => EffectSpec::Custom,
+        EffectId::HitBody => EffectSpec::Custom,
+        EffectId::FalconAssault => EffectSpec::Custom,
 
         // Tint-flicker family (colour ↔ white per frame) — Custom; aliases removed.
-        EffectId::Chemicalbody => EffectSpec::Custom,
-        EffectId::Piercebody => EffectSpec::Custom,
+        EffectId::ChemicalBody => EffectSpec::Custom,
+        EffectId::PierceBody => EffectSpec::Custom,
         EffectId::Memorize => EffectSpec::Custom,
-        EffectId::Doublecastbody => EffectSpec::Custom,
-        EffectId::Greenbody => EffectSpec::Custom,
+        EffectId::DoubleCastBody => EffectSpec::Custom,
+        EffectId::GreenBody => EffectSpec::Custom,
         EffectId::Shrink => EffectSpec::Custom,
-        EffectId::Rejectsword => EffectSpec::Custom,
+        EffectId::RejectSword => EffectSpec::Custom,
 
-        EffectId::Bluebody => EffectSpec::Custom,
-        EffectId::Redlightbody => EffectSpec::Custom,
+        EffectId::BlueBody => EffectSpec::Custom,
+        EffectId::RedLightBody => EffectSpec::Custom,
         EffectId::RedHit => EffectSpec::Custom,
         EffectId::BlueHit => EffectSpec::Custom,
 
         EffectId::MadnessBlue => EffectSpec::Custom,
         EffectId::MadnessRed => EffectSpec::Custom,
 
-        EffectId::Pressedbody => EffectSpec::Custom,
-        EffectId::Kickedbody => EffectSpec::Custom,
+        EffectId::PressedBody => EffectSpec::Custom,
+        EffectId::KickedBody => EffectSpec::Custom,
 
-        EffectId::Reflectbody => EffectSpec::Custom,
+        EffectId::ReflectBody => EffectSpec::Custom,
         EffectId::Assumptio => EffectSpec::Custom,
-        EffectId::Lightblade => EffectSpec::Custom,
-        EffectId::Aurablade2 => EffectSpec::Custom,
+        EffectId::LightBlade => EffectSpec::Custom,
+        EffectId::AuraBlade2 => EffectSpec::Custom,
         EffectId::DaSpace => EffectSpec::Custom,
-        EffectId::Undeadbody => EffectSpec::Custom,
+        EffectId::UndeadBody => EffectSpec::Custom,
 
-        EffectId::Aciddemon => EffectSpec::Custom,
+        EffectId::AcidDemon => EffectSpec::Custom,
         EffectId::Rainbow => EffectSpec::Custom,
         EffectId::Agiup => EffectSpec::Custom,
-        EffectId::Lightsphere => EffectSpec::Custom,
-        EffectId::Lightsphere2 => EffectSpec::Custom,
+        EffectId::LightSphere => EffectSpec::Custom,
+        EffectId::LightSphere2 => EffectSpec::Custom,
 
-        EffectId::Frostdiver => EffectSpec::Custom,
-        EffectId::Frostdiver2 => EffectSpec::Custom,
+        EffectId::FrostDiver => EffectSpec::Custom,
+        EffectId::FrostDiver2 => EffectSpec::Custom,
 
         EffectId::Sight => EffectSpec::Custom,
         EffectId::Ruwach => EffectSpec::Custom,
         EffectId::Sight2 => EffectSpec::Custom,
 
-        EffectId::Incagility | EffectId::Decagility | EffectId::Incagidex => EffectSpec::Custom,
+        EffectId::IncAgility | EffectId::DecAgility | EffectId::IncAgiDex => EffectSpec::Custom,
 
-        EffectId::Landprotector => EffectSpec::Custom,
+        EffectId::LandProtector => EffectSpec::Custom,
         EffectId::Volcano => EffectSpec::Custom,
         EffectId::Deluge => EffectSpec::Custom,
-        EffectId::Violentgale => EffectSpec::Custom,
+        EffectId::ViolentGale => EffectSpec::Custom,
         EffectId::Ganbantein => EffectSpec::Custom,
-        EffectId::Gumgang3 => EffectSpec::Custom,
-        EffectId::Gumgang2 => EffectSpec::Custom,
-        EffectId::Gumgang => EffectSpec::Custom,
-        EffectId::Steelbody => EffectSpec::Custom,
-        EffectId::Gumgangnpc => EffectSpec::Custom,
-        EffectId::Doublegumgang => EffectSpec::Custom,
-        EffectId::Doublegumgang2 => EffectSpec::Custom,
-        EffectId::Doublegumgang3 => EffectSpec::Custom,
+        EffectId::GumGang3 => EffectSpec::Custom,
+        EffectId::GumGang2 => EffectSpec::Custom,
+        EffectId::GumGang => EffectSpec::Custom,
+        EffectId::SteelBody => EffectSpec::Custom,
+        EffectId::GumGangNpc => EffectSpec::Custom,
+        EffectId::DoubleGumGang => EffectSpec::Custom,
+        EffectId::DoubleGumGang2 => EffectSpec::Custom,
+        EffectId::DoubleGumGang3 => EffectSpec::Custom,
         EffectId::Defender => EffectSpec::Custom,
-        EffectId::Reflectshield => EffectSpec::Custom,
+        EffectId::ReflectShield => EffectSpec::Custom,
 
         EffectId::Heal => EffectSpec::Custom,
         EffectId::Heal2 => EffectSpec::Custom,
         EffectId::Heal3 => EffectSpec::Custom,
         EffectId::Heal4 => EffectSpec::Custom,
 
-        EffectId::Absorbspirits => EffectSpec::Custom,
+        EffectId::AbsorbSpirits => EffectSpec::Custom,
         EffectId::Exit2 => EffectSpec::Custom,
         EffectId::Entry2 => EffectSpec::Custom,
         EffectId::Smdef => EffectSpec::Custom,
         EffectId::Teleportation2 => EffectSpec::Custom,
-        EffectId::Heartcasting => EffectSpec::Custom,
-        EffectId::Colorpaper => EffectSpec::Custom,
-        EffectId::Readyportal2 => EffectSpec::Custom,
-        EffectId::Couplecasting | EffectId::Homuncasting => EffectSpec::Custom,
+        EffectId::HeartCasting => EffectSpec::Custom,
+        EffectId::ColorPaper => EffectSpec::Custom,
+        EffectId::ReadyPortal2 => EffectSpec::Custom,
+        EffectId::CoupleCasting | EffectId::HomunCasting => EffectSpec::Custom,
         EffectId::Gravitation => EffectSpec::Custom,
         EffectId::WindBuff => EffectSpec::Custom,
         EffectId::Wind => EffectSpec::Custom,
@@ -336,36 +336,36 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         | EffectId::Bash3d3
         | EffectId::Bash3d4
         | EffectId::Bash3d5 => EffectSpec::Custom,
-        EffectId::Truesight => EffectSpec::Custom,
+        EffectId::TrueSight => EffectSpec::Custom,
 
-        EffectId::Beginspell => EffectSpec::Custom,
-        EffectId::Aurablade => EffectSpec::Custom,
-        EffectId::Beginspell8 => EffectSpec::Custom,
-        EffectId::Beginspell2
-        | EffectId::Beginspell3
-        | EffectId::Beginspell4
-        | EffectId::Beginspell5
-        | EffectId::Beginspell6
-        | EffectId::Beginspell7
-        | EffectId::Beginspellred
-        | EffectId::Beginspellwhite
-        | EffectId::BeginspellN => EffectSpec::Custom,
+        EffectId::BeginSpell => EffectSpec::Custom,
+        EffectId::AuraBlade => EffectSpec::Custom,
+        EffectId::BeginSpell8 => EffectSpec::Custom,
+        EffectId::BeginSpell2
+        | EffectId::BeginSpell3
+        | EffectId::BeginSpell4
+        | EffectId::BeginSpell5
+        | EffectId::BeginSpell6
+        | EffectId::BeginSpell7
+        | EffectId::BeginSpellRed
+        | EffectId::BeginSpellWhite
+        | EffectId::BeginSpellN => EffectSpec::Custom,
 
-        EffectId::Beginasura
-        | EffectId::Beginasura1
-        | EffectId::Beginasura2
-        | EffectId::Beginasura3
-        | EffectId::Beginasura4
-        | EffectId::Beginasura5
-        | EffectId::Beginasura6
-        | EffectId::Beginasura7
-        | EffectId::Beginasura11 => EffectSpec::Custom,
+        EffectId::BeginAsura
+        | EffectId::BeginAsura1
+        | EffectId::BeginAsura2
+        | EffectId::BeginAsura3
+        | EffectId::BeginAsura4
+        | EffectId::BeginAsura5
+        | EffectId::BeginAsura6
+        | EffectId::BeginAsura7
+        | EffectId::BeginAsura11 => EffectSpec::Custom,
 
-        EffectId::Soullink => EffectSpec::Custom,
+        EffectId::SoulLink => EffectSpec::Custom,
 
-        EffectId::Grandcross | EffectId::Grandcross2 => EffectSpec::Custom,
+        EffectId::GrandCross | EffectId::GrandCross2 => EffectSpec::Custom,
 
-        EffectId::Saintwing => EffectSpec::Custom,
+        EffectId::SaintWing => EffectSpec::Custom,
 
         EffectId::Chookgi | EffectId::Chookgi2 | EffectId::Chookgi3 => EffectSpec::Custom,
 
@@ -374,10 +374,10 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         EffectId::Pokjuk => EffectSpec::Custom,
         EffectId::PokjukSound => EffectSpec::Custom,
 
-        EffectId::Firstaid => EffectSpec::Custom,
+        EffectId::FirstAid => EffectSpec::Custom,
 
-        EffectId::Warpzone
-        | EffectId::Warpzone2
+        EffectId::WarpZone
+        | EffectId::WarpZone2
         | EffectId::Level99
         | EffectId::Level992
         | EffectId::Level993
@@ -385,55 +385,55 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         | EffectId::Level995
         | EffectId::Level996
         | EffectId::MapGhost
-        | EffectId::Icewall
-        | EffectId::Earthspike
+        | EffectId::IceWall
+        | EffectId::EarthSpike
         | EffectId::Hyousensou
         | EffectId::Grimtooth
-        | EffectId::Grimtoothatk
-        | EffectId::Mappillar
-        | EffectId::Mappillar2
-        | EffectId::Mappillar3
-        | EffectId::Mappillar4 => EffectSpec::Custom,
+        | EffectId::GrimtoothAtk
+        | EffectId::MapPillar
+        | EffectId::MapPillar2
+        | EffectId::MapPillar3
+        | EffectId::MapPillar4 => EffectSpec::Custom,
 
         EffectId::Barrier => EffectSpec::Custom,
         EffectId::Banjjakii => EffectSpec::Custom,
         EffectId::Sphere => EffectSpec::Custom,
-        EffectId::Removetrap => EffectSpec::Custom,
-        EffectId::Turnundead => EffectSpec::Custom,
-        EffectId::Firepillaron => EffectSpec::Custom,
-        EffectId::Hitdark | EffectId::Darkattack => EffectSpec::Custom,
-        EffectId::Spearbmr => EffectSpec::Custom,
-        EffectId::Waterball2 => EffectSpec::Custom,
+        EffectId::RemoveTrap => EffectSpec::Custom,
+        EffectId::TurnUndead => EffectSpec::Custom,
+        EffectId::FirePillarOn => EffectSpec::Custom,
+        EffectId::HitDark | EffectId::DarkAttack => EffectSpec::Custom,
+        EffectId::SpearBmr => EffectSpec::Custom,
+        EffectId::WaterBall2 => EffectSpec::Custom,
 
-        EffectId::Springtrap => EffectSpec::Str {
+        EffectId::SpringTrap => EffectSpec::Str {
             file: "spring",
             duration_ms: default_duration_ms(id),
             repeat: false,
         },
 
-        EffectId::Firewall => EffectSpec::Str {
+        EffectId::FireWall => EffectSpec::Str {
             file: str_aliases(id)[0],
             duration_ms: GROUND_UNIT_DURATION_MS,
             repeat: true,
         },
 
-        EffectId::Bowlingbash => EffectSpec::Custom,
+        EffectId::BowlingBash => EffectSpec::Custom,
 
-        EffectId::Dragonsmoke => EffectSpec::Custom,
-        EffectId::Overthrust => EffectSpec::Custom,
-        EffectId::Makeblur => EffectSpec::Custom,
-        EffectId::Energycoat => EffectSpec::Custom,
-        EffectId::Callzone => EffectSpec::Custom,
-        EffectId::Groundsample => EffectSpec::Custom,
+        EffectId::DragonSmoke => EffectSpec::Custom,
+        EffectId::OverThrust => EffectSpec::Custom,
+        EffectId::MakeBlur => EffectSpec::Custom,
+        EffectId::EnergyCoat => EffectSpec::Custom,
+        EffectId::CallZone => EffectSpec::Custom,
+        EffectId::GroundSample => EffectSpec::Custom,
 
-        EffectId::Potionpillar => EffectSpec::Custom,
+        EffectId::PotionPillar => EffectSpec::Custom,
         EffectId::Revive => EffectSpec::Custom,
         EffectId::Pierce => EffectSpec::Custom,
         EffectId::PotionBerserk => EffectSpec::Custom,
         EffectId::PotionCon => EffectSpec::Custom,
         EffectId::Potion => EffectSpec::Custom,
 
-        EffectId::Glasswall2 => EffectSpec::Custom,
+        EffectId::GlassWall2 => EffectSpec::Custom,
         EffectId::Providence => EffectSpec::Custom,
         EffectId::Kouenka => EffectSpec::Custom,
 
@@ -453,9 +453,9 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         | EffectId::CrystalBlue => EffectSpec::Custom,
         EffectId::Bleeding => EffectSpec::Custom,
 
-        EffectId::Linelink => EffectSpec::Custom,
-        EffectId::Linelink2 => EffectSpec::Custom,
-        EffectId::Linelink3 => EffectSpec::Custom,
+        EffectId::LineLink => EffectSpec::Custom,
+        EffectId::LineLink2 => EffectSpec::Custom,
+        EffectId::LineLink3 => EffectSpec::Custom,
 
         _ => bucket_default(id),
     })
@@ -465,27 +465,27 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
     match id {
         EffectId::Warp => warp::TOTAL_DURATION_MS,
         EffectId::Damage1 | EffectId::Damage12 | EffectId::Damage13 => 500,
-        EffectId::Magnumbreak => magnum_break::TOTAL_DURATION_MS,
+        EffectId::MagnumBreak => magnum_break::TOTAL_DURATION_MS,
         EffectId::Magnum2 => dome_ring::MAGNUM2_TOTAL_DURATION_MS,
         EffectId::GiExplosion => dome_ring::GI_EXPLOSION_TOTAL_DURATION_MS,
-        EffectId::Thunderstorm2 => thunderstorm2::TOTAL_DURATION_MS,
+        EffectId::ThunderStorm2 => thunderstorm2::TOTAL_DURATION_MS,
         EffectId::M02 => m_ef02::TOTAL_DURATION_MS,
         EffectId::Kaizel => slash::TOTAL_DURATION_MS,
-        EffectId::Stopeffect => slash::STOPEFFECT_DURATION_MS,
+        EffectId::StopEffect => slash::STOPEFFECT_DURATION_MS,
         EffectId::Angel2 | EffectId::Angel3 => super_angel::TOTAL_DURATION_MS,
         EffectId::Guard | EffectId::Guard2 | EffectId::Guard3 => guard::TOTAL_DURATION_MS,
-        EffectId::Stormkick
-        | EffectId::Stormkick1
-        | EffectId::Stormkick2
-        | EffectId::Stormkick3
-        | EffectId::Stormkick6
-        | EffectId::Stormkick7 => storm_kick::TOTAL_DURATION_MS,
+        EffectId::StormKick
+        | EffectId::StormKick1
+        | EffectId::StormKick2
+        | EffectId::StormKick3
+        | EffectId::StormKick6
+        | EffectId::StormKick7 => storm_kick::TOTAL_DURATION_MS,
         EffectId::Peong => peong::TOTAL_DURATION_MS,
-        EffectId::Stormkick4 | EffectId::Stormkick5 => peong_up::TOTAL_DURATION_MS,
-        EffectId::Chemicalprotection => chemical::CHEMICALPROTECTION.total_duration_ms(),
-        EffectId::Mgattack2 => chemical::MGATTACK2.total_duration_ms(),
+        EffectId::StormKick4 | EffectId::StormKick5 => peong_up::TOTAL_DURATION_MS,
+        EffectId::ChemicalProtection => chemical::CHEMICALPROTECTION.total_duration_ms(),
+        EffectId::MgAttack2 => chemical::MGATTACK2.total_duration_ms(),
         EffectId::Chemical2 => chemical::CHEMICAL2.total_duration_ms(),
-        EffectId::Chemical2dash => chemical::CHEMICAL2DASH.total_duration_ms(),
+        EffectId::Chemical2Dash => chemical::CHEMICAL2DASH.total_duration_ms(),
         EffectId::Chemical3 => chemical::CHEMICAL3.total_duration_ms(),
         EffectId::Chemical4 => chemical::CHEMICAL4.total_duration_ms(),
         EffectId::Smatk1 => chemical::SMATK1.total_duration_ms(),
@@ -493,14 +493,14 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::Smatk3 => chemical::SMATK3.total_duration_ms(),
         EffectId::Smatk4 => chemical::SMATK4.total_duration_ms(),
         EffectId::Stin => stin::STIN.total_duration_ms(),
-        EffectId::Soulbreaker | EffectId::Soulbreaker2 => soul_breaker::TOTAL_DURATION_MS,
-        EffectId::Teihit2 | EffectId::Backstap => teihit::TOTAL_DURATION_MS,
-        EffectId::Tripleattack => tripleattack::TRIPLEATTACK.total_duration_ms(),
-        EffectId::Tripleattack2 => tripleattack::TRIPLEATTACK2.total_duration_ms(),
-        EffectId::Tripleattack3 => tripleattack::TRIPLEATTACK3.total_duration_ms(),
-        EffectId::Spherewind => spherewind::SPHEREWIND.total_duration_ms(),
-        EffectId::Spherewind2 => spherewind::SPHEREWIND2.total_duration_ms(),
-        EffectId::Spherewind3 => spherewind::SPHEREWIND3.total_duration_ms(),
+        EffectId::SoulBreaker | EffectId::SoulBreaker2 => soul_breaker::TOTAL_DURATION_MS,
+        EffectId::TeiHit2 | EffectId::BackStap => teihit::TOTAL_DURATION_MS,
+        EffectId::TripleAttack => tripleattack::TRIPLEATTACK.total_duration_ms(),
+        EffectId::TripleAttack2 => tripleattack::TRIPLEATTACK2.total_duration_ms(),
+        EffectId::TripleAttack3 => tripleattack::TRIPLEATTACK3.total_duration_ms(),
+        EffectId::SphereWind => spherewind::SPHEREWIND.total_duration_ms(),
+        EffectId::SphereWind2 => spherewind::SPHEREWIND2.total_duration_ms(),
+        EffectId::SphereWind3 => spherewind::SPHEREWIND3.total_duration_ms(),
         EffectId::Baby => spherewind::BABY.total_duration_ms(),
         EffectId::Stin2 => stin::STIN2.total_duration_ms(),
         EffectId::Stin4 => stin::STIN4.total_duration_ms(),
@@ -509,33 +509,33 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::Sma => sma::SMA_TOTAL_DURATION_MS,
         EffectId::Sma2 => sma::SMA2_TOTAL_DURATION_MS,
         EffectId::Sma3 => particle_up::SMA3_TOTAL_DURATION_MS,
-        EffectId::Throwitem
-        | EffectId::Throwitem2
-        | EffectId::Throwitem3
-        | EffectId::Throwitem4
-        | EffectId::Throwitem5
-        | EffectId::Throwitem6
-        | EffectId::Throwitem7
-        | EffectId::Throwitem8
-        | EffectId::Throwitem9
-        | EffectId::Throwitem10 => throw_item::TOTAL_DURATION_MS,
+        EffectId::ThrowItem
+        | EffectId::ThrowItem2
+        | EffectId::ThrowItem3
+        | EffectId::ThrowItem4
+        | EffectId::ThrowItem5
+        | EffectId::ThrowItem6
+        | EffectId::ThrowItem7
+        | EffectId::ThrowItem8
+        | EffectId::ThrowItem9
+        | EffectId::ThrowItem10 => throw_item::TOTAL_DURATION_MS,
         EffectId::RgCoin => rg_coin::RG_COIN.total_duration_ms(),
         EffectId::RgCoin2 => rg_coin::RG_COIN2.total_duration_ms(),
         EffectId::RgCoin3 => rg_coin::RG_COIN3.total_duration_ms(),
         EffectId::Intimidate => rg_coin::INTIMIDATE.total_duration_ms(),
-        EffectId::Summonslave => summon_slave::TOTAL_DURATION_MS,
+        EffectId::SummonSlave => summon_slave::TOTAL_DURATION_MS,
         EffectId::BubbleDrop => bubble_drop::TOTAL_DURATION_MS,
         EffectId::Cartter => cartter::TOTAL_DURATION_MS,
-        EffectId::Icearrow => magic_bolt::ICE_TOTAL_DURATION_MS,
+        EffectId::IceArrow => magic_bolt::ICE_TOTAL_DURATION_MS,
         EffectId::Tanji
         | EffectId::Tanji2
-        | EffectId::Alattack1
-        | EffectId::Alattack2
-        | EffectId::Alattack3
-        | EffectId::Alattack4
-        | EffectId::Shieldboomerang
-        | EffectId::Shieldboomerang2
-        | EffectId::Shieldboomerang3 => cloud_projectile::TOTAL_DURATION_MS,
+        | EffectId::AlAttack1
+        | EffectId::AlAttack2
+        | EffectId::AlAttack3
+        | EffectId::AlAttack4
+        | EffectId::ShieldBoomerang
+        | EffectId::ShieldBoomerang2
+        | EffectId::ShieldBoomerang3 => cloud_projectile::TOTAL_DURATION_MS,
         EffectId::Twilight1 | EffectId::Twilight2 | EffectId::Twilight3 => {
             twilight::TOTAL_DURATION_MS
         }
@@ -548,52 +548,52 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::Hit4 => hit::HIT4_TOTAL_DURATION_MS,
         EffectId::Hit5 => hit5_6::HIT5_TOTAL_DURATION_MS,
         EffectId::Hit6 => hit5_6::HIT6_TOTAL_DURATION_MS,
-        EffectId::Sonicblowhit => sonicblowhit::TOTAL_DURATION_MS,
-        EffectId::Cartrevolution => cartrevolution::TOTAL_DURATION_MS,
+        EffectId::SonicBlowHit => sonicblowhit::TOTAL_DURATION_MS,
+        EffectId::CartRevolution => cartrevolution::TOTAL_DURATION_MS,
         EffectId::Napalmvalcan => napalmvalcan::TOTAL_DURATION_MS,
-        EffectId::Stormgust => stormgust::TOTAL_DURATION_MS,
+        EffectId::StormGust => stormgust::TOTAL_DURATION_MS,
         EffectId::BottomSanc => bottom_sanctuary_pillar::TOTAL_DURATION_MS,
         EffectId::Bash => bash::TOTAL_DURATION_MS,
-        EffectId::Hasteup => hasteup::TOTAL_DURATION_MS,
+        EffectId::HasteUp => hasteup::TOTAL_DURATION_MS,
         EffectId::Flasher => flasher::TOTAL_DURATION_MS,
         EffectId::Blessing => blessing::TOTAL_DURATION_MS,
-        EffectId::Healsp => healsp::TOTAL_DURATION_MS,
+        EffectId::HealSp => healsp::TOTAL_DURATION_MS,
         EffectId::Portal => portal::TOTAL_DURATION_MS,
         EffectId::Portal2 | EffectId::Portal3 => portal2::TOTAL_DURATION_MS,
         EffectId::Portal4 | EffectId::Portal5 => portal_wind::TOTAL_DURATION_MS,
         EffectId::Mgdef1 | EffectId::Mgdef2 | EffectId::Mgdef3 | EffectId::Mgdef4 => {
             portal_wind::TOTAL_DURATION_MS
         }
-        EffectId::Halfsphere => attack_energy::HALFSPHERE_DURATION_MS,
-        EffectId::Attackenergy => attack_energy::ATTACKENERGY_DURATION_MS,
-        EffectId::Attackenergy2 => attack_energy::ATTACKENERGY2_DURATION_MS,
+        EffectId::HalfSphere => attack_energy::HALFSPHERE_DURATION_MS,
+        EffectId::AttackEnergy => attack_energy::ATTACKENERGY_DURATION_MS,
+        EffectId::AttackEnergy2 => attack_energy::ATTACKENERGY2_DURATION_MS,
         EffectId::BigPortal => big_portal::TOTAL_DURATION_MS,
         EffectId::BigPortal2 => big_portal::TOTAL_DURATION_MS_PERSISTENT,
-        EffectId::Readyportal => ready_portal::TOTAL_DURATION_MS,
+        EffectId::ReadyPortal => ready_portal::TOTAL_DURATION_MS,
         EffectId::Teleportation => teleportation::TOTAL_DURATION_MS,
-        EffectId::Spraypond => spraypond::TOTAL_DURATION_MS,
-        EffectId::Glasswall => glasswall::TOTAL_DURATION_MS,
+        EffectId::SprayPond => spraypond::TOTAL_DURATION_MS,
+        EffectId::GlassWall => glasswall::TOTAL_DURATION_MS,
         EffectId::Endure => endure::TOTAL_DURATION_MS,
         EffectId::Enhance => enhance::TOTAL_DURATION_MS,
         EffectId::Entry => entry::TOTAL_DURATION_MS,
         EffectId::Exit => exit_effect::TOTAL_DURATION_MS,
-        EffectId::Firearrow => magic_bolt::FIRE_TOTAL_DURATION_MS,
-        EffectId::Fireball => fireball::TOTAL_DURATION_MS,
-        EffectId::Soulstrike => soul_strike::TOTAL_DURATION_MS,
-        EffectId::Soulstrike2 => soul_strike::TOTAL_DURATION_MS,
-        EffectId::Blooddrain => energy_drain::BLOOD_DRAIN.total_duration_ms(),
-        EffectId::Energydrain => energy_drain::ENERGY_DRAIN.total_duration_ms(),
-        EffectId::Energydrain2 => energy_drain::ENERGY_DRAIN2.total_duration_ms(),
-        EffectId::Energydrain3 => energy_drain::ENERGY_DRAIN3.total_duration_ms(),
+        EffectId::FireArrow => magic_bolt::FIRE_TOTAL_DURATION_MS,
+        EffectId::FireBall => fireball::TOTAL_DURATION_MS,
+        EffectId::SoulStrike => soul_strike::TOTAL_DURATION_MS,
+        EffectId::SoulStrike2 => soul_strike::TOTAL_DURATION_MS,
+        EffectId::BloodDrain => energy_drain::BLOOD_DRAIN.total_duration_ms(),
+        EffectId::EnergyDrain => energy_drain::ENERGY_DRAIN.total_duration_ms(),
+        EffectId::EnergyDrain2 => energy_drain::ENERGY_DRAIN2.total_duration_ms(),
+        EffectId::EnergyDrain3 => energy_drain::ENERGY_DRAIN3.total_duration_ms(),
         EffectId::Yufitel => yupitel::TOTAL_DURATION_MS,
-        EffectId::Blitzbeat => blitzbeat::TOTAL_DURATION_MS,
-        EffectId::Waterball => waterball::TOTAL_DURATION_MS,
-        EffectId::Fireivy => fireivy::TOTAL_DURATION_MS,
+        EffectId::BlitzBeat => blitzbeat::TOTAL_DURATION_MS,
+        EffectId::WaterBall => waterball::TOTAL_DURATION_MS,
+        EffectId::FireIvy => fireivy::TOTAL_DURATION_MS,
         EffectId::Detecting => detecting::TOTAL_DURATION_MS,
-        EffectId::Toprank => 99990,
+        EffectId::TopRank => 99990,
         EffectId::Party => 99990,
-        EffectId::Curseattack => curseattack::TOTAL_DURATION_MS,
-        EffectId::MapMagiczone | EffectId::MapMagiczone2 | EffectId::Glow4 => {
+        EffectId::CurseAttack => curseattack::TOTAL_DURATION_MS,
+        EffectId::MapMagicZone | EffectId::MapMagicZone2 | EffectId::Glow4 => {
             mapzone::TOTAL_DURATION_MS
         }
         EffectId::Waterfall
@@ -604,10 +604,10 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         | EffectId::WaterfallT290
         | EffectId::WaterfallSmallT2
         | EffectId::WaterfallSmallT290
-        | EffectId::Bluefall
-        | EffectId::Bluefall90
-        | EffectId::Fastbluefall
-        | EffectId::Fastbluefall90 => 4294967295,
+        | EffectId::BlueFall
+        | EffectId::BlueFall90
+        | EffectId::FastBlueFall
+        | EffectId::FastBlueFall90 => 4294967295,
         EffectId::Cloud
         | EffectId::Cloud2
         | EffectId::Cloud3
@@ -616,95 +616,95 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         | EffectId::Cloud6
         | EffectId::Cloud7
         | EffectId::Cloud8 => 4294967295,
-        EffectId::Napalmbeat => napalmbeat::TOTAL_DURATION_MS,
-        EffectId::Sandwind => sandwind::TOTAL_DURATION_MS,
-        EffectId::Heavensdrive => heavensdrive::TOTAL_DURATION_MS,
+        EffectId::NapalmBeat => napalmbeat::TOTAL_DURATION_MS,
+        EffectId::SandWind => sandwind::TOTAL_DURATION_MS,
+        EffectId::HeavensDrive => heavensdrive::TOTAL_DURATION_MS,
         EffectId::Bottom | EffectId::Bottom2 => bottom_box::TOTAL_DURATION_MS,
         EffectId::Cone => cone::TOTAL_DURATION_MS,
-        EffectId::Flowercast => flowercast::TOTAL_DURATION_MS,
+        EffectId::FlowerCast => flowercast::TOTAL_DURATION_MS,
         EffectId::Yufitelhit | EffectId::Yufitel2 => yufitel_hit::TOTAL_DURATION_MS,
         EffectId::TextureFalling => {
             texture_falling::total_duration_ms(&texture_falling::TEXTURE_FALLING)
         }
-        EffectId::Twohandquicken | EffectId::Spearquicken | EffectId::Lkconcentration => {
+        EffectId::TwoHandQuicken | EffectId::SpearQuicken | EffectId::Lkconcentration => {
             body_buff::TOTAL_DURATION_MS
         }
         EffectId::Bunsinjyutsu => body_buff::TOTAL_DURATION_MS,
-        EffectId::Quakebody => quakebody::total_duration_ms(&quakebody::QUAKEBODY),
-        EffectId::Quakebody2 => quakebody::total_duration_ms(&quakebody::QUAKEBODY2),
-        EffectId::Quakebody3 => quakebody::total_duration_ms(&quakebody::QUAKEBODY3),
-        EffectId::Quakebody4 => quakebody::total_duration_ms(&quakebody::QUAKEBODY4),
-        EffectId::Redbody => body_tint::REDBODY.total_duration_ms(),
-        EffectId::Transbluebody => body_tint::TRANSBLUEBODY.total_duration_ms(),
-        EffectId::Pinkbody => body_tint::PINKBODY.total_duration_ms(),
-        EffectId::Linklight => body_tint::LINKLIGHT.total_duration_ms(),
-        EffectId::Magiccrasher => body_tint::MAGICCRASHER.total_duration_ms(),
-        EffectId::Magiccrasher2 => body_tint::MAGICCRASHER2.total_duration_ms(),
-        EffectId::Hitbody => body_tint::HITBODY.total_duration_ms(),
-        EffectId::Falconassault => body_tint::FALCONASSAULT.total_duration_ms(),
+        EffectId::QuakeBody => quakebody::total_duration_ms(&quakebody::QUAKEBODY),
+        EffectId::QuakeBody2 => quakebody::total_duration_ms(&quakebody::QUAKEBODY2),
+        EffectId::QuakeBody3 => quakebody::total_duration_ms(&quakebody::QUAKEBODY3),
+        EffectId::QuakeBody4 => quakebody::total_duration_ms(&quakebody::QUAKEBODY4),
+        EffectId::RedBody => body_tint::REDBODY.total_duration_ms(),
+        EffectId::TransBlueBody => body_tint::TRANSBLUEBODY.total_duration_ms(),
+        EffectId::PinkBody => body_tint::PINKBODY.total_duration_ms(),
+        EffectId::LinkLight => body_tint::LINKLIGHT.total_duration_ms(),
+        EffectId::MagicCrasher => body_tint::MAGICCRASHER.total_duration_ms(),
+        EffectId::MagicCrasher2 => body_tint::MAGICCRASHER2.total_duration_ms(),
+        EffectId::HitBody => body_tint::HITBODY.total_duration_ms(),
+        EffectId::FalconAssault => body_tint::FALCONASSAULT.total_duration_ms(),
         // Tint-flicker family (colour ↔ white per frame) — Custom; aliases removed.
-        EffectId::Chemicalbody => body_tint::CHEMICALBODY.total_duration_ms(),
-        EffectId::Piercebody => body_tint::PIERCEBODY.total_duration_ms(),
+        EffectId::ChemicalBody => body_tint::CHEMICALBODY.total_duration_ms(),
+        EffectId::PierceBody => body_tint::PIERCEBODY.total_duration_ms(),
         EffectId::Memorize => body_tint::MEMORIZE.total_duration_ms(),
-        EffectId::Doublecastbody => body_tint::DOUBLECASTBODY.total_duration_ms(),
-        EffectId::Greenbody => body_tint::GREENBODY.total_duration_ms(),
+        EffectId::DoubleCastBody => body_tint::DOUBLECASTBODY.total_duration_ms(),
+        EffectId::GreenBody => body_tint::GREENBODY.total_duration_ms(),
         EffectId::Shrink => body_tint::SHRINK.total_duration_ms(),
-        EffectId::Rejectsword => body_tint::REJECTSWORD.total_duration_ms(),
-        EffectId::Bluebody => body_tint::BLUEBODY.total_duration_ms(),
-        EffectId::Redlightbody => body_tint::REDLIGHTBODY.total_duration_ms(),
+        EffectId::RejectSword => body_tint::REJECTSWORD.total_duration_ms(),
+        EffectId::BlueBody => body_tint::BLUEBODY.total_duration_ms(),
+        EffectId::RedLightBody => body_tint::REDLIGHTBODY.total_duration_ms(),
         EffectId::RedHit => body_tint::REDHIT.total_duration_ms(),
         EffectId::BlueHit => body_tint::BLUEHIT.total_duration_ms(),
         EffectId::MadnessBlue => body_tint::MADNESSBLUE.total_duration_ms(),
         EffectId::MadnessRed => body_tint::MADNESSRED.total_duration_ms(),
-        EffectId::Pressedbody => squarebody::pressed_total_duration_ms(),
-        EffectId::Kickedbody => squarebody::kicked_total_duration_ms(),
-        EffectId::Reflectbody => multibody::REFLECTBODY.total_duration_ms(),
+        EffectId::PressedBody => squarebody::pressed_total_duration_ms(),
+        EffectId::KickedBody => squarebody::kicked_total_duration_ms(),
+        EffectId::ReflectBody => multibody::REFLECTBODY.total_duration_ms(),
         EffectId::Assumptio => multibody::ASSUMPTIO.total_duration_ms(),
-        EffectId::Lightblade => multibody::LIGHTBLADE.total_duration_ms(),
-        EffectId::Aurablade2 => multibody::LIGHTSWORD.total_duration_ms(),
+        EffectId::LightBlade => multibody::LIGHTBLADE.total_duration_ms(),
+        EffectId::AuraBlade2 => multibody::LIGHTSWORD.total_duration_ms(),
         EffectId::DaSpace => multibody::LIGHTSWORD.total_duration_ms(),
-        EffectId::Undeadbody => multibody::UNDEADBODY.total_duration_ms(),
-        EffectId::Aciddemon => aciddemon::TOTAL_DURATION_MS,
+        EffectId::UndeadBody => multibody::UNDEADBODY.total_duration_ms(),
+        EffectId::AcidDemon => aciddemon::TOTAL_DURATION_MS,
         EffectId::Rainbow => rainbow::TOTAL_DURATION_MS,
         EffectId::Agiup => agiup::TOTAL_DURATION_MS,
-        EffectId::Lightsphere => light_sphere::lightsphere_duration_ms(),
-        EffectId::Lightsphere2 => light_sphere::LIGHTSPHERE2_DURATION_MS,
-        EffectId::Frostdiver => frost_diver::total_duration_ms(&frost_diver::FROSTDIVER),
-        EffectId::Frostdiver2 => frost_diver::total_duration_ms(&frost_diver::FROSTDIVER2),
+        EffectId::LightSphere => light_sphere::lightsphere_duration_ms(),
+        EffectId::LightSphere2 => light_sphere::LIGHTSPHERE2_DURATION_MS,
+        EffectId::FrostDiver => frost_diver::total_duration_ms(&frost_diver::FROSTDIVER),
+        EffectId::FrostDiver2 => frost_diver::total_duration_ms(&frost_diver::FROSTDIVER2),
         EffectId::Sight => sight::total_duration_ms(&sight::SIGHT),
         EffectId::Ruwach => sight::total_duration_ms(&sight::RUWACH),
         EffectId::Sight2 => 9999990,
-        EffectId::Incagility | EffectId::Decagility | EffectId::Incagidex => {
+        EffectId::IncAgility | EffectId::DecAgility | EffectId::IncAgiDex => {
             status_up::TOTAL_DURATION_MS
         }
-        EffectId::Landprotector => volcano::LANDPROTECTOR.total_duration_ms(),
+        EffectId::LandProtector => volcano::LANDPROTECTOR.total_duration_ms(),
         EffectId::Volcano => volcano::VOLCANO.total_duration_ms(),
         EffectId::Deluge => volcano::DELUGE.total_duration_ms(),
-        EffectId::Violentgale => volcano::VIOLENTGALE.total_duration_ms(),
+        EffectId::ViolentGale => volcano::VIOLENTGALE.total_duration_ms(),
         EffectId::Ganbantein => volcano::GANBANTEIN.total_duration_ms(),
-        EffectId::Gumgang3 => volcano::GUMGANG3.total_duration_ms(),
-        EffectId::Gumgang2 => gumgang2::TOTAL_DURATION_MS,
-        EffectId::Gumgang => gumgang::GUMGANG.total_duration_ms(),
-        EffectId::Steelbody => gumgang::STEELBODY.total_duration_ms(),
-        EffectId::Gumgangnpc => gumgang::GUMGANGNPC.total_duration_ms(),
-        EffectId::Doublegumgang => gumgang::DOUBLE_RED.total_duration_ms(),
-        EffectId::Doublegumgang2 => gumgang::DOUBLE_WHITE.total_duration_ms(),
-        EffectId::Doublegumgang3 => gumgang::DOUBLE_BLUE.total_duration_ms(),
+        EffectId::GumGang3 => volcano::GUMGANG3.total_duration_ms(),
+        EffectId::GumGang2 => gumgang2::TOTAL_DURATION_MS,
+        EffectId::GumGang => gumgang::GUMGANG.total_duration_ms(),
+        EffectId::SteelBody => gumgang::STEELBODY.total_duration_ms(),
+        EffectId::GumGangNpc => gumgang::GUMGANGNPC.total_duration_ms(),
+        EffectId::DoubleGumGang => gumgang::DOUBLE_RED.total_duration_ms(),
+        EffectId::DoubleGumGang2 => gumgang::DOUBLE_WHITE.total_duration_ms(),
+        EffectId::DoubleGumGang3 => gumgang::DOUBLE_BLUE.total_duration_ms(),
         EffectId::Defender => defender::TOTAL_DURATION_MS,
-        EffectId::Reflectshield => defender::TOTAL_DURATION_MS,
+        EffectId::ReflectShield => defender::TOTAL_DURATION_MS,
         EffectId::Heal => heal::HEAL.total_duration_ms(),
         EffectId::Heal2 => heal::HEAL2.total_duration_ms(),
         EffectId::Heal3 => heal::SMDEF.total_duration_ms(),
         EffectId::Heal4 => heal::HEAL4.total_duration_ms(),
-        EffectId::Absorbspirits => heal::ABSORBSPIRITS.total_duration_ms(),
+        EffectId::AbsorbSpirits => heal::ABSORBSPIRITS.total_duration_ms(),
         EffectId::Exit2 => heal::EXIT2.total_duration_ms(),
         EffectId::Entry2 => heal::ENTRY2.total_duration_ms(),
         EffectId::Smdef => heal::SMDEF.total_duration_ms(),
         EffectId::Teleportation2 => heal::TELEPORTATION2.total_duration_ms(),
-        EffectId::Heartcasting => heartcasting::TOTAL_DURATION_MS,
-        EffectId::Colorpaper => colorpaper::TOTAL_DURATION_MS,
-        EffectId::Readyportal2 => portal2::READYPORTAL2_DURATION_MS,
-        EffectId::Couplecasting | EffectId::Homuncasting => couple_casting::TOTAL_DURATION_MS,
+        EffectId::HeartCasting => heartcasting::TOTAL_DURATION_MS,
+        EffectId::ColorPaper => colorpaper::TOTAL_DURATION_MS,
+        EffectId::ReadyPortal2 => portal2::READYPORTAL2_DURATION_MS,
+        EffectId::CoupleCasting | EffectId::HomunCasting => couple_casting::TOTAL_DURATION_MS,
         EffectId::WindBuff => 4294967295,
         EffectId::Wind => wind::TOTAL_DURATION_MS,
         EffectId::Bash3d
@@ -712,45 +712,45 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         | EffectId::Bash3d3
         | EffectId::Bash3d4
         | EffectId::Bash3d5 => bash3d::TOTAL_DURATION_MS,
-        EffectId::Truesight => bash3d::TOTAL_DURATION_MS,
-        EffectId::Beginspell => begin_spell::TOTAL_DURATION_MS,
-        EffectId::Aurablade => aura_blade::TOTAL_DURATION_MS,
-        EffectId::Beginspell2
-        | EffectId::Beginspell3
-        | EffectId::Beginspell4
-        | EffectId::Beginspell5
-        | EffectId::Beginspell7
-        | EffectId::Beginspell8 => cast_circle::TOTAL_DURATION_MS,
-        EffectId::Beginspell6 => begin_spell_6::TOTAL_DURATION_MS,
-        EffectId::Beginspellred | EffectId::Beginspellwhite => color_casting::TOTAL_DURATION_MS,
-        EffectId::BeginspellN => u32::MAX,
-        EffectId::Beginasura
-        | EffectId::Beginasura1
-        | EffectId::Beginasura2
-        | EffectId::Beginasura3
-        | EffectId::Beginasura4
-        | EffectId::Beginasura5
-        | EffectId::Beginasura6
-        | EffectId::Beginasura7
-        | EffectId::Beginasura11 => begin_asura::TOTAL_DURATION_MS,
-        EffectId::Soullink => soullink::TOTAL_DURATION_MS,
-        EffectId::Grandcross | EffectId::Grandcross2 => grandcross::TOTAL_DURATION_MS,
-        EffectId::Saintwing => saintwing::TOTAL_DURATION_MS,
+        EffectId::TrueSight => bash3d::TOTAL_DURATION_MS,
+        EffectId::BeginSpell => begin_spell::TOTAL_DURATION_MS,
+        EffectId::AuraBlade => aura_blade::TOTAL_DURATION_MS,
+        EffectId::BeginSpell2
+        | EffectId::BeginSpell3
+        | EffectId::BeginSpell4
+        | EffectId::BeginSpell5
+        | EffectId::BeginSpell7
+        | EffectId::BeginSpell8 => cast_circle::TOTAL_DURATION_MS,
+        EffectId::BeginSpell6 => begin_spell_6::TOTAL_DURATION_MS,
+        EffectId::BeginSpellRed | EffectId::BeginSpellWhite => color_casting::TOTAL_DURATION_MS,
+        EffectId::BeginSpellN => u32::MAX,
+        EffectId::BeginAsura
+        | EffectId::BeginAsura1
+        | EffectId::BeginAsura2
+        | EffectId::BeginAsura3
+        | EffectId::BeginAsura4
+        | EffectId::BeginAsura5
+        | EffectId::BeginAsura6
+        | EffectId::BeginAsura7
+        | EffectId::BeginAsura11 => begin_asura::TOTAL_DURATION_MS,
+        EffectId::SoulLink => soullink::TOTAL_DURATION_MS,
+        EffectId::GrandCross | EffectId::GrandCross2 => grandcross::TOTAL_DURATION_MS,
+        EffectId::SaintWing => saintwing::TOTAL_DURATION_MS,
         EffectId::Chookgi | EffectId::Chookgi2 | EffectId::Chookgi3 => chookgi::TOTAL_DURATION_MS,
         EffectId::Sakura | EffectId::Maple => sakura::TOTAL_DURATION_MS,
         EffectId::Pokjuk => pokjuk::TOTAL_DURATION_MS,
         EffectId::PokjukSound => u32::MAX,
-        EffectId::Firstaid => firstaid::TOTAL_DURATION_MS,
-        EffectId::Earthspike | EffectId::Hyousensou => 2000,
-        EffectId::Warpzone => 2500,
+        EffectId::FirstAid => firstaid::TOTAL_DURATION_MS,
+        EffectId::EarthSpike | EffectId::Hyousensou => 2000,
+        EffectId::WarpZone => 2500,
         EffectId::Grimtooth => grimtooth::TOTAL_DURATION_MS,
-        EffectId::Grimtoothatk => grimtooth_atk::TOTAL_DURATION_MS,
-        EffectId::Mappillar
-        | EffectId::Mappillar2
-        | EffectId::Mappillar3
-        | EffectId::Mappillar4 => 9990,
-        EffectId::Icewall => 99990,
-        EffectId::Warpzone2
+        EffectId::GrimtoothAtk => grimtooth_atk::TOTAL_DURATION_MS,
+        EffectId::MapPillar
+        | EffectId::MapPillar2
+        | EffectId::MapPillar3
+        | EffectId::MapPillar4 => 9990,
+        EffectId::IceWall => 99990,
+        EffectId::WarpZone2
         | EffectId::Level99
         | EffectId::Level992
         | EffectId::Level993
@@ -761,26 +761,26 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::Barrier => barrier::TOTAL_DURATION_MS,
         EffectId::Banjjakii => banjjakii::TOTAL_DURATION_MS,
         EffectId::Sphere => orbit_burst::SPHERE_TOTAL_DURATION_MS,
-        EffectId::Removetrap => orbit_burst::REMOVETRAP_TOTAL_DURATION_MS,
-        EffectId::Turnundead => turnundead::TOTAL_DURATION_MS,
-        EffectId::Firepillaron => firepillaron::TOTAL_DURATION_MS,
-        EffectId::Hitdark | EffectId::Darkattack => hitdark::TOTAL_DURATION_MS,
-        EffectId::Spearbmr => spearbmr::TOTAL_DURATION_MS,
-        EffectId::Waterball2 => waterball2::TOTAL_DURATION_MS,
-        EffectId::Bowlingbash => bowling_bash::TOTAL_DURATION_MS,
-        EffectId::Dragonsmoke => dragonsmoke::TOTAL_DURATION_MS,
-        EffectId::Overthrust => overthrust::TOTAL_DURATION_MS,
-        EffectId::Makeblur => body_buff::TOTAL_DURATION_MS,
-        EffectId::Energycoat => body_buff::TOTAL_DURATION_MS,
-        EffectId::Callzone => callzone::TOTAL_DURATION_MS,
-        EffectId::Groundsample => ground_sample::TOTAL_DURATION_MS,
-        EffectId::Potionpillar => potion_pillar::TOTAL_DURATION_MS,
+        EffectId::RemoveTrap => orbit_burst::REMOVETRAP_TOTAL_DURATION_MS,
+        EffectId::TurnUndead => turnundead::TOTAL_DURATION_MS,
+        EffectId::FirePillarOn => firepillaron::TOTAL_DURATION_MS,
+        EffectId::HitDark | EffectId::DarkAttack => hitdark::TOTAL_DURATION_MS,
+        EffectId::SpearBmr => spearbmr::TOTAL_DURATION_MS,
+        EffectId::WaterBall2 => waterball2::TOTAL_DURATION_MS,
+        EffectId::BowlingBash => bowling_bash::TOTAL_DURATION_MS,
+        EffectId::DragonSmoke => dragonsmoke::TOTAL_DURATION_MS,
+        EffectId::OverThrust => overthrust::TOTAL_DURATION_MS,
+        EffectId::MakeBlur => body_buff::TOTAL_DURATION_MS,
+        EffectId::EnergyCoat => body_buff::TOTAL_DURATION_MS,
+        EffectId::CallZone => callzone::TOTAL_DURATION_MS,
+        EffectId::GroundSample => ground_sample::TOTAL_DURATION_MS,
+        EffectId::PotionPillar => potion_pillar::TOTAL_DURATION_MS,
         EffectId::Revive => revive::TOTAL_DURATION_MS,
         EffectId::Pierce => pierce::TOTAL_DURATION_MS,
         EffectId::PotionBerserk => potion_berserk::TOTAL_DURATION_MS,
         EffectId::PotionCon => potion_con::CONCENTRATION_DURATION_MS,
         EffectId::Potion => potion_con::AWAKENING_DURATION_MS,
-        EffectId::Glasswall2 => glasswall2::TOTAL_DURATION_MS,
+        EffectId::GlassWall2 => glasswall2::TOTAL_DURATION_MS,
         EffectId::Providence => providence::TOTAL_DURATION_MS,
         EffectId::Kouenka => kouenka::TOTAL_DURATION_MS,
         EffectId::Blind
@@ -798,121 +798,121 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         | EffectId::Poison
         | EffectId::CrystalBlue => fullscreen_overlay::PERSISTENT_DURATION_MS,
         EffectId::Bleeding => fullscreen_overlay::PULSE_DURATION_MS,
-        EffectId::Linelink => linelink::LINELINK_DURATION_MS,
-        EffectId::Linelink2 => linelink::LINELINK2_DURATION_MS,
-        EffectId::Linelink3 => linelink::LINELINK3_DURATION_MS,
+        EffectId::LineLink => linelink::LINELINK_DURATION_MS,
+        EffectId::LineLink2 => linelink::LINELINK2_DURATION_MS,
+        EffectId::LineLink3 => linelink::LINELINK3_DURATION_MS,
 
-        EffectId::Sonicblow => 400,
-        EffectId::BabybodyBack
+        EffectId::SonicBlow => 400,
+        EffectId::BabyBodyBack
         | EffectId::BlackNumber
         | EffectId::BlueNumber
-        | EffectId::Firesplashhit
+        | EffectId::FireSplashHit
         | EffectId::GreenNumber
         | EffectId::PinkNumber
         | EffectId::PurpleNumber
         | EffectId::RedNumber
-        | EffectId::Spinedbody
+        | EffectId::SpinedBody
         | EffectId::WhiteNumber
         | EffectId::YellowNumber => 500,
-        EffectId::Coldhit => 550,
-        EffectId::Bluecasting | EffectId::Darkcasting | EffectId::Landbody => 600,
+        EffectId::ColdHit => 550,
+        EffectId::BlueCasting | EffectId::DarkCasting | EffectId::LandBody => 600,
         EffectId::TaeReady => 850,
-        EffectId::Spinedbody2 => 900,
+        EffectId::SpinedBody2 => 900,
         EffectId::Chaingeholy
-        | EffectId::Changecold
-        | EffectId::Changedark
-        | EffectId::Changeearth
-        | EffectId::Changefire
-        | EffectId::Changeflame
-        | EffectId::Changepoison
-        | EffectId::Changewind
-        | EffectId::Ef4waybody
-        | EffectId::Jumpkick => 1000,
-        EffectId::Electric2 | EffectId::Hitline7 => 1500,
+        | EffectId::ChangeCold
+        | EffectId::ChangeDark
+        | EffectId::ChangeEarth
+        | EffectId::ChangeFire
+        | EffectId::ChangeFlame
+        | EffectId::ChangePoison
+        | EffectId::ChangeWind
+        | EffectId::Ef4WayBody
+        | EffectId::JumpKick => 1000,
+        EffectId::Electric2 | EffectId::HitLine7 => 1500,
         EffectId::Fvoice | EffectId::TempFail | EffectId::TempOk | EffectId::Wink => 1667,
-        EffectId::Blackdevil
-        | EffectId::Hitline
-        | EffectId::Hitline2
-        | EffectId::Hitline3
-        | EffectId::Hittexture
+        EffectId::BlackDevil
+        | EffectId::HitLine
+        | EffectId::HitLine2
+        | EffectId::HitLine3
+        | EffectId::HitTexture
         | EffectId::SmaReady => 2000,
-        EffectId::Hitline4 | EffectId::Hitline5 | EffectId::Sightrasher => 2500,
+        EffectId::HitLine4 | EffectId::HitLine5 | EffectId::SightRasher => 2500,
         EffectId::Electric
         | EffectId::Hated2
-        | EffectId::Hitline6
-        | EffectId::Hptime
+        | EffectId::HitLine6
+        | EffectId::HpTime
         | EffectId::ItemLight
-        | EffectId::Sprinklesand
-        | EffectId::Sptime
-        | EffectId::Teihit1
-        | EffectId::Teihit1x
-        | EffectId::Teihit3 => 3000,
-        EffectId::NpcSlowcast => 3100,
-        EffectId::Lockon => 3333,
+        | EffectId::SprinkleSand
+        | EffectId::SpTime
+        | EffectId::TeiHit1
+        | EffectId::TeiHit1x
+        | EffectId::TeiHit3 => 3000,
+        EffectId::NpcSlowCast => 3100,
+        EffectId::LockOn => 3333,
         EffectId::Foot
         | EffectId::Foot2
         | EffectId::Foot3
         | EffectId::Foot4
         | EffectId::Foot5
         | EffectId::Foot6 => 3400,
-        EffectId::Tarotcard1
-        | EffectId::Tarotcard10
-        | EffectId::Tarotcard11
-        | EffectId::Tarotcard12
-        | EffectId::Tarotcard13
-        | EffectId::Tarotcard14
-        | EffectId::Tarotcard2
-        | EffectId::Tarotcard3
-        | EffectId::Tarotcard4
-        | EffectId::Tarotcard5
-        | EffectId::Tarotcard6
-        | EffectId::Tarotcard7
-        | EffectId::Tarotcard8
-        | EffectId::Tarotcard9 => 4067,
-        EffectId::Hated | EffectId::Jumpbody => 5000,
+        EffectId::TarotCard1
+        | EffectId::TarotCard10
+        | EffectId::TarotCard11
+        | EffectId::TarotCard12
+        | EffectId::TarotCard13
+        | EffectId::TarotCard14
+        | EffectId::TarotCard2
+        | EffectId::TarotCard3
+        | EffectId::TarotCard4
+        | EffectId::TarotCard5
+        | EffectId::TarotCard6
+        | EffectId::TarotCard7
+        | EffectId::TarotCard8
+        | EffectId::TarotCard9 => 4067,
+        EffectId::Hated | EffectId::JumpBody => 5000,
         EffectId::Bat | EffectId::Bat2 | EffectId::Ghost => 40000,
-        EffectId::BottomMag | EffectId::Venomdust2 => 99990,
+        EffectId::BottomMag | EffectId::VenomDust2 => 99990,
         EffectId::BottomGospel => 199990,
-        EffectId::BottomAppleidun
-        | EffectId::BottomAssassincross
+        EffectId::BottomAppleIdun
+        | EffectId::BottomAssassinCross
         | EffectId::BottomBasilica
         | EffectId::BottomDe
         | EffectId::BottomDissonance
-        | EffectId::BottomDontforgetme
-        | EffectId::BottomDrumbattlefield
-        | EffectId::BottomEternalchaos
-        | EffectId::BottomEvilland
-        | EffectId::BottomFogwall
-        | EffectId::BottomFortunekiss
+        | EffectId::BottomDontForgetMe
+        | EffectId::BottomDrumBattlefield
+        | EffectId::BottomEternalChaos
+        | EffectId::BottomEvilLand
+        | EffectId::BottomFogWall
+        | EffectId::BottomFortuneKiss
         | EffectId::BottomHermode
         | EffectId::BottomHumming
-        | EffectId::BottomIntoabyss
+        | EffectId::BottomIntoAbyss
         | EffectId::BottomLa
         | EffectId::BottomLullaby
-        | EffectId::BottomPoembragi
-        | EffectId::BottomRichmankim
+        | EffectId::BottomPoemBragi
+        | EffectId::BottomRichManKim
         | EffectId::BottomRingnibelungen
         | EffectId::BottomRokisweil
         | EffectId::BottomRunner
-        | EffectId::BottomServiceforyou
+        | EffectId::BottomServiceForYou
         | EffectId::BottomSiegfried
         | EffectId::BottomSpider
         | EffectId::BottomSuiton
         | EffectId::BottomTransfer
-        | EffectId::BottomUglydance
+        | EffectId::BottomUglyDance
         | EffectId::BottomVi
         | EffectId::BottomVo
         | EffectId::BottomWhistle
         | EffectId::Gravitation => 299990,
-        EffectId::Forestlight
-        | EffectId::Forestlight2
-        | EffectId::Forestlight3
-        | EffectId::Forestlight4 => 600000,
-        EffectId::Asurabody
-        | EffectId::Babybody
-        | EffectId::Babybody2
-        | EffectId::Giantbody
-        | EffectId::Giantbody2 => 999990,
+        EffectId::ForestLight
+        | EffectId::ForestLight2
+        | EffectId::ForestLight3
+        | EffectId::ForestLight4 => 600000,
+        EffectId::AsuraBody
+        | EffectId::BabyBody
+        | EffectId::BabyBody2
+        | EffectId::GiantBody
+        | EffectId::GiantBody2 => 999990,
         EffectId::Dust
         | EffectId::Glow1
         | EffectId::Glow11
@@ -933,11 +933,11 @@ pub fn spawn_camera_shake(id: EffectId) -> Option<CameraShake> {
     let (amplitude, duration_ms) = match id {
         EffectId::ScreenQuake => (1.5, 1667),
         EffectId::NpcEarthquake => (2.2, 1300),
-        EffectId::Dragonfear => (1.0, 650),
-        EffectId::Teihit1x => (1.0, 650),
-        EffectId::Gumgang2 => (1.0, 650),
-        EffectId::Hitline => (1.0, 650),
-        EffectId::Hitline2 => (1.0, 650),
+        EffectId::DragonFear => (1.0, 650),
+        EffectId::TeiHit1x => (1.0, 650),
+        EffectId::GumGang2 => (1.0, 650),
+        EffectId::HitLine => (1.0, 650),
+        EffectId::HitLine2 => (1.0, 650),
         EffectId::Bash3d2 => (1.0, 650),
         _ => return None,
     };
@@ -1011,103 +1011,103 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::Steal => 500,
         EffectId::Pattack => 1000,
         EffectId::Detoxication => 1000,
-        EffectId::Stonecurse => 9990,
-        EffectId::Firewall => 400,
-        EffectId::Lightbolt => 2000,
-        EffectId::Thunderstorm => 1040,
+        EffectId::StoneCurse => 9990,
+        EffectId::FireWall => 400,
+        EffectId::LightBolt => 2000,
+        EffectId::ThunderStorm => 1040,
         EffectId::Aqua => 1667,
         EffectId::Signum => 9990,
         EffectId::Angelus => 9990,
         EffectId::Smoke => 500,
         EffectId::Firefly => 2333,
         EffectId::Torch => 4167,
-        EffectId::Firehit => 500,
-        EffectId::Windhit => 400,
-        EffectId::Poisonhit => 500,
-        EffectId::Arrowshot => 9990,
+        EffectId::FireHit => 500,
+        EffectId::WindHit => 400,
+        EffectId::PoisonHit => 500,
+        EffectId::ArrowShot => 9990,
         EffectId::Invenom => 9990,
         EffectId::Cure => 9990,
         EffectId::Provoke => 9990,
         EffectId::Mvp => 9990,
-        EffectId::Skidtrap => 99990,
-        EffectId::Brandishspear => 9990,
+        EffectId::SkidTrap => 99990,
+        EffectId::BrandishSpear => 9990,
         EffectId::Gloria => 9990,
         EffectId::Magnificat => 9990,
         EffectId::Resurrection => 9990,
         EffectId::Recovery => 9990,
         EffectId::Sanctuary => 9990,
         EffectId::Impositio => 9990,
-        EffectId::Lexaeterna => 9990,
+        EffectId::LexAeterna => 9990,
         EffectId::Aspersio => 9990,
-        EffectId::Lexdivina => 9990,
+        EffectId::LexDivina => 9990,
         EffectId::Suffragium => 9990,
         EffectId::Lord => 99990,
         EffectId::Benedictio => 99990,
-        EffectId::Meteorstorm => 99990,
+        EffectId::MeteorStorm => 99990,
         EffectId::Yufitelhit => 2500,
         EffectId::Quagmire => 1500,
-        EffectId::Firepillar => 99990,
-        EffectId::Firepillarbomb => 99990,
-        EffectId::Repairweapon => 99990,
-        EffectId::Crashearth => 99990,
+        EffectId::FirePillar => 99990,
+        EffectId::FirePillarBomb => 99990,
+        EffectId::RepairWeapon => 99990,
+        EffectId::CrashEarth => 99990,
         EffectId::Perfection => 9990,
-        EffectId::Maxpower => 9990,
-        EffectId::Blastmine => 2500,
-        EffectId::Blastminebomb => 99990,
+        EffectId::MaxPower => 9990,
+        EffectId::BlastMine => 2500,
+        EffectId::BlastMineBomb => 99990,
         EffectId::Claymore => 99990,
         EffectId::Freezing => 99990,
         EffectId::Bubble => 99990,
-        EffectId::Gaspush => 99990,
-        EffectId::Springtrap => 99990,
+        EffectId::GasPush => 99990,
+        EffectId::SpringTrap => 99990,
         EffectId::Kyrie => 9990,
         EffectId::Magnus => 99990,
         EffectId::Cloaking => 2500,
-        EffectId::Venomdust => 99990,
-        EffectId::Enchantpoison => 2500,
-        EffectId::Poisonreact => 99990,
-        EffectId::Poisonreact2 => 99990,
+        EffectId::VenomDust => 99990,
+        EffectId::EnchantPoison => 2500,
+        EffectId::PoisonReact => 99990,
+        EffectId::PoisonReact2 => 99990,
         EffectId::Splasher => 99990,
-        EffectId::Autocounter => 1000,
+        EffectId::AutoCounter => 1000,
         EffectId::Freeze => 99990,
         EffectId::Freezed => 99990,
-        EffectId::Icecrash => 99990,
-        EffectId::Slowpoison => 1333,
+        EffectId::IceCrash => 99990,
+        EffectId::SlowPoison => 1333,
         EffectId::Sandman => 99990,
         EffectId::Pneuma => 99990,
-        EffectId::Sonicblow2 => 9990,
+        EffectId::SonicBlow2 => 9990,
         EffectId::Brandish2 => 9990,
-        EffectId::Shockwave => 327970,
-        EffectId::Shockwavehit => 9990,
-        EffectId::Earthhit => 9990,
-        EffectId::Pierceself => 9990,
-        EffectId::Bowlingself => 9990,
-        EffectId::Spearstabself => 9990,
-        EffectId::Spearbmrself => 9990,
-        EffectId::Holyhit => 1000,
+        EffectId::ShockWave => 327970,
+        EffectId::ShockWaveHit => 9990,
+        EffectId::EarthHit => 9990,
+        EffectId::PierceSelf => 9990,
+        EffectId::BowlingSelf => 9990,
+        EffectId::SpearStabSelf => 9990,
+        EffectId::SpearBmrSelf => 9990,
+        EffectId::HolyHit => 1000,
         EffectId::Concentration => 9990,
         EffectId::Refineok => 9990,
-        EffectId::Refinefail => 9990,
-        EffectId::Jobchange => 9990,
+        EffectId::RefineFail => 9990,
+        EffectId::JobChange => 9990,
         EffectId::Lvup => 9990,
         EffectId::Joblvup => 9990,
         EffectId::Snow => 4294967295,
-        EffectId::Tamingsuccess => 9990,
-        EffectId::Tamingfailed => 9990,
-        EffectId::Mentalbreak => 99990,
-        EffectId::Magicalatthit => 99990,
+        EffectId::TamingSuccess => 9990,
+        EffectId::TamingFailed => 9990,
+        EffectId::MentalBreak => 99990,
+        EffectId::MagicalAttHit => 99990,
         EffectId::SuiExplosion => 99990,
         EffectId::Suicide => 99990,
-        EffectId::Comboattack1 => 99990,
-        EffectId::Comboattack2 => 99990,
-        EffectId::Comboattack3 => 99990,
-        EffectId::Comboattack4 => 99990,
-        EffectId::Comboattack5 => 99990,
-        EffectId::Guidedattack => 99990,
-        EffectId::Poisonattack => 99990,
-        EffectId::Silenceattack => 99990,
-        EffectId::Stunattack => 99990,
-        EffectId::Petrifyattack => 99990,
-        EffectId::Sleepattack => 99990,
+        EffectId::ComboAttack1 => 99990,
+        EffectId::ComboAttack2 => 99990,
+        EffectId::ComboAttack3 => 99990,
+        EffectId::ComboAttack4 => 99990,
+        EffectId::ComboAttack5 => 99990,
+        EffectId::GuidedAttack => 99990,
+        EffectId::PoisonAttack => 99990,
+        EffectId::SilenceAttack => 99990,
+        EffectId::StunAttack => 99990,
+        EffectId::PetrifyAttack => 99990,
+        EffectId::SleepAttack => 99990,
         EffectId::Pong => 99990,
         EffectId::Potion1 => 1000,
         EffectId::Potion2 => 1000,
@@ -1117,26 +1117,26 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::Potion6 => 1000,
         EffectId::Potion7 => 1000,
         EffectId::Potion8 => 1000,
-        EffectId::Darkbreath => 1083,
+        EffectId::DarkBreath => 1083,
         EffectId::Deffender => 99990,
         EffectId::Keeping => 99990,
-        EffectId::Spellbreaker => 9990,
+        EffectId::SpellBreaker => 9990,
         EffectId::Dispell => 9990,
-        EffectId::Magicrod => 4990,
-        EffectId::Holycross => 4990,
-        EffectId::Shieldcharge => 4990,
+        EffectId::MagicRod => 4990,
+        EffectId::HolyCross => 4990,
+        EffectId::ShieldCharge => 4990,
         EffectId::Devotion => 1500,
-        EffectId::Flamelauncher => 9990,
-        EffectId::Frostweapon => 9990,
-        EffectId::Lightningloader => 9990,
-        EffectId::Seismicweapon => 9990,
+        EffectId::FlameLauncher => 9990,
+        EffectId::FrostWeapon => 9990,
+        EffectId::LightningLoader => 9990,
+        EffectId::SeismicWeapon => 9990,
         EffectId::Chimto => 160,
-        EffectId::Stealcoin => 3000,
-        EffectId::Stripweapon => 3000,
-        EffectId::Stripshield => 3000,
-        EffectId::Striparmor => 3000,
-        EffectId::Striphelm => 3000,
-        EffectId::Chaincombo => 3000,
+        EffectId::StealCoin => 3000,
+        EffectId::StripWeapon => 3000,
+        EffectId::StripShield => 3000,
+        EffectId::StripArmor => 3000,
+        EffectId::StripHelm => 3000,
+        EffectId::ChainCombo => 3000,
         EffectId::Demonstration => 999990,
         EffectId::PharmacyOk => 900,
         EffectId::PharmacyFail => 900,
@@ -1147,28 +1147,28 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::Angel => 2000,
         EffectId::Devil => 2000,
         EffectId::Meltdown => 2500,
-        EffectId::Cartboost => 1500,
-        EffectId::Soulburn => 3333,
-        EffectId::Soulchange => 3333,
-        EffectId::Airtexture => 1000,
+        EffectId::CartBoost => 1500,
+        EffectId::SoulBurn => 3333,
+        EffectId::SoulChange => 3333,
+        EffectId::AirTexture => 1000,
         EffectId::Assumptio2 => 3000,
         EffectId::NpcStop => 999990,
-        EffectId::Flowercast3 => 4000,
+        EffectId::FlowerCast3 => 4000,
         EffectId::Mochi => 1000,
         EffectId::Lamadan => 1000,
         EffectId::Edp => 2000,
         EffectId::Mapae => 1000,
         EffectId::Itempokjuk => 1000,
-        EffectId::Ef05val => 1000,
-        EffectId::Itemfast => 1000,
-        EffectId::Ro2year => 2000,
+        EffectId::Ef05Val => 1000,
+        EffectId::ItemFast => 1000,
+        EffectId::Ro2Year => 2000,
         EffectId::Hflimoon1 => 1000,
         EffectId::Hflimoon2 => 1000,
         EffectId::Hflimoon3 => 1000,
         EffectId::HoUp => 1000,
-        EffectId::Hamidefence => 600,
-        EffectId::Hamicastle => 1000,
-        EffectId::Hamiblood => 1000,
+        EffectId::HamiDefence => 600,
+        EffectId::HamiCastle => 1000,
+        EffectId::HamiBlood => 1000,
         EffectId::ItemThunder => 1667,
         EffectId::ItemCloud => 1667,
         EffectId::ItemCurse => 1667,
@@ -1186,7 +1186,7 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::Food04 => 1000,
         EffectId::Food05 => 1000,
         EffectId::Food06 => 1000,
-        EffectId::Firehit2 => 500,
+        EffectId::FireHit2 => 500,
         EffectId::NpcStop2 => 999990,
         EffectId::CookingOk => 1000,
         EffectId::CookingFail => 1000,
@@ -1204,43 +1204,43 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::PoisonS => 230,
         EffectId::FreezingS => 230,
         EffectId::FlareS => 230,
-        EffectId::Rapidshower => 1000,
-        EffectId::Magicalbullet => 1000,
-        EffectId::Spreadattack => 1000,
-        EffectId::Trackcasting => 1000,
+        EffectId::RapidShower => 1000,
+        EffectId::MagicalBullet => 1000,
+        EffectId::SpreadAttack => 1000,
+        EffectId::TrackCasting => 1000,
         EffectId::Tracking => 1000,
-        EffectId::Tripleaction => 1000,
+        EffectId::TripleAction => 1000,
         EffectId::Bullseye => 1000,
         EffectId::NpcEarthquake => 1000,
-        EffectId::Dragonfear => 280,
-        EffectId::Wideconfuse => 280,
-        EffectId::Criticalwound => 800,
-        EffectId::Mapsphere => 360000,
+        EffectId::DragonFear => 280,
+        EffectId::WideConfuse => 280,
+        EffectId::CriticalWound => 800,
+        EffectId::MapSphere => 360000,
         EffectId::PokLove => 1000,
         EffectId::PokWhite => 1000,
         EffectId::PokValen => 1000,
         EffectId::PokBirth => 1000,
         EffectId::PokChristmas => 1000,
-        EffectId::MapMagiczone3 => 4294967295,
-        EffectId::MapMagiczone4 => 4294967295,
-        EffectId::Flowerleaf => 1000,
-        EffectId::Mapsphere2 => 0,
-        EffectId::Airtexture2 => 1000,
-        EffectId::Airtexture3 => 1000,
-        EffectId::Airtexture4 => 1000,
-        EffectId::EnchantpoisonFlow => 2500,
+        EffectId::MapMagicZone3 => 4294967295,
+        EffectId::MapMagicZone4 => 4294967295,
+        EffectId::FlowerLeaf => 1000,
+        EffectId::MapSphere2 => 0,
+        EffectId::AirTexture2 => 1000,
+        EffectId::AirTexture3 => 1000,
+        EffectId::AirTexture4 => 1000,
+        EffectId::EnchantPoisonFlow => 2500,
         EffectId::GreenPop => 4294967295,
-        EffectId::Levelup => 600,
-        EffectId::Joblevelup => 600,
+        EffectId::LevelUp => 600,
+        EffectId::JobLevelUp => 600,
         EffectId::Npcdead => 1000,
         EffectId::ClawAtk => 380,
         EffectId::SwordLight => 600,
         EffectId::Ring4 => 4294967295,
         EffectId::Hit8 => 600,
-        EffectId::Blingline => 400,
-        EffectId::Blingline2 => 400,
-        EffectId::Selectring => 4294967295,
-        EffectId::Testeffect => 400,
+        EffectId::BlingLine => 400,
+        EffectId::BlingLine2 => 400,
+        EffectId::SelectRing => 4294967295,
+        EffectId::TestEffect => 400,
         EffectId::BlowLine => 4294967295,
         EffectId::Typing => 4294967295,
         EffectId::Aldef2 => 9990,
@@ -1257,15 +1257,15 @@ mod tests {
     fn effects_with_a_renderer_are_not_shadowed_by_the_noop_bucket() {
         // The level-99 aura's own ring, and the homunculus cast ring, both have
         // renderers; a stale noop entry used to hide them.
-        for id in [EffectId::Level994, EffectId::Homuncasting] {
+        for id in [EffectId::Level994, EffectId::HomunCasting] {
             assert!(
                 matches!(effect_spec(id), Some(EffectSpec::Custom)),
                 "{id:?} resolves to Noop despite having a renderer"
             );
         }
         assert_eq!(
-            custom_duration_ms(EffectId::Homuncasting),
-            custom_duration_ms(EffectId::Couplecasting),
+            custom_duration_ms(EffectId::HomunCasting),
+            custom_duration_ms(EffectId::CoupleCasting),
         );
     }
 
@@ -1470,7 +1470,7 @@ mod tests {
             action_index,
             anim_speed,
             ..
-        }) = effect_spec(EffectId::Itemfast)
+        }) = effect_spec(EffectId::ItemFast)
         else {
             panic!("Itemfast should resolve to EffectSpec::Spr");
         };
@@ -1535,7 +1535,7 @@ mod tests {
             tint,
             pos_y,
             ..
-        }) = effect_spec(EffectId::Poisonhit)
+        }) = effect_spec(EffectId::PoisonHit)
         else {
             panic!("Poisonhit should resolve to EffectSpec::Spr");
         };
@@ -1559,7 +1559,7 @@ mod tests {
             tint,
             pos_y,
             ..
-        }) = effect_spec(EffectId::Darkbreath)
+        }) = effect_spec(EffectId::DarkBreath)
         else {
             panic!("Darkbreath should resolve to EffectSpec::Spr");
         };
@@ -1577,16 +1577,16 @@ mod tests {
         for id in [
             EffectId::BottomDissonance,
             EffectId::BottomWhistle,
-            EffectId::BottomServiceforyou,
+            EffectId::BottomServiceForYou,
             EffectId::BottomRokisweil,
             EffectId::BottomMag,
             EffectId::BottomGospel,
             EffectId::BottomSpider,
-            EffectId::BottomFogwall,
+            EffectId::BottomFogWall,
             EffectId::BottomHermode,
             EffectId::BottomRunner,
             EffectId::BottomTransfer,
-            EffectId::BottomEvilland,
+            EffectId::BottomEvilLand,
             EffectId::Dust,
             EffectId::TorchRed,
             EffectId::TorchGreen,
@@ -1607,31 +1607,31 @@ mod tests {
     #[test]
     fn batch7_procedural_effects_resolve_to_custom_not_missing_str() {
         for id in [
-            EffectId::Blackdevil,
-            EffectId::Bluecasting,
-            EffectId::Darkcasting,
+            EffectId::BlackDevil,
+            EffectId::BlueCasting,
+            EffectId::DarkCasting,
             EffectId::Electric,
             EffectId::Electric2,
-            EffectId::Hitline,
-            EffectId::Hitline2,
-            EffectId::Hitline3,
-            EffectId::Hitline4,
-            EffectId::Hitline5,
-            EffectId::Hitline6,
-            EffectId::Hitline7,
-            EffectId::Giantbody,
-            EffectId::Giantbody2,
-            EffectId::Babybody,
-            EffectId::Babybody2,
-            EffectId::BabybodyBack,
-            EffectId::Jumpkick,
-            EffectId::Jumpbody,
-            EffectId::Landbody,
-            EffectId::Spinedbody,
-            EffectId::Spinedbody2,
-            EffectId::Asurabody,
+            EffectId::HitLine,
+            EffectId::HitLine2,
+            EffectId::HitLine3,
+            EffectId::HitLine4,
+            EffectId::HitLine5,
+            EffectId::HitLine6,
+            EffectId::HitLine7,
+            EffectId::GiantBody,
+            EffectId::GiantBody2,
+            EffectId::BabyBody,
+            EffectId::BabyBody2,
+            EffectId::BabyBodyBack,
+            EffectId::JumpKick,
+            EffectId::JumpBody,
+            EffectId::LandBody,
+            EffectId::SpinedBody,
+            EffectId::SpinedBody2,
+            EffectId::AsuraBody,
             EffectId::TaeReady,
-            EffectId::Ef4waybody,
+            EffectId::Ef4WayBody,
         ] {
             assert!(
                 matches!(effect_spec(id), Some(EffectSpec::Custom)),
@@ -1701,10 +1701,10 @@ mod tests {
 
     #[test]
     fn dragonsmoke_resolves_to_custom_trail_effect() {
-        let Some(EffectSpec::Custom) = effect_spec(EffectId::Dragonsmoke) else {
+        let Some(EffectSpec::Custom) = effect_spec(EffectId::DragonSmoke) else {
             panic!("Dragonsmoke should resolve to EffectSpec::Custom");
         };
-        let duration_ms = custom_duration_ms(EffectId::Dragonsmoke);
+        let duration_ms = custom_duration_ms(EffectId::DragonSmoke);
         assert_eq!(
             duration_ms,
             u32::MAX,
@@ -1714,15 +1714,15 @@ mod tests {
 
     #[test]
     fn batch2_billboards_route_to_spr_burst_variants() {
-        let Some(EffectSpec::Custom) = effect_spec(EffectId::Thunderstorm2) else {
+        let Some(EffectSpec::Custom) = effect_spec(EffectId::ThunderStorm2) else {
             panic!("Thunderstorm2 should resolve to EffectSpec::Custom");
         };
         assert_eq!(
-            custom_duration_ms(EffectId::Thunderstorm2),
+            custom_duration_ms(EffectId::ThunderStorm2),
             thunderstorm2::TOTAL_DURATION_MS
         );
 
-        let Some(EffectSpec::SprBurst { sprite, burst, .. }) = effect_spec(EffectId::Slowpoison)
+        let Some(EffectSpec::SprBurst { sprite, burst, .. }) = effect_spec(EffectId::SlowPoison)
         else {
             panic!("Slowpoison should resolve to EffectSpec::SprBurst");
         };
@@ -1754,7 +1754,7 @@ mod tests {
         );
         let Some(EffectSpec::SprBurst {
             body_recolor: none, ..
-        }) = effect_spec(EffectId::Slowpoison)
+        }) = effect_spec(EffectId::SlowPoison)
         else {
             unreachable!();
         };
@@ -1764,7 +1764,7 @@ mod tests {
     #[test]
     fn stormgust_resolves_to_factory_custom_with_str_overlay() {
         assert!(matches!(
-            effect_spec(EffectId::Stormgust),
+            effect_spec(EffectId::StormGust),
             Some(EffectSpec::Custom)
         ));
     }
@@ -1780,10 +1780,10 @@ mod tests {
     #[test]
     fn ez2str_family_specs() {
         assert!(matches!(
-            effect_spec(EffectId::Aurablade),
+            effect_spec(EffectId::AuraBlade),
             Some(EffectSpec::Custom)
         ));
-        for id in [EffectId::Soulburn, EffectId::Soulchange] {
+        for id in [EffectId::SoulBurn, EffectId::SoulChange] {
             assert!(
                 matches!(effect_spec(id), Some(EffectSpec::Str { .. })),
                 "{id:?} must resolve to a Str",
@@ -1797,8 +1797,8 @@ mod tests {
             EffectId::Cone,
             EffectId::Bottom,
             EffectId::Bottom2,
-            EffectId::Heavensdrive,
-            EffectId::Flowercast,
+            EffectId::HeavensDrive,
+            EffectId::FlowerCast,
         ] {
             assert!(
                 matches!(effect_spec(id), Some(EffectSpec::Custom)),
@@ -1810,19 +1810,19 @@ mod tests {
     #[test]
     fn dragonfear_keeps_its_str_and_gains_a_camera_shake() {
         assert!(matches!(
-            effect_spec(EffectId::Dragonfear),
+            effect_spec(EffectId::DragonFear),
             Some(EffectSpec::Str { .. })
         ));
-        assert!(spawn_camera_shake(EffectId::Dragonfear).is_some());
+        assert!(spawn_camera_shake(EffectId::DragonFear).is_some());
         assert!(spawn_camera_shake(EffectId::Hit1).is_none());
         // Champion impacts that quake the camera: Asura's target burst,
         // Explosion Spirits / Steel Body activation ring, Combo Finish,
         // Palm Strike, Tiger Fist.
         for id in [
-            EffectId::Teihit1x,
-            EffectId::Gumgang2,
-            EffectId::Hitline,
-            EffectId::Hitline2,
+            EffectId::TeiHit1x,
+            EffectId::GumGang2,
+            EffectId::HitLine,
+            EffectId::HitLine2,
             EffectId::Bash3d2,
         ] {
             assert!(spawn_camera_shake(id).is_some(), "{id:?} must quake");

@@ -97,23 +97,23 @@ impl Opt3Reaction {
 pub fn opt3_bit_for_icon(icon: ClientEffectIcon) -> Option<i32> {
     use ClientEffectIcon as I;
     let bit = match icon {
-        I::Twohandquicken | I::Onehandquicken | I::Spearquicken | I::Lkconcentration => {
+        I::TwoHandQuicken | I::OneHandQuicken | I::SpearQuicken | I::Lkconcentration => {
             OPT3_QUICKEN
         }
-        I::Overthrust | I::Overthrustmax | I::Swoo => OPT3_OVERTHRUST,
-        I::Energycoat => OPT3_ENERGYCOAT,
-        I::Explosionspirits => OPT3_EXPLOSIONSPIRITS,
-        I::Steelbody => OPT3_STEELBODY,
-        I::Bladestop => OPT3_BLADESTOP,
-        I::Aurablade => OPT3_AURABLADE,
+        I::OverThrust | I::OverThrustMax | I::Swoo => OPT3_OVERTHRUST,
+        I::EnergyCoat => OPT3_ENERGYCOAT,
+        I::ExplosionSpirits => OPT3_EXPLOSIONSPIRITS,
+        I::SteelBody => OPT3_STEELBODY,
+        I::BladeStop => OPT3_BLADESTOP,
+        I::AuraBlade => OPT3_AURABLADE,
         I::Berserk => OPT3_BERSERK,
         I::Marionette | I::MarionetteMaster => OPT3_MARIONETTE,
         I::Assumptio => OPT3_ASSUMPTIO,
         I::SgSunWarm => OPT3_WARM,
         I::Kaite => OPT3_KAITE,
         I::NjBunsinjyutsu => OPT3_BUNSIN,
-        I::Soullink => OPT3_SOULLINK,
-        I::Propertyundead => OPT3_UNDEAD,
+        I::SoulLink => OPT3_SOULLINK,
+        I::PropertyUndead => OPT3_UNDEAD,
         _ => return None,
     };
     Some(bit)
@@ -122,25 +122,25 @@ pub fn opt3_bit_for_icon(icon: ClientEffectIcon) -> Option<i32> {
 pub fn player_opt3_reaction(bit: i32) -> Option<Opt3Reaction> {
     use EffectId as E;
     let reaction = match bit {
-        OPT3_QUICKEN => Opt3Reaction::aura(&[E::Twohandquicken]),
-        OPT3_OVERTHRUST => Opt3Reaction::aura(&[E::Makeblur]),
-        OPT3_ENERGYCOAT => Opt3Reaction::aura(&[E::Energycoat]),
+        OPT3_QUICKEN => Opt3Reaction::aura(&[E::TwoHandQuicken]),
+        OPT3_OVERTHRUST => Opt3Reaction::aura(&[E::MakeBlur]),
+        OPT3_ENERGYCOAT => Opt3Reaction::aura(&[E::EnergyCoat]),
         OPT3_BUNSIN => Opt3Reaction::aura(&[E::Bunsinjyutsu]),
         OPT3_EXPLOSIONSPIRITS => Opt3Reaction::aura_with_count(
-            &[E::Gumgang, E::Makeblur],
+            &[E::GumGang, E::MakeBlur],
             body_buff::BLUR_EXPLOSION_SPIRITS,
         ),
-        OPT3_STEELBODY => Opt3Reaction::aura(&[E::Steelbody]),
-        OPT3_WARM => Opt3Reaction::aura(&[E::Doublegumgang, E::Redlightbody]),
-        OPT3_KAITE => Opt3Reaction::aura(&[E::Reflectbody]),
-        OPT3_SOULLINK => Opt3Reaction::aura(&[E::Asurabody]),
+        OPT3_STEELBODY => Opt3Reaction::aura(&[E::SteelBody]),
+        OPT3_WARM => Opt3Reaction::aura(&[E::DoubleGumGang, E::RedLightBody]),
+        OPT3_KAITE => Opt3Reaction::aura(&[E::ReflectBody]),
+        OPT3_SOULLINK => Opt3Reaction::aura(&[E::AsuraBody]),
         OPT3_CONTRACT => Opt3Reaction::aura(&[E::M04]),
-        OPT3_UNDEAD => Opt3Reaction::aura(&[E::Undeadbody]),
-        OPT3_AURABLADE => Opt3Reaction::aura(&[E::Aurablade2]),
-        OPT3_LIGHTBLADE => Opt3Reaction::aura(&[E::Lightblade]),
-        OPT3_BERSERK => Opt3Reaction::aura(&[E::Redbody]),
-        OPT3_MOON => Opt3Reaction::aura(&[E::Spherewind2]),
-        OPT3_MARIONETTE => Opt3Reaction::aura(&[E::Pinkbody]),
+        OPT3_UNDEAD => Opt3Reaction::aura(&[E::UndeadBody]),
+        OPT3_AURABLADE => Opt3Reaction::aura(&[E::AuraBlade2]),
+        OPT3_LIGHTBLADE => Opt3Reaction::aura(&[E::LightBlade]),
+        OPT3_BERSERK => Opt3Reaction::aura(&[E::RedBody]),
+        OPT3_MOON => Opt3Reaction::aura(&[E::SphereWind2]),
+        OPT3_MARIONETTE => Opt3Reaction::aura(&[E::PinkBody]),
         OPT3_ASSUMPTIO => Opt3Reaction::aura(&[E::Assumptio]),
         OPT3_BLADESTOP => Opt3Reaction::grip(),
         _ => return None,
@@ -151,10 +151,10 @@ pub fn player_opt3_reaction(bit: i32) -> Option<Opt3Reaction> {
 pub fn monster_opt3_reaction(bit: i32) -> Option<Opt3Reaction> {
     use EffectId as E;
     let reaction = match bit {
-        OPT3_OVERTHRUST => Opt3Reaction::aura_with_clear(&[E::Babybody], &[E::BabybodyBack]),
-        OPT3_ENERGYCOAT => Opt3Reaction::aura(&[E::AsurabodyMonster]),
-        OPT3_STEELBODY => Opt3Reaction::aura(&[E::Steelbody]),
-        OPT3_UNDEAD => Opt3Reaction::aura_with_clear(&[E::Undeadbody], &[E::UndeadbodyDel]),
+        OPT3_OVERTHRUST => Opt3Reaction::aura_with_clear(&[E::BabyBody], &[E::BabyBodyBack]),
+        OPT3_ENERGYCOAT => Opt3Reaction::aura(&[E::AsuraBodyMonster]),
+        OPT3_STEELBODY => Opt3Reaction::aura(&[E::SteelBody]),
+        OPT3_UNDEAD => Opt3Reaction::aura_with_clear(&[E::UndeadBody], &[E::UndeadBodyDel]),
         OPT3_SOULLINK => Opt3Reaction::aura(&[E::DaSpace]),
         OPT3_BLADESTOP => Opt3Reaction::grip(),
         _ => return None,
@@ -197,8 +197,8 @@ mod tests {
     fn status_icons_collapse_onto_bits_that_have_a_reaction() {
         use ClientEffectIcon as I;
         for family in [
-            [I::Twohandquicken, I::Onehandquicken, I::Lkconcentration],
-            [I::Overthrust, I::Overthrustmax, I::Swoo],
+            [I::TwoHandQuicken, I::OneHandQuicken, I::Lkconcentration],
+            [I::OverThrust, I::OverThrustMax, I::Swoo],
             [I::Marionette, I::MarionetteMaster, I::MarionetteMaster],
         ] {
             let bits: Vec<i32> = family
@@ -208,8 +208,8 @@ mod tests {
             assert!(bits.windows(2).all(|w| w[0] == w[1]), "{bits:?}");
             assert!(player_opt3_reaction(bits[0]).is_some());
         }
-        assert_eq!(opt3_bit_for_icon(I::Bladestop), Some(OPT3_BLADESTOP));
-        assert_eq!(opt3_bit_for_icon(I::Poisonreact), None);
+        assert_eq!(opt3_bit_for_icon(I::BladeStop), Some(OPT3_BLADESTOP));
+        assert_eq!(opt3_bit_for_icon(I::PoisonReact), None);
     }
 
     #[test]
@@ -218,19 +218,19 @@ mod tests {
         use crate::status_buff::status_reaction;
         use ClientEffectIcon as I;
 
-        let bit = opt3_bit_for_icon(I::Overthrust).unwrap();
+        let bit = opt3_bit_for_icon(I::OverThrust).unwrap();
         let from_opt3 = player_opt3_reaction(bit).unwrap().aura;
-        assert_eq!(from_opt3, &[EffectId::Makeblur]);
-        assert_eq!(status_reaction(I::Overthrustmax).unwrap().aura, from_opt3);
+        assert_eq!(from_opt3, &[EffectId::MakeBlur]);
+        assert_eq!(status_reaction(I::OverThrustMax).unwrap().aura, from_opt3);
 
-        assert!(effect_sound(EffectId::Makeblur).is_none());
-        assert!(effect_sound(EffectId::Overthrust).is_some());
+        assert!(effect_sound(EffectId::MakeBlur).is_none());
+        assert!(effect_sound(EffectId::OverThrust).is_some());
     }
 
     #[test]
     fn fury_wears_the_blur_alongside_its_spheres() {
         let fury = player_opt3_reaction(OPT3_EXPLOSIONSPIRITS).unwrap();
-        assert_eq!(fury.aura, &[EffectId::Gumgang, EffectId::Makeblur]);
+        assert_eq!(fury.aura, &[EffectId::GumGang, EffectId::MakeBlur]);
         assert_eq!(
             fury.aura_count,
             Some(body_buff::BLUR_EXPLOSION_SPIRITS),
@@ -245,11 +245,11 @@ mod tests {
 
         assert_eq!(
             monster_opt3_reaction(OPT3_ENERGYCOAT).unwrap().aura,
-            &[EffectId::AsurabodyMonster]
+            &[EffectId::AsuraBodyMonster]
         );
         assert_eq!(
             monster_opt3_reaction(OPT3_UNDEAD).unwrap().on_clear,
-            &[EffectId::UndeadbodyDel]
+            &[EffectId::UndeadBodyDel]
         );
         assert!(monster_opt3_reaction(OPT3_BLADESTOP).unwrap().grip);
     }

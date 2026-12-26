@@ -300,7 +300,7 @@ mod tests {
     fn disabling_effects_drops_one_shots_but_keeps_keyed_spawns() {
         let mut q = EffectQueue::new();
         q.set_effects_enabled(false);
-        q.spawn_at(EffectId::Firehit, [0.0, 0.0, 0.0]);
+        q.spawn_at(EffectId::FireHit, [0.0, 0.0, 0.0]);
         q.spawn_on(EffectId::Blessing, 42);
         q.spawn_on_keyed(EffectId::Blessing, 42, 7);
 
@@ -309,15 +309,15 @@ mod tests {
         assert_eq!(pending[0].key, Some(7));
 
         q.set_effects_enabled(true);
-        q.spawn_at(EffectId::Firehit, [0.0, 0.0, 0.0]);
+        q.spawn_at(EffectId::FireHit, [0.0, 0.0, 0.0]);
         assert_eq!(q.drain().len(), 1);
     }
 
     #[test]
     fn keyed_timed_spawn_carries_key_and_duration() {
         let mut q = EffectQueue::new();
-        q.spawn_on_keyed_for(EffectId::Redbody, 42, 0x8000_0001, 60_000);
-        q.spawn_on_keyed_for(EffectId::Pinkbody, 42, 0x8000_0002, 0);
+        q.spawn_on_keyed_for(EffectId::RedBody, 42, 0x8000_0001, 60_000);
+        q.spawn_on_keyed_for(EffectId::PinkBody, 42, 0x8000_0002, 0);
 
         let pending = q.drain();
         assert_eq!(pending[0].key, Some(0x8000_0001));
@@ -329,60 +329,60 @@ mod tests {
 pub fn body_attached(id: EffectId) -> bool {
     matches!(
         id,
-        EffectId::Quakebody
-            | EffectId::Quakebody2
-            | EffectId::Quakebody3
-            | EffectId::Quakebody4
-            | EffectId::Twohandquicken
-            | EffectId::Spearquicken
+        EffectId::QuakeBody
+            | EffectId::QuakeBody2
+            | EffectId::QuakeBody3
+            | EffectId::QuakeBody4
+            | EffectId::TwoHandQuicken
+            | EffectId::SpearQuicken
             | EffectId::Lkconcentration
-            | EffectId::Giantbody
-            | EffectId::Giantbody2
-            | EffectId::Babybody
-            | EffectId::Babybody2
-            | EffectId::BabybodyBack
-            | EffectId::Jumpkick
-            | EffectId::Jumpbody
-            | EffectId::Landbody
-            | EffectId::Spinedbody
-            | EffectId::Spinedbody2
-            | EffectId::Asurabody
+            | EffectId::GiantBody
+            | EffectId::GiantBody2
+            | EffectId::BabyBody
+            | EffectId::BabyBody2
+            | EffectId::BabyBodyBack
+            | EffectId::JumpKick
+            | EffectId::JumpBody
+            | EffectId::LandBody
+            | EffectId::SpinedBody
+            | EffectId::SpinedBody2
+            | EffectId::AsuraBody
             | EffectId::TaeReady
-            | EffectId::Ef4waybody
-            | EffectId::Hitline2
-            | EffectId::Stormkick
-            | EffectId::Stormkick1
-            | EffectId::Stormkick2
-            | EffectId::Stormkick3
-            | EffectId::Stormkick6
-            | EffectId::Stormkick7
-            | EffectId::Redbody
-            | EffectId::Transbluebody
-            | EffectId::Pinkbody
-            | EffectId::Linklight
-            | EffectId::Magiccrasher
-            | EffectId::Magiccrasher2
-            | EffectId::Hitbody
-            | EffectId::Falconassault
-            | EffectId::Chemicalbody
-            | EffectId::Piercebody
+            | EffectId::Ef4WayBody
+            | EffectId::HitLine2
+            | EffectId::StormKick
+            | EffectId::StormKick1
+            | EffectId::StormKick2
+            | EffectId::StormKick3
+            | EffectId::StormKick6
+            | EffectId::StormKick7
+            | EffectId::RedBody
+            | EffectId::TransBlueBody
+            | EffectId::PinkBody
+            | EffectId::LinkLight
+            | EffectId::MagicCrasher
+            | EffectId::MagicCrasher2
+            | EffectId::HitBody
+            | EffectId::FalconAssault
+            | EffectId::ChemicalBody
+            | EffectId::PierceBody
             | EffectId::Memorize
-            | EffectId::Doublecastbody
-            | EffectId::Greenbody
+            | EffectId::DoubleCastBody
+            | EffectId::GreenBody
             | EffectId::Shrink
-            | EffectId::Bluebody
-            | EffectId::Redlightbody
+            | EffectId::BlueBody
+            | EffectId::RedLightBody
             | EffectId::RedHit
             | EffectId::BlueHit
             | EffectId::Bunsinjyutsu
             | EffectId::MadnessBlue
             | EffectId::MadnessRed
-            | EffectId::Undeadbody
-            | EffectId::Pressedbody
-            | EffectId::Kickedbody
-            | EffectId::Reflectbody
+            | EffectId::UndeadBody
+            | EffectId::PressedBody
+            | EffectId::KickedBody
+            | EffectId::ReflectBody
             | EffectId::Assumptio
-            | EffectId::Lightblade
+            | EffectId::LightBlade
             | EffectId::Damage1
             | EffectId::Damage12
             | EffectId::Damage13
@@ -403,54 +403,54 @@ pub fn is_count_point_effect(id: EffectId) -> bool {
         EffectId::Chookgi
             | EffectId::Chookgi2
             | EffectId::Chookgi3
-            | EffectId::Icearrow
-            | EffectId::Firearrow
+            | EffectId::IceArrow
+            | EffectId::FireArrow
     )
 }
 
 pub fn is_caster_link_effect(id: EffectId) -> bool {
-    matches!(id, EffectId::Soulbreaker | EffectId::Energydrain2)
+    matches!(id, EffectId::SoulBreaker | EffectId::EnergyDrain2)
 }
 
 pub fn is_trail_effect(id: EffectId) -> bool {
     matches!(
         id,
-        EffectId::Frostdiver
-            | EffectId::Blooddrain
-            | EffectId::Energydrain
+        EffectId::FrostDiver
+            | EffectId::BloodDrain
+            | EffectId::EnergyDrain
             | EffectId::Grimtooth
-            | EffectId::Icewall
-            | EffectId::Fireball
-            | EffectId::Soulstrike
-            | EffectId::Soulstrike2
-            | EffectId::Soulbreaker
+            | EffectId::IceWall
+            | EffectId::FireBall
+            | EffectId::SoulStrike
+            | EffectId::SoulStrike2
+            | EffectId::SoulBreaker
             | EffectId::Yufitel
             | EffectId::Pierce
             | EffectId::Hit1
             | EffectId::Hit3
             | EffectId::Hit4
-            | EffectId::Sonicblowhit
-            | EffectId::Fireivy
+            | EffectId::SonicBlowHit
+            | EffectId::FireIvy
             | EffectId::Foot
             | EffectId::Foot2
             | EffectId::Foot3
             | EffectId::Foot4
             | EffectId::Foot5
             | EffectId::Foot6
-            | EffectId::Bowlingbash
-            | EffectId::Dragonsmoke
-            | EffectId::Throwitem
-            | EffectId::Throwitem2
-            | EffectId::Throwitem3
-            | EffectId::Throwitem4
-            | EffectId::Throwitem5
-            | EffectId::Throwitem6
-            | EffectId::Throwitem7
-            | EffectId::Throwitem8
-            | EffectId::Throwitem9
-            | EffectId::Throwitem10
+            | EffectId::BowlingBash
+            | EffectId::DragonSmoke
+            | EffectId::ThrowItem
+            | EffectId::ThrowItem2
+            | EffectId::ThrowItem3
+            | EffectId::ThrowItem4
+            | EffectId::ThrowItem5
+            | EffectId::ThrowItem6
+            | EffectId::ThrowItem7
+            | EffectId::ThrowItem8
+            | EffectId::ThrowItem9
+            | EffectId::ThrowItem10
             | EffectId::Chemical2
-            | EffectId::Chemical2dash
+            | EffectId::Chemical2Dash
             | EffectId::Chemical3
             | EffectId::Chemical4
             | EffectId::Smatk1
@@ -463,26 +463,26 @@ pub fn is_trail_effect(id: EffectId) -> bool {
             | EffectId::Stin4
             | EffectId::Stin5
             | EffectId::Sma
-            | EffectId::Teihit2
-            | EffectId::Backstap
+            | EffectId::TeiHit2
+            | EffectId::BackStap
             | EffectId::Tanji
             | EffectId::Tanji2
-            | EffectId::Alattack1
-            | EffectId::Alattack2
-            | EffectId::Alattack3
-            | EffectId::Alattack4
-            | EffectId::Shieldboomerang
-            | EffectId::Shieldboomerang2
-            | EffectId::Shieldboomerang3
+            | EffectId::AlAttack1
+            | EffectId::AlAttack2
+            | EffectId::AlAttack3
+            | EffectId::AlAttack4
+            | EffectId::ShieldBoomerang
+            | EffectId::ShieldBoomerang2
+            | EffectId::ShieldBoomerang3
             | EffectId::Slim
             | EffectId::Slim2
             | EffectId::Slim3
             | EffectId::Pressure
-            | EffectId::Tripleattack
-            | EffectId::Tripleattack2
-            | EffectId::Tripleattack3
-            | EffectId::Spearbmr
-            | EffectId::Waterball2
+            | EffectId::TripleAttack
+            | EffectId::TripleAttack2
+            | EffectId::TripleAttack3
+            | EffectId::SpearBmr
+            | EffectId::WaterBall2
             | EffectId::Wink
             | EffectId::Fvoice
     )
@@ -517,40 +517,40 @@ impl ProjectileFlight {
 pub fn trail_arrival_secs(id: EffectId, distance_units: f32) -> Option<f32> {
     use crate::effects;
     let flight = match id {
-        EffectId::Fireball => effects::fireball::PROJECTILE_FLIGHT,
-        EffectId::Waterball2 => effects::waterball2::PROJECTILE_FLIGHT,
+        EffectId::FireBall => effects::fireball::PROJECTILE_FLIGHT,
+        EffectId::WaterBall2 => effects::waterball2::PROJECTILE_FLIGHT,
         EffectId::Yufitel => effects::yupitel::PROJECTILE_FLIGHT,
-        EffectId::Spearbmr => effects::spearbmr::PROJECTILE_FLIGHT,
-        EffectId::Soulstrike | EffectId::Soulstrike2 => effects::soul_strike::PROJECTILE_FLIGHT,
-        EffectId::Frostdiver | EffectId::Grimtooth => effects::frost_diver::PROJECTILE_FLIGHT,
-        EffectId::Throwitem
-        | EffectId::Throwitem2
-        | EffectId::Throwitem3
-        | EffectId::Throwitem4
-        | EffectId::Throwitem5
-        | EffectId::Throwitem6
-        | EffectId::Throwitem7
-        | EffectId::Throwitem8
-        | EffectId::Throwitem9
-        | EffectId::Throwitem10 => effects::throw_item::projectile_flight(id),
+        EffectId::SpearBmr => effects::spearbmr::PROJECTILE_FLIGHT,
+        EffectId::SoulStrike | EffectId::SoulStrike2 => effects::soul_strike::PROJECTILE_FLIGHT,
+        EffectId::FrostDiver | EffectId::Grimtooth => effects::frost_diver::PROJECTILE_FLIGHT,
+        EffectId::ThrowItem
+        | EffectId::ThrowItem2
+        | EffectId::ThrowItem3
+        | EffectId::ThrowItem4
+        | EffectId::ThrowItem5
+        | EffectId::ThrowItem6
+        | EffectId::ThrowItem7
+        | EffectId::ThrowItem8
+        | EffectId::ThrowItem9
+        | EffectId::ThrowItem10 => effects::throw_item::projectile_flight(id),
         EffectId::Pressure => effects::pressure::PROJECTILE_FLIGHT,
-        EffectId::Tripleattack | EffectId::Tripleattack2 | EffectId::Tripleattack3 => {
+        EffectId::TripleAttack | EffectId::TripleAttack2 | EffectId::TripleAttack3 => {
             effects::tripleattack::PROJECTILE_FLIGHT
         }
-        EffectId::Teihit2 | EffectId::Backstap => effects::teihit::PROJECTILE_FLIGHT,
-        EffectId::Soulbreaker => effects::soul_breaker::PROJECTILE_FLIGHT,
+        EffectId::TeiHit2 | EffectId::BackStap => effects::teihit::PROJECTILE_FLIGHT,
+        EffectId::SoulBreaker => effects::soul_breaker::PROJECTILE_FLIGHT,
         EffectId::Stin | EffectId::Stin2 | EffectId::Stin3 | EffectId::Stin4 | EffectId::Stin5 => {
             effects::stin::PROJECTILE_FLIGHT
         }
         EffectId::Chemical2
-        | EffectId::Chemical2dash
+        | EffectId::Chemical2Dash
         | EffectId::Chemical3
         | EffectId::Chemical4 => effects::chemical::PROJECTILE_FLIGHT,
         EffectId::Tanji
         | EffectId::Tanji2
-        | EffectId::Shieldboomerang
-        | EffectId::Shieldboomerang2
-        | EffectId::Shieldboomerang3 => effects::cloud_projectile::PROJECTILE_FLIGHT,
+        | EffectId::ShieldBoomerang
+        | EffectId::ShieldBoomerang2
+        | EffectId::ShieldBoomerang3 => effects::cloud_projectile::PROJECTILE_FLIGHT,
         _ => return None,
     };
     Some(flight.reach_secs(distance_units))
@@ -559,6 +559,6 @@ pub fn trail_arrival_secs(id: EffectId, distance_units: f32) -> Option<f32> {
 pub fn is_link_effect(id: EffectId) -> bool {
     matches!(
         id,
-        EffectId::Linelink | EffectId::Linelink2 | EffectId::Linelink3
+        EffectId::LineLink | EffectId::LineLink2 | EffectId::LineLink3
     )
 }
