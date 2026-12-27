@@ -148,7 +148,7 @@ pub fn status_reaction(efst: ClientEffectIcon) -> Option<StatusReaction> {
         I::EnergyCoat => StatusReaction::aura(&[E::EnergyCoat]),
         I::Assumptio => StatusReaction::aura(&[E::Assumptio]),
         I::PropertyUndead => StatusReaction::aura(&[E::UndeadBody]),
-        I::Lkconcentration => StatusReaction::aura(&[E::Lkconcentration]),
+        I::Lkconcentration => StatusReaction::aura(&[E::LkConcentration]),
         I::NjBunsinjyutsu => StatusReaction::aura(&[E::Bunsinjyutsu]),
         I::TwoHandQuicken | I::OneHandQuicken => StatusReaction::aura(&[E::TwoHandQuicken]),
         I::SpearQuicken => StatusReaction::aura(&[E::SpearQuicken]),

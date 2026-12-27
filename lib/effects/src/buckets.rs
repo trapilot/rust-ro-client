@@ -29,7 +29,7 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::WhiteNumber
             | EffectId::YellowNumber
             | EffectId::PinkNumber
-            | EffectId::Agiup
+            | EffectId::AgiUp
             | EffectId::AirTexture
             | EffectId::AirTexture2
             | EffectId::AirTexture3
@@ -325,19 +325,19 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::MapMagicZone3
             | EffectId::MapMagicZone4
             | EffectId::MgAttack2
-            | EffectId::Mgdef1
-            | EffectId::Mgdef2
-            | EffectId::Mgdef3
-            | EffectId::Mgdef4
+            | EffectId::MgDef1
+            | EffectId::MgDef2
+            | EffectId::MgDef3
+            | EffectId::MgDef4
             | EffectId::NapalmBeat
-            | EffectId::Napalmvalcan
+            | EffectId::NapalmValcan
             | EffectId::NpcEarthquake
             | EffectId::NpcSlowCast
             | EffectId::NpcStop
             | EffectId::NpcStop2
             | EffectId::OverThrust
             | EffectId::Party
-            | EffectId::Pattack
+            | EffectId::PAttack
             | EffectId::Peong
             | EffectId::Pierce
             | EffectId::Poison
@@ -380,12 +380,12 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::Sma
             | EffectId::Sma2
             | EffectId::Sma3
-            | EffectId::Smatk1
-            | EffectId::Smatk2
-            | EffectId::Smatk3
-            | EffectId::Smatk4
+            | EffectId::SmAtk1
+            | EffectId::SmAtk2
+            | EffectId::SmAtk3
+            | EffectId::SmAtk4
             | EffectId::SmaReady
-            | EffectId::Smdef
+            | EffectId::SmDef
             | EffectId::Smoke
             | EffectId::Snow
             | EffectId::SonicBlow
@@ -488,7 +488,7 @@ pub fn is_custom_bucket(id: EffectId) -> bool {
             | EffectId::PotionBerserk
             | EffectId::Providence
             | EffectId::GlassWall2
-            | EffectId::Joblvup50
+            | EffectId::JobLvUp50
             | EffectId::Hapgyeok
             | EffectId::Bleeding
     )
@@ -509,7 +509,7 @@ pub fn is_hybrid(id: EffectId) -> bool {
             | EffectId::PotionBerserk
             | EffectId::Providence
             | EffectId::GlassWall2
-            | EffectId::Joblvup50
+            | EffectId::JobLvUp50
             | EffectId::Hapgyeok
             | EffectId::Bleeding
     )

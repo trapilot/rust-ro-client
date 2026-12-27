@@ -335,7 +335,7 @@ pub fn body_attached(id: EffectId) -> bool {
             | EffectId::QuakeBody4
             | EffectId::TwoHandQuicken
             | EffectId::SpearQuicken
-            | EffectId::Lkconcentration
+            | EffectId::LkConcentration
             | EffectId::GiantBody
             | EffectId::GiantBody2
             | EffectId::BabyBody
@@ -453,10 +453,10 @@ pub fn is_trail_effect(id: EffectId) -> bool {
             | EffectId::Chemical2Dash
             | EffectId::Chemical3
             | EffectId::Chemical4
-            | EffectId::Smatk1
-            | EffectId::Smatk2
-            | EffectId::Smatk3
-            | EffectId::Smatk4
+            | EffectId::SmAtk1
+            | EffectId::SmAtk2
+            | EffectId::SmAtk3
+            | EffectId::SmAtk4
             | EffectId::Stin
             | EffectId::Stin2
             | EffectId::Stin3

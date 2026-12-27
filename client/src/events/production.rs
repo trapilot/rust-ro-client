@@ -208,7 +208,7 @@ impl App {
     pub(crate) fn handle_item_refining_result(&mut self, index: u16, refine: u8, result: i16) {
         match result {
             0 => {
-                self.spawn_effect_on_player(EffectId::Refineok);
+                self.spawn_effect_on_player(EffectId::RefineOk);
                 self.add_msg_string_line(MSI_ITEM_REFINING_SUCCEESS, &[], CYAN);
             }
             1 => {
@@ -266,7 +266,7 @@ impl App {
 
     pub(crate) fn handle_making_item_result(&mut self, result: i16) {
         self.spawn_effect_on_player(match result {
-            0 => EffectId::Refineok,
+            0 => EffectId::RefineOk,
             1 => EffectId::RefineFail,
             2 => EffectId::PharmacyOk,
             _ => EffectId::PharmacyFail,

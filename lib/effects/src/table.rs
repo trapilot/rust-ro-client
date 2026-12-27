@@ -65,10 +65,10 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         EffectId::Chemical2Dash => EffectSpec::Custom,
         EffectId::Chemical3 => EffectSpec::Custom,
         EffectId::Chemical4 => EffectSpec::Custom,
-        EffectId::Smatk1 => EffectSpec::Custom,
-        EffectId::Smatk2 => EffectSpec::Custom,
-        EffectId::Smatk3 => EffectSpec::Custom,
-        EffectId::Smatk4 => EffectSpec::Custom,
+        EffectId::SmAtk1 => EffectSpec::Custom,
+        EffectId::SmAtk2 => EffectSpec::Custom,
+        EffectId::SmAtk3 => EffectSpec::Custom,
+        EffectId::SmAtk4 => EffectSpec::Custom,
 
         EffectId::Stin => EffectSpec::Custom,
         EffectId::SoulBreaker | EffectId::SoulBreaker2 => EffectSpec::Custom,
@@ -137,7 +137,7 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
 
         EffectId::SonicBlowHit => EffectSpec::Custom,
         EffectId::CartRevolution => EffectSpec::Custom,
-        EffectId::Napalmvalcan => EffectSpec::Custom,
+        EffectId::NapalmValcan => EffectSpec::Custom,
 
         EffectId::StormGust => EffectSpec::Custom,
 
@@ -158,7 +158,7 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
 
         EffectId::Portal4 | EffectId::Portal5 => EffectSpec::Custom,
 
-        EffectId::Mgdef1 | EffectId::Mgdef2 | EffectId::Mgdef3 | EffectId::Mgdef4 => {
+        EffectId::MgDef1 | EffectId::MgDef2 | EffectId::MgDef3 | EffectId::MgDef4 => {
             EffectSpec::Custom
         }
 
@@ -237,7 +237,7 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         EffectId::Yufitelhit | EffectId::Yufitel2 => EffectSpec::Custom,
         EffectId::TextureFalling => EffectSpec::Custom,
 
-        EffectId::TwoHandQuicken | EffectId::SpearQuicken | EffectId::Lkconcentration => {
+        EffectId::TwoHandQuicken | EffectId::SpearQuicken | EffectId::LkConcentration => {
             EffectSpec::Custom
         }
         EffectId::Bunsinjyutsu => EffectSpec::Custom,
@@ -285,7 +285,7 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
 
         EffectId::AcidDemon => EffectSpec::Custom,
         EffectId::Rainbow => EffectSpec::Custom,
-        EffectId::Agiup => EffectSpec::Custom,
+        EffectId::AgiUp => EffectSpec::Custom,
         EffectId::LightSphere => EffectSpec::Custom,
         EffectId::LightSphere2 => EffectSpec::Custom,
 
@@ -322,7 +322,7 @@ pub fn effect_spec(id: EffectId) -> Option<EffectSpec> {
         EffectId::AbsorbSpirits => EffectSpec::Custom,
         EffectId::Exit2 => EffectSpec::Custom,
         EffectId::Entry2 => EffectSpec::Custom,
-        EffectId::Smdef => EffectSpec::Custom,
+        EffectId::SmDef => EffectSpec::Custom,
         EffectId::Teleportation2 => EffectSpec::Custom,
         EffectId::HeartCasting => EffectSpec::Custom,
         EffectId::ColorPaper => EffectSpec::Custom,
@@ -488,10 +488,10 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::Chemical2Dash => chemical::CHEMICAL2DASH.total_duration_ms(),
         EffectId::Chemical3 => chemical::CHEMICAL3.total_duration_ms(),
         EffectId::Chemical4 => chemical::CHEMICAL4.total_duration_ms(),
-        EffectId::Smatk1 => chemical::SMATK1.total_duration_ms(),
-        EffectId::Smatk2 => chemical::SMATK2.total_duration_ms(),
-        EffectId::Smatk3 => chemical::SMATK3.total_duration_ms(),
-        EffectId::Smatk4 => chemical::SMATK4.total_duration_ms(),
+        EffectId::SmAtk1 => chemical::SMATK1.total_duration_ms(),
+        EffectId::SmAtk2 => chemical::SMATK2.total_duration_ms(),
+        EffectId::SmAtk3 => chemical::SMATK3.total_duration_ms(),
+        EffectId::SmAtk4 => chemical::SMATK4.total_duration_ms(),
         EffectId::Stin => stin::STIN.total_duration_ms(),
         EffectId::SoulBreaker | EffectId::SoulBreaker2 => soul_breaker::TOTAL_DURATION_MS,
         EffectId::TeiHit2 | EffectId::BackStap => teihit::TOTAL_DURATION_MS,
@@ -550,7 +550,7 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::Hit6 => hit5_6::HIT6_TOTAL_DURATION_MS,
         EffectId::SonicBlowHit => sonicblowhit::TOTAL_DURATION_MS,
         EffectId::CartRevolution => cartrevolution::TOTAL_DURATION_MS,
-        EffectId::Napalmvalcan => napalmvalcan::TOTAL_DURATION_MS,
+        EffectId::NapalmValcan => napalmvalcan::TOTAL_DURATION_MS,
         EffectId::StormGust => stormgust::TOTAL_DURATION_MS,
         EffectId::BottomSanc => bottom_sanctuary_pillar::TOTAL_DURATION_MS,
         EffectId::Bash => bash::TOTAL_DURATION_MS,
@@ -561,7 +561,7 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::Portal => portal::TOTAL_DURATION_MS,
         EffectId::Portal2 | EffectId::Portal3 => portal2::TOTAL_DURATION_MS,
         EffectId::Portal4 | EffectId::Portal5 => portal_wind::TOTAL_DURATION_MS,
-        EffectId::Mgdef1 | EffectId::Mgdef2 | EffectId::Mgdef3 | EffectId::Mgdef4 => {
+        EffectId::MgDef1 | EffectId::MgDef2 | EffectId::MgDef3 | EffectId::MgDef4 => {
             portal_wind::TOTAL_DURATION_MS
         }
         EffectId::HalfSphere => attack_energy::HALFSPHERE_DURATION_MS,
@@ -626,7 +626,7 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::TextureFalling => {
             texture_falling::total_duration_ms(&texture_falling::TEXTURE_FALLING)
         }
-        EffectId::TwoHandQuicken | EffectId::SpearQuicken | EffectId::Lkconcentration => {
+        EffectId::TwoHandQuicken | EffectId::SpearQuicken | EffectId::LkConcentration => {
             body_buff::TOTAL_DURATION_MS
         }
         EffectId::Bunsinjyutsu => body_buff::TOTAL_DURATION_MS,
@@ -666,7 +666,7 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::UndeadBody => multibody::UNDEADBODY.total_duration_ms(),
         EffectId::AcidDemon => aciddemon::TOTAL_DURATION_MS,
         EffectId::Rainbow => rainbow::TOTAL_DURATION_MS,
-        EffectId::Agiup => agiup::TOTAL_DURATION_MS,
+        EffectId::AgiUp => agiup::TOTAL_DURATION_MS,
         EffectId::LightSphere => light_sphere::lightsphere_duration_ms(),
         EffectId::LightSphere2 => light_sphere::LIGHTSPHERE2_DURATION_MS,
         EffectId::FrostDiver => frost_diver::total_duration_ms(&frost_diver::FROSTDIVER),
@@ -699,7 +699,7 @@ pub fn custom_duration_ms(id: EffectId) -> u32 {
         EffectId::AbsorbSpirits => heal::ABSORBSPIRITS.total_duration_ms(),
         EffectId::Exit2 => heal::EXIT2.total_duration_ms(),
         EffectId::Entry2 => heal::ENTRY2.total_duration_ms(),
-        EffectId::Smdef => heal::SMDEF.total_duration_ms(),
+        EffectId::SmDef => heal::SMDEF.total_duration_ms(),
         EffectId::Teleportation2 => heal::TELEPORTATION2.total_duration_ms(),
         EffectId::HeartCasting => heartcasting::TOTAL_DURATION_MS,
         EffectId::ColorPaper => colorpaper::TOTAL_DURATION_MS,
@@ -1009,7 +1009,7 @@ fn default_duration_ms(id: EffectId) -> u32 {
     match id {
         EffectId::Coin => 1000,
         EffectId::Steal => 500,
-        EffectId::Pattack => 1000,
+        EffectId::PAttack => 1000,
         EffectId::Detoxication => 1000,
         EffectId::StoneCurse => 9990,
         EffectId::FireWall => 400,
@@ -1085,11 +1085,11 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::SpearBmrSelf => 9990,
         EffectId::HolyHit => 1000,
         EffectId::Concentration => 9990,
-        EffectId::Refineok => 9990,
+        EffectId::RefineOk => 9990,
         EffectId::RefineFail => 9990,
         EffectId::JobChange => 9990,
-        EffectId::Lvup => 9990,
-        EffectId::Joblvup => 9990,
+        EffectId::LvUp => 9990,
+        EffectId::JobLvUp => 9990,
         EffectId::Snow => 4294967295,
         EffectId::TamingSuccess => 9990,
         EffectId::TamingFailed => 9990,
@@ -1141,7 +1141,7 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::PharmacyOk => 900,
         EffectId::PharmacyFail => 900,
         EffectId::Loud => 3000,
-        EffectId::Joblvup50 => 2000,
+        EffectId::JobLvUp50 => 2000,
         EffectId::Vallentine => 1000,
         EffectId::Vallentine2 => 1000,
         EffectId::Angel => 2000,
@@ -1158,7 +1158,7 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::Lamadan => 1000,
         EffectId::Edp => 2000,
         EffectId::Mapae => 1000,
-        EffectId::Itempokjuk => 1000,
+        EffectId::ItemPokjuk => 1000,
         EffectId::Ef05Val => 1000,
         EffectId::ItemFast => 1000,
         EffectId::Ro2Year => 2000,
@@ -1232,7 +1232,7 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::GreenPop => 4294967295,
         EffectId::LevelUp => 600,
         EffectId::JobLevelUp => 600,
-        EffectId::Npcdead => 1000,
+        EffectId::NpcDead => 1000,
         EffectId::ClawAtk => 380,
         EffectId::SwordLight => 600,
         EffectId::Ring4 => 4294967295,
@@ -1243,8 +1243,8 @@ fn default_duration_ms(id: EffectId) -> u32 {
         EffectId::TestEffect => 400,
         EffectId::BlowLine => 4294967295,
         EffectId::Typing => 4294967295,
-        EffectId::Aldef2 => 9990,
-        EffectId::Aldef3 => 9990,
+        EffectId::AlDef2 => 9990,
+        EffectId::AlDef3 => 9990,
         _ => 0,
     }
 }
@@ -1306,7 +1306,7 @@ mod tests {
             })
         ));
         assert!(matches!(
-            effect_spec(EffectId::Lvup),
+            effect_spec(EffectId::LvUp),
             Some(EffectSpec::Str {
                 file: "LevelUP",
                 ..

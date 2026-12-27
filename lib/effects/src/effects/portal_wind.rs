@@ -490,7 +490,7 @@ mod tests {
     #[test]
     fn mgdef_funnel_scales_with_nlevel_and_tints_the_wind() {
         // Four cones, like Portal4. nLevel scales the per-segment height, so
-        // Mgdef4 (nLevel 8) rises far taller than Mgdef1 (nLevel 1).
+        // MgDef4 (nLevel 8) rises far taller than MgDef1 (nLevel 1).
         let mut weak = PortalWindEffect::new([0.0, 0.0, 0.0], MGDEF1);
         let mut strong = PortalWindEffect::new([0.0, 0.0, 0.0], MGDEF4);
         step_frames(&mut weak, 10);
@@ -509,7 +509,7 @@ mod tests {
         step_frames(&mut green, 10);
         let g = wind_geometry(&draws(&green))[0].1;
         assert!(g[1] > g[0] && g[1] > g[2], "green wind dominant G: {g:?}");
-        assert!((weak_h[0].1[0] - 1.0).abs() < 1e-6, "Mgdef1 wind is white");
+        assert!((weak_h[0].1[0] - 1.0).abs() < 1e-6, "MgDef1 wind is white");
     }
 
     #[test]

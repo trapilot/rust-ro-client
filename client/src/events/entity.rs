@@ -1742,13 +1742,13 @@ impl App {
     pub(super) fn handle_play_misc_effect_on_entity(&mut self, gid: u32, code: u8) {
         let id = match code {
             0 => EffectId::Angel,
-            1 => EffectId::Joblvup,
+            1 => EffectId::JobLvUp,
             2 => EffectId::RefineFail,
-            3 => EffectId::Refineok,
+            3 => EffectId::RefineOk,
             5 => EffectId::PharmacyOk,
             6 => EffectId::PharmacyFail,
             7 => EffectId::Angel2,
-            8 => EffectId::Joblvup50,
+            8 => EffectId::JobLvUp50,
             9 => EffectId::Angel3,
             _ => return,
         };

@@ -57,12 +57,12 @@ pub fn make_effect(
             effects::portal_wind::PORTAL5,
         )),
 
-        EffectId::Mgdef1 | EffectId::Mgdef2 | EffectId::Mgdef3 | EffectId::Mgdef4 => {
+        EffectId::MgDef1 | EffectId::MgDef2 | EffectId::MgDef3 | EffectId::MgDef4 => {
             use effects::portal_wind as pw;
             let cfg = match id {
-                EffectId::Mgdef1 => pw::MGDEF1,
-                EffectId::Mgdef2 => pw::MGDEF2,
-                EffectId::Mgdef3 => pw::MGDEF3,
+                EffectId::MgDef1 => pw::MGDEF1,
+                EffectId::MgDef2 => pw::MGDEF2,
+                EffectId::MgDef3 => pw::MGDEF3,
                 _ => pw::MGDEF4,
             };
             Box::new(pw::PortalWindEffect::new(anchor.point(), cfg))
@@ -264,7 +264,7 @@ pub fn make_effect(
             effects::body_buff::BodyBuffEffect::new(effects::body_buff::SPEAR_QUICKEN)
                 .with_life_ms(duration_ms),
         ),
-        EffectId::Lkconcentration => Box::new(
+        EffectId::LkConcentration => Box::new(
             effects::body_buff::BodyBuffEffect::new(effects::body_buff::LK_CONCENTRATION)
                 .with_life_ms(duration_ms),
         ),
@@ -408,7 +408,7 @@ pub fn make_effect(
 
         EffectId::AcidDemon => Box::new(effects::aciddemon::AcidDemonEffect::new(anchor.point())),
         EffectId::Rainbow => Box::new(effects::rainbow::RainbowEffect::new(anchor.point())),
-        EffectId::Agiup => Box::new(effects::agiup::AgiUpEffect::new(anchor.point())),
+        EffectId::AgiUp => Box::new(effects::agiup::AgiUpEffect::new(anchor.point())),
         EffectId::LightSphere => Box::new(effects::light_sphere::LightSphereEffect::new(
             anchor.point(),
         )),
@@ -1013,10 +1013,10 @@ pub fn make_effect(
         | EffectId::Chemical2Dash
         | EffectId::Chemical3
         | EffectId::Chemical4
-        | EffectId::Smatk1
-        | EffectId::Smatk2
-        | EffectId::Smatk3
-        | EffectId::Smatk4 => {
+        | EffectId::SmAtk1
+        | EffectId::SmAtk2
+        | EffectId::SmAtk3
+        | EffectId::SmAtk4 => {
             let (from, to) = anchor.trail();
             use effects::chemical as ch;
             let params = match id {
@@ -1024,9 +1024,9 @@ pub fn make_effect(
                 EffectId::Chemical2Dash => ch::CHEMICAL2DASH,
                 EffectId::Chemical3 => ch::CHEMICAL3,
                 EffectId::Chemical4 => ch::CHEMICAL4,
-                EffectId::Smatk1 => ch::SMATK1,
-                EffectId::Smatk2 => ch::SMATK2,
-                EffectId::Smatk3 => ch::SMATK3,
+                EffectId::SmAtk1 => ch::SMATK1,
+                EffectId::SmAtk2 => ch::SMATK2,
+                EffectId::SmAtk3 => ch::SMATK3,
                 _ => ch::SMATK4,
             };
             Box::new(ch::ChemicalEffect::new_dir(from, to, params))
@@ -1174,7 +1174,7 @@ pub fn make_effect(
             effects::mappillar::MAPPILLAR4,
         )),
         EffectId::Kouenka => Box::new(effects::kouenka::KouenkaEffect::new(anchor.point())),
-        EffectId::Napalmvalcan => Box::new(effects::napalmvalcan::NapalmValcanEffect::new(
+        EffectId::NapalmValcan => Box::new(effects::napalmvalcan::NapalmValcanEffect::new(
             anchor.point(),
         )),
         EffectId::StormGust => Box::new(effects::stormgust::StormgustEffect::new(anchor.point())),
@@ -1311,7 +1311,7 @@ pub fn make_effect(
             anchor.point(),
             &effects::heal::ENTRY2,
         )),
-        EffectId::Smdef => Box::new(effects::heal::HealEffect::new(
+        EffectId::SmDef => Box::new(effects::heal::HealEffect::new(
             anchor.point(),
             &effects::heal::SMDEF,
         )),
@@ -2195,7 +2195,7 @@ mod tests {
             EffectId::SonicBlowHit,
             EffectId::CartRevolution,
             EffectId::GumGang2,
-            EffectId::Napalmvalcan,
+            EffectId::NapalmValcan,
         ] {
             assert!(has_real_impl(id), "{:?} must have a real factory impl", id);
             let _ = make_effect(id, EffectAnchor::Point([0.0; 3]), None, None, None).unwrap();

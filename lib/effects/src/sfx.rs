@@ -154,7 +154,7 @@ pub fn effect_sound(id: EffectId) -> Option<SfxSchedule> {
             fixed_at0!("effect\\t_마법반사.wav"),
             at!(Fixed("effect\\kyrie_guard.wav"), &[0, 4]),
         ],
-        E::Napalmvalcan => &[at!(
+        E::NapalmValcan => &[at!(
             Fixed("effect\\EF_NapalmBeat.wav"),
             &[20, 30, 40, 50, 60]
         )],
@@ -192,7 +192,7 @@ pub fn effect_sound(id: EffectId) -> Option<SfxSchedule> {
         E::Potion5 | E::Potion6 | E::Potion8 => {
             &[at_depth!(Fixed("effect\\흡기.wav"), &[0], -80.0)]
         }
-        E::Aldef3 => &[fixed_at0!("effect\\sage_spell breake.wav")],
+        E::AlDef3 => &[fixed_at0!("effect\\sage_spell breake.wav")],
         E::SpellBreaker => &[fixed_at0!("effect\\sage_spell breake.wav")],
         E::HolyCross => &[fixed_ui_at0!("effect\\cru_holy cross.wav")],
         E::StripHelm => &[at!(Fixed("effect\\strip.wav"), &[6])],
@@ -391,7 +391,7 @@ pub fn effect_sound(id: EffectId) -> Option<SfxSchedule> {
         E::PoisonReact2 => &[fixed_at0!("effect\\assasin_poisonreact.wav")],
         E::Splasher => &[at!(Fixed("effect\\assasin_venomsplasher.wav"), &[10])],
         E::Concentration => &[fixed_at0!("effect\\ac_concentration.wav")],
-        E::Refineok => &[at!(Fixed("effect\\bs_refinesuccess.wav"), &[15])],
+        E::RefineOk => &[at!(Fixed("effect\\bs_refinesuccess.wav"), &[15])],
         E::RefineFail => &[at!(Fixed("effect\\bs_refinefailed.wav"), &[5])],
         E::CartRevolution => &[at!(Fixed("effect\\EF_MagnumBreak.wav"), &[7, 20])],
         E::PotionCon => &[fixed_ui_at0!("effect\\ac_concentration.wav")],
@@ -437,7 +437,7 @@ pub fn effect_sound(id: EffectId) -> Option<SfxSchedule> {
             Fixed("effect\\EF_FireWall.wav"),
             &[crate::effects::aciddemon::IMPACT_FRAME]
         )],
-        E::Agiup => &[fixed_at0!("effect\\EF_IncAgility.wav")],
+        E::AgiUp => &[fixed_at0!("effect\\EF_IncAgility.wav")],
         E::BeginAsura11 => &[fixed_at0!("effect\\EF_BeginSpell.wav")],
         E::GrandCross2 => &[fixed_at0!("effect\\cru_grand cross.wav")],
         E::Guard3 => &[fixed_at0!("effect\\kyrie_guard.wav")],
@@ -451,7 +451,7 @@ pub fn effect_sound(id: EffectId) -> Option<SfxSchedule> {
             &[0]
         )],
         E::ShieldBoomerang2 => &[fixed_at0!("effect\\cru_shield boomerang.wav")],
-        E::Smdef => &[fixed_at0!("_heal_effect.wav")],
+        E::SmDef => &[fixed_at0!("_heal_effect.wav")],
         E::SoulStrike2 => &[at!(
             Fixed("effect\\EF_SoulStrike.wav"),
             &[6, 17, 28, 39, 50]
@@ -481,7 +481,7 @@ pub fn effect_sound(id: EffectId) -> Option<SfxSchedule> {
             Fixed("effect\\assasin_enchantpoison.wav"),
             &[0, 5, 11, 18, 26, 40]
         )],
-        E::Pattack | E::EnchantPoisonFlow => &[
+        E::PAttack | E::EnchantPoisonFlow => &[
             fixed_at0!("effect\\assasin_enchantpoison.wav"),
             fixed_at0!("effect\\EF_PoisonAttack.wav"),
         ],
@@ -495,7 +495,7 @@ pub fn effect_sound(id: EffectId) -> Option<SfxSchedule> {
         E::EndureZhan | E::EndureSou | E::EndureShan | E::EndureJing => {
             &[fixed_at0!("effect\\EF_Endure.wav")]
         }
-        E::Aldef2 => &[fixed_at0!("effect\\sage_spell breake.wav")],
+        E::AlDef2 => &[fixed_at0!("effect\\sage_spell breake.wav")],
         E::Vallentine2 | E::ItemFast | E::Ro2Year => &[fixed_at0!("effect\\vallentine.wav")],
         E::PokLove | E::PokWhite | E::PokValen | E::PokBirth | E::PokChristmas => {
             &[fixed_ui_at0!("effect\\itempokjuk.wav")]
@@ -605,7 +605,7 @@ mod tests {
             assert!(effect_sound(heal).is_some());
         }
         assert!(effect_sound(EffectId::FireWall).is_none()); // handled elsewhere
-        assert!(effect_sound(EffectId::Mgdef1).is_none()); // PortalWindEffect self-emits windwalk
+        assert!(effect_sound(EffectId::MgDef1).is_none()); // PortalWindEffect self-emits windwalk
     }
 
     fn run(id: EffectId, upto: i32) -> Vec<SfxEmission> {

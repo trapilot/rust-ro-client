@@ -43,7 +43,7 @@ pub fn spr_burst_params(id: EffectId) -> Option<(&'static str, SprBurstParams)> 
                 alpha_keyframes: &[],
             },
         )),
-        EffectId::Pattack | EffectId::EnchantPoison | EffectId::EnchantPoisonFlow => Some((
+        EffectId::PAttack | EffectId::EnchantPoison | EffectId::EnchantPoisonFlow => Some((
             ragnarok_resources::sprite::effect::PARTICLE3,
             SprBurstParams {
                 particle_lifetime_ms: 666.0,
